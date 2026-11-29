@@ -2092,6 +2092,12 @@ test('Tier 1 - Feature Coverage', '7 Research Camps & EX Mode Data Coverage & i1
 
     // 3. Direct desktop transition on resize in app/index.html
     assert(appIndexHtml.includes('if (!isMobileUA && window.innerWidth && window.innerWidth > 768)'), 'app/index.html must redirect to desktop on > 768px without getting stuck');
+    const rootHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'index.html'), 'utf8');
+    const mobileHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'app/index.html'), 'utf8');
+    assert(rootHtml.includes('Failed to update a ServiceWorker'), 'index.html error guard must ignore offline ServiceWorker update errors');
+    assert(mobileHtml.includes('Failed to update a ServiceWorker'), 'app/index.html error guard must ignore offline ServiceWorker update errors');
+    const domUtilsSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'js/core/domUtils.js'), 'utf8');
+    assert(domUtilsSrc.includes('navigator.onLine === false') && domUtilsSrc.includes('p.catch(function () {})'), 'domUtils.js registerServiceWorker must guard offline state and catch reg.update() rejections');
   });
 
   // ─── Test 176: Pokédex & Box Snug Icon Column, Specialty Distinct Colors & Table Square Corners ────

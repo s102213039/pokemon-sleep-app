@@ -18,7 +18,10 @@
        - 中文：`能量填充S(隨機)` -> `隨機能量S`、`夢碎獲取S(隨機)` -> `隨機夢碎S`。
        - 英文：將所有過長主技能全面縮短為 `<= 12` 字元單行簡稱（如 `Charge S` / `Rnd Charge S` / `Shard S` / `Rnd Shard S` / `Ing. Mag. S` / `Ing. Sel. S` / `Energy All S` / `Cheer S` / `Chg Energy S` / `Extra Help S` / `Cook Up S` / `Tasty S` / `Boost: Elec` / `Boost: Water` / `Boost: Fire` / `Mystic Fire`）。
        - 卡片檢視、詳情浮窗、盒子、百科與研究室等處維持完整名稱不變。
-  4. **新聞雙語自動翻譯補齊**：
+  4. **弱網路／離線 Service Worker 更新未捕獲例外修復**：
+     - 根因：[domUtils.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/core/domUtils.js) 的 `registerServiceWorker()` 在初始化與 `visibilitychange` 回到前景時直接呼叫 `reg.update()` 且未附加 `.catch()`，在無網路或弱網環境下會觸發 `Unhandled Promise Rejection: Failed to update a ServiceWorker` 並彈出全域紅色錯誤列。
+     - 修復：封裝 `safeUpdate(reg)`，離線（`navigator.onLine === false`）時跳過更新探測、對 `reg.update()` 回傳之 Promise 一律 `.catch(() => {})` 靜默容錯，並新增 `online` 事件於連線恢復後自動補查更新；同步於 [index.html](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/index.html) 與 [app/index.html](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/app/index.html) 的 `isIgnoredBrowserInternalError` 加入雙重防線，忽略離線 SW 背景更新失敗噪音。
+  5. **新聞雙語自動翻譯補齊**：
      - 修復 `data/news.json` 內自動同步帶入之 2 筆中文 `title_en`，並於 [build_news.py](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/scripts/build_news.py) `ITEM_DICT_EN` 補齊「強化發動！技能週」、「卡蒂狗」、「風速狗」與地區形態英譯詞條，防止未來自動同步回歸。
 - **驗證結果**：
   - [tier1_coverage.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/tiers/tier1_coverage.js) 同步更新 Test 176 斷言（`34px` 正方形零內距圖示欄與 `.td-spec` 隱藏檢查）。

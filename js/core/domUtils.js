@@ -475,15 +475,28 @@
           reloaded = true;
           try { location.reload(); } catch (e) {}
         });
+        const safeUpdate = function (reg) {
+          if (!reg || typeof reg.update !== 'function') return;
+          if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+          try {
+            const p = reg.update();
+            if (p && typeof p.catch === 'function') {
+              p.catch(function () {});
+            }
+          } catch (e) {}
+        };
         navigator.serviceWorker.register(swUrl, { updateViaCache: 'none' }).then(function (reg) {
-          if (reg && typeof reg.update === 'function') {
-            reg.update();
-          }
+          safeUpdate(reg);
           if (typeof document !== 'undefined' && document.addEventListener) {
             document.addEventListener('visibilitychange', function () {
-              if (document.visibilityState === 'visible' && reg && typeof reg.update === 'function') {
-                reg.update();
+              if (document.visibilityState === 'visible') {
+                safeUpdate(reg);
               }
+            });
+          }
+          if (typeof global !== 'undefined' && global.addEventListener) {
+            global.addEventListener('online', function () {
+              safeUpdate(reg);
             });
           }
         }).catch(function () {});
