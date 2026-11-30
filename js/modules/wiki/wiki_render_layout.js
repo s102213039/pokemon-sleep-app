@@ -27,37 +27,34 @@
       <!-- 天梯頂級料理食材高亮彈窗 (Modal) -->
       <div id="ladder-recipe-modal" class="ladder-recipe-modal" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="ladder-recipe-modal-title">
         <div class="ladder-recipe-modal-backdrop" onclick="window.WikiDB.closeLadderRecipeModal()"></div>
-        <div class="ladder-recipe-modal-dialog">
-          <div class="ladder-recipe-modal-header">
-            <div class="ladder-recipe-modal-title-group">
-              <div class="ladder-recipe-modal-title-row">
-                <h3 id="ladder-recipe-modal-title" class="ladder-recipe-modal-title">${window.I18N?.t?.('wiki.ui_highlight_recipe_modal') ?? '選取料理高亮食材'}</h3>
-                <label class="ladder-multi-select-label" for="ladder-recipe-multi-toggle">
-                  <span class="ladder-multi-select-text">${window.I18N?.t?.('wiki.ui_multi_select') ?? '多選'}</span>
-                  <div class="sidebar-switch-wrapper">
-                    <input type="checkbox" id="ladder-recipe-multi-toggle" class="switch-checkbox" ${ladderRecipeMultiSelect ? 'checked' : ''} onchange="window.WikiDB.toggleLadderRecipeMultiSelect(this.checked)">
-                    <span class="switch-slider"></span>
-                  </div>
-                </label>
+        <div class="ladder-recipe-modal-shell">
+          <div class="ladder-recipe-modal-dialog">
+            <div class="ladder-recipe-modal-header">
+              <div class="ladder-recipe-modal-title-group">
+                <div class="ladder-recipe-modal-title-row">
+                  <h3 id="ladder-recipe-modal-title" class="ladder-recipe-modal-title">${window.I18N?.t?.('wiki.ui_highlight_recipe_modal') ?? '選取料理高亮食材'}</h3>
+                  <label class="ladder-multi-select-label" for="ladder-recipe-multi-toggle">
+                    <span class="ladder-multi-select-text">${window.I18N?.t?.('wiki.ui_multi_select') ?? '多選'}</span>
+                    <div class="sidebar-switch-wrapper">
+                      <input type="checkbox" id="ladder-recipe-multi-toggle" class="switch-checkbox" ${ladderRecipeMultiSelect ? 'checked' : ''} onchange="window.WikiDB.toggleLadderRecipeMultiSelect(this.checked)">
+                      <span class="switch-slider"></span>
+                    </div>
+                  </label>
+                </div>
+                <p class="ladder-recipe-modal-subtitle">${window.I18N?.t?.('wiki.ui_highlight_recipe_sub') ?? '各前10高分料理，標記所需食材'}</p>
               </div>
-              <p class="ladder-recipe-modal-subtitle">${window.I18N?.t?.('wiki.ui_highlight_recipe_sub') ?? '各前10高分料理，標記所需食材'}</p>
+              <div class="ladder-recipe-modal-actions">
+                <button type="button" class="ladder-recipe-header-clear-btn" onclick="window.WikiDB.clearLadderHighlightRecipe()" title="${window.I18N?.t?.('wiki.ui_clear_selection') ?? '清除選取'}">${window.I18N?.t?.('wiki.ui_clear_btn') ?? '清除'}</button>
+              </div>
             </div>
-            <div class="ladder-recipe-modal-actions">
-              <button type="button" class="ladder-recipe-header-clear-btn" onclick="window.WikiDB.clearLadderHighlightRecipe()" title="${window.I18N?.t?.('wiki.ui_clear_selection') ?? '清除選取'}">${window.I18N?.t?.('wiki.ui_clear_btn') ?? '清除'}</button>
-              <button type="button" class="ladder-recipe-modal-close" onclick="window.WikiDB.closeLadderRecipeModal()" aria-label="${window.I18N?.t?.('wiki.ui_close') ?? '關閉'}">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                  <line x1="18" y1="6" x2="6" y2="18"></line>
-                  <line x1="6" y1="6" x2="18" y2="18"></line>
-                </svg>
-              </button>
+            <div class="ladder-recipe-cat-bar">
+              <!-- Dynamically populated on open -->
+            </div>
+            <div class="ladder-recipe-modal-body">
+              <!-- Dynamically populated on open -->
             </div>
           </div>
-          <div class="ladder-recipe-cat-bar">
-            <!-- Dynamically populated on open -->
-          </div>
-          <div class="ladder-recipe-modal-body">
-            <!-- Dynamically populated on open -->
-          </div>
+          <button type="button" class="ladder-recipe-modal-close modal-floating-close-btn" onclick="window.WikiDB.closeLadderRecipeModal()" aria-label="${window.I18N?.t?.('wiki.ui_close') ?? '關閉'}"><svg class="pokedex-close-x-svg" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line></svg></button>
         </div>
       </div>
 

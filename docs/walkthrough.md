@@ -5,6 +5,19 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-01 已完成（統一優化天梯排名、道具詳情與料理選取三組浮窗關閉按鈕樣式與定位）
+
+- **變更摘要**：
+  1. **食材天梯排名視窗與技能天梯排名視窗（[ing_rank_modal.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/components/modals/ing_rank_modal.css)、[wiki_calculators.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/wiki/wiki_calculators.js)、[wiki_skill_ladder.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/wiki/wiki_skill_ladder.js)）**：
+     - `.ing-rank-header` 與 `.ing-rank-title-group` 改為 `align-items: flex-start`，解決多行副標題時關閉按鈕垂直偏中問題，固定對齊右上方。
+     - `.ing-rank-close-btn` 放大並升級為 `32px x 32px` 圓角按鈕（`border-radius: 10px`、`17px` SVG 關閉圖示），補齊 4 套淺色主題與深色主題獨立樣式與 hover/active 回饋。
+  2. **道具詳情浮窗（[wiki_item_modal.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/wiki/wiki_item_modal.js)、[wiki_item_modal.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/components/modals/wiki_item_modal.css)）**：
+     - 新增透明外殼 `.wiki-item-modal-shell`，將 `#wiki-item-modal-close-btn` 移出標頭、置於浮窗正上方透明黑底背景處（間距 `10px`），統一採用與圖鑑詳情完全一致之 `34px x 34px` 透明白圈關閉鈕（`border: 1.5px solid #ffffff`、`color: #ffffff`、`15px` 白色 SVG X），桌機與行動版 Bottom Sheet 皆同步對齊且全 8 主題對比度通過 WCAG AA。
+  3. **料理選取浮窗（[wiki_render_layout.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/wiki/wiki_render_layout.js)、[wiki_ladder_meals.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/wiki/wiki_ladder_meals.css)、[modal_overrides.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/modal_overrides.css)）**：
+     - 移除標頭右側關閉鈕（僅保留「清除」按鈕），新增透明外殼 `.ladder-recipe-modal-shell`，將 `.ladder-recipe-modal-close` 移至浮窗正下方並保留 `14px` 間距，套用與圖鑑詳情一致之 `34px x 34px` 透明白圈關閉鈕與退場動畫。
+- **驗證結果**：
+  - `npm run build` 通過、`npm run test:fast`（**172 / 172 PASS**）、`node tests/test_r1_r5_theme_pwa_css.js`（**10 / 10 PASS**）、`node tests/test_e2e_r1_r5_pwa_ui.js` 真實 Chrome CDP 8 主題與雙視口 E2E 實測（**12 / 12 PASS**）。
+
 ## 交接：2026-11-29 已完成（圖鑑與盒子列表圖示欄位 100% 貼合 34px 正方形圖示，隱藏列表「得意」欄位）
 
 - **變更摘要**：

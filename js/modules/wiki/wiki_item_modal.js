@@ -68,43 +68,45 @@
       const isMobileH5 = typeof document !== 'undefined' && document.body && document.body.classList && typeof document.body.classList.contains === 'function' && document.body.classList.contains('mobile-h5-app');
       modal.innerHTML = `
         <div class="wiki-item-modal-backdrop-dismiss" onclick="window.WikiDB.closeItemDetailModal()"></div>
-        <div class="box-modal-dialog wiki-item-modal-dialog ${isMobileH5 ? 'mobile-box-sheet bottom-sheet mobile-modal-sheet' : ''}" role="document">
-          <div class="box-modal-header wiki-item-modal-header">
-            <div class="wiki-item-modal-title-group">
-              <div class="wiki-item-modal-icon-wrap" id="wiki-item-modal-icon-wrap">
-                <img id="wiki-item-modal-icon" class="wiki-item-modal-icon" alt="Item" width="52" height="52" loading="lazy" decoding="async" onerror="if(typeof handleAssetImageError==='function'){handleAssetImageError(this);}">
-              </div>
-              <div class="wiki-item-modal-heading">
-                <div class="wiki-item-modal-title-row">
-                  <h3 id="wiki-item-modal-title" class="wiki-item-modal-title">--</h3>
-                  <span id="wiki-item-modal-cat-badge" class="wiki-item-category-badge wiki-item-modal-cat-badge">--</span>
+        <div class="wiki-item-modal-shell ${isMobileH5 ? 'is-mobile-sheet' : ''}">
+          <button type="button" id="wiki-item-modal-close-btn" class="box-modal-close wiki-item-modal-close-btn modal-floating-close-btn" onclick="window.WikiDB.closeItemDetailModal()" aria-label="${escapeHtml(closeLabel)}" data-i18n-aria="common.close"><svg class="pokedex-close-x-svg" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line></svg></button>
+          <div class="box-modal-dialog wiki-item-modal-dialog ${isMobileH5 ? 'mobile-box-sheet bottom-sheet mobile-modal-sheet' : ''}" role="document">
+            <div class="box-modal-header wiki-item-modal-header">
+              <div class="wiki-item-modal-title-group">
+                <div class="wiki-item-modal-icon-wrap" id="wiki-item-modal-icon-wrap">
+                  <img id="wiki-item-modal-icon" class="wiki-item-modal-icon" alt="Item" width="52" height="52" loading="lazy" decoding="async" onerror="if(typeof handleAssetImageError==='function'){handleAssetImageError(this);}">
                 </div>
-                <p id="wiki-item-modal-subtitle" class="wiki-item-modal-subtitle">--</p>
+                <div class="wiki-item-modal-heading">
+                  <div class="wiki-item-modal-title-row">
+                    <h3 id="wiki-item-modal-title" class="wiki-item-modal-title">--</h3>
+                    <span id="wiki-item-modal-cat-badge" class="wiki-item-category-badge wiki-item-modal-cat-badge">--</span>
+                  </div>
+                  <p id="wiki-item-modal-subtitle" class="wiki-item-modal-subtitle">--</p>
+                </div>
               </div>
             </div>
-            <button type="button" id="wiki-item-modal-close-btn" class="box-modal-close wiki-item-modal-close-btn" onclick="window.WikiDB.closeItemDetailModal()" aria-label="${escapeHtml(closeLabel)}" data-i18n-aria="common.close">&times;</button>
-          </div>
 
-          <div class="box-modal-body wiki-item-modal-body" id="wiki-item-modal-body">
-            <section class="wiki-item-modal-section wiki-item-desc-section">
-              <h4 class="wiki-item-section-title" data-i18n="wiki.item_effect_title">${escapeHtml(effectTitle)}</h4>
-              <div id="wiki-item-modal-stat-hero" class="wiki-item-modal-stat-hero" style="display:none;"></div>
-              <p id="wiki-item-modal-effects" class="wiki-item-modal-effects font-bold">--</p>
-              <p id="wiki-item-modal-desc" class="wiki-item-modal-desc">--</p>
-            </section>
+            <div class="box-modal-body wiki-item-modal-body" id="wiki-item-modal-body">
+              <section class="wiki-item-modal-section wiki-item-desc-section">
+                <h4 class="wiki-item-section-title" data-i18n="wiki.item_effect_title">${escapeHtml(effectTitle)}</h4>
+                <div id="wiki-item-modal-stat-hero" class="wiki-item-modal-stat-hero" style="display:none;"></div>
+                <p id="wiki-item-modal-effects" class="wiki-item-modal-effects font-bold">--</p>
+                <p id="wiki-item-modal-desc" class="wiki-item-modal-desc">--</p>
+              </section>
 
-            <section class="wiki-item-modal-section wiki-item-shop-section">
-              <h4 class="wiki-item-section-title" data-i18n="wiki.item_acquisition_title">${escapeHtml(acqTitle)}</h4>
-              <div class="wiki-item-pricing-grid" id="wiki-item-modal-pricing"></div>
-              <ul class="wiki-item-acq-list" id="wiki-item-modal-acq-list"></ul>
-            </section>
+              <section class="wiki-item-modal-section wiki-item-shop-section">
+                <h4 class="wiki-item-section-title" data-i18n="wiki.item_acquisition_title">${escapeHtml(acqTitle)}</h4>
+                <div class="wiki-item-pricing-grid" id="wiki-item-modal-pricing"></div>
+                <ul class="wiki-item-acq-list" id="wiki-item-modal-acq-list"></ul>
+              </section>
 
-            <section class="wiki-item-modal-section wiki-item-pokemon-section" id="wiki-item-modal-pokemon-section">
-              <div class="wiki-item-section-header">
-                <h4 class="wiki-item-section-title" id="wiki-item-pokemon-section-title" data-i18n="wiki.item_related_pokemon">${escapeHtml(relatedTitle)}</h4>
-              </div>
-              <div class="wiki-item-pokemon-grid" id="wiki-item-modal-pokemon-grid"></div>
-            </section>
+              <section class="wiki-item-modal-section wiki-item-pokemon-section" id="wiki-item-modal-pokemon-section">
+                <div class="wiki-item-section-header">
+                  <h4 class="wiki-item-section-title" id="wiki-item-pokemon-section-title" data-i18n="wiki.item_related_pokemon">${escapeHtml(relatedTitle)}</h4>
+                </div>
+                <div class="wiki-item-pokemon-grid" id="wiki-item-modal-pokemon-grid"></div>
+              </section>
+            </div>
           </div>
         </div>
       `;

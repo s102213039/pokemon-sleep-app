@@ -3825,7 +3825,7 @@
             </div>
           </div>
           <button type="button" class="ing-rank-close-btn" onclick="window.WikiDB.closeIngredientRankingModal()" title="${window.I18N?.t?.('wiki.ui_close') ?? '關閉'}" aria-label="Close">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <line x1="18" y1="6" x2="6" y2="18"></line>
               <line x1="6" y1="6" x2="18" y2="18"></line>
             </svg>
@@ -9499,7 +9499,7 @@
             </div>
           </div>
           <button type="button" class="ing-rank-close-btn" onclick="window.WikiDB.closeSkillRankingModal()" title="${window.I18N?.t?.('wiki.ldr_close') ?? '關閉'}" aria-label="Close">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <line x1="18" y1="6" x2="6" y2="18"></line>
               <line x1="6" y1="6" x2="18" y2="18"></line>
             </svg>
@@ -11205,37 +11205,34 @@
       <!-- 天梯頂級料理食材高亮彈窗 (Modal) -->
       <div id="ladder-recipe-modal" class="ladder-recipe-modal" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="ladder-recipe-modal-title">
         <div class="ladder-recipe-modal-backdrop" onclick="window.WikiDB.closeLadderRecipeModal()"></div>
-        <div class="ladder-recipe-modal-dialog">
-          <div class="ladder-recipe-modal-header">
-            <div class="ladder-recipe-modal-title-group">
-              <div class="ladder-recipe-modal-title-row">
-                <h3 id="ladder-recipe-modal-title" class="ladder-recipe-modal-title">${window.I18N?.t?.('wiki.ui_highlight_recipe_modal') ?? '選取料理高亮食材'}</h3>
-                <label class="ladder-multi-select-label" for="ladder-recipe-multi-toggle">
-                  <span class="ladder-multi-select-text">${window.I18N?.t?.('wiki.ui_multi_select') ?? '多選'}</span>
-                  <div class="sidebar-switch-wrapper">
-                    <input type="checkbox" id="ladder-recipe-multi-toggle" class="switch-checkbox" ${ladderRecipeMultiSelect ? 'checked' : ''} onchange="window.WikiDB.toggleLadderRecipeMultiSelect(this.checked)">
-                    <span class="switch-slider"></span>
-                  </div>
-                </label>
+        <div class="ladder-recipe-modal-shell">
+          <div class="ladder-recipe-modal-dialog">
+            <div class="ladder-recipe-modal-header">
+              <div class="ladder-recipe-modal-title-group">
+                <div class="ladder-recipe-modal-title-row">
+                  <h3 id="ladder-recipe-modal-title" class="ladder-recipe-modal-title">${window.I18N?.t?.('wiki.ui_highlight_recipe_modal') ?? '選取料理高亮食材'}</h3>
+                  <label class="ladder-multi-select-label" for="ladder-recipe-multi-toggle">
+                    <span class="ladder-multi-select-text">${window.I18N?.t?.('wiki.ui_multi_select') ?? '多選'}</span>
+                    <div class="sidebar-switch-wrapper">
+                      <input type="checkbox" id="ladder-recipe-multi-toggle" class="switch-checkbox" ${ladderRecipeMultiSelect ? 'checked' : ''} onchange="window.WikiDB.toggleLadderRecipeMultiSelect(this.checked)">
+                      <span class="switch-slider"></span>
+                    </div>
+                  </label>
+                </div>
+                <p class="ladder-recipe-modal-subtitle">${window.I18N?.t?.('wiki.ui_highlight_recipe_sub') ?? '各前10高分料理，標記所需食材'}</p>
               </div>
-              <p class="ladder-recipe-modal-subtitle">${window.I18N?.t?.('wiki.ui_highlight_recipe_sub') ?? '各前10高分料理，標記所需食材'}</p>
+              <div class="ladder-recipe-modal-actions">
+                <button type="button" class="ladder-recipe-header-clear-btn" onclick="window.WikiDB.clearLadderHighlightRecipe()" title="${window.I18N?.t?.('wiki.ui_clear_selection') ?? '清除選取'}">${window.I18N?.t?.('wiki.ui_clear_btn') ?? '清除'}</button>
+              </div>
             </div>
-            <div class="ladder-recipe-modal-actions">
-              <button type="button" class="ladder-recipe-header-clear-btn" onclick="window.WikiDB.clearLadderHighlightRecipe()" title="${window.I18N?.t?.('wiki.ui_clear_selection') ?? '清除選取'}">${window.I18N?.t?.('wiki.ui_clear_btn') ?? '清除'}</button>
-              <button type="button" class="ladder-recipe-modal-close" onclick="window.WikiDB.closeLadderRecipeModal()" aria-label="${window.I18N?.t?.('wiki.ui_close') ?? '關閉'}">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                  <line x1="18" y1="6" x2="6" y2="18"></line>
-                  <line x1="6" y1="6" x2="18" y2="18"></line>
-                </svg>
-              </button>
+            <div class="ladder-recipe-cat-bar">
+              <!-- Dynamically populated on open -->
+            </div>
+            <div class="ladder-recipe-modal-body">
+              <!-- Dynamically populated on open -->
             </div>
           </div>
-          <div class="ladder-recipe-cat-bar">
-            <!-- Dynamically populated on open -->
-          </div>
-          <div class="ladder-recipe-modal-body">
-            <!-- Dynamically populated on open -->
-          </div>
+          <button type="button" class="ladder-recipe-modal-close modal-floating-close-btn" onclick="window.WikiDB.closeLadderRecipeModal()" aria-label="${window.I18N?.t?.('wiki.ui_close') ?? '關閉'}"><svg class="pokedex-close-x-svg" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line></svg></button>
         </div>
       </div>
 
@@ -11567,43 +11564,45 @@
       const isMobileH5 = typeof document !== 'undefined' && document.body && document.body.classList && typeof document.body.classList.contains === 'function' && document.body.classList.contains('mobile-h5-app');
       modal.innerHTML = `
         <div class="wiki-item-modal-backdrop-dismiss" onclick="window.WikiDB.closeItemDetailModal()"></div>
-        <div class="box-modal-dialog wiki-item-modal-dialog ${isMobileH5 ? 'mobile-box-sheet bottom-sheet mobile-modal-sheet' : ''}" role="document">
-          <div class="box-modal-header wiki-item-modal-header">
-            <div class="wiki-item-modal-title-group">
-              <div class="wiki-item-modal-icon-wrap" id="wiki-item-modal-icon-wrap">
-                <img id="wiki-item-modal-icon" class="wiki-item-modal-icon" alt="Item" width="52" height="52" loading="lazy" decoding="async" onerror="if(typeof handleAssetImageError==='function'){handleAssetImageError(this);}">
-              </div>
-              <div class="wiki-item-modal-heading">
-                <div class="wiki-item-modal-title-row">
-                  <h3 id="wiki-item-modal-title" class="wiki-item-modal-title">--</h3>
-                  <span id="wiki-item-modal-cat-badge" class="wiki-item-category-badge wiki-item-modal-cat-badge">--</span>
+        <div class="wiki-item-modal-shell ${isMobileH5 ? 'is-mobile-sheet' : ''}">
+          <button type="button" id="wiki-item-modal-close-btn" class="box-modal-close wiki-item-modal-close-btn modal-floating-close-btn" onclick="window.WikiDB.closeItemDetailModal()" aria-label="${escapeHtml(closeLabel)}" data-i18n-aria="common.close"><svg class="pokedex-close-x-svg" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line></svg></button>
+          <div class="box-modal-dialog wiki-item-modal-dialog ${isMobileH5 ? 'mobile-box-sheet bottom-sheet mobile-modal-sheet' : ''}" role="document">
+            <div class="box-modal-header wiki-item-modal-header">
+              <div class="wiki-item-modal-title-group">
+                <div class="wiki-item-modal-icon-wrap" id="wiki-item-modal-icon-wrap">
+                  <img id="wiki-item-modal-icon" class="wiki-item-modal-icon" alt="Item" width="52" height="52" loading="lazy" decoding="async" onerror="if(typeof handleAssetImageError==='function'){handleAssetImageError(this);}">
                 </div>
-                <p id="wiki-item-modal-subtitle" class="wiki-item-modal-subtitle">--</p>
+                <div class="wiki-item-modal-heading">
+                  <div class="wiki-item-modal-title-row">
+                    <h3 id="wiki-item-modal-title" class="wiki-item-modal-title">--</h3>
+                    <span id="wiki-item-modal-cat-badge" class="wiki-item-category-badge wiki-item-modal-cat-badge">--</span>
+                  </div>
+                  <p id="wiki-item-modal-subtitle" class="wiki-item-modal-subtitle">--</p>
+                </div>
               </div>
             </div>
-            <button type="button" id="wiki-item-modal-close-btn" class="box-modal-close wiki-item-modal-close-btn" onclick="window.WikiDB.closeItemDetailModal()" aria-label="${escapeHtml(closeLabel)}" data-i18n-aria="common.close">&times;</button>
-          </div>
 
-          <div class="box-modal-body wiki-item-modal-body" id="wiki-item-modal-body">
-            <section class="wiki-item-modal-section wiki-item-desc-section">
-              <h4 class="wiki-item-section-title" data-i18n="wiki.item_effect_title">${escapeHtml(effectTitle)}</h4>
-              <div id="wiki-item-modal-stat-hero" class="wiki-item-modal-stat-hero" style="display:none;"></div>
-              <p id="wiki-item-modal-effects" class="wiki-item-modal-effects font-bold">--</p>
-              <p id="wiki-item-modal-desc" class="wiki-item-modal-desc">--</p>
-            </section>
+            <div class="box-modal-body wiki-item-modal-body" id="wiki-item-modal-body">
+              <section class="wiki-item-modal-section wiki-item-desc-section">
+                <h4 class="wiki-item-section-title" data-i18n="wiki.item_effect_title">${escapeHtml(effectTitle)}</h4>
+                <div id="wiki-item-modal-stat-hero" class="wiki-item-modal-stat-hero" style="display:none;"></div>
+                <p id="wiki-item-modal-effects" class="wiki-item-modal-effects font-bold">--</p>
+                <p id="wiki-item-modal-desc" class="wiki-item-modal-desc">--</p>
+              </section>
 
-            <section class="wiki-item-modal-section wiki-item-shop-section">
-              <h4 class="wiki-item-section-title" data-i18n="wiki.item_acquisition_title">${escapeHtml(acqTitle)}</h4>
-              <div class="wiki-item-pricing-grid" id="wiki-item-modal-pricing"></div>
-              <ul class="wiki-item-acq-list" id="wiki-item-modal-acq-list"></ul>
-            </section>
+              <section class="wiki-item-modal-section wiki-item-shop-section">
+                <h4 class="wiki-item-section-title" data-i18n="wiki.item_acquisition_title">${escapeHtml(acqTitle)}</h4>
+                <div class="wiki-item-pricing-grid" id="wiki-item-modal-pricing"></div>
+                <ul class="wiki-item-acq-list" id="wiki-item-modal-acq-list"></ul>
+              </section>
 
-            <section class="wiki-item-modal-section wiki-item-pokemon-section" id="wiki-item-modal-pokemon-section">
-              <div class="wiki-item-section-header">
-                <h4 class="wiki-item-section-title" id="wiki-item-pokemon-section-title" data-i18n="wiki.item_related_pokemon">${escapeHtml(relatedTitle)}</h4>
-              </div>
-              <div class="wiki-item-pokemon-grid" id="wiki-item-modal-pokemon-grid"></div>
-            </section>
+              <section class="wiki-item-modal-section wiki-item-pokemon-section" id="wiki-item-modal-pokemon-section">
+                <div class="wiki-item-section-header">
+                  <h4 class="wiki-item-section-title" id="wiki-item-pokemon-section-title" data-i18n="wiki.item_related_pokemon">${escapeHtml(relatedTitle)}</h4>
+                </div>
+                <div class="wiki-item-pokemon-grid" id="wiki-item-modal-pokemon-grid"></div>
+              </section>
+            </div>
           </div>
         </div>
       `;
