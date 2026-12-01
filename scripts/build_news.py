@@ -519,6 +519,8 @@ ITEM_DICT_EN = {
     "皮卡丘": "Pikachu",
     "雷丘": "Raichu",
     "【特別禮物！】": "[Special Gift] ",
+    "【新功能】": "[New Feature] ",
+    "友好哩程": "Friendship Mileage",
     "伊布日": "Eevee Day",
     "紀念禮物": " Commemorative Gift",
     "睡眠點數": "Sleep Points",
