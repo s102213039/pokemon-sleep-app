@@ -366,6 +366,8 @@
       'pokedex.preset_god': 'God Tier',
       'pokedex.preset_reset': 'Reset',
       'pokedex.click_appraise': 'Click for details & appraisal',
+      'pokedex.stats_pending': 'TBD',
+      'pokedex.stats_pending_tip': 'Official base stats not yet announced',
       'pokedex.level_slider': 'Level',
       'pokedex.subskills_title': 'Sub-Skills (5 Slots)',
       'pokedex.ingredients_title': 'Ingredients (Lv.1 / 30 / 60)',

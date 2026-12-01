@@ -366,6 +366,8 @@
       'pokedex.preset_god': '畢業神配置',
       'pokedex.preset_reset': '重置',
       'pokedex.click_appraise': '點擊查看詳細資訊與強度評測',
+      'pokedex.stats_pending': '待公布',
+      'pokedex.stats_pending_tip': '官方尚未公布完整數值',
       'pokedex.level_slider': '等級設定',
       'pokedex.subskills_title': '副技能自訂 (5個槽位)',
       'pokedex.ingredients_title': '食材組合 (Lv.1 / 30 / 60)',

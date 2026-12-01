@@ -25,7 +25,7 @@
 
     for (let i = 0; i < allPkm.length; i++) {
       const p = allPkm[i];
-      if (!p || isExcludedSkill(p.main_skill)) continue;
+      if (!p || isExcludedSkill(p.main_skill) || (typeof hasConfirmedSkillStats === 'function' && !hasConfirmedSkillStats(p))) continue;
 
       if (typeof skillLadderFinalOnly !== 'undefined' && skillLadderFinalOnly && typeof isPokemonSkillLadderFinalEvo === 'function' && !isPokemonSkillLadderFinalEvo(p)) continue;
 

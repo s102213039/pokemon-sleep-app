@@ -8764,6 +8764,16 @@
     return (!isNaN(num) && Number.isFinite(num)) ? num : 3600;
   }
 
+  function hasConfirmedSkillStats(pkm) {
+    if (!pkm || pkm.stats_pending) return false;
+    const rawInterval = pkm.interval || pkm.help_interval || pkm.frequency || '';
+    const rawRate = pkm.skill_rate !== undefined && pkm.skill_rate !== null ? pkm.skill_rate : pkm.skillRate;
+    const intervalStr = String(rawInterval).trim();
+    const rateStr = rawRate !== undefined && rawRate !== null ? String(rawRate).trim() : '';
+    if (!intervalStr || intervalStr === '--' || !rateStr || rateStr === '--') return false;
+    return true;
+  }
+
   function getPokemonSkillLadderProcs(pkm) {
     if (!pkm) return null;
     const rawInterval = pkm.interval || pkm.help_interval || pkm.frequency || '';
@@ -9328,7 +9338,7 @@
     const allPkm = getAllSkillPokemonList();
 
     const matchingPokemon = allPkm.filter(p => {
-      if (!p || isExcludedSkill(p.main_skill)) return false;
+      if (!p || isExcludedSkill(p.main_skill) || !hasConfirmedSkillStats(p)) return false;
       const tracks = getSkillTracks(p.main_skill);
       if (!tracks.includes(trackId)) return false;
 
@@ -9590,7 +9600,7 @@
 
     for (let i = 0; i < allPkm.length; i++) {
       const p = allPkm[i];
-      if (!p || isExcludedSkill(p.main_skill)) continue;
+      if (!p || isExcludedSkill(p.main_skill) || (typeof hasConfirmedSkillStats === 'function' && !hasConfirmedSkillStats(p))) continue;
 
       if (typeof skillLadderFinalOnly !== 'undefined' && skillLadderFinalOnly && typeof isPokemonSkillLadderFinalEvo === 'function' && !isPokemonSkillLadderFinalEvo(p)) continue;
 

@@ -570,3 +570,59 @@ body::-webkit-scrollbar,
 .h5-recipe-card.has-active-tooltip {
   content-visibility: visible;
 }
+
+/* Pre-release / unconfirmed stats badge (WCAG 2.1 AA across all 8 themes) */
+.stats-pending-badge {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+  vertical-align: middle;
+  background: rgba(245, 158, 11, 0.18);
+  color: #fbbf24;
+  border: 1px solid rgba(251, 191, 36, 0.45);
+}
+
+[data-theme="dawn"] .stats-pending-badge,
+[data-theme="emerald"] .stats-pending-badge,
+[data-theme="midnight"][data-theme-inverted="true"] .stats-pending-badge,
+[data-theme="onyx"][data-theme-inverted="true"] .stats-pending-badge {
+  background: rgba(180, 83, 9, 0.12);
+  color: #92400e;
+  border-color: rgba(146, 64, 14, 0.35);
+}
+
+[data-theme="dawn"][data-theme-inverted="true"] .stats-pending-badge,
+[data-theme="emerald"][data-theme-inverted="true"] .stats-pending-badge {
+  background: rgba(245, 158, 11, 0.2);
+  color: #fcd34d;
+  border-color: rgba(252, 211, 77, 0.45);
+}
+
+/* Shared modal close-button interaction ergonomics */
+.pokedex-modal-close-btn,
+.settings-modal-close-btn,
+.wiki-item-modal-close-btn,
+.ing-ranking-modal-close,
+.recipe-modal-close,
+.box-modal-close-btn,
+.cloud-auth-close-btn {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pokedex-modal-close-btn:focus-visible,
+.settings-modal-close-btn:focus-visible,
+.wiki-item-modal-close-btn:focus-visible,
+.ing-ranking-modal-close:focus-visible,
+.recipe-modal-close:focus-visible,
+.box-modal-close-btn:focus-visible,
+.cloud-auth-close-btn:focus-visible {
+  outline: 2px solid var(--accent-primary, #38bdf8);
+  outline-offset: 2px;
+}

@@ -71,6 +71,9 @@
                 markLadderGroupSelected(ladderNode);
                 const trackRow = ladderNode.closest('.ladder-track-row, .ladder-tail-track-row');
                 if (trackRow) trackRow.classList.add('has-active-tooltip');
+                if (typeof window !== 'undefined' && window.PopoverCoordinator && typeof window.PopoverCoordinator.clampTooltipToViewport === 'function') {
+                  window.PopoverCoordinator.clampTooltipToViewport(ladderNode, 10);
+                }
                 hasAnyFloatingTooltipOpen = true;
                 if (typeof window !== 'undefined') window._hasAnyFloatingTooltipOpen = true;
               }
@@ -113,6 +116,11 @@
       // 3. 滑鼠懸停 (Desktop Web 瞬時響應，無任何動畫延遲)
       document.addEventListener('mouseover', (e) => {
         if (isRecentTouch) return;
+
+        const hoverNode = e.target.closest('.ladder-node');
+        if (hoverNode && typeof window !== 'undefined' && window.PopoverCoordinator && typeof window.PopoverCoordinator.clampTooltipToViewport === 'function') {
+          window.PopoverCoordinator.clampTooltipToViewport(hoverNode, 10);
+        }
 
         const badge = e.target.closest('.special-skill-badge');
         if (badge) {
@@ -162,6 +170,9 @@
             markLadderGroupSelected(ladderNode);
             const trackRow = ladderNode.closest('.ladder-track-row, .ladder-tail-track-row');
             if (trackRow) trackRow.classList.add('has-active-tooltip');
+            if (typeof window !== 'undefined' && window.PopoverCoordinator && typeof window.PopoverCoordinator.clampTooltipToViewport === 'function') {
+              window.PopoverCoordinator.clampTooltipToViewport(ladderNode, 10);
+            }
             hasAnyFloatingTooltipOpen = true;
             if (typeof window !== 'undefined') window._hasAnyFloatingTooltipOpen = true;
           }

@@ -3072,12 +3072,91 @@ if (typeof document !== 'undefined') {
       const VALID_WIKI_SUBTABS = ['skills', 'subskills', 'ingredients', 'skills_ladder', 'values', 'ratings', 'islands', 'items'];
       const VALID_BOX_SUBTABS = ['list', 'lab'];
 
+      let _activeMainTab = 'pokemon';
+      const _lazyScriptPromises = new Map();
+      const _lazyTabPromises = new Map();
+
+      function isTabModuleReady(tab) {
+        if (tab === 'pokemon') return true;
+        if (tab === 'recipes') return !!(typeof window !== 'undefined' && window.RecipesApp);
+        if (tab === 'wiki') return !!(typeof window !== 'undefined' && window.WikiDB);
+        if (tab === 'box') return !!(typeof window !== 'undefined' && window.PokemonBoxApp && (window.AppraisalLab || window.AppraisalEngine || window.openAppraisalModal));
+        if (tab === 'news') return !!(typeof window !== 'undefined' && window.NewsApp);
+        return true;
+      }
+
+      function loadScriptSequential(url) {
+        if (!url || typeof document === 'undefined' || !document.head) return Promise.resolve();
+        if (_lazyScriptPromises.has(url)) return _lazyScriptPromises.get(url);
+        const p = new Promise((resolve) => {
+          const existing = document.querySelector(`script[src="${url}"]`);
+          if (existing) { resolve(); return; }
+          const el = document.createElement('script');
+          el.src = url;
+          el.async = false;
+          el.onload = () => resolve();
+          el.onerror = () => {
+            _lazyScriptPromises.delete(url);
+            resolve();
+          };
+          document.head.appendChild(el);
+        });
+        _lazyScriptPromises.set(url, p);
+        return p;
+      }
+
+      function ensureTabModules(tab) {
+        if (isTabModuleReady(tab)) return Promise.resolve(true);
+        const manifest = (typeof window !== 'undefined' && window.__LAZY_BUNDLES__) ? window.__LAZY_BUNDLES__ : null;
+        const urls = manifest && Array.isArray(manifest[tab]) ? manifest[tab] : null;
+        if (!urls || urls.length === 0) return Promise.resolve(true);
+        if (_lazyTabPromises.has(tab)) return _lazyTabPromises.get(tab);
+        const chain = urls.reduce((acc, u) => acc.then(() => loadScriptSequential(u)), Promise.resolve())
+          .then(() => {
+            if (window.I18N && typeof window.I18N.applyDomTranslations === 'function') {
+              try { window.I18N.applyDomTranslations(); } catch (e) {}
+            }
+            return true;
+          });
+        _lazyTabPromises.set(tab, chain);
+        return chain;
+      }
+      if (typeof window !== 'undefined') window.ensureTabModules = ensureTabModules;
+
+      function scheduleIdleModulePreload() {
+        if (typeof window === 'undefined' || !window.__LAZY_BUNDLES__) return;
+        const queue = ['recipes', 'news', 'box', 'wiki'];
+        const runNext = (idx) => {
+          if (idx >= queue.length) return;
+          const tab = queue[idx];
+          const step = () => ensureTabModules(tab).then(() => runNext(idx + 1));
+          if (typeof window.requestIdleCallback === 'function') {
+            window.requestIdleCallback(() => step(), { timeout: 3500 });
+          } else {
+            setTimeout(step, 900);
+          }
+        };
+        if (typeof window.requestIdleCallback === 'function') {
+          window.requestIdleCallback(() => runNext(0), { timeout: 2500 });
+        } else {
+          setTimeout(() => runNext(0), 1500);
+        }
+      }
+
       function switchMainTab(target) {
         if (typeof window !== 'undefined' && typeof window.cancelPullToRefresh === 'function') {
           try { window.cancelPullToRefresh(); } catch (e) {}
         }
         if (target === 'pokedex') target = 'pokemon';
         if (!VALID_MAIN_TABS.includes(target)) target = 'pokemon';
+        _activeMainTab = target;
+        if (!isTabModuleReady(target)) {
+          ensureTabModules(target).then(() => {
+            if (_activeMainTab === target) {
+              switchMainTab(target);
+            }
+          });
+        }
         try {
           const storage = getStorage();
           if (storage) {
@@ -3525,6 +3604,7 @@ if (typeof document !== 'undefined') {
       }
 
       switchMainTab(initialTab);
+      scheduleIdleModulePreload();
     }
 
     initSpaTabs();
@@ -4573,6 +4653,9 @@ if (typeof document !== 'undefined') {
                 markLadderGroupSelected(ladderNode);
                 const trackRow = ladderNode.closest('.ladder-track-row, .ladder-tail-track-row');
                 if (trackRow) trackRow.classList.add('has-active-tooltip');
+                if (typeof window !== 'undefined' && window.PopoverCoordinator && typeof window.PopoverCoordinator.clampTooltipToViewport === 'function') {
+                  window.PopoverCoordinator.clampTooltipToViewport(ladderNode, 10);
+                }
                 hasAnyFloatingTooltipOpen = true;
                 if (typeof window !== 'undefined') window._hasAnyFloatingTooltipOpen = true;
               }
@@ -4615,6 +4698,11 @@ if (typeof document !== 'undefined') {
       // 3. 滑鼠懸停 (Desktop Web 瞬時響應，無任何動畫延遲)
       document.addEventListener('mouseover', (e) => {
         if (isRecentTouch) return;
+
+        const hoverNode = e.target.closest('.ladder-node');
+        if (hoverNode && typeof window !== 'undefined' && window.PopoverCoordinator && typeof window.PopoverCoordinator.clampTooltipToViewport === 'function') {
+          window.PopoverCoordinator.clampTooltipToViewport(hoverNode, 10);
+        }
 
         const badge = e.target.closest('.special-skill-badge');
         if (badge) {
@@ -4664,6 +4752,9 @@ if (typeof document !== 'undefined') {
             markLadderGroupSelected(ladderNode);
             const trackRow = ladderNode.closest('.ladder-track-row, .ladder-tail-track-row');
             if (trackRow) trackRow.classList.add('has-active-tooltip');
+            if (typeof window !== 'undefined' && window.PopoverCoordinator && typeof window.PopoverCoordinator.clampTooltipToViewport === 'function') {
+              window.PopoverCoordinator.clampTooltipToViewport(ladderNode, 10);
+            }
             hasAnyFloatingTooltipOpen = true;
             if (typeof window !== 'undefined') window._hasAnyFloatingTooltipOpen = true;
           }
@@ -5281,12 +5372,17 @@ if (typeof document !== 'undefined') {
             const berry = getPokemonBerry(p);
             const berryName = window.I18N ? window.I18N.getBerryName(berry.name) : (berry.name || '--');
 
+            const isStatsPending = !!(p.stats_pending || !p.interval || p.interval === '--' || !p.carry || p.carry === '--');
+            const pendingBadgeHtml = isStatsPending
+              ? `<span class="stats-pending-badge" title="${t('pokedex.stats_pending_tip', '官方尚未公布完整數值')}">${t('pokedex.stats_pending', '待公布')}</span>`
+              : '';
+
             return `
-            <div class="pokemon-card">
+            <div class="pokemon-card${isStatsPending ? ' is-stats-pending' : ''}">
               <div class="card-header">
                 ${iconUrl ? `<img class="pokemon-icon" src="${iconUrl}" width="44" height="44" alt="${pkmName}" loading="lazy" decoding="async" onerror="handlePokemonIconError(this)" onclick="window.PokemonApp.openPokemonDetailModal('${p.id}')" style="cursor:pointer;" title="${window.I18N ? window.I18N.t('pokedex.click_appraise', '點擊查看詳細資訊與強度評測') : '點擊查看詳細資訊與強度評測'}">` : ''}
                 <div class="card-title-group" onclick="window.PokemonApp.openPokemonDetailModal('${p.id}')" style="cursor:pointer;" title="${window.I18N ? window.I18N.t('pokedex.click_appraise', '點擊查看詳細資訊與強度評測') : '點擊查看詳細資訊與強度評測'}">
-                  <div class="pokemon-no">No.${p.formatted_no}</div>
+                  <div class="pokemon-no">No.${p.formatted_no}${pendingBadgeHtml}</div>
                   <div class="pokemon-name" style="white-space:nowrap;">${pkmName}</div>
                   ${p.name_en && pkmName !== p.name_en ? `<div class="pokemon-name-en" style="white-space:nowrap;">${p.name_en}</div>` : ''}
                 </div>
@@ -5387,13 +5483,18 @@ if (typeof document !== 'undefined') {
                 const berry = getPokemonBerry(p);
                 const berryName = window.I18N ? window.I18N.getBerryName(berry.name) : (berry.name || '--');
 
+                const isStatsPending = !!(p.stats_pending || !p.interval || p.interval === '--' || !p.carry || p.carry === '--');
+                const pendingBadgeHtml = isStatsPending
+                  ? ` <span class="stats-pending-badge" title="${t('pokedex.stats_pending_tip', '官方尚未公布完整數值')}">${t('pokedex.stats_pending', '待公布')}</span>`
+                  : '';
+
                 return `
-                <tr>
+                <tr${isStatsPending ? ' class="is-stats-pending"' : ''}>
                   ${isShowNo ? `<td class="td-no">${p.formatted_no}</td>` : ''}
                   <td class="td-icon">
                     ${iconUrl ? `<img src="${iconUrl}" width="34" height="34" class="table-icon" alt="${pkmName}" title="${window.I18N ? window.I18N.t('pokedex.click_appraise', '點擊查看詳細資訊與強度評測') : '點擊查看詳細資訊與強度評測'}" loading="lazy" decoding="async" onerror="handlePokemonIconError(this)" onclick="window.PokemonApp.openPokemonDetailModal('${p.id}')" style="cursor:pointer;">` : ''}
                   </td>
-                  <td class="td-name pokemon-name-cell" onclick="window.PokemonApp.openPokemonDetailModal('${p.id}')" style="cursor:pointer;" title="${window.I18N ? window.I18N.t('pokedex.click_appraise', '點擊查看詳細資訊與強度評測') : '點擊查看詳細資訊與強度評測'}">${pkmName}</td>
+                  <td class="td-name pokemon-name-cell" onclick="window.PokemonApp.openPokemonDetailModal('${p.id}')" style="cursor:pointer;" title="${window.I18N ? window.I18N.t('pokedex.click_appraise', '點擊查看詳細資訊與強度評測') : '點擊查看詳細資訊與強度評測'}">${pkmName}${pendingBadgeHtml}</td>
                   <td class="td-berry">${berry.icon ? `<img src="${berry.icon}" width="22" height="22" class="table-berry-icon" alt="${berryName}" title="${berryName}" loading="lazy" decoding="async" onerror="this.style.display='none';">` : `<span class="berry-name-text">${berryName}</span>`}</td>
                   <td class="td-spec" style="text-align:center;">${(window.I18N && window.I18N.getSpecialtyIconHtml) ? window.I18N.getSpecialtyIconHtml(p.specialty, 20) : `<span class="box-spec-tag ${specClass}">${specName}</span>`}</td>
                   <td class="td-carry">${p.carry || '--'}</td>

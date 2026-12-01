@@ -53,12 +53,91 @@
       const VALID_WIKI_SUBTABS = ['skills', 'subskills', 'ingredients', 'skills_ladder', 'values', 'ratings', 'islands', 'items'];
       const VALID_BOX_SUBTABS = ['list', 'lab'];
 
+      let _activeMainTab = 'pokemon';
+      const _lazyScriptPromises = new Map();
+      const _lazyTabPromises = new Map();
+
+      function isTabModuleReady(tab) {
+        if (tab === 'pokemon') return true;
+        if (tab === 'recipes') return !!(typeof window !== 'undefined' && window.RecipesApp);
+        if (tab === 'wiki') return !!(typeof window !== 'undefined' && window.WikiDB);
+        if (tab === 'box') return !!(typeof window !== 'undefined' && window.PokemonBoxApp && (window.AppraisalLab || window.AppraisalEngine || window.openAppraisalModal));
+        if (tab === 'news') return !!(typeof window !== 'undefined' && window.NewsApp);
+        return true;
+      }
+
+      function loadScriptSequential(url) {
+        if (!url || typeof document === 'undefined' || !document.head) return Promise.resolve();
+        if (_lazyScriptPromises.has(url)) return _lazyScriptPromises.get(url);
+        const p = new Promise((resolve) => {
+          const existing = document.querySelector(`script[src="${url}"]`);
+          if (existing) { resolve(); return; }
+          const el = document.createElement('script');
+          el.src = url;
+          el.async = false;
+          el.onload = () => resolve();
+          el.onerror = () => {
+            _lazyScriptPromises.delete(url);
+            resolve();
+          };
+          document.head.appendChild(el);
+        });
+        _lazyScriptPromises.set(url, p);
+        return p;
+      }
+
+      function ensureTabModules(tab) {
+        if (isTabModuleReady(tab)) return Promise.resolve(true);
+        const manifest = (typeof window !== 'undefined' && window.__LAZY_BUNDLES__) ? window.__LAZY_BUNDLES__ : null;
+        const urls = manifest && Array.isArray(manifest[tab]) ? manifest[tab] : null;
+        if (!urls || urls.length === 0) return Promise.resolve(true);
+        if (_lazyTabPromises.has(tab)) return _lazyTabPromises.get(tab);
+        const chain = urls.reduce((acc, u) => acc.then(() => loadScriptSequential(u)), Promise.resolve())
+          .then(() => {
+            if (window.I18N && typeof window.I18N.applyDomTranslations === 'function') {
+              try { window.I18N.applyDomTranslations(); } catch (e) {}
+            }
+            return true;
+          });
+        _lazyTabPromises.set(tab, chain);
+        return chain;
+      }
+      if (typeof window !== 'undefined') window.ensureTabModules = ensureTabModules;
+
+      function scheduleIdleModulePreload() {
+        if (typeof window === 'undefined' || !window.__LAZY_BUNDLES__) return;
+        const queue = ['recipes', 'news', 'box', 'wiki'];
+        const runNext = (idx) => {
+          if (idx >= queue.length) return;
+          const tab = queue[idx];
+          const step = () => ensureTabModules(tab).then(() => runNext(idx + 1));
+          if (typeof window.requestIdleCallback === 'function') {
+            window.requestIdleCallback(() => step(), { timeout: 3500 });
+          } else {
+            setTimeout(step, 900);
+          }
+        };
+        if (typeof window.requestIdleCallback === 'function') {
+          window.requestIdleCallback(() => runNext(0), { timeout: 2500 });
+        } else {
+          setTimeout(() => runNext(0), 1500);
+        }
+      }
+
       function switchMainTab(target) {
         if (typeof window !== 'undefined' && typeof window.cancelPullToRefresh === 'function') {
           try { window.cancelPullToRefresh(); } catch (e) {}
         }
         if (target === 'pokedex') target = 'pokemon';
         if (!VALID_MAIN_TABS.includes(target)) target = 'pokemon';
+        _activeMainTab = target;
+        if (!isTabModuleReady(target)) {
+          ensureTabModules(target).then(() => {
+            if (_activeMainTab === target) {
+              switchMainTab(target);
+            }
+          });
+        }
         try {
           const storage = getStorage();
           if (storage) {
@@ -506,6 +585,7 @@
       }
 
       switchMainTab(initialTab);
+      scheduleIdleModulePreload();
     }
 
     initSpaTabs();

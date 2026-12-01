@@ -86,6 +86,11 @@
           const activeNodes = global.document.querySelectorAll('.ladder-node.tooltip-active');
           activeNodes.forEach(function (node) {
             node.classList.remove('tooltip-active');
+            const tip = node.querySelector && node.querySelector('.ladder-node-tooltip');
+            if (tip && tip.style) {
+              tip.style.marginLeft = '';
+              tip.style.removeProperty('--tooltip-shift-x');
+            }
           });
           global.document.querySelectorAll('.group-selected').forEach(function (el) {
             el.classList.remove('group-selected');
@@ -104,8 +109,79 @@
           }
         }
       }
+    },
+
+    /**
+     * 將天梯節點浮窗夾鉗在可視視口內，避免手機端左右裁切
+     */
+    clampTooltipToViewport: function (nodeEl, padding) {
+      if (!nodeEl || typeof global.window === 'undefined' || typeof nodeEl.querySelector !== 'function') return;
+      const tip = nodeEl.querySelector('.ladder-node-tooltip');
+      if (!tip || typeof tip.getBoundingClientRect !== 'function') return;
+      const pad = typeof padding === 'number' ? padding : 10;
+      tip.style.marginLeft = '';
+      tip.style.removeProperty('--tooltip-shift-x');
+      const vw = global.window.innerWidth || (global.document && global.document.documentElement ? global.document.documentElement.clientWidth : 0);
+      if (!vw || vw <= 0) return;
+      const rect = tip.getBoundingClientRect();
+      if (!rect || rect.width === 0) return;
+      let shiftX = 0;
+      if (rect.left < pad) {
+        shiftX = Math.ceil(pad - rect.left);
+      } else if (rect.right > vw - pad) {
+        shiftX = Math.floor((vw - pad) - rect.right);
+      }
+      if (shiftX !== 0) {
+        tip.style.setProperty('--tooltip-shift-x', shiftX + 'px');
+        tip.style.marginLeft = shiftX + 'px';
+      }
+    },
+
+    /**
+     * 統一處理全站 Escape 鍵關閉浮窗或最上層彈窗
+     */
+    dismissTopmostModalOrTooltip: function () {
+      if (PopoverCoordinator.hasAnyOpen()) {
+        PopoverCoordinator.dismissAll();
+        return true;
+      }
+      if (typeof global.document === 'undefined') return false;
+      const closeOrder = [
+        { modal: 'cloud-auth-modal', close: 'cloud-auth-close-btn' },
+        { modal: 'box-conflict-modal', close: 'box-conflict-cancel-btn' },
+        { modal: 'box-edit-modal', close: 'box-modal-close-btn' },
+        { modal: 'settings-modal', close: 'settings-modal-close-btn' },
+        { modal: 'wiki-item-detail-modal', close: 'wiki-item-modal-close-btn' },
+        { modal: 'ing-ranking-modal', close: 'ing-ranking-modal-close' },
+        { modal: 'ladder-recipe-modal', close: 'ladder-recipe-modal-close' },
+        { modal: 'recipe-detail-modal', close: 'recipe-modal-close' },
+        { modal: 'pokedex-detail-modal', close: 'pokedex-modal-close' },
+        { modal: 'appraisal-modal', close: 'appraisal-modal-close' }
+      ];
+      for (let i = 0; i < closeOrder.length; i++) {
+        const entry = closeOrder[i];
+        const m = global.document.getElementById(entry.modal);
+        if (!m) continue;
+        const isVisible = (m.style && m.style.display && m.style.display !== 'none') || m.classList.contains('active') || m.classList.contains('open');
+        if (!isVisible) continue;
+        const closeBtn = global.document.getElementById(entry.close) || m.querySelector('[class*="close-btn"], .modal-close');
+        if (closeBtn && typeof closeBtn.click === 'function') {
+          closeBtn.click();
+          return true;
+        }
+      }
+      return false;
     }
   };
+
+  if (typeof global.document !== 'undefined' && typeof global.document.addEventListener === 'function' && !global._pkEscModalBound) {
+    global._pkEscModalBound = true;
+    global.document.addEventListener('keydown', function (e) {
+      if (e && e.key === 'Escape') {
+        PopoverCoordinator.dismissTopmostModalOrTooltip();
+      }
+    });
+  }
 
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = PopoverCoordinator;

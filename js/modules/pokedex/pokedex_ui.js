@@ -130,12 +130,17 @@
             const berry = getPokemonBerry(p);
             const berryName = window.I18N ? window.I18N.getBerryName(berry.name) : (berry.name || '--');
 
+            const isStatsPending = !!(p.stats_pending || !p.interval || p.interval === '--' || !p.carry || p.carry === '--');
+            const pendingBadgeHtml = isStatsPending
+              ? `<span class="stats-pending-badge" title="${t('pokedex.stats_pending_tip', '官方尚未公布完整數值')}">${t('pokedex.stats_pending', '待公布')}</span>`
+              : '';
+
             return `
-            <div class="pokemon-card">
+            <div class="pokemon-card${isStatsPending ? ' is-stats-pending' : ''}">
               <div class="card-header">
                 ${iconUrl ? `<img class="pokemon-icon" src="${iconUrl}" width="44" height="44" alt="${pkmName}" loading="lazy" decoding="async" onerror="handlePokemonIconError(this)" onclick="window.PokemonApp.openPokemonDetailModal('${p.id}')" style="cursor:pointer;" title="${window.I18N ? window.I18N.t('pokedex.click_appraise', '點擊查看詳細資訊與強度評測') : '點擊查看詳細資訊與強度評測'}">` : ''}
                 <div class="card-title-group" onclick="window.PokemonApp.openPokemonDetailModal('${p.id}')" style="cursor:pointer;" title="${window.I18N ? window.I18N.t('pokedex.click_appraise', '點擊查看詳細資訊與強度評測') : '點擊查看詳細資訊與強度評測'}">
-                  <div class="pokemon-no">No.${p.formatted_no}</div>
+                  <div class="pokemon-no">No.${p.formatted_no}${pendingBadgeHtml}</div>
                   <div class="pokemon-name" style="white-space:nowrap;">${pkmName}</div>
                   ${p.name_en && pkmName !== p.name_en ? `<div class="pokemon-name-en" style="white-space:nowrap;">${p.name_en}</div>` : ''}
                 </div>
@@ -236,13 +241,18 @@
                 const berry = getPokemonBerry(p);
                 const berryName = window.I18N ? window.I18N.getBerryName(berry.name) : (berry.name || '--');
 
+                const isStatsPending = !!(p.stats_pending || !p.interval || p.interval === '--' || !p.carry || p.carry === '--');
+                const pendingBadgeHtml = isStatsPending
+                  ? ` <span class="stats-pending-badge" title="${t('pokedex.stats_pending_tip', '官方尚未公布完整數值')}">${t('pokedex.stats_pending', '待公布')}</span>`
+                  : '';
+
                 return `
-                <tr>
+                <tr${isStatsPending ? ' class="is-stats-pending"' : ''}>
                   ${isShowNo ? `<td class="td-no">${p.formatted_no}</td>` : ''}
                   <td class="td-icon">
                     ${iconUrl ? `<img src="${iconUrl}" width="34" height="34" class="table-icon" alt="${pkmName}" title="${window.I18N ? window.I18N.t('pokedex.click_appraise', '點擊查看詳細資訊與強度評測') : '點擊查看詳細資訊與強度評測'}" loading="lazy" decoding="async" onerror="handlePokemonIconError(this)" onclick="window.PokemonApp.openPokemonDetailModal('${p.id}')" style="cursor:pointer;">` : ''}
                   </td>
-                  <td class="td-name pokemon-name-cell" onclick="window.PokemonApp.openPokemonDetailModal('${p.id}')" style="cursor:pointer;" title="${window.I18N ? window.I18N.t('pokedex.click_appraise', '點擊查看詳細資訊與強度評測') : '點擊查看詳細資訊與強度評測'}">${pkmName}</td>
+                  <td class="td-name pokemon-name-cell" onclick="window.PokemonApp.openPokemonDetailModal('${p.id}')" style="cursor:pointer;" title="${window.I18N ? window.I18N.t('pokedex.click_appraise', '點擊查看詳細資訊與強度評測') : '點擊查看詳細資訊與強度評測'}">${pkmName}${pendingBadgeHtml}</td>
                   <td class="td-berry">${berry.icon ? `<img src="${berry.icon}" width="22" height="22" class="table-berry-icon" alt="${berryName}" title="${berryName}" loading="lazy" decoding="async" onerror="this.style.display='none';">` : `<span class="berry-name-text">${berryName}</span>`}</td>
                   <td class="td-spec" style="text-align:center;">${(window.I18N && window.I18N.getSpecialtyIconHtml) ? window.I18N.getSpecialtyIconHtml(p.specialty, 20) : `<span class="box-spec-tag ${specClass}">${specName}</span>`}</td>
                   <td class="td-carry">${p.carry || '--'}</td>

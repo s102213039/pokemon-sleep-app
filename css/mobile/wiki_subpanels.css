@@ -707,3 +707,18 @@
   text-align: center !important;
   font-weight: 700 !important;
 }
+
+/* 5. Mobile H5 Ladder Horizontal Touch Momentum & Viewport-Clamped Tooltip */
+.mobile-h5-app .ladder-tracks-container,
+.mobile-h5-app .skill-ladder-tracks-container,
+.mobile-h5-app .ladder-track-scroll,
+.mobile-h5-app .wiki-ladder-scroll-wrap {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x pan-y;
+}
+
+.mobile-h5-app .ladder-node-tooltip {
+  max-width: calc(100vw - 24px);
+  box-sizing: border-box;
+}

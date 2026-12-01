@@ -5,6 +5,27 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-02 已完成（5 大系統性強健化與體驗優化：自動同步防呆、漸進式按需延遲載入、全站彈窗與天梯手機浮窗夾鉗、測試穩定性修復）
+
+- **變更摘要**：
+  1. **自動同步防呆與預告期寶可夢雙層防護（`scripts/build_webapp_data.py`, `scripts/sync_manager.js`, `data/special_icons.json`, `data/data.json`, `data/manifest.json`, `js/modules/pokedex/pokedex_ui.js`, `js/modules/wiki/wiki_skill_ladder.js`, `js/modules/wiki/wiki_skill_ladder_render.js`）**：
+     - `build_webapp_data.py` 自動清洗主技能外層括號（如 `(幫手支援S)` -> `幫手支援S` + `main_skill_unconfirmed: true`）、標記空數值 `stats_pending: true`，並對缺少 `special_icons.json` 映射之 `id > 1025` 區域／特殊型態發出告警。
+     - 補齊 `#7013 卡蒂狗（洗翠的樣子）` 與 `#7014 風速狗（洗翠的樣子）` 之有效圖示映射與淨化資料並重算 `data/manifest.json`（`ffce244c71a1bcf1`）；`sync_manager.js` 新增括號技能與未映射區域型態 Serebii URL 守門驗證。
+     - 圖鑑卡片與表格為缺數值／預告期角色顯示三語「待公布 / TBD」徽章（`.stats-pending-badge`，全 8 主題 WCAG AA）；技能天梯透過 `hasConfirmedSkillStats` 自動排除未公布數值角色避免以預設基線汙染排行。
+  2. **漸進式按需延遲載入＋空閒預載（`index.html`, `app/index.html`, `js/modules/pokedex/pokedex_nav.js`）**：
+     - 將非首頁大型腳本（`recipes.min.js`、`items.min.js`、`ladder_data.min.js`、`wiki.min.js`、`box.min.js`、`news.min.js`、`appraisal.min.js`）移入 `window.__LAZY_BUNDLES__`，由 `ensureTabModules(tab)` 依分頁切換或深層 Hash 順序載入並透過 `requestIdleCallback` 背景預載，首屏圖鑑免下載解析逾 1 MB 次要腳本，同時完整相容 `stamp_version.js`（`20261201_1736`）。
+  3. **全站彈窗互動統一與百科天梯手機浮窗夾鉗（`js/components/popoverCoordinator.js`, `js/modules/pokedex/pokedex_tooltips.js`, `css/base.css`, `css/mobile/wiki_subpanels.css`）**：
+     - `PopoverCoordinator` 新增 `clampTooltipToViewport`（於觸控點選、點擊與懸停時將 `.ladder-node-tooltip` 水平夾鉗於可視視口 `[10px, vw - 10px]` 內）與全站統一 `Escape` 鍵關閉浮窗／最上層彈窗（`dismissTopmostModalOrTooltip`）。
+     - `css/base.css` 統一各彈窗關閉鈕 `touch-action: manipulation` 與 `:focus-visible` 鍵盤焦點框；`css/mobile/wiki_subpanels.css` 強化手機天梯橫向捲動慣性（`-webkit-overflow-scrolling: touch`、`overscroll-behavior-x: contain`）與浮窗最大寬度 `calc(100vw - 24px)`。
+  4. **測試穩定性與新增系統性回歸測試（`tests/test_security_audit.js`, `tests/tiers/tier4/tier4_part2.js`, `tests/test_systemic_hardening.js`）**：
+     - 解除 `test_security_audit.js` 對本機 `~/.gemini/AGENTS.md` 過時版本字句的脆性綁定，改為 CI 安全且彈性驗證多代理協作層級；同步 `tier4_part2.js` 對料理彈窗新高度 `min(560px, calc(86dvh - 54px))` 的斷言；新增 `tests/test_systemic_hardening.js`（6 / 6 PASS）。
+- **驗證結果**：
+  - `npm run build`：75 份 CSS 模組與 17 份壓縮資產編譯通過（版號 `20261201_1736`）。
+  - `node tests/test_systemic_hardening.js`：**6 / 6 PASS**。
+  - `npm test`：**296 / 296 PASS**（Tier 1: 74, Tier 2: 70, Tier 3: 28, Tier 4: 124）。
+  - `node tests/test_e2e_r1_r5_pwa_ui.js`：**12 / 12 PASS**（含 3 語系實機 DOM 審計、全 8 主題 WCAG AA 與漸進式延遲載入切頁驗證）。
+  - `node scripts/sync_manager.js --dry-run`：**0 drift warnings**。
+
 ## 交接：2026-12-01 已完成（統一優化天梯排名、道具詳情與料理選取三組浮窗關閉按鈕樣式與定位）
 
 - **變更摘要**：

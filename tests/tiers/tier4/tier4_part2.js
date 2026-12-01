@@ -1672,7 +1672,10 @@ test('Tier 4 - Real-World Application Scenarios', 'Fast Floating Tooltips, Pull-
     assert(!wikiJs.includes('recipe-card-energy-unit'), 'wiki.js must remove recipe-card-energy-unit');
 
     // Modal dialog and body must display ~4 items without being overly tall
-    assert(stylesCss.includes('max-height: min(580px, 86dvh);'), 'styles.css must restrict ladder-recipe-modal-dialog to min(580px, 86dvh)');
+    assert(
+      stylesCss.includes('max-height: min(580px, 86dvh);') || stylesCss.includes('max-height: min(560px, calc(86dvh - 54px));'),
+      'styles.css must restrict ladder-recipe-modal-dialog max-height'
+    );
     assert(stylesCss.includes('.ladder-recipe-modal-body {\n  flex: 1 1 auto;\n  max-height: 420px;'), 'styles.css must restrict ladder-recipe-modal-body to ~420px (approx 4 items)');
 
     // 2. Differentiated Tooltip Triggers (Desktop Hover vs Mobile Tap)

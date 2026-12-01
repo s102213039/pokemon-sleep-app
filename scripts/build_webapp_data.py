@@ -74,10 +74,19 @@ SPECIAL_SKILL_PREFIXES = (
     '精神擊破', '流星群', '畫皮', '波導彈', '十項全能', '模仿', '變身'
 )
 
+def is_unconfirmed_skill(skill_str):
+    if not skill_str:
+        return False
+    s = str(skill_str).strip()
+    return (s.startswith('(') and s.endswith(')')) or (s.startswith('（') and s.endswith('）'))
+
 def normalize_main_skill(skill_str):
     if not skill_str:
         return ""
-    s = str(skill_str).strip().replace('怪力钳', '怪力鉗')
+    s = str(skill_str).strip()
+    if (s.startswith('(') and s.endswith(')')) or (s.startswith('（') and s.endswith('）')):
+        s = s[1:-1].strip()
+    s = s.replace('怪力钳', '怪力鉗')
     for prefix in SPECIAL_SKILL_PREFIXES:
         if s.startswith(prefix):
             return prefix
@@ -153,7 +162,9 @@ for idx, r in enumerate(rows_ref):
     seconds_val = r[sync.REF_MAPPING['間隔'] - 1] if len(r) > (sync.REF_MAPPING['間隔'] - 1) else ""
     interval = sync.format_interval_str(seconds_val)
 
-    main_skill = normalize_main_skill(sync.clean_val(r[sync.REF_MAPPING['主技能']]))
+    raw_main_skill = sync.clean_val(r[sync.REF_MAPPING['主技能']])
+    main_skill_unconfirmed = is_unconfirmed_skill(raw_main_skill)
+    main_skill = normalize_main_skill(raw_main_skill)
     evo_req = sync.clean_val(r[sync.REF_MAPPING['進化需求']])
     is_final = sync.clean_val(r[sync.REF_MAPPING['最終']])
     if no == 429 or name_cn == '夢妖魔' or name_en == 'Mismagius':
@@ -173,7 +184,11 @@ for idx, r in enumerate(rows_ref):
         icon_url = special_map[pid_str]
     elif name_cn in special_map:
         icon_url = special_map[name_cn]
+    elif name_en in special_map:
+        icon_url = special_map[name_en]
     else:
+        if str(no).isdigit() and int(no) > 1025:
+            print(f"[build_webapp_data] WARN: Regional/special Pokemon #{no} ({name_cn} / {name_en}) missing from data/special_icons.json")
         icon_url = f"https://www.serebii.net/pokemonsleep/pokemon/icon/{icon_no}.png"
 
     # Build ingredients list - only include non-empty ones
@@ -185,6 +200,7 @@ for idx, r in enumerate(rows_ref):
     if ing3:
         ingredients.append({"name": ing3, "icon": get_ing_icon(ing3), "l60": ing3_c60})
 
+    stats_pending = (not interval or interval == '--' or not carry or carry == '--')
     entry = {
         "id": no,
         "formatted_no": sync.format_no(no),
@@ -205,6 +221,10 @@ for idx, r in enumerate(rows_ref):
         "icon_url": icon_url,
         "ingredients": ingredients
     }
+    if main_skill_unconfirmed:
+        entry["main_skill_unconfirmed"] = True
+    if stats_pending:
+        entry["stats_pending"] = True
     pokemons.append(entry)
 
 target_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data")

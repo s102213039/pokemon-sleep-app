@@ -395,6 +395,12 @@ function validateSinglePokemon(p, index) {
   if (p.skill_rate && !/^\d+(\.\d+)?%$/.test(p.skill_rate)) {
     errors.push(`${prefix}: Invalid skill_rate "${p.skill_rate}". Expected percentage.`);
   }
+  if (p.main_skill && (/^\(.+\)$/.test(String(p.main_skill).trim()) || /^（.+）$/.test(String(p.main_skill).trim()))) {
+    errors.push(`${prefix}: Unsanitized parenthesized main_skill "${p.main_skill}". Strip parentheses in build_webapp_data.py.`);
+  }
+  if (/^\d+$/.test(String(p.id || '')) && Number(p.id) > 1025 && typeof p.icon_url === 'string' && /\/pokemon\/icon\/\d{4,}\.png$/i.test(p.icon_url)) {
+    errors.push(`${prefix}: Regional/special Pokemon #${p.id} points to unmapped Serebii URL "${p.icon_url}". Add mapping to data/special_icons.json.`);
+  }
 
   if (Array.isArray(p.ingredients)) {
     if (p.ingredients.length === 0 && p.specialty !== '全部') {

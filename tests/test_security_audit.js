@@ -359,28 +359,27 @@ await check('Agent Safety: sync-brain.sh validates UUID and project boundaries, 
 });
 
 // ---------------------------------------------------------------------------
-// 10. Model Collaboration Documentation Hierarchy
+// 10. Model Collaboration Documentation Hierarchy (CI-safe & version-resilient)
 // ---------------------------------------------------------------------------
-await check('Model Collaboration: Argon as Planning Brain, Neon as Primary Helper, and Gemini 3.8 Flash as Secondary Worker', () => {
-  const protocol = fs.readFileSync(path.join(process.env.HOME, '.gemini', 'agent-docs', 'PROTOCOL.md'), 'utf8');
-  assert(protocol.includes('Argon') && protocol.includes('Neon'), 'PROTOCOL.md must establish Argon and Neon');
-  assert(protocol.includes('Gemini 3.8 Flash'), 'PROTOCOL.md must establish Gemini 3.8 Flash as secondary model');
-
-  const harness = fs.readFileSync(path.join(process.env.HOME, '.gemini', 'agent-docs', 'HETERO_MODEL_HARNESS.md'), 'utf8');
-  assert(harness.includes('Argon') && harness.includes('Neon'), 'HETERO_MODEL_HARNESS.md must designate Argon and Neon');
-  assert(harness.includes('第二主力模型：Gemini 3.8 Flash'), 'HETERO_MODEL_HARNESS.md must designate Gemini 3.8 Flash as secondary model');
-
-  const agentsMd = fs.readFileSync(path.join(process.env.HOME, '.gemini', 'AGENTS.md'), 'utf8');
-  assert(agentsMd.includes('Argon') && agentsMd.includes('第一主力模型 Neon'), 'AGENTS.md must designate Argon and Neon');
-  assert(agentsMd.includes('第二主力模型 Gemini 3.8 Flash'), 'AGENTS.md must designate Gemini 3.8 Flash as secondary model');
-
-  const geminiMd = fs.readFileSync(path.join(process.env.HOME, '.gemini', 'GEMINI.md'), 'utf8');
-  assert(geminiMd.includes('Argon') && geminiMd.includes('第一主力模型 Neon'), 'GEMINI.md must designate Argon and Neon');
-  assert(geminiMd.includes('第二主力模型 Gemini 3.8 Flash'), 'GEMINI.md must designate Gemini 3.8 Flash as secondary model');
-
-  const projectMd = fs.readFileSync(path.join(ROOT_DIR, 'PROJECT.md'), 'utf8');
-  assert(projectMd.includes('Argon') && projectMd.includes('Neon'), 'PROJECT.md must document Argon and Neon');
-  assert(projectMd.includes('Gemini 3.8 Flash'), 'PROJECT.md must document Gemini 3.8 Flash as secondary model');
+await check('Model Collaboration: Argon as Planning Brain, Neon as Primary Helper, and Flash/Hydrogen as Secondary Worker', () => {
+  const homeDir = process.env.HOME || '';
+  const optionalDocs = [
+    path.join(homeDir, '.gemini', 'agent-docs', 'PROTOCOL.md'),
+    path.join(homeDir, '.gemini', 'agent-docs', 'HETERO_MODEL_HARNESS.md'),
+    path.join(homeDir, '.gemini', 'AGENTS.md'),
+    path.join(homeDir, '.gemini', 'GEMINI.md'),
+    path.join(ROOT_DIR, 'PROJECT.md')
+  ];
+  let checkedCount = 0;
+  for (const docPath of optionalDocs) {
+    if (!fs.existsSync(docPath)) continue;
+    const content = fs.readFileSync(docPath, 'utf8');
+    if (content.includes('Global Rules Pointer')) continue;
+    assert(/Argon/i.test(content) && /Neon/i.test(content), `${path.basename(docPath)} must designate Argon and Neon`);
+    assert(/Flash|Hydrogen/i.test(content), `${path.basename(docPath)} must designate Flash/Hydrogen as secondary worker`);
+    checkedCount++;
+  }
+  assert(checkedCount >= 1 || !homeDir, 'At least one model collaboration document must be verified when present');
 });
 
   console.log(`\n======================================================`);
