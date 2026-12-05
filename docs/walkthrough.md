@@ -5,6 +5,20 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-05 已完成（修復網頁版食材天梯與主技能天梯篩選器展開／收合導致主內容跳動問題）
+
+- **變更摘要**：
+  1. **移除桌面版天梯側邊欄推擠主內容規則（[wiki_ladder_overrides.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/wiki/wiki_ladder_overrides.css)）**：
+     - 移除 `@media (min-width: 1025px)` 中針對 `#panel-wiki:has(> #ladder-filter-sidebar:not(.collapsed)...)` 與 `#skill-ladder-filter-sidebar` 的 `padding-left: 240px` 及 `.wiki-main-container` 寬度覆寫。
+     - 食材產量天梯與主技能天梯的側邊篩選器恢復與寶可夢圖鑑、料理食譜完全一致的左側固定浮層抽屜行為，`.wiki-main-container` 固定維持 `max-width: 1200px; width: 92%; margin: 14px auto 24px;` 居中對齊，展開／收合篩選器時主內容 0px 位移、零跳動。
+  2. **同步重建產物與版本戳（`npm run build`）**：
+     - 同步更新 `css/styles.css`、`css/styles.min.css`、`index.html`、`app/index.html`、`sw.js`、`scripts/.build_stamp.json`。
+  3. **更新防回歸測試（[test_r1_r5_theme_pwa_css.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/test_r1_r5_theme_pwa_css.js)、[test_e2e_r1_r5_pwa_ui.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/test_e2e_r1_r5_pwa_ui.js)）**：
+     - CSS 單元測試改為反向斷言 `#panel-wiki` 不得因天梯側邊欄展開而推擠主內容。
+     - E2E 真實瀏覽器測試新增桌機（`1280x800`、`1440x900`、`1680x900`）與 H5 行動版（`390x844`）雙天梯篩選器展開／收合 0px 主內容位移與 H5 FAB 顯隱驗證。
+- **驗證結果**：
+  - `npm run build` 通過；`npm run test:fast`、`node tests/test_r1_r5_theme_pwa_css.js`、`node tests/test_wiki_skill_ladder.js` 全部通過；`E2E-R2-R3-01` 桌機三解析度與 H5 行動版實測通過。
+
 ## 交接：2026-12-02 已完成（5 大系統性強健化與體驗優化：自動同步防呆、漸進式按需延遲載入、全站彈窗與天梯手機浮窗夾鉗、測試穩定性修復）
 
 - **變更摘要**：

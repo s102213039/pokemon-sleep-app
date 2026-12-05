@@ -217,10 +217,10 @@ check('R2+R3+R4 CSS Sync: track header z-index, aligned margins, badge-ing-selec
   ]) {
     assert(css.includes('body:not(.mobile-h5-app) .values-compact-grid.values-ing-grid'), `${label} scopes single-row .values-ing-grid to desktop`);
     assert(!/\n\.mobile-h5-app \.values-compact-grid\.values-ing-grid\s*\{\s*grid-template-columns:\s*none/.test(css), `${label} must not override H5 .values-ing-grid back to single-row`);
-    assert(css.includes('body:not(.mobile-h5-app) #panel-wiki:has(> #ladder-filter-sidebar:not(.collapsed)') && css.includes('padding-left: 240px;'),
-      `${label} offsets #panel-wiki for open desktop #ladder-filter-sidebar`);
-    assert(css.includes('body:not(.mobile-h5-app) #panel-wiki:has(> #skill-ladder-filter-sidebar:not(.collapsed)') && css.includes('width: min(1200px, calc(100% - 32px));'),
-      `${label} offsets #panel-wiki for open desktop #skill-ladder-filter-sidebar`);
+    assert(!css.includes('body:not(.mobile-h5-app) #panel-wiki:has(> #ladder-filter-sidebar:not(.collapsed)'),
+      `${label} must not push #panel-wiki when #ladder-filter-sidebar opens (overlay drawer parity with Pokédex & Recipes)`);
+    assert(!css.includes('body:not(.mobile-h5-app) #panel-wiki:has(> #skill-ladder-filter-sidebar:not(.collapsed)'),
+      `${label} must not push #panel-wiki when #skill-ladder-filter-sidebar opens (overlay drawer parity with Pokédex & Recipes)`);
   }
 
   for (const [label, css] of [

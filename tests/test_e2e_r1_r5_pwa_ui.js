@@ -486,6 +486,64 @@ addTest('E2E-R2-R3-01', 'Desktop & Mobile H5 Ingredient Ladder keeps all nodes c
     assert(audit.mushroomHeaderRect && audit.tailHeaderRect, `${cfg.path}: missing mushroom/tail header coordinates`);
 
     if (cfg.mobile) {
+      // Mobile H5: Ingredient & Skill Ladder drawers open as fixed right overlay with zero main-content shift
+      const h5DrawerCheck = await cdp.evalJs(`(async () => {
+        const sleepMs = (ms) => new Promise(r => setTimeout(r, ms));
+        const checkSubtab = async (subtab, sbId, openFn, closeFn, fabId) => {
+          if (window.WikiDB && window.WikiDB.switchWikiSubTab) window.WikiDB.switchWikiSubTab(subtab);
+          await sleepMs(150);
+          const main = document.querySelector('#panel-wiki > .wiki-main-container');
+          const sb = document.getElementById(sbId);
+          const fab = document.getElementById(fabId);
+          if (!main || !sb) return { error: 'Missing main or ' + sbId };
+          const closedRect = main.getBoundingClientRect();
+          const closedCollapsed = sb.classList.contains('collapsed');
+          openFn();
+          await sleepMs(320);
+          const openRect = main.getBoundingClientRect();
+          const openCollapsed = sb.classList.contains('collapsed');
+          const fabHiddenWhenOpen = fab ? (fab.classList.contains('drawer-open') || window.getComputedStyle(fab).visibility === 'hidden') : true;
+          closeFn();
+          await sleepMs(320);
+          const restoredRect = main.getBoundingClientRect();
+          return {
+            closedCollapsed,
+            openCollapsed,
+            fabHiddenWhenOpen,
+            shiftLeft: Math.abs(openRect.left - closedRect.left),
+            shiftWidth: Math.abs(openRect.width - closedRect.width),
+            restoredShiftLeft: Math.abs(restoredRect.left - closedRect.left),
+            restoredCollapsed: sb.classList.contains('collapsed')
+          };
+        };
+        const ing = await checkSubtab(
+          'ingredients',
+          'ladder-filter-sidebar',
+          () => window.WikiDB && window.WikiDB.openLadderSidebar && window.WikiDB.openLadderSidebar(),
+          () => window.WikiDB && window.WikiDB.closeLadderSidebar && window.WikiDB.closeLadderSidebar(),
+          'ladder-sidebar-bookmark-handle'
+        );
+        const skill = await checkSubtab(
+          'skills_ladder',
+          'skill-ladder-filter-sidebar',
+          () => window.WikiDB && window.WikiDB.openSkillLadderSidebar && window.WikiDB.openSkillLadderSidebar(),
+          () => window.WikiDB && window.WikiDB.closeSkillLadderSidebar && window.WikiDB.closeSkillLadderSidebar(),
+          'skill-ladder-sidebar-bookmark-handle'
+        );
+        if (window.WikiDB && window.WikiDB.switchWikiSubTab) window.WikiDB.switchWikiSubTab('ingredients');
+        await sleepMs(150);
+        return { ing, skill };
+      })()`);
+      for (const [key, res] of [['ingredients', h5DrawerCheck.ing], ['skills_ladder', h5DrawerCheck.skill]]) {
+        assert(!res.error, `Mobile H5 ${key}: ${res.error}`);
+        assert.strictEqual(res.closedCollapsed, true, `Mobile H5 ${key} drawer should start collapsed`);
+        assert.strictEqual(res.openCollapsed, false, `Mobile H5 ${key} drawer should open`);
+        assert.strictEqual(res.fabHiddenWhenOpen, true, `Mobile H5 ${key} FAB should hide while drawer is open`);
+        assert(res.shiftLeft <= 0.5 && res.shiftWidth <= 0.5 && res.restoredShiftLeft <= 0.5,
+          `Mobile H5 ${key} main container shifted on drawer toggle: ${JSON.stringify(res)}`);
+        assert.strictEqual(res.restoredCollapsed, true, `Mobile H5 ${key} drawer should close cleanly`);
+      }
+
       for (const target of [
         { ingId: 'mushroom', expectTitle: '蘑菇' },
         { ingId: 'tail', expectTitle: '美味尾巴' },
@@ -520,8 +578,68 @@ addTest('E2E-R2-R3-01', 'Desktop & Mobile H5 Ingredient Ladder keeps all nodes c
         assert(modalCheck.rows >= 5, `${cfg.path}: ranking modal missing rows for ${target.ingId}`);
       }
     } else {
-      // Desktop 1280x800 OPEN sidebar: all 20 track headers clear sidebar & pass real CDP clicks
-      const openIngCheck = await cdp.evalJs(`(() => {
+      // Desktop: Ingredient & Skill Ladder sidebars behave as fixed left overlay drawers (zero main-content layout shift, identical to Pokédex & Recipes)
+      for (const vp of [
+        { width: 1280, height: 800 },
+        { width: 1440, height: 900 },
+        { width: 1680, height: 900 }
+      ]) {
+        await cdp.send('Emulation.setDeviceMetricsOverride', { width: vp.width, height: vp.height, deviceScaleFactor: 1, mobile: false });
+        await sleep(150);
+        const parityCheck = await cdp.evalJs(`(async () => {
+          const sleepMs = (ms) => new Promise(r => setTimeout(r, ms));
+          const measure = async (subtab, sbId, closeBtnId, openBtnId) => {
+            if (window.WikiDB && window.WikiDB.switchWikiSubTab) window.WikiDB.switchWikiSubTab(subtab);
+            await sleepMs(150);
+            const sb = document.getElementById(sbId);
+            const panel = document.getElementById('panel-wiki');
+            const main = document.querySelector('#panel-wiki > .wiki-main-container');
+            if (!sb || !panel || !main) return { error: 'Missing elements for ' + subtab };
+            if (sb.classList.contains('collapsed')) {
+              document.getElementById(openBtnId)?.click();
+              await sleepMs(300);
+            }
+            const openMain = main.getBoundingClientRect();
+            const openPanelPaddingLeft = parseFloat(window.getComputedStyle(panel).paddingLeft) || 0;
+            const openSbRect = sb.getBoundingClientRect();
+            document.getElementById(closeBtnId)?.click();
+            await sleepMs(300);
+            const closedMain = main.getBoundingClientRect();
+            const closedPanelPaddingLeft = parseFloat(window.getComputedStyle(panel).paddingLeft) || 0;
+            document.getElementById(openBtnId)?.click();
+            await sleepMs(300);
+            const reopenedMain = main.getBoundingClientRect();
+            return {
+              openSbWidth: openSbRect.width,
+              openPanelPaddingLeft,
+              closedPanelPaddingLeft,
+              shiftLeft: Math.abs(openMain.left - closedMain.left),
+              shiftWidth: Math.abs(openMain.width - closedMain.width),
+              reopenShiftLeft: Math.abs(reopenedMain.left - openMain.left),
+              reopenShiftWidth: Math.abs(reopenedMain.width - openMain.width),
+              overflowX: document.documentElement.scrollWidth > window.innerWidth + 1
+            };
+          };
+          const ing = await measure('ingredients', 'ladder-filter-sidebar', 'ladder-sidebar-close-btn', 'ladder-sidebar-bookmark-handle');
+          const skill = await measure('skills_ladder', 'skill-ladder-filter-sidebar', 'skill-ladder-sidebar-close-btn', 'skill-ladder-sidebar-bookmark-handle');
+          return { ing, skill };
+        })()`);
+        for (const [key, res] of [['ingredients', parityCheck.ing], ['skills_ladder', parityCheck.skill]]) {
+          assert(!res.error, `Desktop ${vp.width}x${vp.height} ${key}: ${res.error}`);
+          assert(res.openSbWidth >= 239, `Desktop ${vp.width}x${vp.height} ${key} open sidebar width expected >=239, got ${res.openSbWidth}`);
+          assert.strictEqual(res.openPanelPaddingLeft, 0, `Desktop ${vp.width}x${vp.height} ${key} #panel-wiki padding-left must stay 0 when sidebar opens`);
+          assert.strictEqual(res.closedPanelPaddingLeft, 0, `Desktop ${vp.width}x${vp.height} ${key} #panel-wiki padding-left must stay 0 when sidebar closes`);
+          assert(res.shiftLeft <= 0.5 && res.shiftWidth <= 0.5 && res.reopenShiftLeft <= 0.5 && res.reopenShiftWidth <= 0.5,
+            `Desktop ${vp.width}x${vp.height} ${key} main container jumped on sidebar toggle: ${JSON.stringify(res)}`);
+          assert.strictEqual(res.overflowX, false, `Desktop ${vp.width}x${vp.height} ${key} horizontal overflow`);
+        }
+      }
+
+      // Desktop 1680x900 OPEN sidebar: centered 1200px container naturally clears 240px overlay sidebar
+      const wideOpenCheck = await cdp.evalJs(`(async () => {
+        const sleepMs = (ms) => new Promise(r => setTimeout(r, ms));
+        if (window.WikiDB && window.WikiDB.switchWikiSubTab) window.WikiDB.switchWikiSubTab('ingredients');
+        await sleepMs(150);
         const sb = document.getElementById('ladder-filter-sidebar');
         if (!sb) return { error: 'Missing #ladder-filter-sidebar' };
         const sbRect = sb.getBoundingClientRect();
@@ -539,148 +657,23 @@ addTest('E2E-R2-R3-01', 'Desktop & Mobile H5 Ingredient Ladder keeps all nodes c
         }
         return {
           collapsed: sb.classList.contains('collapsed'),
-          sbRight: sbRect.right,
           headerCount: headers.length,
-          headerFailures,
-          overflowX: document.documentElement.scrollWidth > window.innerWidth + 1,
-          scrollWidth: document.documentElement.scrollWidth,
-          innerWidth: window.innerWidth
+          headerFailures
         };
       })()`);
-      assert(!openIngCheck.error, openIngCheck.error);
-      assert.strictEqual(openIngCheck.collapsed, false, 'Desktop 1280x800 #ladder-filter-sidebar should be open by default');
-      assert(openIngCheck.sbRight >= 239, `Desktop open sidebar right expected >= 239, got ${openIngCheck.sbRight}`);
-      assert.strictEqual(openIngCheck.headerCount, 20, `Expected 20 ingredient headers, got ${openIngCheck.headerCount}`);
-      assert.strictEqual(openIngCheck.headerFailures.length, 0, `Desktop 1280x800 OPEN sidebar covered headers: ${JSON.stringify(openIngCheck.headerFailures)}`);
-      assert.strictEqual(openIngCheck.overflowX, false, `Desktop 1280x800 horizontal overflow: scrollWidth=${openIngCheck.scrollWidth} innerWidth=${openIngCheck.innerWidth}`);
+      assert(!wideOpenCheck.error, wideOpenCheck.error);
+      assert.strictEqual(wideOpenCheck.collapsed, false, 'Desktop 1680x900 #ladder-filter-sidebar should be open');
+      assert.strictEqual(wideOpenCheck.headerCount, 20, `Expected 20 ingredient headers, got ${wideOpenCheck.headerCount}`);
+      assert.strictEqual(wideOpenCheck.headerFailures.length, 0, `Desktop 1680x900 OPEN sidebar covered headers: ${JSON.stringify(wideOpenCheck.headerFailures)}`);
 
-      for (const target of [
-        { ingId: 'mushroom', expectTitle: '蘑菇' },
-        { ingId: 'tail', expectTitle: '美味尾巴' },
-        { ingId: 'oil', expectTitle: '純粹油' }
-      ]) {
-        const hitInfo = await cdp.evalJs(`(() => {
-          const icon = document.querySelector('#wiki-subpanel-ingredients [data-ladder-ing="${target.ingId}"] .ladder-ing-icon');
-          if (!icon) return null;
-          icon.scrollIntoView({ block: 'center', inline: 'nearest' });
-          const r = icon.getBoundingClientRect();
-          const x = r.left + r.width / 2;
-          const y = r.top + r.height / 2;
-          const hit = document.elementFromPoint(x, y);
-          return { x, y, hitInsideHeader: Boolean(hit && hit.closest('.ladder-track-header')) };
-        })()`);
-        assert(hitInfo && hitInfo.hitInsideHeader, `Desktop 1280x800 OPEN sidebar: elementFromPoint on ${target.ingId} failed: ${JSON.stringify(hitInfo)}`);
-        await cdp.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: hitInfo.x, y: hitInfo.y });
-        await cdp.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: hitInfo.x, y: hitInfo.y, button: 'left', clickCount: 1 });
-        await cdp.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: hitInfo.x, y: hitInfo.y, button: 'left', clickCount: 1 });
-        await sleep(120);
-        const modalCheck = await cdp.evalJs(`(() => {
-          const m = document.getElementById('wiki-ingredient-ranking-modal');
-          const title = m ? m.querySelector('.ing-rank-header-title') : null;
-          const rows = m ? m.querySelectorAll('.ing-rank-card').length : 0;
-          const open = !!(m && window.getComputedStyle(m).display !== 'none');
-          if (window.WikiDB && window.WikiDB.closeIngredientRankingModal) window.WikiDB.closeIngredientRankingModal();
-          return { open, title: title ? title.textContent : '', rows };
-        })()`);
-        await sleep(120);
-        assert(modalCheck.open, `Desktop 1280x800 OPEN sidebar: click on ${target.ingId} failed to open ranking modal`);
-        assert(modalCheck.title.includes(target.expectTitle), `Desktop 1280x800 OPEN sidebar: modal title mismatch for ${target.ingId}: ${modalCheck.title}`);
-        assert(modalCheck.rows >= 5, `Desktop 1280x800 OPEN sidebar: ranking modal missing rows for ${target.ingId}`);
-      }
-
-      // Desktop 1440x900 OPEN sidebar verification
-      await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
-      await sleep(150);
-      const hit1440 = await cdp.evalJs(`(() => {
-        const sb = document.getElementById('ladder-filter-sidebar');
-        const sbRect = sb.getBoundingClientRect();
-        const header = document.querySelector('#wiki-subpanel-ingredients [data-ladder-ing="mushroom"] .ladder-track-header');
-        const icon = header ? header.querySelector('.ladder-ing-icon') : null;
-        if (!header || !icon) return null;
-        icon.scrollIntoView({ block: 'center', inline: 'nearest' });
-        const hRect = header.getBoundingClientRect();
-        const iRect = icon.getBoundingClientRect();
-        const x = iRect.left + iRect.width / 2;
-        const y = iRect.top + iRect.height / 2;
-        const hit = document.elementFromPoint(x, y);
-        return {
-          x, y,
-          hLeft: hRect.left,
-          sbRight: sbRect.right,
-          overflowX: document.documentElement.scrollWidth > window.innerWidth + 1,
-          hitInsideHeader: Boolean(hit && hit.closest('.ladder-track-header'))
-        };
-      })()`);
-      assert(hit1440 && hit1440.hLeft >= hit1440.sbRight - 0.5 && hit1440.hitInsideHeader && !hit1440.overflowX, `Desktop 1440x900 OPEN sidebar check failed: ${JSON.stringify(hit1440)}`);
-      await cdp.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: hit1440.x, y: hit1440.y });
-      await cdp.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: hit1440.x, y: hit1440.y, button: 'left', clickCount: 1 });
-      await cdp.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: hit1440.x, y: hit1440.y, button: 'left', clickCount: 1 });
-      await sleep(120);
-      const modal1440 = await cdp.evalJs(`(() => {
-        const m = document.getElementById('wiki-ingredient-ranking-modal');
-        const open = !!(m && window.getComputedStyle(m).display !== 'none');
-        if (window.WikiDB && window.WikiDB.closeIngredientRankingModal) window.WikiDB.closeIngredientRankingModal();
-        return open;
-      })()`);
-      await sleep(120);
-      assert(modal1440, 'Desktop 1440x900 OPEN sidebar: Mushroom click failed to open modal');
+      // Restore 1280x800 and verify real clicks on collapsed Skill & Ingredient Ladder track headers
       await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
       await sleep(150);
 
-      // Desktop 1280x800 Skill Ladder OPEN & COLLAPSED sidebar verification
-      const skillOpenCheck = await cdp.evalJs(`(async () => {
+      const skillCollapsedTarget = await cdp.evalJs(`(async () => {
         const sleepMs = (ms) => new Promise(r => setTimeout(r, ms));
         if (window.WikiDB && window.WikiDB.switchWikiSubTab) window.WikiDB.switchWikiSubTab('skills_ladder');
         await sleepMs(150);
-        const sb = document.getElementById('skill-ladder-filter-sidebar');
-        if (!sb) return { error: 'Missing #skill-ladder-filter-sidebar' };
-        const sbRect = sb.getBoundingClientRect();
-        const headers = Array.from(document.querySelectorAll('#wiki-subpanel-skills_ladder .skill-ladder-track-header'));
-        const failures = [];
-        let firstClick = null;
-        for (let i = 0; i < headers.length; i++) {
-          const h = headers[i];
-          h.scrollIntoView({ block: 'center', inline: 'nearest' });
-          const r = h.getBoundingClientRect();
-          const cx = r.left + r.width / 2;
-          const cy = r.top + r.height / 2;
-          const hit = document.elementFromPoint(cx, cy);
-          if (i === 0) firstClick = { x: cx, y: cy };
-          if (r.left < sbRect.right - 0.5 || !hit || !hit.closest('.skill-ladder-track-header')) {
-            failures.push({ idx: i, left: r.left, sbRight: sbRect.right, hitClass: hit ? hit.className : null });
-          }
-        }
-        return {
-          collapsed: sb.classList.contains('collapsed'),
-          sbRight: sbRect.right,
-          headerCount: headers.length,
-          failures,
-          firstClick,
-          overflowX: document.documentElement.scrollWidth > window.innerWidth + 1
-        };
-      })()`);
-      assert(!skillOpenCheck.error, skillOpenCheck.error);
-      assert.strictEqual(skillOpenCheck.collapsed, false, 'Desktop #skill-ladder-filter-sidebar should be open by default');
-      assert(skillOpenCheck.headerCount >= 5, `Expected >=5 skill headers, got ${skillOpenCheck.headerCount}`);
-      assert.strictEqual(skillOpenCheck.failures.length, 0, `Desktop OPEN Skill sidebar covered headers: ${JSON.stringify(skillOpenCheck.failures)}`);
-      assert.strictEqual(skillOpenCheck.overflowX, false, 'Desktop OPEN Skill Ladder horizontal overflow');
-
-      await cdp.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: skillOpenCheck.firstClick.x, y: skillOpenCheck.firstClick.y });
-      await cdp.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: skillOpenCheck.firstClick.x, y: skillOpenCheck.firstClick.y, button: 'left', clickCount: 1 });
-      await cdp.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: skillOpenCheck.firstClick.x, y: skillOpenCheck.firstClick.y, button: 'left', clickCount: 1 });
-      await sleep(120);
-      const skillModalOpen = await cdp.evalJs(`(() => {
-        const m = document.getElementById('wiki-skill-ranking-modal');
-        const rows = m ? m.querySelectorAll('.ing-rank-card').length : 0;
-        const open = !!(m && window.getComputedStyle(m).display !== 'none');
-        if (window.WikiDB && window.WikiDB.closeSkillRankingModal) window.WikiDB.closeSkillRankingModal();
-        return { open, rows };
-      })()`);
-      await sleep(150);
-      assert(skillModalOpen.open && skillModalOpen.rows >= 5, `Desktop OPEN Skill Ladder click failed: ${JSON.stringify(skillModalOpen)}`);
-
-      const skillCollapsedTarget = await cdp.evalJs(`(async () => {
-        const sleepMs = (ms) => new Promise(r => setTimeout(r, ms));
         document.getElementById('skill-ladder-sidebar-close-btn')?.click();
         await sleepMs(300);
         const sb = document.getElementById('skill-ladder-filter-sidebar');
@@ -714,40 +707,55 @@ addTest('E2E-R2-R3-01', 'Desktop & Mobile H5 Ingredient Ladder keeps all nodes c
       assert(skillModalCollapsed, 'Desktop COLLAPSED Skill Ladder click failed to open modal');
 
       // Desktop 1280x800 Ingredient Ladder COLLAPSED sidebar verification
-      const ingCollapsedTarget = await cdp.evalJs(`(async () => {
+      const ingCollapsedReady = await cdp.evalJs(`(async () => {
         const sleepMs = (ms) => new Promise(r => setTimeout(r, ms));
         if (window.WikiDB && window.WikiDB.switchWikiSubTab) window.WikiDB.switchWikiSubTab('ingredients');
         await sleepMs(150);
         document.getElementById('ladder-sidebar-close-btn')?.click();
         await sleepMs(300);
         const sb = document.getElementById('ladder-filter-sidebar');
-        const icon = document.querySelector('#wiki-subpanel-ingredients [data-ladder-ing="mushroom"] .ladder-ing-icon');
-        if (!sb || !icon) return null;
-        icon.scrollIntoView({ block: 'center', inline: 'nearest' });
-        const r = icon.getBoundingClientRect();
-        const x = r.left + r.width / 2;
-        const y = r.top + r.height / 2;
-        const hit = document.elementFromPoint(x, y);
-        return {
-          collapsed: sb.classList.contains('collapsed'),
-          x, y,
-          hitInsideHeader: Boolean(hit && hit.closest('.ladder-track-header')),
-          overflowX: document.documentElement.scrollWidth > window.innerWidth + 1
-        };
+        return { collapsed: Boolean(sb && sb.classList.contains('collapsed')) };
       })()`);
-      assert(ingCollapsedTarget && ingCollapsedTarget.collapsed && ingCollapsedTarget.hitInsideHeader && !ingCollapsedTarget.overflowX,
-        `Desktop COLLAPSED Ingredient Ladder check failed: ${JSON.stringify(ingCollapsedTarget)}`);
-      await cdp.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: ingCollapsedTarget.x, y: ingCollapsedTarget.y });
-      await cdp.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: ingCollapsedTarget.x, y: ingCollapsedTarget.y, button: 'left', clickCount: 1 });
-      await cdp.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: ingCollapsedTarget.x, y: ingCollapsedTarget.y, button: 'left', clickCount: 1 });
-      await sleep(120);
-      const ingModalCollapsed = await cdp.evalJs(`(() => {
-        const m = document.getElementById('wiki-ingredient-ranking-modal');
-        const open = !!(m && window.getComputedStyle(m).display !== 'none');
-        if (window.WikiDB && window.WikiDB.closeIngredientRankingModal) window.WikiDB.closeIngredientRankingModal();
-        return open;
-      })()`);
-      assert(ingModalCollapsed, 'Desktop COLLAPSED Ingredient Ladder Mushroom click failed');
+      assert(ingCollapsedReady && ingCollapsedReady.collapsed, 'Desktop 1280x800 Ingredient Ladder failed to collapse sidebar');
+
+      for (const target of [
+        { ingId: 'mushroom', expectTitle: '蘑菇' },
+        { ingId: 'tail', expectTitle: '美味尾巴' },
+        { ingId: 'oil', expectTitle: '純粹油' }
+      ]) {
+        const hitInfo = await cdp.evalJs(`(() => {
+          const icon = document.querySelector('#wiki-subpanel-ingredients [data-ladder-ing="${target.ingId}"] .ladder-ing-icon');
+          if (!icon) return null;
+          icon.scrollIntoView({ block: 'center', inline: 'nearest' });
+          const r = icon.getBoundingClientRect();
+          const x = r.left + r.width / 2;
+          const y = r.top + r.height / 2;
+          const hit = document.elementFromPoint(x, y);
+          return {
+            x, y,
+            hitInsideHeader: Boolean(hit && hit.closest('.ladder-track-header')),
+            overflowX: document.documentElement.scrollWidth > window.innerWidth + 1
+          };
+        })()`);
+        assert(hitInfo && hitInfo.hitInsideHeader && !hitInfo.overflowX,
+          `Desktop COLLAPSED Ingredient Ladder check failed for ${target.ingId}: ${JSON.stringify(hitInfo)}`);
+        await cdp.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: hitInfo.x, y: hitInfo.y });
+        await cdp.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: hitInfo.x, y: hitInfo.y, button: 'left', clickCount: 1 });
+        await cdp.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: hitInfo.x, y: hitInfo.y, button: 'left', clickCount: 1 });
+        await sleep(120);
+        const modalCheck = await cdp.evalJs(`(() => {
+          const m = document.getElementById('wiki-ingredient-ranking-modal');
+          const title = m ? m.querySelector('.ing-rank-header-title') : null;
+          const rows = m ? m.querySelectorAll('.ing-rank-card').length : 0;
+          const open = !!(m && window.getComputedStyle(m).display !== 'none');
+          if (window.WikiDB && window.WikiDB.closeIngredientRankingModal) window.WikiDB.closeIngredientRankingModal();
+          return { open, title: title ? title.textContent : '', rows };
+        })()`);
+        await sleep(120);
+        assert(modalCheck.open, `Desktop COLLAPSED Ingredient Ladder click on ${target.ingId} failed to open ranking modal`);
+        assert(modalCheck.title.includes(target.expectTitle), `Desktop COLLAPSED modal title mismatch for ${target.ingId}: ${modalCheck.title}`);
+        assert(modalCheck.rows >= 5, `Desktop COLLAPSED ranking modal missing rows for ${target.ingId}`);
+      }
     }
   }
 });

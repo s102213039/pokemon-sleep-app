@@ -38408,20 +38408,6 @@ body:not(.mobile-h5-app) .values-compact-grid.values-ing-grid::-webkit-scrollbar
   }
 }
 
-/* Desktop (>=1025px): offset Wiki main container when Ladder or Skill Ladder sidebar is open */
-@media (min-width: 1025px) {
-  body:not(.mobile-h5-app) #panel-wiki:has(> #ladder-filter-sidebar:not(.collapsed):not([style*="display: none"]):not([style*="display:none"])),
-  body:not(.mobile-h5-app) #panel-wiki:has(> #skill-ladder-filter-sidebar:not(.collapsed):not([style*="display: none"]):not([style*="display:none"])) {
-    padding-left: 240px;
-    box-sizing: border-box;
-  }
-
-  body:not(.mobile-h5-app) #panel-wiki:has(> #ladder-filter-sidebar:not(.collapsed):not([style*="display: none"]):not([style*="display:none"])) > .wiki-main-container,
-  body:not(.mobile-h5-app) #panel-wiki:has(> #skill-ladder-filter-sidebar:not(.collapsed):not([style*="display: none"]):not([style*="display:none"])) > .wiki-main-container {
-    width: min(1200px, calc(100% - 32px));
-  }
-}
-
 /* ==========================================================================
    Light Themes (4 variants): Remove Harsh Dark-Mode Neon Glare on Ladder Icons
    ========================================================================== */
