@@ -402,6 +402,25 @@
   line-height: 1.1;
 }
 
+/* 網頁桌面版放大食材天梯數值徽章，利用寬裕空間提升可讀性 */
+@media (min-width: 769px) {
+  body:not(.mobile-h5-app) .wiki-coordinate-ladder:not(.wiki-skill-coordinate-ladder) .node-count-badge {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 1px 4px;
+    border-radius: 4px;
+    margin-top: -2px;
+    line-height: 1.15;
+    position: relative;
+    z-index: 3;
+  }
+
+  body:not(.mobile-h5-app) .wiki-coordinate-ladder:not(.wiki-skill-coordinate-ladder) .ladder-tail-track-row .node-count-badge {
+    font-size: 10px;
+    padding: 0.5px 3px;
+  }
+}
+
 .ladder-node.node-top1 .node-count-badge {
   color: var(--color-accent-gold);
   border-color: rgba(234, 179, 8, 0.4);

@@ -485,6 +485,75 @@ addTest('E2E-R2-R3-01', 'Desktop & Mobile H5 Ingredient Ladder keeps all nodes c
     assert(audit.ingSelectSampleStyle && audit.ingSelectSampleStyle.hasClass && audit.ingSelectSampleStyle.fontStyle === 'italic', `${cfg.path}: ing-select badge special italic style missing: ${JSON.stringify(audit.ingSelectSampleStyle)}`);
     assert(audit.mushroomHeaderRect && audit.tailHeaderRect, `${cfg.path}: missing mushroom/tail header coordinates`);
 
+    // Audit Top-3 / priority node separation across all 20 tracks + Sausage Bewear/Charizard/Aggron visibility + badge font sizing
+    const separationAudit = await cdp.evalJs(`(async () => {
+      const sleepMs = (ms) => new Promise(r => setTimeout(r, ms));
+      const mainExpectedGap = ${cfg.mobile ? 18 : 25};
+      const tailExpectedGap = ${cfg.mobile ? 18 : 21};
+      const rows = Array.from(document.querySelectorAll('#wiki-subpanel-ingredients .ladder-track-row, #wiki-subpanel-ingredients .ladder-tail-track-row'));
+      const collisions = [];
+      for (const row of rows) {
+        const ingId = row.getAttribute('data-ladder-ing');
+        const minExpectedGap = ingId === 'tail' ? tailExpectedGap : mainExpectedGap;
+        const priorityNodes = Array.from(row.querySelectorAll('.ladder-node')).filter(n => n.querySelector('.node-count-badge'));
+        const centers = priorityNodes.map(n => {
+          const av = n.querySelector('.node-avatar-wrapper') || n;
+          const r = av.getBoundingClientRect();
+          return { pkm: n.getAttribute('data-pkm'), recipe: n.getAttribute('data-recipe'), cx: r.left + r.width / 2, cy: r.top + r.height / 2 };
+        }).sort((a, b) => a.cx - b.cx);
+        for (let i = 1; i < centers.length; i++) {
+          const gap = centers[i].cx - centers[i - 1].cx;
+          if (gap < minExpectedGap - 0.5) {
+            collisions.push({ ingId, left: centers[i - 1], right: centers[i], gap: Number(gap.toFixed(1)) });
+          }
+        }
+      }
+      // Explicitly verify Sausage top 3 (穿著熊, 噴火龍, 波士可多拉) are all visible & individually clickable
+      const sausageRow = document.querySelector('#wiki-subpanel-ingredients [data-ladder-ing="sausage"]');
+      const sausageChecks = {};
+      if (sausageRow) {
+        sausageRow.scrollIntoView({ block: 'center', inline: 'nearest' });
+        await sleepMs(60);
+        for (const name of ['穿著熊', '噴火龍', '波士可多拉']) {
+          const node = Array.from(sausageRow.querySelectorAll('.ladder-node')).find(n => n.getAttribute('data-pkm') === name && n.querySelector('.node-count-badge'));
+          if (!node) {
+            sausageChecks[name] = { found: false };
+          } else {
+            const av = node.querySelector('.node-avatar-wrapper') || node;
+            const r = av.getBoundingClientRect();
+            const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+            const hitNode = hit ? hit.closest('.ladder-node') : null;
+            sausageChecks[name] = {
+              found: true,
+              cx: Number((r.left + r.width / 2).toFixed(1)),
+              hitSelf: Boolean(hitNode && hitNode.getAttribute('data-pkm') === name),
+              hitPkm: hitNode ? hitNode.getAttribute('data-pkm') : null
+            };
+          }
+        }
+      }
+      const ingBadge = document.querySelector('#wiki-subpanel-ingredients .ladder-track-row .node-count-badge');
+      const ingBadgeFontPx = ingBadge ? parseFloat(window.getComputedStyle(ingBadge).fontSize) : 0;
+      if (window.WikiDB && window.WikiDB.switchWikiSubTab) window.WikiDB.switchWikiSubTab('skills_ladder');
+      await sleepMs(150);
+      const skillBadge = document.querySelector('#wiki-subpanel-skills_ladder .wiki-skill-coordinate-ladder .node-count-badge');
+      const skillBadgeFontPx = skillBadge ? parseFloat(window.getComputedStyle(skillBadge).fontSize) : 0;
+      if (window.WikiDB && window.WikiDB.switchWikiSubTab) window.WikiDB.switchWikiSubTab('ingredients');
+      await sleepMs(150);
+      return { collisions, sausageChecks, ingBadgeFontPx, skillBadgeFontPx };
+    })()`);
+    assert.strictEqual(separationAudit.collisions.length, 0, `${cfg.path}: priority top-tier nodes overlap: ${JSON.stringify(separationAudit.collisions)}`);
+    for (const name of ['穿著熊', '噴火龍', '波士可多拉']) {
+      const sc = separationAudit.sausageChecks[name];
+      assert(sc && sc.found && sc.hitSelf, `${cfg.path}: Sausage top node ${name} covered or missing: ${JSON.stringify(separationAudit.sausageChecks)}`);
+    }
+    if (cfg.mobile) {
+      assert(separationAudit.ingBadgeFontPx <= 9.5, `${cfg.path}: H5 ingredient badge should remain compact, got ${separationAudit.ingBadgeFontPx}px`);
+    } else {
+      assert(separationAudit.ingBadgeFontPx >= 11, `${cfg.path}: Desktop ingredient badge should be enlarged (>=11px), got ${separationAudit.ingBadgeFontPx}px`);
+      assert(separationAudit.skillBadgeFontPx >= 12, `${cfg.path}: Desktop skill ladder badge should be enlarged (>=12px), got ${separationAudit.skillBadgeFontPx}px`);
+    }
+
     if (cfg.mobile) {
       // Mobile H5: Ingredient & Skill Ladder drawers open as fixed right overlay with zero main-content shift
       const h5DrawerCheck = await cdp.evalJs(`(async () => {

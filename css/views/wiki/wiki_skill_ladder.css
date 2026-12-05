@@ -285,6 +285,18 @@ body.skill-ranking-modal-open .wiki-skill-coordinate-ladder .ladder-track-row.ha
   z-index: 2;
 }
 
+/* 網頁桌面版放大主技能天梯數值徽章，提升大螢幕辨識度 */
+@media (min-width: 769px) {
+  body:not(.mobile-h5-app) .wiki-skill-coordinate-ladder .node-count-badge {
+    font-size: 12px;
+    font-weight: 800;
+    padding: 1.5px 5px;
+    border-radius: 5px;
+    margin-top: -2px;
+    line-height: 1.15;
+  }
+}
+
 /* Mobile Responsiveness */
 @media (max-width: 768px), (max-width: 640px) {
   .mobile-h5-app .wiki-skill-coordinate-ladder .skill-ladder-ruler-spacer,

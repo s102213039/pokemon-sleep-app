@@ -1,3 +1,104 @@
+  // 估算天梯軌道畫布可用寬度（用於碰撞分離偏移計算，依目前視口自適應）
+  function getEstimatedLadderCanvasWidth(isTailBox) {
+    const isH5 = typeof document !== 'undefined' && document.body && document.body.classList && document.body.classList.contains('mobile-h5-app');
+    const vw = (typeof window !== 'undefined' && window.innerWidth) ? window.innerWidth : (isH5 ? 390 : 1280);
+    if (isTailBox) {
+      if (typeof document !== 'undefined' && typeof document.querySelector === 'function') {
+        const tailEl = document.querySelector('#wiki-subpanel-ingredients .ladder-tail-canvas');
+        if (tailEl && tailEl.clientWidth > 80) return tailEl.clientWidth;
+      }
+      return (isH5 || vw <= 768) ? 162 : 186;
+    }
+    if (typeof document !== 'undefined' && typeof document.querySelector === 'function') {
+      const el = document.querySelector('#wiki-subpanel-ingredients .ladder-track-canvas');
+      if (el && el.clientWidth > 120) return el.clientWidth;
+    }
+    if (isH5 || vw <= 768) {
+      return Math.max(240, vw - 52);
+    }
+    const containerW = Math.min(1200, vw * 0.92);
+    return Math.max(600, Math.round(containerW - 122));
+  }
+
+  // 一維保序最小位移碰撞分離（PAVA）：保證高產量前幾名節點依數值由左至右排列、彼此間隔 >= minGapPx 且總位移最小
+  function computeLadderPriorityOffsets(trackNodes, getPosPctFn, isPriorityFn, canvasWidthPx, minGapPx) {
+    const result = new Map();
+    if (!Array.isArray(trackNodes) || trackNodes.length === 0) return result;
+
+    const ranked = trackNodes
+      .slice()
+      .sort((a, b) => (b.scaledCount - a.scaledCount) || ((b.isTopNode ? 1 : 0) - (a.isTopNode ? 1 : 0)) || (a.pIdx - b.pIdx) || (a.vIdx - b.vIdx));
+
+    const priorityDesc = [];
+    ranked.forEach((node, rankIdx) => {
+      if (isPriorityFn(node, rankIdx)) {
+        priorityDesc.push({ node, rankIdx });
+      }
+    });
+    if (priorityDesc.length === 0) return result;
+
+    // 轉成數線由左至右順序（低產量在左、高產量在右；同產量時排名較高者在右）
+    const ordered = priorityDesc.slice().reverse();
+    const m = ordered.length;
+    const W = Math.max(120, canvasWidthPx || 320);
+    const lo = 12;
+    const hi = Math.max(lo, W - 12);
+    const ideals = ordered.map(({ node }) => (parseFloat(getPosPctFn(node.scaledCount)) / 100) * W);
+
+    let solved;
+    if (m === 1) {
+      solved = [Math.min(hi, Math.max(lo, ideals[0]))];
+    } else {
+      const maxSpan = hi - lo;
+      const effGap = (m - 1) * minGapPx > maxSpan ? (maxSpan / (m - 1)) : minGapPx;
+      const blocks = [];
+      for (let i = 0; i < m; i++) {
+        blocks.push({ start: i, end: i, sum: ideals[i] - i * effGap, count: 1 });
+        while (blocks.length >= 2) {
+          const b = blocks[blocks.length - 1];
+          const a = blocks[blocks.length - 2];
+          if (a.sum / a.count > b.sum / b.count) {
+            a.end = b.end;
+            a.sum += b.sum;
+            a.count += b.count;
+            blocks.pop();
+          } else {
+            break;
+          }
+        }
+      }
+      solved = new Array(m);
+      for (let bi = 0; bi < blocks.length; bi++) {
+        const blk = blocks[bi];
+        const u = blk.sum / blk.count;
+        for (let i = blk.start; i <= blk.end; i++) {
+          solved[i] = u + i * effGap;
+        }
+      }
+      if (solved[m - 1] > hi) {
+        solved[m - 1] = hi;
+        for (let i = m - 2; i >= 0; i--) {
+          if (solved[i] > solved[i + 1] - effGap) solved[i] = solved[i + 1] - effGap;
+        }
+      }
+      if (solved[0] < lo) {
+        solved[0] = lo;
+        for (let i = 1; i < m; i++) {
+          if (solved[i] < solved[i - 1] + effGap) solved[i] = solved[i - 1] + effGap;
+        }
+      }
+    }
+
+    for (let i = 0; i < m; i++) {
+      const { node, rankIdx } = ordered[i];
+      const basePosPct = parseFloat(getPosPctFn(node.scaledCount));
+      let offsetPx = Math.round(solved[i] - ideals[i]);
+      if (basePosPct <= 4 && offsetPx < 0) offsetPx = 0;
+      result.set(node, { offsetPx, rankIdx });
+    }
+    return result;
+  }
+
   // 渲染橫向視覺座標天梯圖 (支援多型態並列節點、同組跨度連接線、大菜供應能力評定、動態自適應最大刻度、美味尾巴獨立分離)
   function renderCoordinateLadder(ladderData) {
     const activeDefaultData = (typeof getActiveCoordinateLadderData === 'function')
@@ -10,8 +111,13 @@
     const isDefaultData = (!ladderData || ladderData === LV60_COORDINATE_LADDER_DATA || ladderData === activeDefaultData);
     const livePkmLen = (typeof window !== 'undefined' && ((window.PokemonApp && window.PokemonApp.allPokemons && window.PokemonApp.allPokemons.length) || (window.allPokemons && window.allPokemons.length) || (window.allPokemon && window.allPokemon.length))) || 0;
     const liveRecLen = (typeof window !== 'undefined' && ((window.allRecipes && window.allRecipes.length) || (window.__RECIPES_CACHE__ && window.__RECIPES_CACHE__.length))) || 0;
+    const isH5Surface = typeof document !== 'undefined' && document.body && document.body.classList && document.body.classList.contains('mobile-h5-app');
+    const mainCanvasWidthPx = getEstimatedLadderCanvasWidth(false);
+    const mainTopMinGapPx = (isH5Surface || mainCanvasWidthPx < 520) ? 20 : 28;
     const cacheKey = isDefaultData ? [
       langKey,
+      isH5Surface ? 'h5' : 'web',
+      Math.round(mainCanvasWidthPx / 40),
       mult.toFixed(6),
       skillTrigMult.toFixed(6),
       isLadderSkillDrawExpected ? 1 : 0,
@@ -442,14 +548,30 @@
                     const distinctYields = [...new Set(trackNodes.map(n => n.scaledCount))].sort((a, b) => b - a);
                     const top3Threshold = distinctYields.length > 0 ? distinctYields[Math.min(2, distinctYields.length - 1)] : Infinity;
 
+                    // 前幾名（Top 3 梯隊與食材精選）保序防遮擋碰撞分離
+                    const priorityOffsets = computeLadderPriorityOffsets(
+                      trackNodes,
+                      getPosPct,
+                      (n) => {
+                        const top3 = n.scaledCount > 0 && n.scaledCount >= top3Threshold;
+                        const ingSel = (typeof hasPokemonIngSelectSkill === 'function') && hasPokemonIngSelectSkill(n.p.name);
+                        return top3 || ingSel || n.skillBonus > 0;
+                      },
+                      mainCanvasWidthPx,
+                      mainTopMinGapPx
+                    );
+
                     return trackNodes.map(node => {
                       const group = countGroups[node.scaledCount];
                       const groupSize = group.length;
                       const itemIdx = group.indexOf(node);
                       const basePosPct = parseFloat(getPosPct(node.scaledCount));
+                      const priorityInfo = priorityOffsets.get(node);
 
                       let offsetPx = 0;
-                      if (groupSize > 1) {
+                      if (priorityInfo) {
+                        offsetPx = priorityInfo.offsetPx;
+                      } else if (groupSize > 1) {
                         const staggerStep = groupSize >= 6 ? 14 : 18;
                         if (basePosPct <= 4) {
                           offsetPx = Math.round(itemIdx * staggerStep);
@@ -482,6 +604,9 @@
                       const hasIngSelectSkill = (typeof hasPokemonIngSelectSkill === 'function') && hasPokemonIngSelectSkill(node.p.name);
                       const hasSkillDraw = node.skillBonus > 0;
                       const showCountBadge = isTop3 || hasIngSelectSkill || hasSkillDraw;
+                      const effectiveZIndex = priorityInfo
+                        ? (node.isTopNode ? 48 : Math.max(44 - priorityInfo.rankIdx, 30))
+                        : Math.min(node.zIndex, 24);
                       const dishLabel = isHighlighted
                         ? (window.I18N?.t?.('wiki.ldr_selected_dish') ?? '選定料理: ')
                         : (window.I18N?.t?.('wiki.ldr_key_dish') ?? '核心大菜: ');
@@ -491,7 +616,7 @@
                              data-pkm-group="${node.p.name}"
                              data-pkm="${node.p.name}" 
                              data-recipe="${node.v.recipe}"
-                             style="left: ${leftStyle}; z-index: ${node.zIndex};">
+                             style="left: ${leftStyle}; z-index: ${effectiveZIndex};">
                           <div class="node-avatar-wrapper">
                             <img src="${node.p.icon}" class="node-avatar-img" alt="${node.pkmDisplayName}" width="22" height="22" loading="lazy" decoding="async">
                           </div>

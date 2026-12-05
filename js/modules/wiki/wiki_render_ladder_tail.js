@@ -142,15 +142,34 @@
 
                           const distinctTailYields = [...new Set(tailTrackNodes.map(n => n.scaledCount))].sort((a, b) => b - a);
                           const tailTop3Threshold = distinctTailYields.length > 0 ? distinctTailYields[Math.min(2, distinctTailYields.length - 1)] : Infinity;
+                          const isTailH5 = typeof document !== 'undefined' && document.body && document.body.classList && document.body.classList.contains('mobile-h5-app');
+                          const tailCanvasW = typeof getEstimatedLadderCanvasWidth === 'function' ? getEstimatedLadderCanvasWidth(true) : (isTailH5 ? 160 : 196);
+                          const tailMinGap = isTailH5 ? 20 : 24;
+                          const tailPriorityOffsets = typeof computeLadderPriorityOffsets === 'function'
+                            ? computeLadderPriorityOffsets(
+                                tailTrackNodes,
+                                getTailPct,
+                                (n) => {
+                                  const top3 = n.scaledCount > 0 && n.scaledCount >= tailTop3Threshold;
+                                  const ingSel = (typeof hasPokemonIngSelectSkill === 'function') && hasPokemonIngSelectSkill(n.p.name);
+                                  return top3 || ingSel;
+                                },
+                                tailCanvasW,
+                                tailMinGap
+                              )
+                            : new Map();
 
                           return tailTrackNodes.map(node => {
                             const group = tailCountGroups[node.scaledCount];
                             const groupSize = group.length;
                             const itemIdx = group.indexOf(node);
                             const baseTailPosPct = parseFloat(getTailPct(node.scaledCount));
+                            const tailPriorityInfo = tailPriorityOffsets.get(node);
 
                             let offsetPx = 0;
-                            if (groupSize > 1) {
+                            if (tailPriorityInfo) {
+                              offsetPx = tailPriorityInfo.offsetPx;
+                            } else if (groupSize > 1) {
                               const staggerStep = groupSize >= 6 ? 14 : 18;
                               if (baseTailPosPct <= 4) {
                                 offsetPx = Math.round(itemIdx * staggerStep);
@@ -167,13 +186,16 @@
                             const isTop3 = node.scaledCount > 0 && node.scaledCount >= tailTop3Threshold;
                             const hasIngSelectSkill = (typeof hasPokemonIngSelectSkill === 'function') && hasPokemonIngSelectSkill(node.p.name);
                             const showCountBadge = isTop3 || hasIngSelectSkill;
+                            const effectiveTailZIndex = tailPriorityInfo
+                              ? (node.isTopNode ? 48 : Math.max(44 - tailPriorityInfo.rankIdx, 30))
+                              : Math.min(node.zIndex, 24);
 
                             return `
                               <div class="ladder-node ${node.isTopNode ? 'node-top1' : ''} ${hasIngSelectSkill ? 'node-has-ing-select' : ''} ${tailAlignClass} recipe-${node.v.recipe.toLowerCase()} ${groupSize > 1 ? 'node-in-cluster' : ''}" 
                                    data-pkm-group="${node.p.name}"
                                    data-pkm="${node.p.name}" 
                                    data-recipe="${node.v.recipe}"
-                                   style="left: ${leftStyle}; z-index: ${node.zIndex};">
+                                   style="left: ${leftStyle}; z-index: ${effectiveTailZIndex};">
                                 <div class="node-avatar-wrapper">
                                   <img src="${node.p.icon}" class="node-avatar-img" alt="${node.pkmDisplayName}" width="22" height="22" loading="lazy" decoding="async">
                                 </div>
