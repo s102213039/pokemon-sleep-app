@@ -124,7 +124,10 @@
       }
       this._scriptPromises[src] = new Promise((resolve) => {
         try {
-          const script = existing || global.document.createElement('script');
+          if (existing && existing.parentNode) {
+            try { existing.parentNode.removeChild(existing); } catch (e) {}
+          }
+          const script = global.document.createElement('script');
           script.src = src;
           script.async = true;
           script.onload = () => {
@@ -133,15 +136,16 @@
           };
           script.onerror = () => {
             delete DOMUtils._scriptPromises[src];
+            if (script.parentNode) {
+              try { script.parentNode.removeChild(script); } catch (e) {}
+            }
             resolve(false);
           };
-          if (!existing) {
-            const target = global.document.head || global.document.body || global.document.documentElement;
-            if (target && typeof target.appendChild === 'function') {
-              target.appendChild(script);
-            } else {
-              resolve(false);
-            }
+          const target = global.document.head || global.document.body || global.document.documentElement;
+          if (target && typeof target.appendChild === 'function') {
+            target.appendChild(script);
+          } else {
+            resolve(false);
           }
         } catch (e) {
           delete DOMUtils._scriptPromises[src];
@@ -503,6 +507,20 @@
       } catch (e) {}
     }
   };
+
+  // 全域連線恢復監聽（弱網 -> 無網 -> 有網）：強制重驗 manifest 並觸發失敗圖片與延遲模組自動重載
+  if (typeof global !== 'undefined' && typeof global.addEventListener === 'function' && !global.__PK_ONLINE_RECOVERY_BOUND__) {
+    global.__PK_ONLINE_RECOVERY_BOUND__ = true;
+    global.addEventListener('online', function () {
+      DataCacheManager.fetchManifest(true).catch(function () {});
+      if (typeof global.recoverFailedAssets === 'function') {
+        try { global.recoverFailedAssets('online'); } catch (e) {}
+      }
+      if (typeof global.retryPendingTabModules === 'function') {
+        try { global.retryPendingTabModules(); } catch (e) {}
+      }
+    });
+  }
 
   // 自動啟動 Service Worker 圖片與靜態資源快取
   if (typeof global !== 'undefined') {

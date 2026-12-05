@@ -279,14 +279,154 @@ function mapExternalToLocalAsset(rawUrl) {
   return '';
 }
 
+const _swFallbackImageUrls = new Set();
+let _lastAssetRecoveryTs = 0;
+let _weakNetRecoveryTimer = null;
+let _weakNetRecoveryAttempts = 0;
+
+function _stripRetryQuery(rawUrl) {
+  if (!rawUrl || typeof rawUrl !== 'string') return '';
+  return rawUrl.replace(/([?&])__retry=[^&]*(&?)/g, (m, p1, p2) => (p1 === '?' && p2 ? '?' : (p2 ? p1 : ''))).replace(/[?&]$/, '');
+}
+
+function _normalizeAssetKey(rawUrl) {
+  const clean = _stripRetryQuery(String(rawUrl || '').trim());
+  if (!clean || clean.startsWith('data:')) return '';
+  const mapped = mapExternalToLocalAsset(clean);
+  const target = mapped || clean;
+  try {
+    const base = (typeof location !== 'undefined' && location.href) ? location.href : 'https://local.invalid/';
+    return new URL(target, base).pathname.replace(/^\/+/, '');
+  } catch (e) {
+    return target.replace(/^(\.\.\/)+/, '').replace(/^\/+/, '');
+  }
+}
+
+function _appendRetryQuery(rawUrl, token) {
+  const clean = _stripRetryQuery(rawUrl);
+  if (!clean || clean.startsWith('data:')) return clean;
+  const sep = clean.includes('?') ? '&' : '?';
+  return `${clean}${sep}__retry=${token}`;
+}
+
+function _scheduleWeakNetProbe() {
+  // ponytail: 弱網轉有網未必觸發瀏覽器 online 事件；最多退避探測 2 次 (5s, 15s)，全部恢復即停止
+  if (typeof window === 'undefined' || typeof setTimeout !== 'function') return;
+  if (_weakNetRecoveryTimer || _weakNetRecoveryAttempts >= 2) return;
+  const delay = _weakNetRecoveryAttempts === 0 ? 5000 : 15000;
+  _weakNetRecoveryTimer = setTimeout(() => {
+    _weakNetRecoveryTimer = null;
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+    _weakNetRecoveryAttempts++;
+    recoverFailedAssets('weak-net-probe');
+  }, delay);
+}
+
+function _markFallbackUrlsInDom() {
+  if (typeof document === 'undefined' || typeof document.querySelectorAll !== 'function') return;
+  if (_swFallbackImageUrls.size === 0) return;
+  const imgs = document.querySelectorAll('img');
+  imgs.forEach((img) => {
+    const rawAttr = (img.getAttribute && img.getAttribute('src')) || img.src || '';
+    if (!rawAttr || rawAttr.startsWith('data:')) return;
+    const key = _normalizeAssetKey(rawAttr);
+    if (key && _swFallbackImageUrls.has(key)) {
+      if (!img.dataset) img.dataset = {};
+      img.dataset.pkImgFallback = '1';
+      if (!img.dataset.retrySrc) {
+        img.dataset.retrySrc = mapExternalToLocalAsset(_stripRetryQuery(rawAttr)) || _stripRetryQuery(rawAttr);
+      }
+    }
+  });
+}
+
+function recoverFailedAssets(reason) {
+  if (typeof document === 'undefined' || typeof document.querySelectorAll !== 'function') return 0;
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return 0;
+
+  const now = Date.now();
+  if (reason !== 'online' && (now - _lastAssetRecoveryTs < 1500)) return 0;
+  _lastAssetRecoveryTs = now;
+  if (reason === 'online') {
+    _weakNetRecoveryAttempts = 0;
+    if (_weakNetRecoveryTimer) {
+      clearTimeout(_weakNetRecoveryTimer);
+      _weakNetRecoveryTimer = null;
+    }
+  }
+
+  const imgs = document.querySelectorAll('img');
+  let retriedCount = 0;
+  const retryToken = String(now);
+
+  imgs.forEach((img) => {
+    if (!img) return;
+    if (!img.dataset) img.dataset = {};
+    const rawAttr = (img.getAttribute && img.getAttribute('src')) || img.src || '';
+    const normCurrentKey = _normalizeAssetKey(rawAttr);
+    const isSvgPlaceholder = rawAttr.startsWith('data:image/svg+xml');
+    const isSwFallbackDim = Boolean(!isSvgPlaceholder && rawAttr && img.complete && img.naturalWidth === 137 && img.naturalHeight === 137);
+    const isSwFallback = isSwFallbackDim || (img.dataset.pkImgFallback === '1') || (normCurrentKey && _swFallbackImageUrls.has(normCurrentKey));
+    const isBrokenNative = Boolean(!isSvgPlaceholder && rawAttr && img.complete && img.naturalWidth === 0);
+    const isMarkedFailed = img.dataset.pkImgFailed === '1' || Boolean(img.dataset.retrySrc && isSvgPlaceholder);
+
+    if (!isSwFallback && !isBrokenNative && !isMarkedFailed) return;
+
+    const targetSrc = _stripRetryQuery(img.dataset.retrySrc || (!isSvgPlaceholder ? rawAttr : ''));
+    if (!targetSrc || targetSrc.startsWith('data:')) return;
+
+    const preferredSrc = mapExternalToLocalAsset(targetSrc) || targetSrc;
+    const targetKey = _normalizeAssetKey(preferredSrc);
+    img.dataset.retrySrc = preferredSrc;
+    delete img.dataset.fb;
+    delete img.dataset.pkImgFailed;
+    delete img.dataset.pkImgFallback;
+
+    if (img.style) {
+      if (img.style.opacity === '0.3') img.style.opacity = '';
+      if (img.style.display === 'none' && img.dataset.pkRestoreDisplay === '1') {
+        img.style.display = '';
+      }
+    }
+
+    const onRecovered = function () {
+      img.removeEventListener('load', onRecovered);
+      if (targetKey) _swFallbackImageUrls.delete(targetKey);
+      if (normCurrentKey) _swFallbackImageUrls.delete(normCurrentKey);
+      if (img.dataset) {
+        delete img.dataset.pkImgFailed;
+        delete img.dataset.pkImgFallback;
+        delete img.dataset.pkRestoreDisplay;
+        delete img.dataset.retrySrc;
+      }
+    };
+    if (typeof img.addEventListener === 'function') {
+      img.addEventListener('load', onRecovered, { once: true });
+    }
+    img.src = _appendRetryQuery(preferredSrc, retryToken);
+    retriedCount++;
+  });
+
+  if (reason === 'online' && typeof window !== 'undefined' && typeof window.retryPendingTabModules === 'function') {
+    try { window.retryPendingTabModules(); } catch (e) {}
+  }
+  return retriedCount;
+}
+
 /**
  * 全站通用圖片載入錯誤安全降級 (Universal Asset Fallback Loader)
- * 自動清除污染快取並優先切換至同源本地 assets/ 鏡像；若仍失敗則降級為乾淨 SVG 向量圖
+ * 自動清除污染快取並優先切換至同源本地 assets/ 鏡像；若仍失敗則降級為乾淨 SVG 向量圖並保留原網址供網路恢復自動重載
  */
 function handleAssetImageError(img) {
   if (!img) return;
   const currentSrc = img.getAttribute ? (img.getAttribute('src') || img.src || '') : (img.src || '');
   if (!currentSrc || currentSrc.startsWith('data:image/svg+xml')) return;
+
+  if (!img.dataset) img.dataset = {};
+  const cleanCurrent = _stripRetryQuery(currentSrc);
+  if (!img.dataset.retrySrc && cleanCurrent) {
+    img.dataset.retrySrc = mapExternalToLocalAsset(cleanCurrent) || cleanCurrent;
+  }
 
   if (typeof caches !== 'undefined' && img.src) {
     try {
@@ -300,29 +440,39 @@ function handleAssetImageError(img) {
     } catch (e) {}
   }
 
-  if (!img.dataset) img.dataset = {};
   if (!img.dataset.fb) {
     img.dataset.fb = '1';
     if (img.style && img.style.opacity === '0.3') {
       img.style.opacity = '';
     }
-    const mappedLocal = mapExternalToLocalAsset(currentSrc) || mapExternalToLocalAsset(img.src || '');
-    if (mappedLocal) {
+    const mappedLocal = mapExternalToLocalAsset(cleanCurrent) || mapExternalToLocalAsset(_stripRetryQuery(img.src || ''));
+    if (mappedLocal && _stripRetryQuery(mappedLocal) !== cleanCurrent) {
+      img.dataset.retrySrc = mappedLocal;
       img.src = mappedLocal;
       return;
     }
     const base = (typeof window !== 'undefined' && window.__DATA_BASE_PATH__) ? window.__DATA_BASE_PATH__ : '';
-    const srcParts = (img.src || currentSrc || '').split('/');
+    const srcParts = (cleanCurrent || '').split('/');
     const rawFilename = srcParts[srcParts.length - 1] || '';
     const cleanFn = rawFilename.split('?')[0] || '';
     if (cleanFn) {
-      img.src = `${base}assets/pokemon/icon/${cleanFn}`;
-      return;
+      const localGuess = `${base}assets/pokemon/icon/${cleanFn}`;
+      if (localGuess !== cleanCurrent) {
+        img.src = localGuess;
+        return;
+      }
     }
   }
   img.dataset.fb = '2';
+  img.dataset.pkImgFailed = '1';
+  if (img.style && img.style.display === 'none') {
+    img.dataset.pkRestoreDisplay = '1';
+  }
   img.src = DEFAULT_SVG_ICON;
   img.onerror = null;
+  if (typeof navigator === 'undefined' || navigator.onLine !== false) {
+    _scheduleWeakNetProbe();
+  }
 }
 
 /**
@@ -340,14 +490,16 @@ if (typeof window !== 'undefined') {
   window.handlePokemonIconError = handlePokemonIconError;
   window.handleAssetImageError = handleAssetImageError;
   window.mapExternalToLocalAsset = mapExternalToLocalAsset;
+  window.recoverFailedAssets = recoverFailedAssets;
   if (!window.PokemonApp) window.PokemonApp = {};
   window.PokemonApp.getItemIcon = getIconUrl;
   window.PokemonApp.isFinalEvolution = isFinalEvolution;
   window.PokemonApp.handlePokemonIconError = handlePokemonIconError;
   window.PokemonApp.handleAssetImageError = handleAssetImageError;
   window.PokemonApp.mapExternalToLocalAsset = mapExternalToLocalAsset;
+  window.PokemonApp.recoverFailedAssets = recoverFailedAssets;
 
-  // 全域 Capture-Phase 圖片錯誤攔截器：確保全站所有分頁 (含未手動綁定 onerror 之道具、島嶼、樹果、食材、食譜) 一律自動降級至本地 assets/
+  // 全域 Capture-Phase 圖片錯誤攔截器與連線恢復自動重載引擎
   if (typeof window.addEventListener === 'function' && !window.__PK_IMG_ERROR_GUARD__) {
     window.__PK_IMG_ERROR_GUARD__ = true;
     window.addEventListener('error', function (ev) {
@@ -356,6 +508,56 @@ if (typeof window !== 'undefined') {
         handleAssetImageError(target);
       }
     }, true);
+
+    // 接收 Service Worker 回報的無網藍圓佔位圖事件，記錄待恢復圖片 URL
+    if (typeof navigator !== 'undefined' && navigator.serviceWorker && typeof navigator.serviceWorker.addEventListener === 'function') {
+      navigator.serviceWorker.addEventListener('message', function (ev) {
+        const data = ev && ev.data;
+        if (!data || data.type !== 'SW_IMAGE_FALLBACK') return;
+        const k1 = _normalizeAssetKey(data.url);
+        const k2 = _normalizeAssetKey(data.localUrl);
+        if (k1) _swFallbackImageUrls.add(k1);
+        if (k2) _swFallbackImageUrls.add(k2);
+        _markFallbackUrlsInDom();
+        if (typeof navigator === 'undefined' || navigator.onLine !== false) {
+          _scheduleWeakNetProbe();
+        }
+      });
+    }
+
+    // 網路恢復 (online)：立即重載所有先前因無網/弱網降級成藍圓或破圖的圖片與待載入模組
+    window.addEventListener('online', function () {
+      recoverFailedAssets('online');
+    });
+
+    // 回到前景或重新聚焦時，若尚有待恢復圖片且已有網，自動補刷
+    const recoverIfPending = function (reason) {
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+      const hasMarked = typeof document !== 'undefined' && typeof document.querySelector === 'function' &&
+        Boolean(document.querySelector('img[data-pk-img-failed="1"], img[data-pk-img-fallback="1"], img[data-retry-src]'));
+      let hasSwDimOrBroken = false;
+      if (!hasMarked && _swFallbackImageUrls.size === 0 && typeof document !== 'undefined' && typeof document.querySelectorAll === 'function') {
+        const imgs = document.querySelectorAll('img');
+        for (let i = 0; i < imgs.length; i++) {
+          const im = imgs[i];
+          if (im && im.complete && ((im.naturalWidth === 137 && im.naturalHeight === 137) || im.naturalWidth === 0)) {
+            hasSwDimOrBroken = true;
+            break;
+          }
+        }
+      }
+      if (_swFallbackImageUrls.size > 0 || hasMarked || hasSwDimOrBroken) {
+        recoverFailedAssets(reason);
+      }
+    };
+    if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible') recoverIfPending('visibility');
+      });
+    }
+    window.addEventListener('focus', function () {
+      recoverIfPending('focus');
+    });
   }
 
   // 啟動時主動清除所有舊版或曾遭 Opaque 回應污染的歷史圖片快取 (pksleep-img-cache)
@@ -3086,18 +3288,30 @@ if (typeof document !== 'undefined') {
       }
 
       function loadScriptSequential(url) {
-        if (!url || typeof document === 'undefined' || !document.head) return Promise.resolve();
+        if (!url || typeof document === 'undefined' || !document.head) return Promise.resolve(false);
         if (_lazyScriptPromises.has(url)) return _lazyScriptPromises.get(url);
         const p = new Promise((resolve) => {
           const existing = document.querySelector(`script[src="${url}"]`);
-          if (existing) { resolve(); return; }
+          if (existing && existing.getAttribute && existing.getAttribute('data-loaded') === '1') {
+            resolve(true);
+            return;
+          }
+          if (existing && existing.parentNode) {
+            try { existing.parentNode.removeChild(existing); } catch (e) {}
+          }
           const el = document.createElement('script');
           el.src = url;
           el.async = false;
-          el.onload = () => resolve();
+          el.onload = () => {
+            if (el.setAttribute) el.setAttribute('data-loaded', '1');
+            resolve(true);
+          };
           el.onerror = () => {
             _lazyScriptPromises.delete(url);
-            resolve();
+            if (el.parentNode) {
+              try { el.parentNode.removeChild(el); } catch (e) {}
+            }
+            resolve(false);
           };
           document.head.appendChild(el);
         });
@@ -3113,6 +3327,10 @@ if (typeof document !== 'undefined') {
         if (_lazyTabPromises.has(tab)) return _lazyTabPromises.get(tab);
         const chain = urls.reduce((acc, u) => acc.then(() => loadScriptSequential(u)), Promise.resolve())
           .then(() => {
+            if (!isTabModuleReady(tab)) {
+              _lazyTabPromises.delete(tab);
+              return false;
+            }
             if (window.I18N && typeof window.I18N.applyDomTranslations === 'function') {
               try { window.I18N.applyDomTranslations(); } catch (e) {}
             }
@@ -3122,6 +3340,20 @@ if (typeof document !== 'undefined') {
         return chain;
       }
       if (typeof window !== 'undefined') window.ensureTabModules = ensureTabModules;
+
+      function retryPendingTabModules() {
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+        const curTab = _activeMainTab || 'pokemon';
+        if (!isTabModuleReady(curTab)) {
+          ensureTabModules(curTab).then((ok) => {
+            if (ok && _activeMainTab === curTab) {
+              switchMainTab(curTab);
+            }
+          });
+        }
+        scheduleIdleModulePreload();
+      }
+      if (typeof window !== 'undefined') window.retryPendingTabModules = retryPendingTabModules;
 
       function scheduleIdleModulePreload() {
         if (typeof window === 'undefined' || !window.__LAZY_BUNDLES__) return;

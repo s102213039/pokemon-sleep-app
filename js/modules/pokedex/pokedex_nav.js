@@ -67,18 +67,30 @@
       }
 
       function loadScriptSequential(url) {
-        if (!url || typeof document === 'undefined' || !document.head) return Promise.resolve();
+        if (!url || typeof document === 'undefined' || !document.head) return Promise.resolve(false);
         if (_lazyScriptPromises.has(url)) return _lazyScriptPromises.get(url);
         const p = new Promise((resolve) => {
           const existing = document.querySelector(`script[src="${url}"]`);
-          if (existing) { resolve(); return; }
+          if (existing && existing.getAttribute && existing.getAttribute('data-loaded') === '1') {
+            resolve(true);
+            return;
+          }
+          if (existing && existing.parentNode) {
+            try { existing.parentNode.removeChild(existing); } catch (e) {}
+          }
           const el = document.createElement('script');
           el.src = url;
           el.async = false;
-          el.onload = () => resolve();
+          el.onload = () => {
+            if (el.setAttribute) el.setAttribute('data-loaded', '1');
+            resolve(true);
+          };
           el.onerror = () => {
             _lazyScriptPromises.delete(url);
-            resolve();
+            if (el.parentNode) {
+              try { el.parentNode.removeChild(el); } catch (e) {}
+            }
+            resolve(false);
           };
           document.head.appendChild(el);
         });
@@ -94,6 +106,10 @@
         if (_lazyTabPromises.has(tab)) return _lazyTabPromises.get(tab);
         const chain = urls.reduce((acc, u) => acc.then(() => loadScriptSequential(u)), Promise.resolve())
           .then(() => {
+            if (!isTabModuleReady(tab)) {
+              _lazyTabPromises.delete(tab);
+              return false;
+            }
             if (window.I18N && typeof window.I18N.applyDomTranslations === 'function') {
               try { window.I18N.applyDomTranslations(); } catch (e) {}
             }
@@ -103,6 +119,20 @@
         return chain;
       }
       if (typeof window !== 'undefined') window.ensureTabModules = ensureTabModules;
+
+      function retryPendingTabModules() {
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+        const curTab = _activeMainTab || 'pokemon';
+        if (!isTabModuleReady(curTab)) {
+          ensureTabModules(curTab).then((ok) => {
+            if (ok && _activeMainTab === curTab) {
+              switchMainTab(curTab);
+            }
+          });
+        }
+        scheduleIdleModulePreload();
+      }
+      if (typeof window !== 'undefined') window.retryPendingTabModules = retryPendingTabModules;
 
       function scheduleIdleModulePreload() {
         if (typeof window === 'undefined' || !window.__LAZY_BUNDLES__) return;

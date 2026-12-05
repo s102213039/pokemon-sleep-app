@@ -12,10 +12,10 @@
 
 // 歷史快取標記：用於 activate 事件自動清理歷史舊版快取 pksleep-img-cache-v1 與 pksleep-static-cache-v1
 const IMG_CACHE_NAME = 'pksleep-img-cache-v20261121_01';
-const STATIC_CACHE_NAME = 'pksleep-static-v20261205_0754';
+const STATIC_CACHE_NAME = 'pksleep-static-v20261205_1108';
 const VALID_CACHES = [IMG_CACHE_NAME, STATIC_CACHE_NAME];
 
-const FALLBACK_SVG_BODY = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#38bdf8"/></svg>';
+const FALLBACK_SVG_BODY = '<svg xmlns="http://www.w3.org/2000/svg" width="137" height="137" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#38bdf8"/></svg>';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
@@ -150,9 +150,43 @@ function createFallbackSvgResponse() {
     status: 200,
     headers: {
       'Content-Type': 'image/svg+xml; charset=utf-8',
-      'Cache-Control': 'no-store'
+      'Cache-Control': 'no-store',
+      'X-SW-Fallback': '1'
     }
   });
+}
+
+function stripRetryParam(urlObj) {
+  try {
+    const cloned = new URL(urlObj.href);
+    if (cloned.searchParams.has('__retry')) {
+      cloned.searchParams.delete('__retry');
+      return cloned.href;
+    }
+    return urlObj.href;
+  } catch (e) {
+    return urlObj && urlObj.href ? urlObj.href : '';
+  }
+}
+
+function notifyClientImageFallback(clientId, reqUrl, localUrl) {
+  try {
+    if (typeof self === 'undefined' || !self.clients) return;
+    const payload = { type: 'SW_IMAGE_FALLBACK', url: reqUrl || '', localUrl: localUrl || '' };
+    if (clientId && typeof self.clients.get === 'function') {
+      self.clients.get(clientId).then((client) => {
+        if (client && typeof client.postMessage === 'function') client.postMessage(payload);
+      }).catch(() => {});
+      return;
+    }
+    if (typeof self.clients.matchAll === 'function') {
+      self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+        (list || []).forEach((c) => {
+          if (c && typeof c.postMessage === 'function') c.postMessage(payload);
+        });
+      }).catch(() => {});
+    }
+  } catch (e) {}
 }
 
 self.addEventListener('fetch', (event) => {
@@ -186,11 +220,14 @@ self.addEventListener('fetch', (event) => {
 
   // 1. 圖片資源：本地同源鏡像優先 + 嚴格狀態碼快取驗證 (杜絕 Opaque 403/429/503 快取污染)
   if (isImageRequest(request, url)) {
+    const isRetryRequest = !!(url.searchParams && url.searchParams.has('__retry'));
+    const cleanReqUrl = stripRetryParam(url);
     const localRelPath = mapSerebiiToLocalRelPath(url);
     const scopeBase = (self.registration && self.registration.scope)
       ? self.registration.scope
       : (self.location.origin + '/');
     const localAssetUrl = localRelPath ? new URL(localRelPath, scopeBase).href : '';
+    const clientId = event.clientId || '';
 
     event.respondWith(
       caches.open(IMG_CACHE_NAME).then(async (cache) => {
@@ -211,20 +248,24 @@ self.addEventListener('fetch', (event) => {
           }
         }
 
-        // B. 檢查原始請求快取（嚴格排除歷史 Opaque 錯誤回應）
-        const cachedOrig = await cache.match(request);
+        // B. 檢查原始請求快取（以移除 __retry 的乾淨網址比對，嚴格排除歷史 Opaque 錯誤回應）
+        const cacheLookupKey = isRetryRequest ? cleanReqUrl : request;
+        const cachedOrig = await cache.match(cacheLookupKey);
         if (isValidCacheableImageResponse(cachedOrig)) {
           return cachedOrig;
         }
         if (cachedOrig && cachedOrig.type === 'opaque') {
-          cache.delete(request).catch(() => {});
+          cache.delete(cacheLookupKey).catch(() => {});
         }
 
         // C. 發起網路請求（僅在同源或 CORS 200 OK 時寫入快取，絕不快取 Opaque 回應）
         try {
-          const networkResponse = await fetch(request);
+          const fetchTarget = isRetryRequest
+            ? new Request(cleanReqUrl, { cache: 'no-cache', mode: request.mode === 'navigate' ? 'cors' : request.mode })
+            : request;
+          const networkResponse = await fetch(fetchTarget);
           if (isValidCacheableImageResponse(networkResponse)) {
-            cache.put(request, networkResponse.clone()).catch(() => {});
+            cache.put(cleanReqUrl, networkResponse.clone()).catch(() => {});
           }
           if (networkResponse) {
             return networkResponse;
@@ -233,6 +274,7 @@ self.addEventListener('fetch', (event) => {
           // 網路或 DNS 失敗時回傳安全 SVG 佔位圖，避免 respondWith(undefined) 崩潰
         }
 
+        notifyClientImageFallback(clientId, cleanReqUrl, localAssetUrl);
         return createFallbackSvgResponse();
       })
     );

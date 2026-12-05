@@ -106,5 +106,92 @@ check('P3/P4: CSS base & mobile wiki subpanels include stats-pending-badge, moda
   }
 });
 
+// 6. Offline/Weak-Network -> Online Automatic Asset & Module Recovery
+check('P5: Offline/Weak-net -> Online auto-recovers SW fallback images (137x137), failed SVG placeholders, broken images & lazy scripts', () => {
+  const vm = require('vm');
+  const swSrc = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+  assert(swSrc.includes('width="137" height="137"'), 'sw.js fallback SVG must carry 137x137 detection fingerprint');
+  assert(swSrc.includes('SW_IMAGE_FALLBACK'), 'sw.js must notify clients on SW image fallback');
+  assert(swSrc.includes('stripRetryParam'), 'sw.js must strip __retry query when normalizing image cache keys');
+
+  const navSrc = fs.readFileSync(path.join(ROOT, 'js/modules/pokedex/pokedex_nav.js'), 'utf8');
+  assert(navSrc.includes('retryPendingTabModules') && navSrc.includes('_lazyTabPromises.delete(tab)'), 'pokedex_nav.js must clear failed lazy tab promises and expose retryPendingTabModules');
+
+  const domUtilsSrc = fs.readFileSync(path.join(ROOT, 'js/core/domUtils.js'), 'utf8');
+  assert(domUtilsSrc.includes('__PK_ONLINE_RECOVERY_BOUND__') && domUtilsSrc.includes('recoverFailedAssets'), 'domUtils.js must trigger manifest + asset recovery on online event');
+
+  // Behavioral VM test for handleAssetImageError + recoverFailedAssets
+  const baseSrc = fs.readFileSync(path.join(ROOT, 'js/modules/pokedex/pokedex_base.js'), 'utf8');
+  const makeImg = (src, opts = {}) => {
+    const listeners = {};
+    return {
+      tagName: 'IMG',
+      src,
+      complete: opts.complete !== undefined ? opts.complete : true,
+      naturalWidth: opts.naturalWidth !== undefined ? opts.naturalWidth : 64,
+      naturalHeight: opts.naturalHeight !== undefined ? opts.naturalHeight : 64,
+      dataset: Object.assign({}, opts.dataset || {}),
+      style: Object.assign({}, opts.style || {}),
+      getAttribute(k) { return k === 'src' ? this.src : null; },
+      addEventListener(ev, fn) { listeners[ev] = fn; },
+      removeEventListener(ev) { delete listeners[ev]; },
+      _triggerLoad() { if (listeners.load) listeners.load(); }
+    };
+  };
+
+  const imgFailed = makeImg('assets/pokemon/icon/006.png');
+  const imgSwDim = makeImg('assets/pokemon/icon/003.png', { complete: true, naturalWidth: 137, naturalHeight: 137 });
+  const imgBroken = makeImg('assets/pokemon/icon/009.png', { complete: true, naturalWidth: 0, naturalHeight: 0 });
+  const imgHealthy = makeImg('assets/pokemon/icon/025.png', { complete: true, naturalWidth: 64, naturalHeight: 64 });
+  const allImgs = [imgFailed, imgSwDim, imgBroken, imgHealthy];
+
+  const listeners = {};
+  let retryModulesCalled = 0;
+  const sb = {
+    window: {
+      __DATA_BASE_PATH__: '',
+      addEventListener(ev, fn) { listeners[ev] = fn; },
+      retryPendingTabModules() { retryModulesCalled++; }
+    },
+    document: {
+      querySelectorAll: () => allImgs,
+      querySelector: () => imgFailed,
+      addEventListener() {}
+    },
+    navigator: { onLine: false },
+    location: { href: 'https://s102213039.github.io/pokemon-sleep-app/index.html' },
+    URL,
+    Date,
+    setTimeout: () => 1,
+    clearTimeout: () => {},
+    console
+  };
+  sb.window.window = sb.window;
+  sb.globalThis = sb;
+  vm.createContext(sb);
+  vm.runInContext(baseSrc, sb);
+
+  // Offline error degrades imgFailed to DEFAULT_SVG_ICON while preserving data-retry-src
+  sb.window.handleAssetImageError(imgFailed);
+  sb.window.handleAssetImageError(imgFailed);
+  assert(imgFailed.src.startsWith('data:image/svg+xml'), 'Offline failed image should degrade to SVG placeholder');
+  assert.strictEqual(imgFailed.dataset.retrySrc, 'assets/pokemon/icon/006.png', 'Original asset path must be preserved in dataset.retrySrc');
+  assert.strictEqual(sb.window.recoverFailedAssets('online'), 0, 'Should not retry while navigator.onLine === false');
+
+  // Network returns online: all 3 degraded/fallback/broken images recover; healthy image untouched
+  sb.navigator.onLine = true;
+  const recovered = sb.window.recoverFailedAssets('online');
+  assert.strictEqual(recovered, 3, `Expected 3 images retried on reconnect, got ${recovered}`);
+  assert(imgFailed.src.startsWith('assets/pokemon/icon/006.png?__retry='), `Failed image must retry with cache-bust token: ${imgFailed.src}`);
+  assert(imgSwDim.src.startsWith('assets/pokemon/icon/003.png?__retry='), `SW 137x137 fallback image must retry: ${imgSwDim.src}`);
+  assert(imgBroken.src.startsWith('assets/pokemon/icon/009.png?__retry='), `Broken naturalWidth=0 image must retry: ${imgBroken.src}`);
+  assert.strictEqual(imgHealthy.src, 'assets/pokemon/icon/025.png', 'Healthy image must remain untouched');
+  assert.strictEqual(retryModulesCalled, 1, 'Online recovery must also retry pending lazy tab modules');
+
+  // Load completion clears retry metadata
+  imgFailed._triggerLoad();
+  assert.strictEqual(imgFailed.dataset.retrySrc, undefined, 'dataset.retrySrc cleared after successful load');
+});
+
 console.log(`Systemic Hardening Suite: ${passed} / ${passed + failed} Passed (${failed} Failed)`);
 if (failed > 0) process.exit(1);
