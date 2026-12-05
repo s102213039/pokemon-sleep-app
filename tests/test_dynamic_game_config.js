@@ -587,5 +587,54 @@ await checkAsync('Standalone VM execution without GAME_CONFIG supports 95% islan
   assert(wPanel.innerHTML.includes('id="berry-island-slider" min="0" max="95"'), 'Standalone wiki.js must render island slider max="95"');
 });
 
+await checkAsync('Dynamic Base Pot Capacity (87) & Pot Expansion Cap (300) propagate to GAME_CONFIG, HTML, i18n, and recipes.js', async () => {
+  const caps = GAME_CONFIG.getCaps();
+  assert.strictEqual(caps.BASE_POT_CAPACITY_CAP, 87, 'CAPS.BASE_POT_CAPACITY_CAP must be 87');
+  assert.strictEqual(caps.POT_EXPANSION_CAP, 300, 'CAPS.POT_EXPANSION_CAP must be 300');
+  assert.strictEqual(GAME_CONFIG.getBasePotCapacityCap(), 87);
+  assert.strictEqual(GAME_CONFIG.getPotExpansionCap(), 300);
+  assert.strictEqual(GAME_CONFIG.clampPotExpansion(500), 300);
+  assert.strictEqual(GAME_CONFIG.clampPotExpansion(-10), 0);
+
+  // Verify HTML bounds synced
+  for (const rel of ['index.html', 'app/index.html']) {
+    const html = fs.readFileSync(path.join(ROOT_DIR, rel), 'utf8');
+    assert(html.includes('id="pot-expansion-slider" class="rf-slider pot-slider" min="0" max="300"'), `${rel} must set pot-expansion-slider max="300"`);
+    assert(html.includes('id="pot-expansion-max-label"') && html.includes('>300</span>'), `${rel} must display pot-expansion-max-label as 300`);
+  }
+
+  // Verify i18n dynamically resolves latest base pot (87 -> 131 / 174 / 261 / 522 / 722) and slider cap (300) in zh-TW, zh-CN, en-US
+  const i18nCode = fs.readFileSync(path.join(ROOT_DIR, 'js', 'core', 'i18n.js'), 'utf8');
+  const i18nSb = { window: { GAME_CONFIG }, document: { documentElement: { lang: 'zh-TW', setAttribute: () => {} }, querySelectorAll: () => [], getElementById: () => null }, localStorage: { getItem: () => null, setItem: () => {} }, console };
+  i18nSb.globalThis = i18nSb;
+  i18nSb.GAME_CONFIG = GAME_CONFIG;
+  vm.createContext(i18nSb);
+  vm.runInContext(i18nCode, i18nSb);
+  for (const lang of ['zh-TW', 'zh-CN', 'en-US']) {
+    i18nSb.window.I18N.setLanguage(lang);
+    const desc = i18nSb.window.I18N.t('recipe.slider_pot_expansion_desc');
+    const body = i18nSb.window.I18N.t('recipe.slider_pot_expansion_help_body');
+    assert(desc.includes('300') && !desc.includes('{potExpCap}'), `${lang} desc must resolve {potExpCap} to 300: ${desc}`);
+    for (const expected of ['87', '131', '174', '261', '522', '722', '300']) {
+      assert(body.includes(expected), `${lang} pot help body must contain dynamically computed ${expected}: ${body}`);
+    }
+    assert(!/\{maxPot|\{potExpCap\}/.test(body), `${lang} pot help body must not leak raw placeholders`);
+  }
+
+  // Verify future pot cap increase propagates dynamically through WikiDB.getMaxUnlockedPotCapacity()
+  const prevWin = globalThis.window;
+  globalThis.window = { WikiDB: { getMaxUnlockedPotCapacity: () => 90 } };
+  try {
+    assert.strictEqual(GAME_CONFIG.getBasePotCapacityCap(), 90, 'getBasePotCapacityCap must dynamically pick up higher WikiDB max unlocked pot');
+    i18nSb.window.I18N.setLanguage('zh-TW');
+    const futureBody = i18nSb.window.I18N.t('recipe.slider_pot_expansion_help_body');
+    assert(futureBody.includes('90') && futureBody.includes('135') && futureBody.includes('180') && futureBody.includes('270') && futureBody.includes('540') && futureBody.includes('740'),
+      `Future base pot 90 must auto-update all calculated values in help body: ${futureBody}`);
+  } finally {
+    if (prevWin === undefined) delete globalThis.window;
+    else globalThis.window = prevWin;
+  }
+});
+
 console.log(`\n[Result] Passed ${passed}/${total} dynamic game config checks.`);
 })();

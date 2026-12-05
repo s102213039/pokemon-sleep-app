@@ -60,6 +60,16 @@ function syncHtmlFile(relPath, caps) {
     `$1${caps.ISLAND_BONUS_CAP}%$2`
   );
 
+  // Pot expansion slider & max label
+  next = next.replace(
+    /(<input\b[^>]*id="pot-expansion-slider"[^>]*\bmax=")\d+(")/g,
+    `$1${caps.POT_EXPANSION_CAP}$2`
+  );
+  next = next.replace(
+    /(<span\b[^>]*id="pot-expansion-max-label"[^>]*>)\d+(<\/span>)/g,
+    `$1${caps.POT_EXPANSION_CAP}$2`
+  );
+
   // Box Pokemon level modal input bounds
   next = next.replace(
     /(<input\b[^>]*id="modal-poke-level"[^>]*\bmax=")\d+(")/g,
@@ -84,6 +94,8 @@ function buildFallbackPayload(caps, maxRecipeBonusPct) {
     THEORETICAL_MAX_LEVEL: caps.THEORETICAL_MAX_LEVEL,
     ISLAND_BONUS_CAP: caps.ISLAND_BONUS_CAP,
     ISLAND_BONUS_STEP: caps.ISLAND_BONUS_STEP,
+    BASE_POT_CAPACITY_CAP: caps.BASE_POT_CAPACITY_CAP,
+    POT_EXPANSION_CAP: caps.POT_EXPANSION_CAP,
     RECIPE_MAX_BONUS_PCT: maxRecipeBonusPct,
     SUBSKILL_UNLOCK_LEVELS: caps.SUBSKILL_UNLOCK_LEVELS
   });

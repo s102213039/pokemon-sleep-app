@@ -2327,7 +2327,7 @@ SP 4,316
   });
 
 
-  test('Tier 4 - Real-World Application Scenarios', 'Pot Expansion Slider UI, Range (0-700), and Default 100 Energy Recipe Calculations', () => {
+  test('Tier 4 - Real-World Application Scenarios', 'Pot Expansion Slider UI, Range (0-300), and Default 100 Energy Recipe Calculations', () => {
     const indexHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'index.html'), 'utf8');
     const appIndexHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'app/index.html'), 'utf8');
     const recipesJs = fs.readFileSync(path.join(WORKSPACE_ROOT, 'js/modules/recipes.js'), 'utf8');
@@ -2337,11 +2337,11 @@ SP 4,316
     // 1. Slider presence in HTML files
     assert(indexHtml.includes('id="pot-expansion-slider"'), 'index.html must contain pot-expansion-slider');
     assert(indexHtml.includes('id="pot-expansion-badge"'), 'index.html must contain pot-expansion-badge');
-    assert(indexHtml.includes('min="0"') && indexHtml.includes('max="700"') && indexHtml.includes('class="rf-slider pot-slider"'), 'index.html slider must be min 0, max 700 with pot-slider class');
+    assert(indexHtml.includes('min="0"') && indexHtml.includes('max="300"') && indexHtml.includes('class="rf-slider pot-slider"'), 'index.html slider must be min 0, max 300 with pot-slider class');
 
     assert(appIndexHtml.includes('id="pot-expansion-slider"'), 'app/index.html must contain pot-expansion-slider');
     assert(appIndexHtml.includes('id="pot-expansion-badge"'), 'app/index.html must contain pot-expansion-badge');
-    assert(appIndexHtml.includes('min="0"') && appIndexHtml.includes('max="700"'), 'app/index.html slider must be min 0, max 700');
+    assert(appIndexHtml.includes('min="0"') && appIndexHtml.includes('max="300"'), 'app/index.html slider must be min 0, max 300');
 
     // 2. i18n keys
     assert(i18nJs.includes("'recipe.slider_pot_expansion': '擴鍋預測'"), 'i18n.js must have zh-TW translation for pot expansion');

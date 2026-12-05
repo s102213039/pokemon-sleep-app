@@ -525,17 +525,17 @@ function registerTier4Part4() {
   });
 
 
-  test('Tier 4 - Real-World Application Scenarios', 'Cooking Week Pot Limit (Up to 700) & Mobile Box Modal Main Skill Visible Layout', () => {
+  test('Tier 4 - Real-World Application Scenarios', 'Pot Expansion Dynamic Cap (Up to 300 & Dynamic Max Base Pot) & Mobile Box Modal Main Skill Visible Layout', () => {
     const stylesCode = fs.readFileSync(path.join(WORKSPACE_ROOT, 'css', 'styles.css'), 'utf8');
     const h5Html = fs.readFileSync(path.join(WORKSPACE_ROOT, 'app', 'index.html'), 'utf8');
     const recipesJs = fs.readFileSync(path.join(WORKSPACE_ROOT, 'js', 'modules', 'recipes.js'), 'utf8');
     const i18nJs = fs.readFileSync(path.join(WORKSPACE_ROOT, 'js', 'core', 'i18n.js'), 'utf8');
 
-    // 1. Verify pot expansion upper bound up to 700
-    assert(recipesJs.includes('updateSliderFill(potExpansionSlider, 0, 700);'), 'recipes.js must scale slider fill up to 700');
-    assert(recipesJs.includes('potExpansion = Math.min(700,'), 'recipes.js setPotExpansion must clamp up to 700');
-    assert(i18nJs.includes('486') && i18nJs.includes('686'), 'i18n.js must document Cooking Week Sunday 486 capacity and total 686 cap');
-    assert(i18nJs.includes('700'), 'i18n.js must document slider maximum 700');
+    // 1. Verify dynamic pot expansion upper bound (300) and dynamic base pot placeholders in i18n
+    assert(recipesJs.includes('updateSliderFill(potExpansionSlider, 0, potExpCap);'), 'recipes.js must dynamically scale slider fill via potExpCap');
+    assert(recipesJs.includes('potExpansion = Math.min(potExpCap,'), 'recipes.js setPotExpansion must clamp via potExpCap');
+    assert(i18nJs.includes('{maxPotCap}') && i18nJs.includes('{maxPotCookingWeek}') && i18nJs.includes('{maxPotExtreme}'), 'i18n.js must dynamically interpolate base pot and Cooking Week capacities');
+    assert(i18nJs.includes('{potExpCap}'), 'i18n.js must dynamically interpolate slider maximum via {potExpCap}');
 
     // 2. Verify clean full-width vertical layout in mobile box edit modal
     assert(h5Html.includes('id="modal-poke-nickname"') && h5Html.includes('class="box-form-group box-full-width"'), 'app/index.html must allocate full-width row for nickname');
@@ -2008,9 +2008,9 @@ function registerTier4Part4() {
       assert(sec >= 1500 && sec <= 8000, `Pokemon ${p.name_cn} base interval (${sec}s) must be realistic (1500-8000s)`);
     });
 
-    // 5. Pot Expansion slider boundaries
+    // 5. Pot Expansion slider boundaries (dynamic cap = 300)
     const recipesJs = fs.readFileSync(path.resolve(WORKSPACE_ROOT, 'js/modules/recipes.js'), 'utf8');
-    assert(recipesJs.includes('potExpansion = Math.min(700,'), 'recipes.js potExpansion must support up to 700 for Cooking Weeks');
+    assert(recipesJs.includes('potExpansion = Math.min(potExpCap,') && recipesJs.includes('"POT_EXPANSION_CAP":300'), 'recipes.js potExpansion must dynamically clamp via POT_EXPANSION_CAP (300)');
   });
 
   // ─── Test 116: Granular Modularization & Strict Under-1000-Lines Quality Gate ────

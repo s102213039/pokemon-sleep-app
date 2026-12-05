@@ -237,6 +237,10 @@
     renderFilteredItemsGrid: renderFilteredItemsGrid,
     getItemsCategory: () => currentItemsCategory,
     getItemsSearchQuery: () => currentItemsSearchQuery,
+    getMaxUnlockedPotCapacity: () => {
+      const goals = (typeof SLEEP_STYLE_GOALS_DATA !== 'undefined' && Array.isArray(SLEEP_STYLE_GOALS_DATA)) ? SLEEP_STYLE_GOALS_DATA : [];
+      return goals.reduce((max, g) => Math.max(max, Number(g && g.unlockedPotSize) || 0, Number(g && g.nextPotSize) || 0), 87);
+    },
     openItemDetailModal: openItemDetailModal,
     closeItemDetailModal: closeItemDetailModal,
     navigateToPokemonDex: navigateToPokemonDex,

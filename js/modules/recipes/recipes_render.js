@@ -730,7 +730,8 @@
     isRecipesHealthy: isRecipesHealthy,
     getPotExpansion: function() { return potExpansion; },
     setPotExpansion: function(val) {
-      potExpansion = Math.min(700, Math.max(0, Number(val) || 0));
+      const potExpCap = _getRecipesGameCaps().POT_EXPANSION_CAP || _RECIPES_FALLBACK_CAPS.POT_EXPANSION_CAP || 300;
+      potExpansion = Math.min(potExpCap, Math.max(0, Number(val) || 0));
       syncPotExpansionUI();
       savePrefs();
       render();

@@ -158,11 +158,11 @@
     return strategy.fallbackLookup(str);
   }
 
-  const _I18N_FALLBACK_CAPS = /* @GAME_CONFIG_FALLBACK_START */ {"POKEMON_LEVEL_CAP":70,"RECIPE_LEVEL_CAP":70,"THEORETICAL_MAX_LEVEL":100,"ISLAND_BONUS_CAP":95,"ISLAND_BONUS_STEP":5,"RECIPE_MAX_BONUS_PCT":258,"SUBSKILL_UNLOCK_LEVELS":[10,25,50,70,80]} /* @GAME_CONFIG_FALLBACK_END */;
+  const _I18N_FALLBACK_CAPS = /* @GAME_CONFIG_FALLBACK_START */ {"POKEMON_LEVEL_CAP":70,"RECIPE_LEVEL_CAP":70,"THEORETICAL_MAX_LEVEL":100,"ISLAND_BONUS_CAP":95,"ISLAND_BONUS_STEP":5,"BASE_POT_CAPACITY_CAP":87,"POT_EXPANSION_CAP":300,"RECIPE_MAX_BONUS_PCT":258,"SUBSKILL_UNLOCK_LEVELS":[10,25,50,70,80]} /* @GAME_CONFIG_FALLBACK_END */;
 
   function _resolveDynamicCaps(str) {
     if (typeof str !== 'string') return str;
-    if (!str.includes('{maxRecipe') && !str.includes('{maxIsland') && !str.includes('{islandStep}')) {
+    if (!str.includes('{maxRecipe') && !str.includes('{maxIsland') && !str.includes('{islandStep}') && !str.includes('{maxPot') && !str.includes('{potExpCap}')) {
       return str;
     }
     const gc = (typeof globalThis !== 'undefined' && globalThis.GAME_CONFIG) ||
@@ -180,13 +180,31 @@
       ? gc.getIslandBonusStep()
       : ((gc && gc.CAPS && gc.CAPS.ISLAND_BONUS_STEP !== undefined) ? gc.CAPS.ISLAND_BONUS_STEP : (_I18N_FALLBACK_CAPS.ISLAND_BONUS_STEP || 5));
     const maxIslandMult = (1 + Number(maxIslandPct) / 100).toFixed(2);
+    const maxPotCap = (gc && typeof gc.getBasePotCapacityCap === 'function')
+      ? gc.getBasePotCapacityCap()
+      : ((gc && gc.CAPS && gc.CAPS.BASE_POT_CAPACITY_CAP) || _I18N_FALLBACK_CAPS.BASE_POT_CAPACITY_CAP || 87);
+    const potExpCap = (gc && typeof gc.getPotExpansionCap === 'function')
+      ? gc.getPotExpansionCap()
+      : ((gc && gc.CAPS && gc.CAPS.POT_EXPANSION_CAP) || _I18N_FALLBACK_CAPS.POT_EXPANSION_CAP || 300);
+    const maxPotCampWeekday = Math.ceil(maxPotCap * 1.5);
+    const maxPotSunday = maxPotCap * 2;
+    const maxPotCampSunday = Math.round(maxPotCap * 2 * 1.5);
+    const maxPotCookingWeek = Math.round(maxPotCap * 4 * 1.5);
+    const maxPotExtreme = maxPotCookingWeek + 200;
 
     return str
       .replace(/\{maxRecipeLv\}/g, String(maxRecipeLv))
       .replace(/\{maxRecipeBonus\}/g, String(maxRecipeBonus))
       .replace(/\{maxIslandPct\}/g, String(maxIslandPct))
       .replace(/\{islandStep\}/g, String(islandStep))
-      .replace(/\{maxIslandMult\}/g, String(maxIslandMult));
+      .replace(/\{maxIslandMult\}/g, String(maxIslandMult))
+      .replace(/\{maxPotCap\}/g, String(maxPotCap))
+      .replace(/\{maxPotCampWeekday\}/g, String(maxPotCampWeekday))
+      .replace(/\{maxPotSunday\}/g, String(maxPotSunday))
+      .replace(/\{maxPotCampSunday\}/g, String(maxPotCampSunday))
+      .replace(/\{maxPotCookingWeek\}/g, String(maxPotCookingWeek))
+      .replace(/\{maxPotExtreme\}/g, String(maxPotExtreme))
+      .replace(/\{potExpCap\}/g, String(potExpCap));
   }
 
   function t(key, paramsOrFallback, fallbackOrParams) {

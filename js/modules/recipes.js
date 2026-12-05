@@ -331,7 +331,7 @@
     return Math.round(subtotal * islandMult * eventMult);
   }
 
-  const _RECIPES_FALLBACK_CAPS = /* @GAME_CONFIG_FALLBACK_START */ {"POKEMON_LEVEL_CAP":70,"RECIPE_LEVEL_CAP":70,"THEORETICAL_MAX_LEVEL":100,"ISLAND_BONUS_CAP":95,"ISLAND_BONUS_STEP":5,"RECIPE_MAX_BONUS_PCT":258,"SUBSKILL_UNLOCK_LEVELS":[10,25,50,70,80]} /* @GAME_CONFIG_FALLBACK_END */;
+  const _RECIPES_FALLBACK_CAPS = /* @GAME_CONFIG_FALLBACK_START */ {"POKEMON_LEVEL_CAP":70,"RECIPE_LEVEL_CAP":70,"THEORETICAL_MAX_LEVEL":100,"ISLAND_BONUS_CAP":95,"ISLAND_BONUS_STEP":5,"BASE_POT_CAPACITY_CAP":87,"POT_EXPANSION_CAP":300,"RECIPE_MAX_BONUS_PCT":258,"SUBSKILL_UNLOCK_LEVELS":[10,25,50,70,80]} /* @GAME_CONFIG_FALLBACK_END */;
 
   function _getRecipesGameCaps() {
     const gc = _getRecipesGameConfig();
@@ -368,7 +368,8 @@
       recipeLevel      = Math.min(Math.max(Number(saved.recipeLevel) || 1, 1), caps.RECIPE_LEVEL_CAP || 70);
       islandBonus      = Math.min(Math.max(Number(saved.islandBonus) || 0, 0), caps.ISLAND_BONUS_CAP !== undefined ? caps.ISLAND_BONUS_CAP : _RECIPES_FALLBACK_CAPS.ISLAND_BONUS_CAP);
       eventBonus       = saved.eventBonus !== undefined ? Math.min(1.5, Math.max(1.0, Number(saved.eventBonus))) : 1.0;
-      potExpansion     = Number(saved.potExpansion) || 0;
+      const potExpCap  = caps.POT_EXPANSION_CAP || _RECIPES_FALLBACK_CAPS.POT_EXPANSION_CAP || 300;
+      potExpansion     = Math.min(potExpCap, Math.max(0, Number(saved.potExpansion) || 0));
       showTasty        = Boolean(saved.showTasty);
       sortOption       = saved.sortOption || 'energy-desc';
       viewMode         = saved.viewMode || 'table';
@@ -455,9 +456,15 @@
 
   function syncPotExpansionUI() {
     if (!potExpansionSlider || !potExpansionBadge) return;
+    const potExpCap = _getRecipesGameCaps().POT_EXPANSION_CAP || _RECIPES_FALLBACK_CAPS.POT_EXPANSION_CAP || 300;
+    potExpansionSlider.min = '0';
+    potExpansionSlider.max = String(potExpCap);
+    const maxLabel = document.getElementById('pot-expansion-max-label');
+    if (maxLabel) maxLabel.textContent = String(potExpCap);
+    potExpansion = Math.min(potExpCap, Math.max(0, Number(potExpansion) || 0));
     potExpansionSlider.value = potExpansion;
     potExpansionBadge.textContent = potExpansion === 0 ? (window.I18N?.t?.('recipes.ui_pot_expansion_none') ?? '+0 (無追加)') : `+${potExpansion} (+${(potExpansion * 100).toLocaleString()})`;
-    updateSliderFill(potExpansionSlider, 0, 700);
+    updateSliderFill(potExpansionSlider, 0, potExpCap);
   }
 
   function syncTastyUI() {
@@ -1211,7 +1218,8 @@
     const applyBtn = modal.querySelector('#filler-apply-to-expansion-btn');
     if (applyBtn) {
       applyBtn.addEventListener('click', () => {
-        potExpansion = Math.min(700, Math.max(0, fillerSlots));
+        const potExpCap = _getRecipesGameCaps().POT_EXPANSION_CAP || _RECIPES_FALLBACK_CAPS.POT_EXPANSION_CAP || 300;
+        potExpansion = Math.min(potExpCap, Math.max(0, fillerSlots));
         syncPotExpansionUI();
         savePrefs();
         render();
@@ -1951,7 +1959,8 @@
     isRecipesHealthy: isRecipesHealthy,
     getPotExpansion: function() { return potExpansion; },
     setPotExpansion: function(val) {
-      potExpansion = Math.min(700, Math.max(0, Number(val) || 0));
+      const potExpCap = _getRecipesGameCaps().POT_EXPANSION_CAP || _RECIPES_FALLBACK_CAPS.POT_EXPANSION_CAP || 300;
+      potExpansion = Math.min(potExpCap, Math.max(0, Number(val) || 0));
       syncPotExpansionUI();
       savePrefs();
       render();

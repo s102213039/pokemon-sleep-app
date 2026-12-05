@@ -25,6 +25,8 @@
     THEORETICAL_MAX_LEVEL: 100,
     ISLAND_BONUS_CAP: 95,
     ISLAND_BONUS_STEP: 5,
+    BASE_POT_CAPACITY_CAP: 87,
+    POT_EXPANSION_CAP: 300,
     SUBSKILL_UNLOCK_LEVELS: Object.freeze([10, 25, 50, 70, 80])
   });
 
@@ -284,6 +286,31 @@
     return getActiveCaps().ISLAND_BONUS_STEP || CAPS.ISLAND_BONUS_STEP;
   }
 
+  function getBasePotCapacityCap() {
+    const activeCap = getActiveCaps().BASE_POT_CAPACITY_CAP;
+    let maxPot = typeof activeCap === 'number' && activeCap > 0 ? activeCap : CAPS.BASE_POT_CAPACITY_CAP;
+    try {
+      const w = (typeof window !== 'undefined') ? window : (typeof globalThis !== 'undefined' ? globalThis : null);
+      if (w && w.WikiDB && typeof w.WikiDB.getMaxUnlockedPotCapacity === 'function') {
+        const wikiPot = Number(w.WikiDB.getMaxUnlockedPotCapacity());
+        if (Number.isFinite(wikiPot) && wikiPot > maxPot) maxPot = wikiPot;
+      }
+    } catch (e) {}
+    return maxPot;
+  }
+
+  function getPotExpansionCap() {
+    const cap = getActiveCaps().POT_EXPANSION_CAP;
+    return typeof cap === 'number' && cap > 0 ? cap : CAPS.POT_EXPANSION_CAP;
+  }
+
+  function clampPotExpansion(val) {
+    const cap = getPotExpansionCap();
+    const parsed = Number(val);
+    if (!Number.isFinite(parsed)) return 0;
+    return Math.min(Math.max(parsed, 0), cap);
+  }
+
   function getSubskillUnlockLevels() {
     const arr = getActiveCaps().SUBSKILL_UNLOCK_LEVELS || CAPS.SUBSKILL_UNLOCK_LEVELS;
     return Array.isArray(arr) ? arr.slice() : [10, 25, 50, 70, 80];
@@ -398,6 +425,17 @@
       islandMaxLabel.textContent = `${islandCap}%`;
     }
 
+    const potExpCap = getPotExpansionCap();
+    const potExpSlider = d.getElementById('pot-expansion-slider');
+    if (potExpSlider) {
+      potExpSlider.min = '0';
+      potExpSlider.max = String(potExpCap);
+    }
+    const potExpMaxLabel = d.getElementById('pot-expansion-max-label');
+    if (potExpMaxLabel) {
+      potExpMaxLabel.textContent = String(potExpCap);
+    }
+
     const modalPokeLv = d.getElementById('modal-poke-level');
     if (modalPokeLv) {
       modalPokeLv.min = '1';
@@ -488,6 +526,9 @@
     getTheoreticalMaxLevel,
     getIslandBonusCap,
     getIslandBonusStep,
+    getBasePotCapacityCap,
+    getPotExpansionCap,
+    clampPotExpansion,
     getSubskillUnlockLevels,
     isLevelUnreleased,
     isPokemonLevelCap,

@@ -1124,10 +1124,10 @@ function registerTier2Tests() {
     assert(invalidGoal < 0, 'Negative unlock goal detected');
   });
 
-  test(T, 'B16: Pot expansion slider values beyond range (< 0 or > 700) clamped', () => {
-    const clampPot = (val) => Math.min(700, Math.max(0, Number(val) || 0));
+  test(T, 'B16: Pot expansion slider values beyond range (< 0 or > 300) clamped', () => {
+    const clampPot = (val) => Math.min(300, Math.max(0, Number(val) || 0));
     assertEquals(clampPot(-50), 0);
-    assertEquals(clampPot(9999), 700);
+    assertEquals(clampPot(9999), 300);
     assertEquals(clampPot('invalid'), 0);
   });
 

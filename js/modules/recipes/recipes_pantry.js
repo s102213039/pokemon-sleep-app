@@ -355,7 +355,8 @@
     const applyBtn = modal.querySelector('#filler-apply-to-expansion-btn');
     if (applyBtn) {
       applyBtn.addEventListener('click', () => {
-        potExpansion = Math.min(700, Math.max(0, fillerSlots));
+        const potExpCap = _getRecipesGameCaps().POT_EXPANSION_CAP || _RECIPES_FALLBACK_CAPS.POT_EXPANSION_CAP || 300;
+        potExpansion = Math.min(potExpCap, Math.max(0, fillerSlots));
         syncPotExpansionUI();
         savePrefs();
         render();
