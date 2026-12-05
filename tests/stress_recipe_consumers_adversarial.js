@@ -572,7 +572,7 @@ function createMockDomEnvironment(options = {}) {
   const ids = [
     'recipe-search-input', 'recipe-sort-select', 'category-filter-tags',
     'ingredient-picker-tags', 'excluded-ingredient-picker-tags',
-    'clear-ingredients-btn', 'clear-excluded-btn', 'recipe-count-badge',
+    'clear-ingredients-btn', 'clear-excluded-btn', 'recipe-count-badge', 'recipe-table-sub-header',
     'recipe-content-area', 'recipe-toggle-grid', 'recipe-toggle-table',
     'bonus-filter-select', 'pot-filter-select', 'recipe-level-slider',
     'level-badge', 'island-bonus-slider', 'island-bonus-badge',
@@ -710,8 +710,11 @@ async function runAsyncTests() {
 
     const contentArea = domRecipes.get('recipe-content-area');
     const countBadge = domRecipes.get('recipe-count-badge');
+    const tableSubHeader = domRecipes.get('recipe-table-sub-header');
 
     assert(contentArea.innerHTML.includes('<table class="pokemon-table recipe-table">'), 'Desktop table markup rendered');
+    assert(!contentArea.innerHTML.includes('class="table-sub-header"'), 'Desktop recipe table thead omits table-sub-header to keep header single-line');
+    assert(tableSubHeader && /Lv\.\d+\s*·\s*×\d+\.\d{2}/.test(tableSubHeader.textContent || ''), 'Desktop stats bar #recipe-table-sub-header displays dynamic Lv/multiplier summary');
     assert(contentArea.innerHTML.includes('特選蘋果咖哩'), 'First dish rendered in table');
     assert(contentArea.innerHTML.includes('採蜜巧克力格子鬆餅'), 'Last dish rendered in table');
     assert(countBadge.innerHTML.includes(String(canonicalRecipes.length)), `Count badge displays ${canonicalRecipes.length} dishes`);

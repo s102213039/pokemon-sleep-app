@@ -1719,6 +1719,8 @@
     const lvBonus = getLevelBonus(recipeLevel);
     const islandMult = (1 + islandBonus / 100).toFixed(2);
     const eventMult = Number(eventBonus).toFixed(2);
+    const eventSub = eventBonus > 1.0 ? ` · ×${eventMult}` : '';
+    const potSub = potExpansion > 0 ? ` · ${window.I18N?.t?.('recipes.ui_pot_extra', { count: potExpansion }) ?? `+${potExpansion}料`}` : '';
 
     let formulaParts = [`Lv.${recipeLevel}${lvBonus > 0 ? ` (+${lvBonus}%)` : ''}`];
     if (islandBonus > 0) formulaParts.push(`+${islandBonus}% (×${islandMult})`);
@@ -1734,6 +1736,10 @@
       `;
     } else {
       countBadge.innerHTML = window.I18N?.t?.('recipes.ui_dishes_count_desktop', { count: filtered.length, breakdown: breakdownHTML }) ?? `食譜 <strong>${filtered.length}</strong> 道（${breakdownHTML}）`;
+      const subHeaderEl = typeof document !== 'undefined' ? document.getElementById('recipe-table-sub-header') : null;
+      if (subHeaderEl) {
+        subHeaderEl.textContent = `Lv.${recipeLevel} · ×${islandMult}${eventSub}${potSub}`;
+      }
     }
 
     if (filtered.length === 0) {
@@ -1747,9 +1753,6 @@
 
   function renderTable(recipes) {
     const t = (k, def) => window.I18N ? window.I18N.t(k, def) : def;
-    const islandMult = (1 + islandBonus / 100).toFixed(2);
-    const eventSub = eventBonus > 1.0 ? ` · ×${eventBonus.toFixed(2)}` : '';
-    const potSub = potExpansion > 0 ? ` · ${window.I18N?.t?.('recipes.ui_pot_extra', { count: potExpansion }) ?? `+${potExpansion}料`}` : '';
 
     contentArea.innerHTML = `
       <div class="table-container">
@@ -1763,7 +1766,6 @@
               <th style="min-width:180px;">${t('recipe.th_ingredients', '食材需求')}</th>
               <th class="sortable th-energy" data-sort="energy" style="min-width:140px;text-align:right;padding-right:32px;">
                 ${t('recipe.th_final_energy', '預估能量')} <span class="sort-arrow"></span>
-                <div class="table-sub-header">Lv.${recipeLevel} · ×${islandMult}${eventSub}${potSub}</div>
               </th>
             </tr>
           </thead>

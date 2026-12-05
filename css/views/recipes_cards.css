@@ -124,11 +124,12 @@ body:not(.mobile-h5-app) .recipe-main-content #recipe-content-area .pokemon-tabl
   padding-right: 32px !important;
 }
 
-.recipe-table th.th-energy .table-sub-header {
-  font-size: 11px;
-  font-weight: 400;
+.recipe-main-content .stats-bar .table-sub-header {
+  font-size: 12px;
+  font-weight: 500;
   color: var(--text-muted);
-  margin-top: 2px;
+  font-feature-settings: 'tnum';
+  white-space: nowrap;
 }
 
 .recipe-table td.recipe-energy-cell {

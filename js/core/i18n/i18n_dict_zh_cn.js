@@ -181,7 +181,6 @@
       'recipe.included_hint': '点击食材图示，只显示<strong>包含</strong>该食材的食谱',
       'recipe.excluded_hint': '点击食材图示，<strong>隐藏</strong>包含该食材的食谱（与「包含食材」互斥）',
       'recipe.excluded_warn': '点击食材后，含该食材的食谱将被隐藏',
-      'recipe.stats_tip': '食材加成为每道食谱的<strong>固定数值</strong>；等级、岛屿与活动加成乘算于最终能量',
       'recipe.count_badge': '道食谱',
       'recipe.th_icon': '图示',
       'recipe.th_name': '料理名称',

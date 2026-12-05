@@ -186,7 +186,6 @@
       'recipe.included_hint': 'Click ingredient to show dishes containing it',
       'recipe.excluded_hint': 'Click ingredient to hide dishes containing it',
       'recipe.excluded_warn': 'Dishes with selected ingredients will be hidden',
-      'recipe.stats_tip': 'Recipe bonus is a fixed value per recipe; Level, island, and event bonuses multiply final energy',
       'recipe.count_badge': 'Dishes',
       'recipe.th_icon': 'Icon',
       'recipe.th_name': 'Dish',

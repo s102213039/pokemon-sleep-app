@@ -15,7 +15,9 @@
      - 修復：新增 `computeLadderPriorityOffsets()`（一維保序最小平方分離 PAVA 演算法＋實際視口畫布寬度估算 `getEstimatedLadderCanvasWidth()`），對所有前幾名重點節點（Top-3 梯隊與食材精選角色，含美味尾巴）依數線由左至右保持正確高低順序並強制相鄰間隔（H5 `20px`、桌面主軌道 `28px`、尾巴 `24px`），同時調高優先節點 `z-index`（`30..48`）高於低產量節點（`<=24`），在偏移量最小化的前提下確保前幾名圖示與產量數值 100% 清晰可見不互蓋。
   3. **移除桌面版天梯側邊欄推擠主內容規則（[wiki_ladder_overrides.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/wiki/wiki_ladder_overrides.css)）**：
      - 移除 `@media (min-width: 1025px)` 中針對 `#panel-wiki` 的 `padding-left: 240px` 及 `.wiki-main-container` 寬度覆寫，恢復與圖鑑／料理完全一致的固定浮層抽屜行為，展開／收合 0px 跳動。
-  4. **更新防回歸測試（[test_r1_r5_theme_pwa_css.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/test_r1_r5_theme_pwa_css.js)、[test_e2e_r1_r5_pwa_ui.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/test_e2e_r1_r5_pwa_ui.js)）**：
+  4. **料理食譜表格表頭單行化（[index.html](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/index.html)、[recipes_render.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/recipes/recipes_render.js)、[recipes_cards.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/recipes_cards.css)、i18n 三語字典）**：
+     - 移除 `recipe.stats_tip` 靜態說明文字，將原本位於 `.recipe-table th.th-energy` 內的動態 `.table-sub-header`（`Lv.xx · ×1.00...`）移至 `.stats-bar` 右側 `#recipe-table-sub-header`，讓 `.pokemon-table.recipe-table` 表頭保持單行不再被撐高，並於 [stress_recipe_consumers_adversarial.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/stress_recipe_consumers_adversarial.js) 補上防回歸斷言。
+  5. **更新防回歸測試（[test_r1_r5_theme_pwa_css.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/test_r1_r5_theme_pwa_css.js)、[test_e2e_r1_r5_pwa_ui.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/test_e2e_r1_r5_pwa_ui.js)）**：
      - E2E 新增 Desktop 與 Mobile H5 全 20 軌道優先節點零重疊實測、豆製肉（穿著熊／噴火龍／波士可多拉）三隻個別點擊命中驗證、桌面數值放大與 H5 緊湊字級驗證、以及側邊欄零位移驗證。
 - **驗證結果**：
   - `npm run build` 通過（版號 `20261205_0728`）；`test_dynamic_ingredient_ladder.js`：**414 / 414 PASS**；`test_r1_r5_theme_pwa_css.js`：**10 / 10 PASS**；`E2E-R2-R3-01` 與 `E2E-R3-02` 雙端實機通過。
