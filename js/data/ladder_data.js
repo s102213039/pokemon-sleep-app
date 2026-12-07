@@ -4484,6 +4484,28 @@
           }
         ],
         "name_en": "Spheal (Holiday)"
+      },
+      {
+        "name": "風速狗（洗翠的樣子）",
+        "specialty": "技能",
+        "icon": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10230.png",
+        "recipe": "XXC",
+        "count": 16,
+        "note": "XXC 單暖暖薑 補足",
+        "isTop": false,
+        "isFinal": true,
+        "variants": [
+          {
+            "recipe": "XXC",
+            "count": 16,
+            "note": "XXC 單暖暖薑 補足",
+            "origRecipes": [
+              "AAC",
+              "ABC"
+            ]
+          }
+        ],
+        "name_en": "Arcanine (Hisuian Form)"
       }
     ]
   },
@@ -7927,6 +7949,47 @@
         "name_en": "Arcanine"
       },
       {
+        "name": "風速狗（洗翠的樣子）",
+        "specialty": "技能",
+        "icon": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10230.png",
+        "recipe": "AAA",
+        "count": 27,
+        "note": "AAA 火辣香草 純種產出",
+        "isTop": false,
+        "isFinal": true,
+        "variants": [
+          {
+            "recipe": "AAA",
+            "count": 27,
+            "note": "AAA 火辣香草 純種產出"
+          },
+          {
+            "recipe": "ABA",
+            "count": 19,
+            "note": "ABA 雙火辣香草 產出"
+          },
+          {
+            "recipe": "AAX",
+            "count": 12,
+            "note": "AAX 雙火辣香草 產出",
+            "origRecipes": [
+              "AAB",
+              "AAC"
+            ]
+          },
+          {
+            "recipe": "ABX",
+            "count": 4,
+            "note": "ABX 單火辣香草 混產",
+            "origRecipes": [
+              "ABB",
+              "ABC"
+            ]
+          }
+        ],
+        "name_en": "Arcanine (Hisuian Form)"
+      },
+      {
         "name": "電龍",
         "specialty": "技能",
         "icon": "https://www.serebii.net/pokemonsleep/pokemon/icon/181.png",
@@ -10455,6 +10518,38 @@
           }
         ],
         "name_en": "Sableye"
+      },
+      {
+        "name": "風速狗（洗翠的樣子）",
+        "specialty": "技能",
+        "icon": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10230.png",
+        "recipe": "ABB",
+        "count": 19,
+        "note": "ABB 品鮮蘑菇 主力產出",
+        "isTop": false,
+        "isFinal": true,
+        "variants": [
+          {
+            "recipe": "ABB",
+            "count": 19,
+            "note": "ABB 品鮮蘑菇 主力產出"
+          },
+          {
+            "recipe": "AAB",
+            "count": 12,
+            "note": "AAB 品鮮蘑菇 後期主力"
+          },
+          {
+            "recipe": "ABX",
+            "count": 8,
+            "note": "ABX 品鮮蘑菇 兼顧",
+            "origRecipes": [
+              "ABA",
+              "ABC"
+            ]
+          }
+        ],
+        "name_en": "Arcanine (Hisuian Form)"
       },
       {
         "name": "炎帝",
