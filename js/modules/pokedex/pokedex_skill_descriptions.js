@@ -359,6 +359,10 @@ const BASE_SKILL_DETAILS = {
     'zh-TW': '隨機讓隊伍中的 1 隻隊友立刻完成 6~12 次幫忙。',
     'en-US': 'Instantly gets 6~12 helps from a random teammate.'
   },
+  '幫手照應S': {
+    'zh-TW': '立即取得隊伍中隨機 1 隻幫手寶可夢的平常幫忙；若幸運觸發，該寶可夢還會獲得「主技能發動加成」，可額外再獨立發動 1 次自身主技能（不可重複疊加，於下次睡眠研究或移動營地後重置）。',
+    'en-US': 'Instantly gets the usual help from a random helper Pokemon. If lucky, that Pokemon also gains a Main Skill activation bonus, allowing an extra independent trigger (does not stack; resets on next sleep research or campsite change).'
+  },
   '幫手加速': {
     'zh-TW': '隊伍中同屬性寶可夢立刻完成數次幫忙（同屬性不同種類越多越強，最高 11 次）。',
     'en-US': 'All same-type allies instantly perform helps (scales with unique species, up to 11 helps).'

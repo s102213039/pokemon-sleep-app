@@ -85,13 +85,13 @@ const BASE_SKILLS = [
 const SPECIAL_SKILL_PREFIXES_ZH = [
   '魔法火焰', '健美', '怪力鉗', '怪力钳', '超幸運', '新月祈禱', '月光', '樹果汁',
   '正電', '負電', '禮物', '治癒波動', '蹭蹭臉頰', '蓄力', '夢魘',
-  '精神擊破', '流星群', '畫皮', '波導彈', '十項全能', '模仿', '變身'
+  '精神擊破', '流星群', '畫皮', '波導彈', '十項全能', '模仿', '變身', '幫手照應S'
 ];
 
 const SPECIAL_SKILL_PREFIXES_EN = [
   'Mystical Fire', 'Bulk Up', 'Hyper Cutter', 'Super Luck', 'Lunar Prayer', 'Moonlight', 'Berry Juice',
   'Plus', 'Minus', 'Present', 'Heal Pulse', 'Nuzzle', 'Stockpile', 'Bad Dreams',
-  'Psystrike', 'Draco Meteor', 'Disguise', 'Aura Sphere', 'All-Rounder', 'Mimic', 'Transform'
+  'Psystrike', 'Draco Meteor', 'Disguise', 'Aura Sphere', 'All-Rounder', 'Mimic', 'Transform', 'Skillful Help S'
 ];
 
 function stripSpecialSkillParens(skillStr) {
@@ -136,6 +136,9 @@ const COMPOSITE_SKILL_MAP = {
   // 樹果汁：活力全體療癒S (全員活力) + 樹果汁道具活力療癒S (單隻活力) (壺壺)
   '樹果汁': ['活力全體療癒S', '活力療癒S'],
   '樹果汁（活力全體療癒S）': ['活力全體療癒S', '活力療癒S'],
+
+  // 幫手照應S：幫手支援S 強化特殊技能（洗翠卡蒂狗／洗翠風速狗，機率賦予主技能額外發動加成）
+  '幫手照應S': ['幫手支援S'],
   
   // === 專屬命名與變體主技能 (Named Variant Skills) ===
   // 食材獲取系列
@@ -301,7 +304,8 @@ function formatCompactTableSkillName(name) {
     .replace(/Helper\s+Boost\s*\(Electric\)/gi, 'Boost: Elec')
     .replace(/Helper\s+Boost\s*\(Water\)/gi, 'Boost: Water')
     .replace(/Helper\s+Boost\s*\(Fire\)/gi, 'Boost: Fire')
-    .replace(/Mystical\s+Fire\b/gi, 'Mystic Fire');
+    .replace(/Mystical\s+Fire\b/gi, 'Mystic Fire')
+    .replace(/Skillful\s+Help\s+S\b/gi, 'Skill Help S');
 }
 
 function renderSkillWithTooltip(skillName, pkm, opts) {

@@ -1837,6 +1837,7 @@
     '全體能量回復S': { 'zh-TW': '全體能量回復S', 'en-US': 'Energy for Everyone S' },
     
     '幫手支援S': { 'zh-TW': '幫手支援S', 'en-US': 'Extra Helpful S' },
+    '幫手照應S': { 'zh-TW': '幫手照應S', 'zh-CN': '帮手照应S', 'en-US': 'Skillful Help S' },
     '幫手加速': { 'zh-TW': '幫手加速', 'en-US': 'Helper Boost' },
     '幫手加速 (屬性) (神獸專屬)': { 'zh-TW': '幫手加速 (屬性) (神獸專屬)', 'en-US': 'Helper Boost' },
     '幫手加速（屬性）（神獸專屬）': { 'zh-TW': '幫手加速（屬性）（神獸專屬）', 'en-US': 'Helper Boost' },

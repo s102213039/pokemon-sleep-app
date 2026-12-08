@@ -35,11 +35,11 @@ check('P1: data/data.json has zero parenthesized main_skill and zero unmapped re
       assert(!/\/pokemon\/icon\/\d{4,}\.png$/i.test(p.icon_url || ''), `Unmapped Serebii URL on regional #${p.id}: ${p.icon_url}`);
     }
   }
-  assert(special['7013'] && special['7014'], 'special_icons.json must map #7013 and #7014');
-  const p7013 = data.find(p => String(p.id) === '7013');
-  const p7014 = data.find(p => String(p.id) === '7014');
-  assert(p7013 && p7013.main_skill === '幫手支援S', '#7013 main_skill must be sanitized to 幫手支援S');
-  assert(p7014 && p7014.main_skill === '幫手支援S', '#7014 main_skill must be sanitized to 幫手支援S');
+  assert(special['7045'] && special['7046'], 'special_icons.json must map #7045 and #7046');
+  const p7045 = data.find(p => String(p.id) === '7045');
+  const p7046 = data.find(p => String(p.id) === '7046');
+  assert(p7045 && p7045.main_skill === '幫手照應S', '#7045 main_skill must be 幫手照應S');
+  assert(p7046 && p7046.main_skill === '幫手照應S', '#7046 main_skill must be 幫手照應S');
 });
 
 check('P1: sync_manager.js rejects parenthesized main_skill and unmapped id > 1025 Serebii URLs', () => {
@@ -198,6 +198,42 @@ check('P5: Offline/Weak-net -> Online auto-recovers SW fallback images (137x137)
   // Load completion clears retry metadata
   imgFailed._triggerLoad();
   assert.strictEqual(imgFailed.dataset.retrySrc, undefined, 'dataset.retrySrc cleared after successful load');
+});
+
+// 7. Hisuian Growlithe/Arcanine Official Serebii Icons, Skillful Help S Tooltip & Dynamic Official Dex Order
+check('P6: Official Serebii icons for Hisuian Growlithe/Arcanine, Skillful Help S tooltip/i18n, and dynamic official dex sort', () => {
+  const data = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/data.json'), 'utf8'));
+  const p7045 = data.find(p => String(p.id) === '7045');
+  const p7046 = data.find(p => String(p.id) === '7046');
+  assert(p7045 && p7045.icon_url === 'https://www.serebii.net/pokemonsleep/pokemon/icon/058-hisuiangrowlithe.png', '#7045 must use official Serebii icon');
+  assert(p7046 && p7046.icon_url === 'https://www.serebii.net/pokemonsleep/pokemon/icon/059-hisuianarcanine.png', '#7046 must use official Serebii icon');
+  assert(!data.some(p => ['7013', '7014'].includes(String(p.id)) && (!p.interval || !p.carry)), 'Stale empty-stat #7013/#7014 ghosts must be purged');
+
+  const pySrc = fs.readFileSync(path.join(ROOT, 'scripts/build_webapp_data.py'), 'utf8');
+  assert(pySrc.includes('def _derive_serebii_icon_candidates') && pySrc.includes('def _probe_serebii_icon'), 'build_webapp_data.py must support dynamic Serebii icon probing & placeholder override');
+
+  const descSrc = fs.readFileSync(path.join(ROOT, 'js/modules/pokedex/pokedex_skill_descriptions.js'), 'utf8');
+  assert(descSrc.includes("'幫手照應S'"), 'pokedex_skill_descriptions.js must define 幫手照應S tooltip');
+  const skillsSrc = fs.readFileSync(path.join(ROOT, 'js/modules/pokedex/pokedex_skills.js'), 'utf8');
+  assert(skillsSrc.includes("'幫手照應S'") && skillsSrc.includes("'Skillful Help S'") && skillsSrc.includes("'Skill Help S'"), 'pokedex_skills.js must register 幫手照應S as special skill with compact EN name');
+  const wikiSkillsSrc = fs.readFileSync(path.join(ROOT, 'js/modules/wiki/wiki_skills_data.js'), 'utf8');
+  assert(wikiSkillsSrc.includes('skillful_help_s') && wikiSkillsSrc.includes('幫手照應S'), 'wiki_skills_data.js must include 幫手照應S');
+  const entitiesSrc = fs.readFileSync(path.join(ROOT, 'js/core/i18n/i18n_entities.js'), 'utf8');
+  assert(entitiesSrc.includes("'幫手照應S'") && entitiesSrc.includes('Skillful Help S'), 'i18n_entities.js must translate 幫手照應S');
+
+  const gc = require(path.join(ROOT, 'js/core/gameConfig.js'));
+  const growlithe = data.find(p => String(p.id) === '58');
+  const arcanine = data.find(p => String(p.id) === '59');
+  assert(gc.getOfficialPokemonDexOrder(p7045, data) > gc.getOfficialPokemonDexOrder(growlithe, data), 'Hisuian Growlithe sorts after Growlithe');
+  assert(gc.getOfficialPokemonDexOrder(p7045, data) < gc.getOfficialPokemonDexOrder(arcanine, data), 'Hisuian Growlithe sorts before Arcanine');
+  assert(gc.getOfficialPokemonDexOrder(p7046, data) > gc.getOfficialPokemonDexOrder(arcanine, data), 'Hisuian Arcanine sorts after Arcanine');
+
+  // Dynamic sorting for a synthetic future regional form with unknown synthetic ID & placeholder PokeAPI icon
+  const futureForm = { id: '7999', formatted_no: '7999', name_cn: '伊布（伽勒爾的樣子）', name_en: 'Eevee (Galarian Form)', icon_url: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/99999.png' };
+  const eevee = data.find(p => String(p.id) === '133');
+  const vaporeon = data.find(p => String(p.id) === '134');
+  const futureOrder = gc.getOfficialPokemonDexOrder(futureForm, data);
+  assert(futureOrder > gc.getOfficialPokemonDexOrder(eevee, data) && futureOrder < gc.getOfficialPokemonDexOrder(vaporeon, data), `Future regional form must dynamically sort between Eevee and Vaporeon (got ${futureOrder})`);
 });
 
 console.log(`Systemic Hardening Suite: ${passed} / ${passed + failed} Passed (${failed} Failed)`);

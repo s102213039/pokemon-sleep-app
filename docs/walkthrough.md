@@ -5,6 +5,20 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-08 補充優化 2（洗翠卡蒂狗／風速狗官方圖示自動探測覆蓋、特殊主技能「幫手照應S」浮窗與三語支援、動態官方圖鑑排序）
+
+- **變更摘要**：
+  1. **官方 Serebii 圖示升級與動態規則探測覆蓋佔位圖（[build_webapp_data.py](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/scripts/build_webapp_data.py)、[special_icons.json](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/data/special_icons.json)、[data.json](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/data/data.json)、[manifest.json](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/data/manifest.json)、[pokedex_base.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/pokedex/pokedex_base.js)）**：
+     - 將 `#7045 卡蒂狗（洗翠的樣子）` 與 `#7046 風速狗（洗翠的樣子）` 全面切換為官方 Serebii Sleep 圖示（`058-hisuiangrowlithe.png` / `059-hisuianarcanine.png`，HTTP 200 實測通過），並清除上游編號切換殘留的 `#7013`/`#7014` 空數值幽靈重複項（`data.json` 恢復為 255 筆純淨資料）。
+     - `build_webapp_data.py` 新增 `_derive_serebii_icon_candidates` 與 `_probe_serebii_icon`：凡偵測到 PokeAPI 佔位圖或未映射 `id > 1025` URL 時，自動依基礎種族全國編號與型態規則推導官方 Serebii URL 並以 HTTP HEAD 探測，命中 200 即自動覆蓋佔位圖並回寫 `special_icons.json`；同步過濾舊 ID 幽靈重複。
+  2. **特殊主技能「幫手照應S（Skillful Help S）」完整浮窗、百科與三語支援（[pokedex_skill_descriptions.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/pokedex/pokedex_skill_descriptions.js)、[pokedex_skills.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/pokedex/pokedex_skills.js)、[wiki_skills_data.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/wiki/wiki_skills_data.js)、[i18n_entities.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/core/i18n/i18n_entities.js)）**：
+     - 補齊 `幫手照應S` 官方中／英浮窗說明（隨機 1 隻幫手寶可夢立即完成平常幫忙，幸運時額外賦予「主技能發動加成」可獨立再發動 1 次自身主技能）、註冊至 `SPECIAL_SKILL_PREFIXES`（渲染互動浮窗徽章）與 `COMPOSITE_SKILL_MAP`（納入幫手支援S篩選）、加入百科主技能數值庫與三語翻譯（含英文列表精簡名稱 `Skill Help S` `<= 12` 字元）。
+  3. **動態官方全國圖鑑排序（[gameConfig.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/core/gameConfig.js)、[pokedex_base.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/pokedex/pokedex_base.js)、[build_webapp_data.py](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/scripts/build_webapp_data.py)）**：
+     - `getOfficialPokemonDexOrder(p, sourceList)` 新增動態基礎種族名稱反查（`_resolveBaseDexByName`）＋圖示編號前綴解析＋既有表覆寫三層解析，確保 `#7045/#7046` 緊鄰 `#058/#059`，且未來任何未註冊合成 ID 或尚在佔位圖階段的新區域／變裝型態都會自動排入官方圖鑑本體旁，不再落至底部。
+- **驗證結果**：
+  - `npm run build` 通過（版號 `20261208_1545`）。
+  - `node tests/test_systemic_hardening.js`（含新增 P6 測試，涵蓋合成未來區域型態動態排序）：**8 / 8 PASS**；`node tests/test_dynamic_ingredient_ladder.js`：**441 / 441 PASS**；`node tests/test_r1_r5_theme_pwa_css.js`：**10 / 10 PASS**；`node scripts/sync_manager.js --dry-run` 通過。
+
 ## 交接：2026-12-08 補充優化（2000h 獎章特例收斂為食材型 AAA 專屬、修正天梯節點光環上下裁切、數據百科子分頁排序調整）
 
 - **變更摘要**：

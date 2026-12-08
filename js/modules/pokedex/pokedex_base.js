@@ -16,8 +16,14 @@ const SPECIAL_ICON_MAP = {
   '9006': 'https://www.serebii.net/pokemonsleep/pokemon/icon/363-holiday.png',
   '7006': 'https://www.serebii.net/pokemonsleep/pokemon/icon/037-alolanvulpix.png',
   '7007': 'https://www.serebii.net/pokemonsleep/pokemon/icon/038-alolanninetales.png',
+  '7013': 'https://www.serebii.net/pokemonsleep/pokemon/icon/058-hisuiangrowlithe.png',
+  '7014': 'https://www.serebii.net/pokemonsleep/pokemon/icon/059-hisuianarcanine.png',
+  '7045': 'https://www.serebii.net/pokemonsleep/pokemon/icon/058-hisuiangrowlithe.png',
+  '7046': 'https://www.serebii.net/pokemonsleep/pokemon/icon/059-hisuianarcanine.png',
   '7054': 'https://www.serebii.net/pokemonsleep/pokemon/icon/194-paldeanwooper.png',
   '8001': 'https://www.serebii.net/pokemonsleep/pokemon/icon/849-toxtricitylowkeyform.png',
+  '卡蒂狗（洗翠的樣子）': 'https://www.serebii.net/pokemonsleep/pokemon/icon/058-hisuiangrowlithe.png',
+  '風速狗（洗翠的樣子）': 'https://www.serebii.net/pokemonsleep/pokemon/icon/059-hisuianarcanine.png',
   '皮卡丘（萬聖節）': 'https://www.serebii.net/pokemonsleep/pokemon/icon/025-halloween.png',
   '皮卡丘（佳節）': 'https://www.serebii.net/pokemonsleep/pokemon/icon/025-holiday.png',
   '皮卡丘（船長）': 'https://www.serebii.net/pokemonsleep/pokemon/icon/025-captain.png',
@@ -648,7 +654,7 @@ function getItemNo(p) {
 
 const _POKEDEX_FALLBACK_FORM_ORDER = {
   9001: 2501, 9002: 2502, 9003: 2503, 9007: 2503,
-  7006: 3701, 7007: 3801, 7013: 5801, 7014: 5901,
+  7006: 3701, 7007: 3801, 7013: 5801, 7014: 5901, 7045: 5801, 7046: 5901,
   9004: 13301, 9005: 13302, 7054: 19401, 9006: 36301, 8001: 84901
 };
 

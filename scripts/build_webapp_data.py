@@ -243,10 +243,71 @@ if os.path.exists(out_file):
     except Exception:
         pass
 
+import re
+import urllib.request
+
+def _is_placeholder_icon_url(url):
+    u = str(url or "").strip()
+    if not u:
+        return True
+    if "raw.githubusercontent.com/PokeAPI/" in u:
+        return True
+    if re.search(r"/pokemon/icon/\d{4,}\.png$", u, re.I):
+        return True
+    return False
+
+def _strip_form_suffix(name):
+    if not name:
+        return ""
+    return re.sub(r"\s*[\(（][^)）]*[\)）]\s*$", "", str(name).strip()).strip()
+
+def _derive_serebii_icon_candidates(base_dex, name_en):
+    if not base_dex or base_dex <= 0 or base_dex > 1025:
+        return []
+    dex_str = f"{int(base_dex):03d}"
+    en = str(name_en or "").strip()
+    m = re.match(r"^(.+?)\s*\(([^)]+)\)\s*$", en)
+    if not m:
+        return [f"https://www.serebii.net/pokemonsleep/pokemon/icon/{dex_str}.png"]
+    base_slug = re.sub(r"[^a-z0-9]", "", m.group(1).lower())
+    form_raw = m.group(2).strip().lower()
+    form_slug = re.sub(r"[^a-z0-9]", "", form_raw)
+    region_map = {
+        "alola": "alolan", "alolan": "alolan", "alolaform": "alolan", "alolanform": "alolan",
+        "galar": "galarian", "galarian": "galarian", "galarform": "galarian", "galarianform": "galarian",
+        "hisui": "hisuian", "hisuian": "hisuian", "hisuiform": "hisuian", "hisuianform": "hisuian",
+        "paldea": "paldean", "paldean": "paldean", "paldeaform": "paldean", "paldeanform": "paldean",
+    }
+    candidates = []
+    region = region_map.get(form_slug)
+    if region and base_slug:
+        candidates.append(f"https://www.serebii.net/pokemonsleep/pokemon/icon/{dex_str}-{region}{base_slug}.png")
+    if base_slug and form_slug:
+        candidates.append(f"https://www.serebii.net/pokemonsleep/pokemon/icon/{dex_str}-{base_slug}{form_slug}.png")
+    if form_slug:
+        candidates.append(f"https://www.serebii.net/pokemonsleep/pokemon/icon/{dex_str}-{form_slug}.png")
+    return candidates
+
+def _probe_serebii_icon(candidates):
+    for url in candidates:
+        try:
+            req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=4) as resp:
+                if getattr(resp, "status", 200) == 200:
+                    return url
+        except Exception:
+            continue
+    return None
+
 seen_ids = set()
+seen_names = set()
 for idx_p, p in enumerate(pokemons):
     pid_s = str(p.get("id"))
     seen_ids.add(pid_s)
+    cn_k = (p.get("name_cn") or "").strip()
+    en_k = (p.get("name_en") or "").strip().lower()
+    if cn_k or en_k:
+        seen_names.add((cn_k, en_k))
     old_p = existing_by_id.get(pid_s)
     if old_p:
         if not p.get("ingredients") and old_p.get("ingredients"):
@@ -262,8 +323,92 @@ for idx_p, p in enumerate(pokemons):
 
 for pid_s, old_p in existing_by_id.items():
     if pid_s not in seen_ids:
+        cn_k = (old_p.get("name_cn") or "").strip()
+        en_k = (old_p.get("name_en") or "").strip().lower()
+        if (cn_k, en_k) in seen_names:
+            continue
         old_p["main_skill"] = normalize_main_skill(old_p.get("main_skill", ""))
         pokemons.append(old_p)
+
+# Dynamic base-species lookup (id <= 1025) for official icon auto-upgrade & canonical dex sorting
+base_en_to_dex = {}
+base_cn_to_dex = {}
+for p in pokemons:
+    pid_s = str(p.get("id") or "")
+    if pid_s.isdigit() and 1 <= int(pid_s) <= 1025:
+        dex_num = int(pid_s)
+        en_base = _strip_form_suffix(p.get("name_en")).lower()
+        cn_base = _strip_form_suffix(p.get("name_cn"))
+        if en_base and en_base not in base_en_to_dex:
+            base_en_to_dex[en_base] = dex_num
+        if cn_base and cn_base not in base_cn_to_dex:
+            base_cn_to_dex[cn_base] = dex_num
+
+special_map_dirty = False
+for p in pokemons:
+    pid_s = str(p.get("id") or "")
+    if _is_placeholder_icon_url(p.get("icon_url")):
+        base_dex = None
+        if pid_s.isdigit() and 1 <= int(pid_s) <= 1025:
+            base_dex = int(pid_s)
+        else:
+            en_base = _strip_form_suffix(p.get("name_en")).lower()
+            cn_base = _strip_form_suffix(p.get("name_cn"))
+            base_dex = base_en_to_dex.get(en_base) or base_cn_to_dex.get(cn_base)
+        if base_dex:
+            official_url = _probe_serebii_icon(_derive_serebii_icon_candidates(base_dex, p.get("name_en")))
+            if official_url:
+                p["icon_url"] = official_url
+                special_map[pid_s] = official_url
+                if p.get("name_cn"):
+                    special_map[p["name_cn"]] = official_url
+                if p.get("name_en"):
+                    special_map[p["name_en"]] = official_url
+                special_map_dirty = True
+                print(f"[build_webapp_data] Auto-upgraded official Serebii icon for #{pid_s} ({p.get('name_cn')}): {official_url}")
+
+if special_map_dirty:
+    with open(special_icons_file, "w", encoding="utf-8") as sf:
+        json.dump(special_map, sf, ensure_ascii=False, separators=(",", ":"))
+
+# Sort exported data.json in dynamic official National Dex order (regional/costume forms beside base species)
+_FORM_SUB_ORDER = {
+    9001: 1, 9002: 2, 9003: 3, 9007: 3,
+    9004: 1, 9005: 2, 9006: 1,
+    7006: 1, 7007: 1, 7045: 1, 7046: 1, 7054: 1, 8001: 1
+}
+
+def _official_dex_sort_key(p):
+    pid_s = str(p.get("id") or "")
+    pid_num = int(pid_s) if pid_s.isdigit() else 99999
+    if 1 <= pid_num <= 1025:
+        sub = 0
+        if pid_num in (710, 711):
+            cn = str(p.get("name_cn") or "")
+            en = str(p.get("name_en") or "")
+            if "中顆" in cn or "Medium" in en:
+                sub = 1
+            elif "大顆" in cn or "Large" in en:
+                sub = 2
+            elif "巨顆" in cn or "Jumbo" in en:
+                sub = 3
+        return (pid_num * 100 + sub, pid_num)
+    base_dex = None
+    m_icon = re.search(r"/icon/(\d+)-", str(p.get("icon_url") or ""))
+    if m_icon:
+        val = int(m_icon.group(1))
+        if 1 <= val <= 1025:
+            base_dex = val
+    if not base_dex:
+        en_base = _strip_form_suffix(p.get("name_en")).lower()
+        cn_base = _strip_form_suffix(p.get("name_cn"))
+        base_dex = base_en_to_dex.get(en_base) or base_cn_to_dex.get(cn_base)
+    if base_dex:
+        sub = _FORM_SUB_ORDER.get(pid_num, 10 + (pid_num % 80))
+        return (base_dex * 100 + sub, pid_num)
+    return (pid_num * 100, pid_num)
+
+pokemons.sort(key=_official_dex_sort_key)
 
 with open(out_file, "w", encoding="utf-8") as f:
     json.dump(pokemons, f, ensure_ascii=False, separators=(",", ":"))

@@ -16,8 +16,14 @@ const SPECIAL_ICON_MAP = {
   '9006': 'https://www.serebii.net/pokemonsleep/pokemon/icon/363-holiday.png',
   '7006': 'https://www.serebii.net/pokemonsleep/pokemon/icon/037-alolanvulpix.png',
   '7007': 'https://www.serebii.net/pokemonsleep/pokemon/icon/038-alolanninetales.png',
+  '7013': 'https://www.serebii.net/pokemonsleep/pokemon/icon/058-hisuiangrowlithe.png',
+  '7014': 'https://www.serebii.net/pokemonsleep/pokemon/icon/059-hisuianarcanine.png',
+  '7045': 'https://www.serebii.net/pokemonsleep/pokemon/icon/058-hisuiangrowlithe.png',
+  '7046': 'https://www.serebii.net/pokemonsleep/pokemon/icon/059-hisuianarcanine.png',
   '7054': 'https://www.serebii.net/pokemonsleep/pokemon/icon/194-paldeanwooper.png',
   '8001': 'https://www.serebii.net/pokemonsleep/pokemon/icon/849-toxtricitylowkeyform.png',
+  '卡蒂狗（洗翠的樣子）': 'https://www.serebii.net/pokemonsleep/pokemon/icon/058-hisuiangrowlithe.png',
+  '風速狗（洗翠的樣子）': 'https://www.serebii.net/pokemonsleep/pokemon/icon/059-hisuianarcanine.png',
   '皮卡丘（萬聖節）': 'https://www.serebii.net/pokemonsleep/pokemon/icon/025-halloween.png',
   '皮卡丘（佳節）': 'https://www.serebii.net/pokemonsleep/pokemon/icon/025-holiday.png',
   '皮卡丘（船長）': 'https://www.serebii.net/pokemonsleep/pokemon/icon/025-captain.png',
@@ -648,7 +654,7 @@ function getItemNo(p) {
 
 const _POKEDEX_FALLBACK_FORM_ORDER = {
   9001: 2501, 9002: 2502, 9003: 2503, 9007: 2503,
-  7006: 3701, 7007: 3801, 7013: 5801, 7014: 5901,
+  7006: 3701, 7007: 3801, 7013: 5801, 7014: 5901, 7045: 5801, 7046: 5901,
   9004: 13301, 9005: 13302, 7054: 19401, 9006: 36301, 8001: 84901
 };
 
@@ -1435,6 +1441,10 @@ const BASE_SKILL_DETAILS = {
     'zh-TW': '隨機讓隊伍中的 1 隻隊友立刻完成 6~12 次幫忙。',
     'en-US': 'Instantly gets 6~12 helps from a random teammate.'
   },
+  '幫手照應S': {
+    'zh-TW': '立即取得隊伍中隨機 1 隻幫手寶可夢的平常幫忙；若幸運觸發，該寶可夢還會獲得「主技能發動加成」，可額外再獨立發動 1 次自身主技能（不可重複疊加，於下次睡眠研究或移動營地後重置）。',
+    'en-US': 'Instantly gets the usual help from a random helper Pokemon. If lucky, that Pokemon also gains a Main Skill activation bonus, allowing an extra independent trigger (does not stack; resets on next sleep research or campsite change).'
+  },
   '幫手加速': {
     'zh-TW': '隊伍中同屬性寶可夢立刻完成數次幫忙（同屬性不同種類越多越強，最高 11 次）。',
     'en-US': 'All same-type allies instantly perform helps (scales with unique species, up to 11 helps).'
@@ -1568,13 +1578,13 @@ const BASE_SKILLS = [
 const SPECIAL_SKILL_PREFIXES_ZH = [
   '魔法火焰', '健美', '怪力鉗', '怪力钳', '超幸運', '新月祈禱', '月光', '樹果汁',
   '正電', '負電', '禮物', '治癒波動', '蹭蹭臉頰', '蓄力', '夢魘',
-  '精神擊破', '流星群', '畫皮', '波導彈', '十項全能', '模仿', '變身'
+  '精神擊破', '流星群', '畫皮', '波導彈', '十項全能', '模仿', '變身', '幫手照應S'
 ];
 
 const SPECIAL_SKILL_PREFIXES_EN = [
   'Mystical Fire', 'Bulk Up', 'Hyper Cutter', 'Super Luck', 'Lunar Prayer', 'Moonlight', 'Berry Juice',
   'Plus', 'Minus', 'Present', 'Heal Pulse', 'Nuzzle', 'Stockpile', 'Bad Dreams',
-  'Psystrike', 'Draco Meteor', 'Disguise', 'Aura Sphere', 'All-Rounder', 'Mimic', 'Transform'
+  'Psystrike', 'Draco Meteor', 'Disguise', 'Aura Sphere', 'All-Rounder', 'Mimic', 'Transform', 'Skillful Help S'
 ];
 
 function stripSpecialSkillParens(skillStr) {
@@ -1619,6 +1629,9 @@ const COMPOSITE_SKILL_MAP = {
   // 樹果汁：活力全體療癒S (全員活力) + 樹果汁道具活力療癒S (單隻活力) (壺壺)
   '樹果汁': ['活力全體療癒S', '活力療癒S'],
   '樹果汁（活力全體療癒S）': ['活力全體療癒S', '活力療癒S'],
+
+  // 幫手照應S：幫手支援S 強化特殊技能（洗翠卡蒂狗／洗翠風速狗，機率賦予主技能額外發動加成）
+  '幫手照應S': ['幫手支援S'],
   
   // === 專屬命名與變體主技能 (Named Variant Skills) ===
   // 食材獲取系列
@@ -1784,7 +1797,8 @@ function formatCompactTableSkillName(name) {
     .replace(/Helper\s+Boost\s*\(Electric\)/gi, 'Boost: Elec')
     .replace(/Helper\s+Boost\s*\(Water\)/gi, 'Boost: Water')
     .replace(/Helper\s+Boost\s*\(Fire\)/gi, 'Boost: Fire')
-    .replace(/Mystical\s+Fire\b/gi, 'Mystic Fire');
+    .replace(/Mystical\s+Fire\b/gi, 'Mystic Fire')
+    .replace(/Skillful\s+Help\s+S\b/gi, 'Skill Help S');
 }
 
 function renderSkillWithTooltip(skillName, pkm, opts) {

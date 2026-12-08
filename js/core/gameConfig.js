@@ -464,8 +464,10 @@
     9007: 2503,  // Pikachu (Captain)
     7006: 3701,  // Vulpix (Alola)
     7007: 3801,  // Ninetales (Alola)
-    7013: 5801,  // Growlithe (Hisui)
-    7014: 5901,  // Arcanine (Hisui)
+    7013: 5801,  // Growlithe (Hisui legacy alias)
+    7014: 5901,  // Arcanine (Hisui legacy alias)
+    7045: 5801,  // Growlithe (Hisui)
+    7046: 5901,  // Arcanine (Hisui)
     9004: 13301, // Eevee (Holiday)
     9005: 13302, // Eevee (Halloween)
     7054: 19401, // Wooper (Paldea)
@@ -473,7 +475,42 @@
     8001: 84901  // Toxtricity (Low Key)
   });
 
-  function getOfficialPokemonDexOrder(p) {
+  let _baseNameToDexCache = null;
+  let _baseNameCacheSize = 0;
+
+  function _stripFormSuffix(name) {
+    if (!name) return '';
+    return String(name).trim().replace(/\s*[\(（][^)）]*[\)）]\s*$/, '').trim();
+  }
+
+  function _resolveBaseDexByName(p, sourceList) {
+    const list = Array.isArray(sourceList) ? sourceList
+      : (typeof window !== 'undefined' && window.PokemonApp && Array.isArray(window.PokemonApp.allPokemons) ? window.PokemonApp.allPokemons : null);
+    if (!list || list.length === 0) return null;
+    if (!_baseNameToDexCache || _baseNameCacheSize !== list.length) {
+      const enMap = Object.create(null);
+      const cnMap = Object.create(null);
+      for (let i = 0; i < list.length; i++) {
+        const item = list[i];
+        if (!item) continue;
+        const idNum = parseInt(item.id != null ? item.id : item.formatted_no, 10);
+        if (!Number.isFinite(idNum) || idNum < 1 || idNum > 1025) continue;
+        const enBase = _stripFormSuffix(item.name_en).toLowerCase();
+        const cnBase = _stripFormSuffix(item.name_cn || item.name);
+        if (enBase && enMap[enBase] === undefined) enMap[enBase] = idNum;
+        if (cnBase && cnMap[cnBase] === undefined) cnMap[cnBase] = idNum;
+      }
+      _baseNameToDexCache = { enMap, cnMap };
+      _baseNameCacheSize = list.length;
+    }
+    const enKey = _stripFormSuffix(p.name_en).toLowerCase();
+    if (enKey && _baseNameToDexCache.enMap[enKey] !== undefined) return _baseNameToDexCache.enMap[enKey];
+    const cnKey = _stripFormSuffix(p.name_cn || p.name);
+    if (cnKey && _baseNameToDexCache.cnMap[cnKey] !== undefined) return _baseNameToDexCache.cnMap[cnKey];
+    return null;
+  }
+
+  function getOfficialPokemonDexOrder(p, sourceList) {
     if (!p) return 9999999;
     const rawId = parseInt(p.id != null ? p.id : (p.formatted_no != null ? p.formatted_no : p.pokedex_id), 10);
     const rawNo = parseInt(p.formatted_no != null ? p.formatted_no : p.id, 10);
@@ -497,15 +534,21 @@
       return keyId * 100 + sub;
     }
 
-    // Fallback for future regional/costume forms with synthetic IDs > 1025: parse base dex from icon_url (e.g. 59-h.png)
+    // Dynamic resolution for regional/costume forms with synthetic IDs > 1025:
+    // 1) Parse base dex from official Serebii icon URL (e.g. 058-hisuiangrowlithe.png)
+    // 2) Dynamically match base species name against loaded National Dex entries (works even with placeholder icons)
     if (Number.isFinite(keyId) && keyId > 1025) {
       const iconStr = String(p.icon_url || p.icon || '');
       const m = iconStr.match(/\/icon\/(\d+)-/);
       if (m) {
         const baseDex = parseInt(m[1], 10);
         if (Number.isFinite(baseDex) && baseDex > 0 && baseDex <= 1025) {
-          return baseDex * 100 + 50 + (keyId % 50);
+          return baseDex * 100 + 10 + (keyId % 80);
         }
+      }
+      const dynamicBaseDex = _resolveBaseDexByName(p, sourceList);
+      if (Number.isFinite(dynamicBaseDex) && dynamicBaseDex > 0 && dynamicBaseDex <= 1025) {
+        return dynamicBaseDex * 100 + 10 + (keyId % 80);
       }
     }
 

@@ -293,6 +293,19 @@
       unit_en: " Helps"
     },
     {
+      id: "skillful_help_s",
+      name: "幫手照應S",
+      icon: "",
+      category: "special",
+      catName: "神獸與特殊",
+      desc: "洗翠卡蒂狗／風速狗專屬特殊技能：立即取得隨機 1 隻幫手寶可夢的平常幫忙，幸運時賦予「主技能發動加成」可額外獨立發動 1 次主技能。",
+      desc_en: "Hisuian Growlithe/Arcanine special skill: instantly grants a random teammate's usual help, with a chance to grant a Main Skill activation bonus.",
+      maxLevel: 7,
+      values: [5, 6, 7, 8, 9, 10, 11],
+      unit: " 次幫忙",
+      unit_en: " Helps"
+    },
+    {
       id: "helper_boost_type",
       name: "幫手加速（屬性）",
       icon: "",

@@ -4488,7 +4488,7 @@
       {
         "name": "風速狗（洗翠的樣子）",
         "specialty": "技能",
-        "icon": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10230.png",
+        "icon": "https://www.serebii.net/pokemonsleep/pokemon/icon/059-hisuianarcanine.png",
         "recipe": "XXC",
         "count": 16,
         "note": "XXC 單暖暖薑 補足",
@@ -7977,7 +7977,7 @@
       {
         "name": "風速狗（洗翠的樣子）",
         "specialty": "技能",
-        "icon": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10230.png",
+        "icon": "https://www.serebii.net/pokemonsleep/pokemon/icon/059-hisuianarcanine.png",
         "recipe": "AAA",
         "count": 27,
         "note": "AAA 火辣香草 純種產出",
@@ -10548,7 +10548,7 @@
       {
         "name": "風速狗（洗翠的樣子）",
         "specialty": "技能",
-        "icon": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10230.png",
+        "icon": "https://www.serebii.net/pokemonsleep/pokemon/icon/059-hisuianarcanine.png",
         "recipe": "ABB",
         "count": 19,
         "note": "ABB 品鮮蘑菇 主力產出",
