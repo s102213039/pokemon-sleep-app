@@ -298,6 +298,10 @@ check('R3+8-Theme WCAG AA CSS Sync: inverted theme isolation, light/dark tooltip
     assert(css.includes('[data-theme="emerald"]:not([data-theme-inverted="true"]) .node-count-badge.badge-ing-select'), `${label} guards emerald badge-ing-select`);
     assert(css.includes('[data-theme="dawn"][data-theme-inverted="true"] .node-count-badge.badge-ing-select'), `${label} styles dawn+inverted badge-ing-select`);
     assert(css.includes('[data-theme="emerald"][data-theme-inverted="true"] .node-count-badge.badge-ing-select'), `${label} styles emerald+inverted badge-ing-select`);
+    assert(css.includes('[data-theme="dawn"]:not([data-theme-inverted="true"]) .node-count-badge.badge-ribbon-2000h'), `${label} guards dawn badge-ribbon-2000h`);
+    assert(css.includes('[data-theme="midnight"][data-theme-inverted="true"] .tooltip-ribbon-banner'), `${label} styles midnight+inv tooltip-ribbon-banner`);
+    assert(css.includes('[data-theme="dawn"][data-theme-inverted="true"] .node-count-badge.badge-ribbon-2000h'), `${label} styles dawn+inv badge-ribbon-2000h`);
+    assert(css.includes('[data-theme="emerald"][data-theme-inverted="true"] .tooltip-ribbon-banner'), `${label} styles emerald+inv tooltip-ribbon-banner`);
     assert(css.includes('[data-theme="midnight"][data-theme-inverted="true"] .ing-rank-split-line .split-skill'), `${label} styles midnight+inverted split-skill`);
     assert(css.includes('[data-theme="onyx"][data-theme-inverted="true"] .ing-rank-split-line .split-skill'), `${label} styles onyx+inverted split-skill`);
     assert(css.includes('color: #92400e;') && css.includes('.value-compact-energy.ing-val'), `${label} updates light .value-compact-energy.ing-val to #92400e`);
@@ -369,6 +373,15 @@ check('R3+8-Theme WCAG AA CSS Sync: inverted theme isolation, light/dark tooltip
   ]) {
     assert(css.includes('[data-theme="dawn"]:not([data-theme-inverted="true"]) .ing-rank-avatar-box'), `${label} guards .ing-rank-avatar-box`);
     assert(css.includes('[data-theme="midnight"][data-theme-inverted="true"] .ing-rank-yield-num'), `${label} styles light .ing-rank-yield-num`);
+    assert(css.includes('[data-theme="midnight"][data-theme-inverted="true"] .ing-rank-ribbon-tag'), `${label} styles light .ing-rank-ribbon-tag`);
+  }
+
+  for (const [label, css] of [
+    ['css/views/wiki/wiki_ladder_overrides.css', wikiLadderOverridesCss],
+    ['css/styles.css', stylesCss]
+  ]) {
+    assert(css.includes('[data-theme="dawn"]:not([data-theme-inverted="true"]) .ladder-node.node-has-ribbon-2000h .node-avatar-img'), `${label} styles light 2000h ribbon avatar ring`);
+    assert(css.includes('[data-theme="onyx"][data-theme-inverted="true"] .ladder-node.node-top1.node-has-ribbon-2000h .node-avatar-img'), `${label} styles light top1 2000h ribbon avatar ring`);
   }
 
   for (const [label, css] of [
@@ -544,11 +557,19 @@ check('R3+8-Theme WCAG AA CSS Sync: inverted theme isolation, light/dark tooltip
     ['light auth chip logged-in', '#065f46', '#ffffff'],
     ['auth primary btn midnight/dawn stop 1', '#ffffff', '#0369a1'],
     ['auth primary btn dawn+inv stop 1', '#ffffff', '#b45309'],
-    ['auth primary btn emerald+inv stop 1', '#ffffff', '#047857']
+    ['auth primary btn emerald+inv stop 1', '#ffffff', '#047857'],
+    ['light 2000h ribbon badge/banner/tag', '#9f1239', '#fff1f2'],
+    ['light 2000h top1 ribbon badge', '#9f1239', '#ffe4e6']
   ];
   for (const [label, fg, bg] of pairs) {
     const ratio = contrastHex(fg, bg);
     assert(ratio >= 4.5, `${label} contrast ${ratio.toFixed(2)} < 4.5`);
+  }
+  for (const darkSurf of ['#1e293b', '#18181b', '#292524', '#0f172a']) {
+    const rBg = blendOver(hexToRgb('#f43f5e'), 0.2, hexToRgb(darkSurf));
+    const rTopBg = blendOver(hexToRgb('#f43f5e'), 0.26, hexToRgb(darkSurf));
+    assert(contrastRgb(hexToRgb('#fda4af'), rBg) >= 4.5, `dark 2000h ribbon badge on ${darkSurf} < 4.5`);
+    assert(contrastRgb(hexToRgb('#fecdd3'), rTopBg) >= 4.5, `dark 2000h top1 ribbon badge on ${darkSurf} < 4.5`);
   }
 
   // Alpha-blended tooltip tags & logged-in header auth buttons

@@ -417,6 +417,7 @@ addTest('E2E-R2-R3-01', 'Desktop & Mobile H5 Ingredient Ladder keeps all nodes c
       let mushroomHeaderRect = null;
       let tailHeaderRect = null;
       let ingSelectSampleStyle = null;
+      let ribbonSample = null;
       let hiddenTooltipCount = 0;
 
       for (const row of rows) {
@@ -449,10 +450,11 @@ addTest('E2E-R2-R3-01', 'Desktop & Mobile H5 Ingredient Ladder keeps all nodes c
           const count = counts[idx];
           const isTop3 = count > 0 && count >= top3Threshold;
           const hasIngSkill = window.WikiDB.hasPokemonIngSelectSkill(pkm);
+          const isRibbon2k = n.hasAttribute('data-ribbon-2000h');
           const badge = n.querySelector('.node-count-badge');
-          const expected = isTop3 || hasIngSkill;
+          const expected = isTop3 || hasIngSkill || isRibbon2k;
           if (Boolean(badge) !== expected) {
-            badgeMismatches.push({ ingId, pkm, count, top3Threshold, hasIngSkill, hasBadge: Boolean(badge) });
+            badgeMismatches.push({ ingId, pkm, count, top3Threshold, hasIngSkill, isRibbon2k, hasBadge: Boolean(badge) });
           }
           if (!badge && count > 0) hiddenTooltipCount++;
           if (badge && hasIngSkill && !ingSelectSampleStyle) {
@@ -462,6 +464,20 @@ addTest('E2E-R2-R3-01', 'Desktop & Mobile H5 Ingredient Ladder keeps all nodes c
               fontFamily: cs.fontFamily,
               fontStyle: cs.fontStyle,
               hasClass: badge.classList.contains('badge-ing-select')
+            };
+          }
+          if (badge && isRibbon2k && !ribbonSample) {
+            const cs = window.getComputedStyle(badge);
+            const cornerIcon = n.querySelector('.node-ribbon-corner-icon');
+            const banner = n.querySelector('.tooltip-ribbon-banner');
+            ribbonSample = {
+              ingId,
+              pkm,
+              fontStyle: cs.fontStyle,
+              hasBadgeClass: badge.classList.contains('badge-ribbon-2000h'),
+              hasNodeClass: n.classList.contains('node-has-ribbon-2000h'),
+              hasCornerIcon: Boolean(cornerIcon && String(cornerIcon.getAttribute('src') || '').includes('assets/ribbons/ribbon_lv4.png')),
+              bannerText: banner ? banner.textContent.trim() : ''
             };
           }
         });
@@ -474,6 +490,7 @@ addTest('E2E-R2-R3-01', 'Desktop & Mobile H5 Ingredient Ladder keeps all nodes c
         mushroomHeaderRect,
         tailHeaderRect,
         ingSelectSampleStyle,
+        ribbonSample,
         hiddenTooltipCount
       };
     })()`);
@@ -483,6 +500,7 @@ addTest('E2E-R2-R3-01', 'Desktop & Mobile H5 Ingredient Ladder keeps all nodes c
     assert.strictEqual(audit.badgeMismatches.length, 0, `${cfg.path}: badge mismatches: ${JSON.stringify(audit.badgeMismatches)}`);
     assert(audit.hiddenTooltipCount > 40, `${cfg.path}: expected >40 hidden badges with intact tooltips`);
     assert(audit.ingSelectSampleStyle && audit.ingSelectSampleStyle.hasClass && audit.ingSelectSampleStyle.fontStyle === 'italic', `${cfg.path}: ing-select badge special italic style missing: ${JSON.stringify(audit.ingSelectSampleStyle)}`);
+    assert(audit.ribbonSample && audit.ribbonSample.hasNodeClass && audit.ribbonSample.hasBadgeClass && audit.ribbonSample.hasCornerIcon && audit.ribbonSample.fontStyle === 'normal' && audit.ribbonSample.bannerText.includes('2000h'), `${cfg.path}: 2000h ribbon special node/aura/tooltip missing: ${JSON.stringify(audit.ribbonSample)}`);
     assert(audit.mushroomHeaderRect && audit.tailHeaderRect, `${cfg.path}: missing mushroom/tail header coordinates`);
 
     // Audit Top-3 / priority node separation across all 20 tracks + Sausage Bewear/Charizard/Aggron visibility + badge font sizing
@@ -920,6 +938,8 @@ addTest('E2E-R3-02', 'All 8 theme variants achieve >= 4.5:1 WCAG AA contrast on 
         const badge = document.querySelector('.ladder-node:not(.node-top1) .node-count-badge.badge-ing-select');
         const top1Badge = document.querySelector('.ladder-node.node-top1 .node-count-badge.badge-ing-select') ||
                           document.querySelector('.ladder-node.node-top1 .node-count-badge.badge-skill-draw');
+        const ribbonBadge = document.querySelector('.ladder-node.node-has-ribbon-2000h .node-count-badge.badge-ribbon-2000h');
+        const ribbonBanner = document.querySelector('.ladder-node.node-has-ribbon-2000h .tooltip-ribbon-banner');
         const skillNode = Array.from(document.querySelectorAll('.ladder-node')).find(n => n.querySelector('.tooltip-yield-breakdown'));
         const tip = skillNode.querySelector('.ladder-node-tooltip');
         const tipTitle = tip.querySelector('.tooltip-title');
@@ -970,6 +990,20 @@ addTest('E2E-R3-02', 'All 8 theme variants achieve >= 4.5:1 WCAG AA contrast on 
           await sleepMs(20);
         }
 
+        let ribbonModalTagRatio = null;
+        if (window.WikiDB && window.WikiDB.openIngredientRankingModal) {
+          window.WikiDB.openIngredientRankingModal('egg');
+          await sleepMs(40);
+          const ribbonTag = document.querySelector('#wiki-ingredient-ranking-modal .ing-rank-ribbon-tag');
+          if (ribbonTag) {
+            ribbonModalTagRatio = contrast(parseRgba(window.getComputedStyle(ribbonTag).color), getEffectiveBg(ribbonTag, rootBg));
+          }
+          if (window.WikiDB.closeIngredientRankingModal) {
+            window.WikiDB.closeIngredientRankingModal();
+            await sleepMs(20);
+          }
+        }
+
         // Skill Ladder tooltip & Single Frame Rule
         if (window.WikiDB && window.WikiDB.switchWikiSubTab) {
           window.WikiDB.switchWikiSubTab('skills_ladder');
@@ -1011,6 +1045,9 @@ addTest('E2E-R3-02', 'All 8 theme variants achieve >= 4.5:1 WCAG AA contrast on 
           skillBubbleContrast,
           badgeContrast: contrast(parseRgba(window.getComputedStyle(badge).color), getEffectiveBg(badge, rootBg)),
           top1BadgeContrast: top1Badge ? contrast(parseRgba(window.getComputedStyle(top1Badge).color), getEffectiveBg(top1Badge, rootBg)) : null,
+          ribbonBadgeContrast: ribbonBadge ? contrast(parseRgba(window.getComputedStyle(ribbonBadge).color), getEffectiveBg(ribbonBadge, rootBg)) : null,
+          ribbonBannerContrast: ribbonBanner ? contrast(parseRgba(window.getComputedStyle(ribbonBanner).color), getEffectiveBg(ribbonBanner, tipBg)) : null,
+          ribbonModalTagContrast: ribbonModalTagRatio,
           splitSkillContrast: splitSkillRatio,
           yieldNumContrast: yieldNumRatio,
           rankNumMinContrast: rankNumRatios.length ? Math.min(...rankNumRatios) : null,
@@ -1042,6 +1079,9 @@ addTest('E2E-R3-02', 'All 8 theme variants achieve >= 4.5:1 WCAG AA contrast on 
       if (r.top1BadgeContrast !== null) {
         assert(r.top1BadgeContrast >= 4.5, `${label} top1 badge contrast ${r.top1BadgeContrast.toFixed(2)} < 4.5`);
       }
+      assert(r.ribbonBadgeContrast !== null && r.ribbonBadgeContrast >= 4.5, `${label} badge-ribbon-2000h contrast ${r.ribbonBadgeContrast} < 4.5`);
+      assert(r.ribbonBannerContrast !== null && r.ribbonBannerContrast >= 4.5, `${label} tooltip-ribbon-banner contrast ${r.ribbonBannerContrast} < 4.5`);
+      assert(r.ribbonModalTagContrast !== null && r.ribbonModalTagContrast >= 4.5, `${label} egg modal .ing-rank-ribbon-tag contrast ${r.ribbonModalTagContrast} < 4.5`);
       assert(r.splitSkillContrast !== null && r.splitSkillContrast >= 4.5, `${label} oil modal .split-skill contrast ${r.splitSkillContrast} < 4.5`);
       assert(r.yieldNumContrast !== null && r.yieldNumContrast >= 4.5, `${label} oil modal .ing-rank-yield-num contrast ${r.yieldNumContrast} < 4.5`);
       assert(r.rankNumMinContrast !== null && r.rankNumMinContrast >= 4.5, `${label} oil modal .ing-rank-num contrast ${r.rankNumMinContrast} < 4.5`);

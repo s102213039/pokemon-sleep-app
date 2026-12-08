@@ -1118,6 +1118,54 @@
         "name_en": "Pawmot"
       },
       {
+        "name": "沼躍魚",
+        "specialty": "樹果",
+        "icon": "https://www.serebii.net/pokemonsleep/pokemon/icon/259.png",
+        "recipe": "ABB",
+        "count": 36,
+        "note": "ABB 哞哞鮮奶 主力產出",
+        "isTop": false,
+        "isFinal": false,
+        "variants": [
+          {
+            "recipe": "ABB",
+            "count": 36,
+            "note": "ABB 哞哞鮮奶 主力產出",
+            "isRibbon2000h": true,
+            "ribbonHours": 2000,
+            "ribbonSpeedPct": 12,
+            "ribbonSpeedDiscount": 0.12
+          },
+          {
+            "recipe": "AAB",
+            "count": 22,
+            "note": "AAB 哞哞鮮奶 後期主力",
+            "isRibbon2000h": true,
+            "ribbonHours": 2000,
+            "ribbonSpeedPct": 12,
+            "ribbonSpeedDiscount": 0.12
+          },
+          {
+            "recipe": "ABX",
+            "count": 13,
+            "note": "ABX 哞哞鮮奶 兼顧",
+            "origRecipes": [
+              "ABA",
+              "ABC"
+            ],
+            "isRibbon2000h": true,
+            "ribbonHours": 2000,
+            "ribbonSpeedPct": 12,
+            "ribbonSpeedDiscount": 0.12
+          }
+        ],
+        "isRibbon2000h": true,
+        "ribbonHours": 2000,
+        "ribbonSpeedPct": 12,
+        "ribbonSpeedDiscount": 0.12,
+        "name_en": "Marshtomp"
+      },
+      {
         "name": "伊布家族（8種進化）",
         "specialty": "技能",
         "icon": "https://www.serebii.net/pokemonsleep/pokemon/icon/133.png",
@@ -1239,6 +1287,54 @@
           }
         ],
         "name_en": "Togedemaru"
+      },
+      {
+        "name": "水躍魚",
+        "specialty": "樹果",
+        "icon": "https://www.serebii.net/pokemonsleep/pokemon/icon/258.png",
+        "recipe": "ABB",
+        "count": 32,
+        "note": "ABB 哞哞鮮奶 主力產出",
+        "isTop": false,
+        "isFinal": false,
+        "variants": [
+          {
+            "recipe": "ABB",
+            "count": 32,
+            "note": "ABB 哞哞鮮奶 主力產出",
+            "isRibbon2000h": true,
+            "ribbonHours": 2000,
+            "ribbonSpeedPct": 25,
+            "ribbonSpeedDiscount": 0.25
+          },
+          {
+            "recipe": "AAB",
+            "count": 20,
+            "note": "AAB 哞哞鮮奶 後期主力",
+            "isRibbon2000h": true,
+            "ribbonHours": 2000,
+            "ribbonSpeedPct": 25,
+            "ribbonSpeedDiscount": 0.25
+          },
+          {
+            "recipe": "ABX",
+            "count": 12,
+            "note": "ABX 哞哞鮮奶 兼顧",
+            "origRecipes": [
+              "ABA",
+              "ABC"
+            ],
+            "isRibbon2000h": true,
+            "ribbonHours": 2000,
+            "ribbonSpeedPct": 25,
+            "ribbonSpeedDiscount": 0.25
+          }
+        ],
+        "isRibbon2000h": true,
+        "ribbonHours": 2000,
+        "ribbonSpeedPct": 25,
+        "ribbonSpeedDiscount": 0.25,
+        "name_en": "Mudkip"
       },
       {
         "name": "貓老大",
@@ -2334,6 +2430,36 @@
           }
         ],
         "name_en": "Vikavolt"
+      },
+      {
+        "name": "吉利蛋",
+        "specialty": "食材",
+        "icon": "https://www.serebii.net/pokemonsleep/pokemon/icon/113.png",
+        "recipe": "XXC",
+        "count": 47,
+        "note": "XXC 單甜甜蜜 補足",
+        "isTop": false,
+        "isFinal": false,
+        "variants": [
+          {
+            "recipe": "XXC",
+            "count": 47,
+            "note": "XXC 單甜甜蜜 補足",
+            "origRecipes": [
+              "AAC",
+              "ABC"
+            ],
+            "isRibbon2000h": true,
+            "ribbonHours": 2000,
+            "ribbonSpeedPct": 12,
+            "ribbonSpeedDiscount": 0.12
+          }
+        ],
+        "isRibbon2000h": true,
+        "ribbonHours": 2000,
+        "ribbonSpeedPct": 12,
+        "ribbonSpeedDiscount": 0.12,
+        "name_en": "Chansey"
       },
       {
         "name": "幸福蛋",
@@ -5199,6 +5325,36 @@
         "name_en": "Slowking"
       },
       {
+        "name": "夢妖",
+        "specialty": "技能",
+        "icon": "https://www.serebii.net/pokemonsleep/pokemon/icon/200.png",
+        "recipe": "XXC",
+        "count": 18,
+        "note": "XXC 單好眠番茄 補足",
+        "isTop": false,
+        "isFinal": false,
+        "variants": [
+          {
+            "recipe": "XXC",
+            "count": 18,
+            "note": "XXC 單好眠番茄 補足",
+            "origRecipes": [
+              "AAC",
+              "ABC"
+            ],
+            "isRibbon2000h": true,
+            "ribbonHours": 2000,
+            "ribbonSpeedPct": 12,
+            "ribbonSpeedDiscount": 0.12
+          }
+        ],
+        "isRibbon2000h": true,
+        "ribbonHours": 2000,
+        "ribbonSpeedPct": 12,
+        "ribbonSpeedDiscount": 0.12,
+        "name_en": "Misdreavus"
+      },
+      {
         "name": "夢妖魔",
         "specialty": "技能",
         "icon": "https://www.serebii.net/pokemonsleep/pokemon/icon/429.png",
@@ -5322,20 +5478,81 @@
     "icon": "https://www.serebii.net/pokemonsleep/ingredients/fancyegg.png",
     "pokemon": [
       {
+        "name": "吉利蛋",
+        "specialty": "食材",
+        "icon": "https://www.serebii.net/pokemonsleep/pokemon/icon/113.png",
+        "recipe": "AAA",
+        "count": 83,
+        "note": "AAA 特選蛋 純種產出",
+        "isTop": true,
+        "isFinal": false,
+        "variants": [
+          {
+            "recipe": "AAA",
+            "count": 83,
+            "note": "AAA 特選蛋 純種產出",
+            "isTop": true,
+            "isRibbon2000h": true,
+            "ribbonHours": 2000,
+            "ribbonSpeedPct": 12,
+            "ribbonSpeedDiscount": 0.12
+          },
+          {
+            "recipe": "ABA",
+            "count": 53,
+            "note": "ABA 雙特選蛋 產出",
+            "isRibbon2000h": true,
+            "ribbonHours": 2000,
+            "ribbonSpeedPct": 12,
+            "ribbonSpeedDiscount": 0.12
+          },
+          {
+            "recipe": "AAX",
+            "count": 41,
+            "note": "AAX 雙特選蛋 產出",
+            "origRecipes": [
+              "AAB",
+              "AAC"
+            ],
+            "isRibbon2000h": true,
+            "ribbonHours": 2000,
+            "ribbonSpeedPct": 12,
+            "ribbonSpeedDiscount": 0.12
+          },
+          {
+            "recipe": "ABX",
+            "count": 12,
+            "note": "ABX 單特選蛋 混產",
+            "origRecipes": [
+              "ABB",
+              "ABC"
+            ],
+            "isRibbon2000h": true,
+            "ribbonHours": 2000,
+            "ribbonSpeedPct": 12,
+            "ribbonSpeedDiscount": 0.12
+          }
+        ],
+        "isRibbon2000h": true,
+        "ribbonHours": 2000,
+        "ribbonSpeedPct": 12,
+        "ribbonSpeedDiscount": 0.12,
+        "name_en": "Chansey"
+      },
+      {
         "name": "幸福蛋",
         "specialty": "食材",
         "icon": "https://www.serebii.net/pokemonsleep/pokemon/icon/242.png",
         "recipe": "AAA",
         "count": 78,
         "note": "AAA 特選蛋 純種產出",
-        "isTop": true,
+        "isTop": false,
         "isFinal": true,
         "variants": [
           {
             "recipe": "AAA",
             "count": 78,
-            "note": "AAA 特選蛋 純種產出",
-            "isTop": true
+            "note": "AAA 特選蛋 純種產出"
           },
           {
             "recipe": "ABA",
@@ -5835,6 +6052,128 @@
           }
         ],
         "name_en": "Latios"
+      },
+      {
+        "name": "木守宮",
+        "specialty": "技能",
+        "icon": "https://www.serebii.net/pokemonsleep/pokemon/icon/252.png",
+        "recipe": "AAA",
+        "count": 26,
+        "note": "AAA 特選蛋 純種產出",
+        "isTop": false,
+        "isFinal": false,
+        "variants": [
+          {
+            "recipe": "AAA",
+            "count": 26,
+            "note": "AAA 特選蛋 純種產出",
+            "isRibbon2000h": true,
+            "ribbonHours": 2000,
+            "ribbonSpeedPct": 25,
+            "ribbonSpeedDiscount": 0.25
+          },
+          {
+            "recipe": "ABA",
+            "count": 18,
+            "note": "ABA 雙特選蛋 產出",
+            "isRibbon2000h": true,
+            "ribbonHours": 2000,
+            "ribbonSpeedPct": 25,
+            "ribbonSpeedDiscount": 0.25
+          },
+          {
+            "recipe": "AAX",
+            "count": 11,
+            "note": "AAX 雙特選蛋 產出",
+            "origRecipes": [
+              "AAB",
+              "AAC"
+            ],
+            "isRibbon2000h": true,
+            "ribbonHours": 2000,
+            "ribbonSpeedPct": 25,
+            "ribbonSpeedDiscount": 0.25
+          },
+          {
+            "recipe": "ABX",
+            "count": 4,
+            "note": "ABX 單特選蛋 混產",
+            "origRecipes": [
+              "ABB",
+              "ABC"
+            ],
+            "isRibbon2000h": true,
+            "ribbonHours": 2000,
+            "ribbonSpeedPct": 25,
+            "ribbonSpeedDiscount": 0.25
+          }
+        ],
+        "isRibbon2000h": true,
+        "ribbonHours": 2000,
+        "ribbonSpeedPct": 25,
+        "ribbonSpeedDiscount": 0.25,
+        "name_en": "Treecko"
+      },
+      {
+        "name": "森林蜥蜴",
+        "specialty": "技能",
+        "icon": "https://www.serebii.net/pokemonsleep/pokemon/icon/253.png",
+        "recipe": "AAA",
+        "count": 26,
+        "note": "AAA 特選蛋 純種產出",
+        "isTop": false,
+        "isFinal": false,
+        "variants": [
+          {
+            "recipe": "AAA",
+            "count": 26,
+            "note": "AAA 特選蛋 純種產出",
+            "isRibbon2000h": true,
+            "ribbonHours": 2000,
+            "ribbonSpeedPct": 12,
+            "ribbonSpeedDiscount": 0.12
+          },
+          {
+            "recipe": "ABA",
+            "count": 19,
+            "note": "ABA 雙特選蛋 產出",
+            "isRibbon2000h": true,
+            "ribbonHours": 2000,
+            "ribbonSpeedPct": 12,
+            "ribbonSpeedDiscount": 0.12
+          },
+          {
+            "recipe": "AAX",
+            "count": 11,
+            "note": "AAX 雙特選蛋 產出",
+            "origRecipes": [
+              "AAB",
+              "AAC"
+            ],
+            "isRibbon2000h": true,
+            "ribbonHours": 2000,
+            "ribbonSpeedPct": 12,
+            "ribbonSpeedDiscount": 0.12
+          },
+          {
+            "recipe": "ABX",
+            "count": 4,
+            "note": "ABX 單特選蛋 混產",
+            "origRecipes": [
+              "ABB",
+              "ABC"
+            ],
+            "isRibbon2000h": true,
+            "ribbonHours": 2000,
+            "ribbonSpeedPct": 12,
+            "ribbonSpeedDiscount": 0.12
+          }
+        ],
+        "isRibbon2000h": true,
+        "ribbonHours": 2000,
+        "ribbonSpeedPct": 12,
+        "ribbonSpeedDiscount": 0.12,
+        "name_en": "Grovyle"
       },
       {
         "name": "蜥蜴王",
@@ -7014,6 +7353,54 @@
         "name_en": "Quagsire"
       },
       {
+        "name": "吉利蛋",
+        "specialty": "食材",
+        "icon": "https://www.serebii.net/pokemonsleep/pokemon/icon/113.png",
+        "recipe": "ABB",
+        "count": 65,
+        "note": "ABB 窩心洋芋 主力產出",
+        "isTop": false,
+        "isFinal": false,
+        "variants": [
+          {
+            "recipe": "ABB",
+            "count": 65,
+            "note": "ABB 窩心洋芋 主力產出",
+            "isRibbon2000h": true,
+            "ribbonHours": 2000,
+            "ribbonSpeedPct": 12,
+            "ribbonSpeedDiscount": 0.12
+          },
+          {
+            "recipe": "AAB",
+            "count": 41,
+            "note": "AAB 窩心洋芋 後期主力",
+            "isRibbon2000h": true,
+            "ribbonHours": 2000,
+            "ribbonSpeedPct": 12,
+            "ribbonSpeedDiscount": 0.12
+          },
+          {
+            "recipe": "ABX",
+            "count": 24,
+            "note": "ABX 窩心洋芋 兼顧",
+            "origRecipes": [
+              "ABA",
+              "ABC"
+            ],
+            "isRibbon2000h": true,
+            "ribbonHours": 2000,
+            "ribbonSpeedPct": 12,
+            "ribbonSpeedDiscount": 0.12
+          }
+        ],
+        "isRibbon2000h": true,
+        "ribbonHours": 2000,
+        "ribbonSpeedPct": 12,
+        "ribbonSpeedDiscount": 0.12,
+        "name_en": "Chansey"
+      },
+      {
         "name": "袋獸",
         "specialty": "食材",
         "icon": "https://www.serebii.net/pokemonsleep/pokemon/icon/115.png",
@@ -7343,6 +7730,67 @@
           }
         ],
         "name_en": "Torterra"
+      },
+      {
+        "name": "夢妖",
+        "specialty": "技能",
+        "icon": "https://www.serebii.net/pokemonsleep/pokemon/icon/200.png",
+        "recipe": "AAA",
+        "count": 31,
+        "note": "AAA 窩心洋芋 純種產出",
+        "isTop": false,
+        "isFinal": false,
+        "variants": [
+          {
+            "recipe": "AAA",
+            "count": 31,
+            "note": "AAA 窩心洋芋 純種產出",
+            "isRibbon2000h": true,
+            "ribbonHours": 2000,
+            "ribbonSpeedPct": 12,
+            "ribbonSpeedDiscount": 0.12
+          },
+          {
+            "recipe": "ABA",
+            "count": 22,
+            "note": "ABA 雙窩心洋芋 產出",
+            "isRibbon2000h": true,
+            "ribbonHours": 2000,
+            "ribbonSpeedPct": 12,
+            "ribbonSpeedDiscount": 0.12
+          },
+          {
+            "recipe": "AAX",
+            "count": 13,
+            "note": "AAX 雙窩心洋芋 產出",
+            "origRecipes": [
+              "AAB",
+              "AAC"
+            ],
+            "isRibbon2000h": true,
+            "ribbonHours": 2000,
+            "ribbonSpeedPct": 12,
+            "ribbonSpeedDiscount": 0.12
+          },
+          {
+            "recipe": "ABX",
+            "count": 4,
+            "note": "ABX 單窩心洋芋 混產",
+            "origRecipes": [
+              "ABB",
+              "ABC"
+            ],
+            "isRibbon2000h": true,
+            "ribbonHours": 2000,
+            "ribbonSpeedPct": 12,
+            "ribbonSpeedDiscount": 0.12
+          }
+        ],
+        "isRibbon2000h": true,
+        "ribbonHours": 2000,
+        "ribbonSpeedPct": 12,
+        "ribbonSpeedDiscount": 0.12,
+        "name_en": "Misdreavus"
       },
       {
         "name": "夢妖魔",
@@ -8348,6 +8796,67 @@
         "name_en": "Ribombee"
       },
       {
+        "name": "沼躍魚",
+        "specialty": "樹果",
+        "icon": "https://www.serebii.net/pokemonsleep/pokemon/icon/259.png",
+        "recipe": "AAA",
+        "count": 31,
+        "note": "AAA 萌綠玉米 純種產出",
+        "isTop": false,
+        "isFinal": false,
+        "variants": [
+          {
+            "recipe": "AAA",
+            "count": 31,
+            "note": "AAA 萌綠玉米 純種產出",
+            "isRibbon2000h": true,
+            "ribbonHours": 2000,
+            "ribbonSpeedPct": 12,
+            "ribbonSpeedDiscount": 0.12
+          },
+          {
+            "recipe": "ABA",
+            "count": 22,
+            "note": "ABA 雙萌綠玉米 產出",
+            "isRibbon2000h": true,
+            "ribbonHours": 2000,
+            "ribbonSpeedPct": 12,
+            "ribbonSpeedDiscount": 0.12
+          },
+          {
+            "recipe": "AAX",
+            "count": 13,
+            "note": "AAX 雙萌綠玉米 產出",
+            "origRecipes": [
+              "AAB",
+              "AAC"
+            ],
+            "isRibbon2000h": true,
+            "ribbonHours": 2000,
+            "ribbonSpeedPct": 12,
+            "ribbonSpeedDiscount": 0.12
+          },
+          {
+            "recipe": "ABX",
+            "count": 4,
+            "note": "ABX 單萌綠玉米 混產",
+            "origRecipes": [
+              "ABB",
+              "ABC"
+            ],
+            "isRibbon2000h": true,
+            "ribbonHours": 2000,
+            "ribbonSpeedPct": 12,
+            "ribbonSpeedDiscount": 0.12
+          }
+        ],
+        "isRibbon2000h": true,
+        "ribbonHours": 2000,
+        "ribbonSpeedPct": 12,
+        "ribbonSpeedDiscount": 0.12,
+        "name_en": "Marshtomp"
+      },
+      {
         "name": "九尾（阿羅拉的樣子）",
         "specialty": "樹果",
         "icon": "https://www.serebii.net/pokemonsleep/pokemon/icon/038-alolanninetales.png",
@@ -8410,6 +8919,67 @@
           }
         ],
         "name_en": "Sandslash"
+      },
+      {
+        "name": "水躍魚",
+        "specialty": "樹果",
+        "icon": "https://www.serebii.net/pokemonsleep/pokemon/icon/258.png",
+        "recipe": "AAA",
+        "count": 28,
+        "note": "AAA 萌綠玉米 純種產出",
+        "isTop": false,
+        "isFinal": false,
+        "variants": [
+          {
+            "recipe": "AAA",
+            "count": 28,
+            "note": "AAA 萌綠玉米 純種產出",
+            "isRibbon2000h": true,
+            "ribbonHours": 2000,
+            "ribbonSpeedPct": 25,
+            "ribbonSpeedDiscount": 0.25
+          },
+          {
+            "recipe": "ABA",
+            "count": 20,
+            "note": "ABA 雙萌綠玉米 產出",
+            "isRibbon2000h": true,
+            "ribbonHours": 2000,
+            "ribbonSpeedPct": 25,
+            "ribbonSpeedDiscount": 0.25
+          },
+          {
+            "recipe": "AAX",
+            "count": 12,
+            "note": "AAX 雙萌綠玉米 產出",
+            "origRecipes": [
+              "AAB",
+              "AAC"
+            ],
+            "isRibbon2000h": true,
+            "ribbonHours": 2000,
+            "ribbonSpeedPct": 25,
+            "ribbonSpeedDiscount": 0.25
+          },
+          {
+            "recipe": "ABX",
+            "count": 4,
+            "note": "ABX 單萌綠玉米 混產",
+            "origRecipes": [
+              "ABB",
+              "ABC"
+            ],
+            "isRibbon2000h": true,
+            "ribbonHours": 2000,
+            "ribbonSpeedPct": 25,
+            "ribbonSpeedDiscount": 0.25
+          }
+        ],
+        "isRibbon2000h": true,
+        "ribbonHours": 2000,
+        "ribbonSpeedPct": 25,
+        "ribbonSpeedDiscount": 0.25,
+        "name_en": "Mudkip"
       },
       {
         "name": "巨沼怪",
@@ -9729,6 +10299,54 @@
         "name_en": "Plusle"
       },
       {
+        "name": "夢妖",
+        "specialty": "技能",
+        "icon": "https://www.serebii.net/pokemonsleep/pokemon/icon/200.png",
+        "recipe": "ABB",
+        "count": 22,
+        "note": "ABB 醒腦咖啡豆 主力產出",
+        "isTop": false,
+        "isFinal": false,
+        "variants": [
+          {
+            "recipe": "ABB",
+            "count": 22,
+            "note": "ABB 醒腦咖啡豆 主力產出",
+            "isRibbon2000h": true,
+            "ribbonHours": 2000,
+            "ribbonSpeedPct": 12,
+            "ribbonSpeedDiscount": 0.12
+          },
+          {
+            "recipe": "AAB",
+            "count": 13,
+            "note": "AAB 醒腦咖啡豆 後期主力",
+            "isRibbon2000h": true,
+            "ribbonHours": 2000,
+            "ribbonSpeedPct": 12,
+            "ribbonSpeedDiscount": 0.12
+          },
+          {
+            "recipe": "ABX",
+            "count": 9,
+            "note": "ABX 醒腦咖啡豆 兼顧",
+            "origRecipes": [
+              "ABA",
+              "ABC"
+            ],
+            "isRibbon2000h": true,
+            "ribbonHours": 2000,
+            "ribbonSpeedPct": 12,
+            "ribbonSpeedDiscount": 0.12
+          }
+        ],
+        "isRibbon2000h": true,
+        "ribbonHours": 2000,
+        "ribbonSpeedPct": 12,
+        "ribbonSpeedDiscount": 0.12,
+        "name_en": "Misdreavus"
+      },
+      {
         "name": "壺壺",
         "specialty": "技能",
         "icon": "https://www.serebii.net/pokemonsleep/pokemon/icon/213.png",
@@ -9791,6 +10409,102 @@
           }
         ],
         "name_en": "Mismagius"
+      },
+      {
+        "name": "森林蜥蜴",
+        "specialty": "技能",
+        "icon": "https://www.serebii.net/pokemonsleep/pokemon/icon/253.png",
+        "recipe": "ABB",
+        "count": 19,
+        "note": "ABB 醒腦咖啡豆 主力產出",
+        "isTop": false,
+        "isFinal": false,
+        "variants": [
+          {
+            "recipe": "ABB",
+            "count": 19,
+            "note": "ABB 醒腦咖啡豆 主力產出",
+            "isRibbon2000h": true,
+            "ribbonHours": 2000,
+            "ribbonSpeedPct": 12,
+            "ribbonSpeedDiscount": 0.12
+          },
+          {
+            "recipe": "AAB",
+            "count": 11,
+            "note": "AAB 醒腦咖啡豆 後期主力",
+            "isRibbon2000h": true,
+            "ribbonHours": 2000,
+            "ribbonSpeedPct": 12,
+            "ribbonSpeedDiscount": 0.12
+          },
+          {
+            "recipe": "ABX",
+            "count": 7,
+            "note": "ABX 醒腦咖啡豆 兼顧",
+            "origRecipes": [
+              "ABA",
+              "ABC"
+            ],
+            "isRibbon2000h": true,
+            "ribbonHours": 2000,
+            "ribbonSpeedPct": 12,
+            "ribbonSpeedDiscount": 0.12
+          }
+        ],
+        "isRibbon2000h": true,
+        "ribbonHours": 2000,
+        "ribbonSpeedPct": 12,
+        "ribbonSpeedDiscount": 0.12,
+        "name_en": "Grovyle"
+      },
+      {
+        "name": "木守宮",
+        "specialty": "技能",
+        "icon": "https://www.serebii.net/pokemonsleep/pokemon/icon/252.png",
+        "recipe": "ABB",
+        "count": 18,
+        "note": "ABB 醒腦咖啡豆 主力產出",
+        "isTop": false,
+        "isFinal": false,
+        "variants": [
+          {
+            "recipe": "ABB",
+            "count": 18,
+            "note": "ABB 醒腦咖啡豆 主力產出",
+            "isRibbon2000h": true,
+            "ribbonHours": 2000,
+            "ribbonSpeedPct": 25,
+            "ribbonSpeedDiscount": 0.25
+          },
+          {
+            "recipe": "AAB",
+            "count": 11,
+            "note": "AAB 醒腦咖啡豆 後期主力",
+            "isRibbon2000h": true,
+            "ribbonHours": 2000,
+            "ribbonSpeedPct": 25,
+            "ribbonSpeedDiscount": 0.25
+          },
+          {
+            "recipe": "ABX",
+            "count": 7,
+            "note": "ABX 醒腦咖啡豆 兼顧",
+            "origRecipes": [
+              "ABA",
+              "ABC"
+            ],
+            "isRibbon2000h": true,
+            "ribbonHours": 2000,
+            "ribbonSpeedPct": 25,
+            "ribbonSpeedDiscount": 0.25
+          }
+        ],
+        "isRibbon2000h": true,
+        "ribbonHours": 2000,
+        "ribbonSpeedPct": 25,
+        "ribbonSpeedDiscount": 0.25,
+        "name_en": "Treecko"
       },
       {
         "name": "蜥蜴王",
@@ -10724,6 +11438,66 @@
         "name_en": "Swalot"
       },
       {
+        "name": "沼躍魚",
+        "specialty": "樹果",
+        "icon": "https://www.serebii.net/pokemonsleep/pokemon/icon/259.png",
+        "recipe": "XXC",
+        "count": 13,
+        "note": "XXC 單品鮮蘑菇 補足",
+        "isTop": false,
+        "isFinal": false,
+        "variants": [
+          {
+            "recipe": "XXC",
+            "count": 13,
+            "note": "XXC 單品鮮蘑菇 補足",
+            "origRecipes": [
+              "AAC",
+              "ABC"
+            ],
+            "isRibbon2000h": true,
+            "ribbonHours": 2000,
+            "ribbonSpeedPct": 12,
+            "ribbonSpeedDiscount": 0.12
+          }
+        ],
+        "isRibbon2000h": true,
+        "ribbonHours": 2000,
+        "ribbonSpeedPct": 12,
+        "ribbonSpeedDiscount": 0.12,
+        "name_en": "Marshtomp"
+      },
+      {
+        "name": "水躍魚",
+        "specialty": "樹果",
+        "icon": "https://www.serebii.net/pokemonsleep/pokemon/icon/258.png",
+        "recipe": "XXC",
+        "count": 12,
+        "note": "XXC 單品鮮蘑菇 補足",
+        "isTop": false,
+        "isFinal": false,
+        "variants": [
+          {
+            "recipe": "XXC",
+            "count": 12,
+            "note": "XXC 單品鮮蘑菇 補足",
+            "origRecipes": [
+              "AAC",
+              "ABC"
+            ],
+            "isRibbon2000h": true,
+            "ribbonHours": 2000,
+            "ribbonSpeedPct": 25,
+            "ribbonSpeedDiscount": 0.25
+          }
+        ],
+        "isRibbon2000h": true,
+        "ribbonHours": 2000,
+        "ribbonSpeedPct": 25,
+        "ribbonSpeedDiscount": 0.25,
+        "name_en": "Mudkip"
+      },
+      {
         "name": "巨沼怪",
         "specialty": "樹果",
         "icon": "https://www.serebii.net/pokemonsleep/pokemon/icon/260.png",
@@ -11295,6 +12069,66 @@
           }
         ],
         "name_en": "Sceptile"
+      },
+      {
+        "name": "木守宮",
+        "specialty": "技能",
+        "icon": "https://www.serebii.net/pokemonsleep/pokemon/icon/252.png",
+        "recipe": "XXC",
+        "count": 7,
+        "note": "XXC 單粗枝大蔥 補足",
+        "isTop": false,
+        "isFinal": false,
+        "variants": [
+          {
+            "recipe": "XXC",
+            "count": 7,
+            "note": "XXC 單粗枝大蔥 補足",
+            "origRecipes": [
+              "AAC",
+              "ABC"
+            ],
+            "isRibbon2000h": true,
+            "ribbonHours": 2000,
+            "ribbonSpeedPct": 25,
+            "ribbonSpeedDiscount": 0.25
+          }
+        ],
+        "isRibbon2000h": true,
+        "ribbonHours": 2000,
+        "ribbonSpeedPct": 25,
+        "ribbonSpeedDiscount": 0.25,
+        "name_en": "Treecko"
+      },
+      {
+        "name": "森林蜥蜴",
+        "specialty": "技能",
+        "icon": "https://www.serebii.net/pokemonsleep/pokemon/icon/253.png",
+        "recipe": "XXC",
+        "count": 7,
+        "note": "XXC 單粗枝大蔥 補足",
+        "isTop": false,
+        "isFinal": false,
+        "variants": [
+          {
+            "recipe": "XXC",
+            "count": 7,
+            "note": "XXC 單粗枝大蔥 補足",
+            "origRecipes": [
+              "AAC",
+              "ABC"
+            ],
+            "isRibbon2000h": true,
+            "ribbonHours": 2000,
+            "ribbonSpeedPct": 12,
+            "ribbonSpeedDiscount": 0.12
+          }
+        ],
+        "isRibbon2000h": true,
+        "ribbonHours": 2000,
+        "ribbonSpeedPct": 12,
+        "ribbonSpeedDiscount": 0.12,
+        "name_en": "Grovyle"
       }
     ]
   },

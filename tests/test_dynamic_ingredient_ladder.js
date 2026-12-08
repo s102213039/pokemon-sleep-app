@@ -137,6 +137,14 @@ console.log('\n[Suite 1] Python vs JS Deterministic Parity');
 
   assertEquals(JSON.stringify(jsBuilt), JSON.stringify(pyBuilt), 'JS and Python builders produce 100% identical JSON');
   assertEquals(JSON.stringify(jsBuilt), JSON.stringify(LADDER_JSON), 'Static data/ladder_lv60.json matches dynamic builder 100%');
+
+  const jsBuiltAll = WikiDB.buildDynamicIngredientLadder(DATA_JSON, { finalOnly: false, minFinalSafetyFloor: 2 });
+  const pyOutAll = execFileSync(
+    'python3',
+    ['-c', 'import json, sys; sys.path.insert(0, "scripts"); import build_ingredient_ladder as b; d=json.load(open("data/data.json", encoding="utf-8")); print(json.dumps(b.build_dynamic_ingredient_ladder(d, final_only=False, min_final_safety_floor=2), ensure_ascii=False))'],
+    { cwd: ROOT_DIR, encoding: 'utf8', maxBuffer: 20 * 1024 * 1024 }
+  );
+  assertEquals(JSON.stringify(jsBuiltAll), JSON.stringify(JSON.parse(pyOutAll)), 'JS and Python builders produce 100% identical JSON when finalOnly=false');
 }
 
 // Suite 2: Complete data.json Coverage (Zero Missing Final Evolutions)
@@ -363,6 +371,7 @@ console.log('\n[Suite 7] R2 Bounds & R3 Top-3 / Ingredient Selection Skill Badge
   let totalCheckedTracks = 0;
   let totalHiddenBadges = 0;
   let totalIngSelectBadges = 0;
+  let totalRibbon2kBadges = 0;
   for (let i = 1; i < trackChunks.length; i += 2) {
     const ingId = trackChunks[i];
     const body = trackChunks[i + 1].split('<!-- 獨立美味尾巴')[0];
@@ -380,15 +389,20 @@ console.log('\n[Suite 7] R2 Bounds & R3 Top-3 / Ingredient Selection Skill Badge
       const pkmName = pkmM ? pkmM[1] : '';
       const count = counts[idx];
       const hasIngSkill = WikiDB.hasPokemonIngSelectSkill(pkmName);
+      const isRibbon2k = b.includes('data-ribbon-2000h="1"');
       const hasBadge = b.includes('class="node-count-badge');
-      const shouldShow = count >= threshold || hasIngSkill;
+      const shouldShow = count >= threshold || hasIngSkill || isRibbon2k;
       if (hasBadge !== shouldShow) {
-        assert(false, `Track ${ingId} node ${pkmName} (${count}, threshold=${threshold}, ingSkill=${hasIngSkill}): badge=${hasBadge} expected=${shouldShow}`);
+        assert(false, `Track ${ingId} node ${pkmName} (${count}, threshold=${threshold}, ingSkill=${hasIngSkill}, ribbon2k=${isRibbon2k}): badge=${hasBadge} expected=${shouldShow}`);
       }
       if (!hasBadge) totalHiddenBadges++;
       if (hasIngSkill) {
         assert(b.includes('node-has-ing-select') && b.includes('badge-ing-select'), `Ing-select node ${pkmName} on ${ingId} has special classes`);
         totalIngSelectBadges++;
+      }
+      if (isRibbon2k) {
+        assert(b.includes('node-has-ribbon-2000h') && b.includes('badge-ribbon-2000h'), `2000h ribbon node ${pkmName} on ${ingId} has special classes`);
+        totalRibbon2kBadges++;
       }
       // Full yield must still exist in tooltip
       assert(b.includes(`class="text-success font-bold">${count}`), `Tooltip preserves full yield ${count} for ${pkmName}`);
@@ -397,6 +411,7 @@ console.log('\n[Suite 7] R2 Bounds & R3 Top-3 / Ingredient Selection Skill Badge
   assert(totalCheckedTracks === 20, `Checked all 20 tracks (19 main + tail), got ${totalCheckedTracks}`);
   assert(totalHiddenBadges > 50, `Non-Top-3 non-skill nodes omit .node-count-badge (${totalHiddenBadges} hidden)`);
   assert(totalIngSelectBadges >= 6, `Ingredient Selection skill Pokemon retain badges (${totalIngSelectBadges} shown)`);
+  assert(totalRibbon2kBadges >= 6, `2000h Good-Night Ribbon outperformer nodes retain badges (${totalRibbon2kBadges} shown)`);
 
   // Also test pre-evolution 萌虻 (Cutiefly) rendered on live ladder when finalOnly = false
   WikiDB.toggleLadderFinalOnly(false);
@@ -404,6 +419,99 @@ console.log('\n[Suite 7] R2 Bounds & R3 Top-3 / Ingredient Selection Skill Badge
   assert(htmlWithPreEvo.includes('data-pkm="萌虻"') && htmlWithPreEvo.includes('node-has-ing-select'), 'Pre-evolution 萌虻 gets node-has-ing-select when finalOnly=false');
   WikiDB.toggleLadderFinalOnly(true);
   WikiDB.toggleLadderTop15(true);
+}
+
+// Suite 8: 2000h Good-Night Ribbon Algorithmic Outperformer Auto-Detection
+console.log('\n[Suite 8] 2000h Good-Night Ribbon Algorithmic Outperformer Auto-Detection');
+{
+  const { WikiDB } = createWikiEnv(DATA_JSON, RECIPES_JSON);
+  const tracksFinalOnly = WikiDB.buildDynamicIngredientLadder(DATA_JSON, { finalOnly: true, minFinalSafetyFloor: 2 });
+  const tracksAll = WikiDB.buildDynamicIngredientLadder(DATA_JSON, { finalOnly: false, minFinalSafetyFloor: 2 });
+
+  const ribbonSpecies = new Set();
+  tracksFinalOnly.forEach(t => {
+    t.pokemon.forEach(p => {
+      if (p.isRibbon2000h) ribbonSpecies.add(p.name);
+    });
+  });
+
+  const expectedRibbonSpecies = ['吉利蛋', '沼躍魚', '水躍魚', '夢妖', '森林蜥蜴', '木守宮'];
+  assertEquals(ribbonSpecies.size, expectedRibbonSpecies.length, 'Exactly 6 non-final species strictly beat their final evo with 2000h ribbon');
+  expectedRibbonSpecies.forEach(name => {
+    assert(ribbonSpecies.has(name), `2000h outperformer auto-detected: ${name}`);
+  });
+
+  // Verify famous Berry/Speed ribbon Pokemon that do NOT beat final evo on ingredients are excluded when finalOnly=true
+  const excludedNames = ['過動猿', '大岩蛇', '皮卡丘', '黑暗鴉', '狃拉', '伊布'];
+  excludedNames.forEach(name => {
+    assert(!ribbonSpecies.has(name), `Non-qualifying pre-evo excluded from 2000h outperformers: ${name}`);
+  });
+
+  const findEntry = (tracks, trackId, name) => {
+    const t = tracks.find(x => x.id === trackId);
+    return t ? t.pokemon.find(p => p.name === name) : null;
+  };
+
+  // Chansey #113 (-12%, 1 evo left) beats Blissey #242 across all 3 tracks and takes #1 on Egg
+  const chanseyEgg = findEntry(tracksFinalOnly, 'egg', '吉利蛋');
+  const blisseyEgg = findEntry(tracksFinalOnly, 'egg', '幸福蛋');
+  const chanseyPotato = findEntry(tracksFinalOnly, 'potato', '吉利蛋');
+  const chanseyHoney = findEntry(tracksFinalOnly, 'honey', '吉利蛋');
+  assert(chanseyEgg && chanseyEgg.count === 83 && chanseyEgg.isTop === true, 'Chansey (2000h) takes #1 on Egg track (AAA 83, isTop=true)');
+  assert(blisseyEgg && blisseyEgg.count === 78 && blisseyEgg.isTop === false, 'Blissey is 78 (isTop=false) behind 2000h Chansey on Egg track');
+  assert(chanseyEgg && chanseyEgg.isFinal === false && chanseyEgg.isRibbon2000h === true && chanseyEgg.ribbonHours === 2000 && chanseyEgg.ribbonSpeedPct === 12 && chanseyEgg.ribbonSpeedDiscount === 0.12, 'Chansey carries full 2000h -12% ribbon metadata');
+  assert(chanseyEgg.variants.every(v => v.isRibbon2000h === true && v.ribbonHours === 2000 && v.ribbonSpeedPct === 12 && v.ribbonSpeedDiscount === 0.12), 'Chansey variants inherit full 2000h ribbon metadata');
+  assert(chanseyPotato && chanseyPotato.count === 65 && chanseyPotato.recipe === 'ABB', 'Chansey (2000h) yields 65 ABB Potato (beats Blissey 61)');
+  assert(chanseyHoney && chanseyHoney.count === 47 && chanseyHoney.recipe === 'XXC', 'Chansey (2000h) yields 47 XXC Honey (beats Blissey 45)');
+
+  // Verify -25% (2 evos left) and other -12% (1 evo left) outperformers
+  const marshtompMilk = findEntry(tracksFinalOnly, 'milk', '沼躍魚');
+  const marshtompCorn = findEntry(tracksFinalOnly, 'corn', '沼躍魚');
+  const mudkipMilk = findEntry(tracksFinalOnly, 'milk', '水躍魚');
+  const treeckoEgg = findEntry(tracksFinalOnly, 'egg', '木守宮');
+  const grovyleEgg = findEntry(tracksFinalOnly, 'egg', '森林蜥蜴');
+  const misdreavusPotato = findEntry(tracksFinalOnly, 'potato', '夢妖');
+  assert(marshtompMilk && marshtompMilk.count === 36 && marshtompMilk.ribbonSpeedPct === 12, 'Marshtomp (2000h -12%) yields 36 ABB Milk');
+  assert(marshtompCorn && marshtompCorn.count === 31 && marshtompCorn.ribbonSpeedPct === 12, 'Marshtomp (2000h -12%) yields 31 AAA Corn');
+  assert(mudkipMilk && mudkipMilk.count === 32 && mudkipMilk.ribbonSpeedPct === 25 && mudkipMilk.ribbonSpeedDiscount === 0.25, 'Mudkip (2000h -25%) yields 32 ABB Milk');
+  assert(treeckoEgg && treeckoEgg.count === 26 && treeckoEgg.ribbonSpeedPct === 25 && treeckoEgg.ribbonSpeedDiscount === 0.25, 'Treecko (2000h -25%) yields 26 AAA Egg');
+  assert(grovyleEgg && grovyleEgg.count === 26 && grovyleEgg.ribbonSpeedPct === 12, 'Grovyle (2000h -12%) yields 26 AAA Egg');
+  assert(misdreavusPotato && misdreavusPotato.count === 31 && misdreavusPotato.ribbonSpeedPct === 12, 'Misdreavus (2000h -12%) yields 31 AAA Potato');
+
+  // Verify finalOnly=false upgrades qualifying species in-place with zero duplicate species per track
+  let dupeCount = 0;
+  tracksAll.forEach(t => {
+    const seen = new Set();
+    t.pokemon.forEach(p => {
+      if (seen.has(p.name)) dupeCount++;
+      seen.add(p.name);
+    });
+  });
+  assertEquals(dupeCount, 0, 'finalOnly=false has zero duplicate species entries on any track');
+  const chanseyAllEgg = findEntry(tracksAll, 'egg', '吉利蛋');
+  assert(chanseyAllEgg && chanseyAllEgg.count === 83 && chanseyAllEgg.isRibbon2000h === true, 'finalOnly=false uses upgraded 2000h Chansey entry (83)');
+
+  // Verify snackablenuts rare-track safety floor still includes unribboned Cottonee
+  const cottonee = findEntry(tracksFinalOnly, 'snackablenuts', '木棉球');
+  assert(cottonee && cottonee.isFinal === false && !cottonee.isRibbon2000h, 'Rare-track floor retains unribboned Cottonee on snackablenuts');
+
+  // Verify zero hardcoding: synthetic future 2-stage line auto-qualifies when 2000h beats final evo
+  const syntheticPre = {
+    id: '9997', formatted_no: '9997', name_cn: '測試幼體', name_en: 'Test PreEvo',
+    specialty: '食材', interval: '00:52:00', ingredient_rate: '24.00%', evo_req: '', is_final: '',
+    icon_url: 'https://www.serebii.net/pokemonsleep/pokemon/icon/9997.png',
+    ingredients: [{ name: '特選蛋', l1: '2', l30: '5', l60: '7' }]
+  };
+  const syntheticFin = {
+    id: '9998', formatted_no: '9998', name_cn: '測試終態', name_en: 'Test FinalEvo',
+    specialty: '食材', interval: '00:50:00', ingredient_rate: '24.00%', evo_req: 'Lv.30 + 80 糖', is_final: '〇',
+    icon_url: 'https://www.serebii.net/pokemonsleep/pokemon/icon/9998.png',
+    ingredients: [{ name: '特選蛋', l1: '2', l30: '5', l60: '7' }]
+  };
+  const synthTracks = WikiDB.buildDynamicIngredientLadder(DATA_JSON.concat([syntheticPre, syntheticFin]), { finalOnly: true, minFinalSafetyFloor: 2 });
+  const synthPreEntry = findEntry(synthTracks, 'egg', '測試幼體');
+  const synthFinEntry = findEntry(synthTracks, 'egg', '測試終態');
+  assert(synthPreEntry && synthPreEntry.isRibbon2000h === true && synthPreEntry.ribbonSpeedPct === 12 && synthPreEntry.count > synthFinEntry.count, 'Synthetic future pre-evo auto-qualifies for 2000h ribbon without hardcoding');
 }
 
 console.log('\n======================================================');

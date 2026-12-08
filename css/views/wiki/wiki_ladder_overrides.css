@@ -79,8 +79,35 @@ body:not(.mobile-h5-app) .values-compact-grid.values-ing-grid::-webkit-scrollbar
 [data-theme="midnight"][data-theme-inverted="true"] .node-count-badge.badge-skill-draw,
 [data-theme="midnight"][data-theme-inverted="true"] .node-count-badge.badge-ing-select,
 [data-theme="onyx"][data-theme-inverted="true"] .node-count-badge.badge-skill-draw,
-[data-theme="onyx"][data-theme-inverted="true"] .node-count-badge.badge-ing-select {
+[data-theme="onyx"][data-theme-inverted="true"] .node-count-badge.badge-ing-select,
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .node-count-badge.badge-ribbon-2000h,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .node-count-badge.badge-ribbon-2000h,
+[data-theme="midnight"][data-theme-inverted="true"] .node-count-badge.badge-ribbon-2000h,
+[data-theme="onyx"][data-theme-inverted="true"] .node-count-badge.badge-ribbon-2000h {
   box-shadow: none;
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .ladder-node.node-has-ribbon-2000h .node-avatar-img,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .ladder-node.node-has-ribbon-2000h .node-avatar-img,
+[data-theme="midnight"][data-theme-inverted="true"] .ladder-node.node-has-ribbon-2000h .node-avatar-img,
+[data-theme="onyx"][data-theme-inverted="true"] .ladder-node.node-has-ribbon-2000h .node-avatar-img {
+  border: 1.5px solid #be123c;
+  box-shadow: 0 0 0 1.5px rgba(190, 18, 60, 0.22);
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .ladder-node.node-top1.node-has-ribbon-2000h .node-avatar-img,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .ladder-node.node-top1.node-has-ribbon-2000h .node-avatar-img,
+[data-theme="midnight"][data-theme-inverted="true"] .ladder-node.node-top1.node-has-ribbon-2000h .node-avatar-img,
+[data-theme="onyx"][data-theme-inverted="true"] .ladder-node.node-top1.node-has-ribbon-2000h .node-avatar-img {
+  border: 2px solid #d97706;
+  box-shadow: 0 0 0 1.5px rgba(190, 18, 60, 0.72);
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .node-ribbon-corner-icon,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .node-ribbon-corner-icon,
+[data-theme="midnight"][data-theme-inverted="true"] .node-ribbon-corner-icon,
+[data-theme="onyx"][data-theme-inverted="true"] .node-ribbon-corner-icon {
+  filter: drop-shadow(0 1px 1px rgba(15, 23, 42, 0.25));
 }
 
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .wiki-skill-coordinate-ladder .ladder-node.group-hover-active .node-avatar-wrapper,

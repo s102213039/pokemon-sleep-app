@@ -112,6 +112,8 @@
     const livePkmLen = (typeof window !== 'undefined' && ((window.PokemonApp && window.PokemonApp.allPokemons && window.PokemonApp.allPokemons.length) || (window.allPokemons && window.allPokemons.length) || (window.allPokemon && window.allPokemon.length))) || 0;
     const liveRecLen = (typeof window !== 'undefined' && ((window.allRecipes && window.allRecipes.length) || (window.__RECIPES_CACHE__ && window.__RECIPES_CACHE__.length))) || 0;
     const isH5Surface = typeof document !== 'undefined' && document.body && document.body.classList && document.body.classList.contains('mobile-h5-app');
+    const assetBase = (typeof window !== 'undefined' && window.__DATA_BASE_PATH__) ? window.__DATA_BASE_PATH__ : '';
+    const ribbonLv4Icon = `${assetBase}assets/ribbons/ribbon_lv4.png`;
     const mainCanvasWidthPx = getEstimatedLadderCanvasWidth(false);
     const mainTopMinGapPx = (isH5Surface || mainCanvasWidthPx < 520) ? 20 : 28;
     const cacheKey = isDefaultData ? [
@@ -464,6 +466,8 @@
                 const dropCount = Math.round(v.count * mult);
                 const scaledCount = dropCount + skillBonus;
                 const isTopNode = (scaledCount === trackMaxYield && scaledCount > 0) || v.isTop || (p.isTop && v.recipe === p.recipe);
+                const isRibbon2000h = Boolean((v && v.isRibbon2000h) || (p && p.isRibbon2000h));
+                const ribbonSpeedPct = Number((v && v.ribbonSpeedPct) || (p && p.ribbonSpeedPct) || (isRibbon2000h ? 12 : 0));
                 const zIndex = isTopNode ? 45 : Math.max(35 - pIdx * 3 - vIdx, 5);
                 trackNodes.push({
                   p,
@@ -475,6 +479,8 @@
                   skillBonus,
                   scaledCount,
                   isTopNode,
+                  isRibbon2000h,
+                  ribbonSpeedPct,
                   zIndex
                 });
               });
@@ -548,14 +554,14 @@
                     const distinctYields = [...new Set(trackNodes.map(n => n.scaledCount))].sort((a, b) => b - a);
                     const top3Threshold = distinctYields.length > 0 ? distinctYields[Math.min(2, distinctYields.length - 1)] : Infinity;
 
-                    // 前幾名（Top 3 梯隊與食材精選）保序防遮擋碰撞分離
+                    // 前幾名（Top 3 梯隊、食材精選與 2000h 睡飽飽獎章特例）保序防遮擋碰撞分離
                     const priorityOffsets = computeLadderPriorityOffsets(
                       trackNodes,
                       getPosPct,
                       (n) => {
                         const top3 = n.scaledCount > 0 && n.scaledCount >= top3Threshold;
                         const ingSel = (typeof hasPokemonIngSelectSkill === 'function') && hasPokemonIngSelectSkill(n.p.name);
-                        return top3 || ingSel || n.skillBonus > 0;
+                        return top3 || ingSel || n.skillBonus > 0 || Boolean(n.isRibbon2000h);
                       },
                       mainCanvasWidthPx,
                       mainTopMinGapPx
@@ -603,25 +609,35 @@
                       const isTop3 = node.scaledCount > 0 && node.scaledCount >= top3Threshold;
                       const hasIngSelectSkill = (typeof hasPokemonIngSelectSkill === 'function') && hasPokemonIngSelectSkill(node.p.name);
                       const hasSkillDraw = node.skillBonus > 0;
-                      const showCountBadge = isTop3 || hasIngSelectSkill || hasSkillDraw;
+                      const isRibbon2000h = Boolean(node.isRibbon2000h);
+                      const ribbonSpeedPct = node.ribbonSpeedPct || 12;
+                      const showCountBadge = isTop3 || hasIngSelectSkill || hasSkillDraw || isRibbon2000h;
                       const effectiveZIndex = priorityInfo
                         ? (node.isTopNode ? 48 : Math.max(44 - priorityInfo.rankIdx, 30))
                         : Math.min(node.zIndex, 24);
                       const dishLabel = isHighlighted
                         ? (window.I18N?.t?.('wiki.ldr_selected_dish') ?? '選定料理: ')
                         : (window.I18N?.t?.('wiki.ldr_key_dish') ?? '核心大菜: ');
+                      const badgeTitleAttr = hasSkillDraw
+                        ? `title="${window.I18N?.t?.('wiki.ldr_skill_draw_badge_title', { drop: node.dropCount, bonus: node.skillBonus }) ?? `常規食材掉落: ${node.dropCount} + 食材精選S Lv.7: ${node.skillBonus}`}"`
+                        : (hasIngSelectSkill
+                          ? `title="${window.I18N?.t?.('wiki.ldr_ing_select_pkm_title') ?? '食材精選類技能寶可夢'}"`
+                          : (isRibbon2000h
+                            ? `title="${window.I18N?.t?.('wiki.ldr_ribbon_2000h_badge_title', { pct: ribbonSpeedPct }) ?? `2000h 睡飽飽獎章特例 (幫速 -${ribbonSpeedPct}%)`}"`
+                            : ''));
 
                       return `
-                        <div class="ladder-node ${node.isTopNode ? 'node-top1' : ''} ${hasIngSelectSkill ? 'node-has-ing-select' : ''} ${hasSkillDraw ? 'node-has-skill-draw' : ''} ${alignClass} ${popupDirectionClass} recipe-${node.v.recipe.toLowerCase()} ${groupSize > 1 ? 'node-in-cluster' : ''}" 
+                        <div class="ladder-node ${node.isTopNode ? 'node-top1' : ''} ${hasIngSelectSkill ? 'node-has-ing-select' : ''} ${hasSkillDraw ? 'node-has-skill-draw' : ''} ${isRibbon2000h ? 'node-has-ribbon-2000h' : ''} ${alignClass} ${popupDirectionClass} recipe-${node.v.recipe.toLowerCase()} ${groupSize > 1 ? 'node-in-cluster' : ''}" 
                              data-pkm-group="${node.p.name}"
                              data-pkm="${node.p.name}" 
-                             data-recipe="${node.v.recipe}"
+                             data-recipe="${node.v.recipe}"${isRibbon2000h ? ` data-ribbon-2000h="1" data-ribbon-pct="${ribbonSpeedPct}"` : ''}
                              style="left: ${leftStyle}; z-index: ${effectiveZIndex};">
                           <div class="node-avatar-wrapper">
                             <img src="${node.p.icon}" class="node-avatar-img" alt="${node.pkmDisplayName}" width="22" height="22" loading="lazy" decoding="async">
+                            ${isRibbon2000h ? `<img src="${ribbonLv4Icon}" class="node-ribbon-corner-icon" alt="" width="11" height="11" loading="lazy" decoding="async" aria-hidden="true">` : ''}
                           </div>
                           ${showCountBadge ? `
-                            <div class="node-count-badge ${hasIngSelectSkill ? 'badge-ing-select' : ''} ${hasSkillDraw ? 'badge-skill-draw' : ''}" ${hasSkillDraw ? `title="${window.I18N?.t?.('wiki.ldr_skill_draw_badge_title', { drop: node.dropCount, bonus: node.skillBonus }) ?? `常規食材掉落: ${node.dropCount} + 食材精選S Lv.7: ${node.skillBonus}`}"` : (hasIngSelectSkill ? `title="${window.I18N?.t?.('wiki.ldr_ing_select_pkm_title') ?? '食材精選類技能寶可夢'}"` : '')}>
+                            <div class="node-count-badge ${hasIngSelectSkill ? 'badge-ing-select' : ''} ${hasSkillDraw ? 'badge-skill-draw' : ''} ${isRibbon2000h ? 'badge-ribbon-2000h' : ''}" ${badgeTitleAttr}>
                               ${node.scaledCount}
                             </div>
                           ` : ''}
@@ -629,6 +645,12 @@
                           <div class="ladder-node-tooltip">
                             <div class="tooltip-title">${node.isTopNode ? (window.I18N?.t?.('wiki.ldr_top1_yield') ?? '產量 TOP 1 ') : ''}${node.pkmDisplayName} <span class="node-recipe-tag-inline recipe-tag-${node.v.recipe.toLowerCase()}">${node.v.recipe}</span></div>
                             <div class="tooltip-detail">${window.I18N?.t?.('wiki.ldr_est_daily_total') ?? '預估總日產：'}<span class="text-success font-bold">${node.scaledCount} ${window.I18N?.t?.('wiki.ldr_per_day') ?? '顆/天'}</span></div>
+                            ${isRibbon2000h ? `
+                              <div class="tooltip-ribbon-banner">
+                                <img src="${ribbonLv4Icon}" class="tooltip-ribbon-icon" alt="" width="14" height="14" loading="lazy" decoding="async" aria-hidden="true">
+                                <span class="tooltip-ribbon-text">${window.I18N?.t?.('wiki.ldr_ribbon_2000h_tooltip', { pct: ribbonSpeedPct }) ?? `2000h 睡飽飽獎章 (幫速 -${ribbonSpeedPct}%)`}</span>
+                              </div>
+                            ` : ''}
                             
                             ${hasSkillDraw ? `
                               <!-- 食材掉落與技能獲取雙區塊拆解 -->

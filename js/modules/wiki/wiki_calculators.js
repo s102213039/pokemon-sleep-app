@@ -59,6 +59,8 @@
       variants.forEach(v => {
         const dropCount = Math.round(v.count * mult);
         const totalCount = dropCount + skillBonus;
+        const isRibbon2000h = Boolean((v && v.isRibbon2000h) || (p && p.isRibbon2000h));
+        const ribbonSpeedPct = Number((v && v.ribbonSpeedPct) || (p && p.ribbonSpeedPct) || (isRibbon2000h ? 12 : 0));
         rankingList.push({
           name: p.name,
           name_en: p.name_en,
@@ -69,6 +71,8 @@
           skillBonus: skillBonus,
           rawCount: v.count,
           isTop: v.isTop || (p.isTop && v.recipe === p.recipe),
+          isRibbon2000h: isRibbon2000h,
+          ribbonSpeedPct: ribbonSpeedPct,
           specialty: pkmSpec,
           note: v.note
         });
@@ -102,6 +106,8 @@
 
     const perDayText = window.I18N?.t?.('wiki.ui_per_day') ?? '顆/天';
     const spacePerDayText = window.I18N?.t?.('wiki.ui_space_per_day') ?? ' 顆/天';
+    const assetBase = (typeof window !== 'undefined' && window.__DATA_BASE_PATH__) ? window.__DATA_BASE_PATH__ : '';
+    const ribbonLv4Icon = `${assetBase}assets/ribbons/ribbon_lv4.png`;
     const itemsHTML = rankedList.length === 0 ? `
       <div class="ing-rank-empty">
         <p>${window.I18N?.t?.('wiki.ui_ladder_modal_empty') ?? '當前篩選條件下查無符合之寶可夢。'}</p>
@@ -112,17 +118,27 @@
           const rank = item.rank;
           const rankClass = rank === 1 ? 'rank-1' : (rank === 2 ? 'rank-2' : (rank === 3 ? 'rank-3' : 'rank-other'));
           const pkmDisplayName = window.I18N?.getPokemonName?.(item.name) || (window.I18N?.field?.(item, 'name') ?? item.name);
+          const ribbonPct = item.ribbonSpeedPct || 12;
+          const ribbonTitleSuffix = item.isRibbon2000h
+            ? ` · ${window.I18N?.t?.('wiki.ldr_ribbon_2000h_tooltip', { pct: ribbonPct }) ?? `2000h 睡飽飽獎章 (幫速 -${ribbonPct}%)`}`
+            : '';
 
           return `
-            <div class="ing-rank-card ${rankClass}" title="${pkmDisplayName} (${item.recipe}) · ${item.count} ${perDayText}">
+            <div class="ing-rank-card ${rankClass} ${item.isRibbon2000h ? 'is-ribbon-2000h' : ''}"${item.isRibbon2000h ? ` data-ribbon-2000h="1" data-ribbon-pct="${ribbonPct}"` : ''} title="${pkmDisplayName} (${item.recipe}) · ${item.count} ${perDayText}${ribbonTitleSuffix}">
               <div class="ing-rank-left">
                 <div class="ing-rank-num ${rankClass}">
                   #${rank}
                 </div>
-                <div class="ing-rank-avatar-box ${rankClass}">
+                <div class="ing-rank-avatar-box ${rankClass} ${item.isRibbon2000h ? 'is-ribbon-2000h' : ''}">
                   <img src="${item.icon}" class="ing-rank-avatar-img" width="32" height="32" alt="${pkmDisplayName}" loading="lazy" decoding="async">
                 </div>
                 <span class="node-recipe-tag-inline recipe-tag-${item.recipe.toLowerCase()}">${item.recipe}</span>
+                ${item.isRibbon2000h ? `
+                  <span class="ing-rank-ribbon-tag" title="${window.I18N?.t?.('wiki.ldr_ribbon_2000h_tooltip', { pct: ribbonPct }) ?? `2000h 睡飽飽獎章 (幫速 -${ribbonPct}%)`}">
+                    <img src="${ribbonLv4Icon}" class="ing-rank-ribbon-icon" width="12" height="12" alt="" loading="lazy" decoding="async" aria-hidden="true">
+                    <span>${window.I18N?.t?.('wiki.ldr_ribbon_2000h_chip', { pct: ribbonPct }) ?? `2000h -${ribbonPct}%`}</span>
+                  </span>
+                ` : ''}
               </div>
               <div class="ing-rank-right">
                 <span class="ing-rank-yield-line"><span class="ing-rank-yield-num">${item.count}</span><span class="ing-rank-yield-unit">${spacePerDayText}</span></span>

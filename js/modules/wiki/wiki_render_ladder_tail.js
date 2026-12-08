@@ -1,5 +1,7 @@
   // 獨立美味尾巴專屬天梯子渲染器 (Standalone Slowpoke Tail Ladder Sub-Renderer)
   function renderTailStandaloneLadder(tailIng, highlightMarks, highlightedIngMap, mult) {
+            const assetBase = (typeof window !== 'undefined' && window.__DATA_BASE_PATH__) ? window.__DATA_BASE_PATH__ : '';
+            const ribbonLv4Icon = `${assetBase}assets/ribbons/ribbon_lv4.png`;
             const tailReqMarks = highlightMarks.get('美味尾巴') || highlightMarks.get('Slowpoke Tail') || [];
             const tailReqCount = highlightedIngMap ? (highlightedIngMap.get('美味尾巴') || highlightedIngMap.get('Slowpoke Tail')) : null;
             const isTailHighlighted = tailReqMarks.length > 0;
@@ -120,6 +122,8 @@
                             p.variants.forEach((v, vIdx) => {
                               const scaledCount = Math.round(v.count * mult);
                               const isTopNode = (scaledCount === tailMaxYield && scaledCount > 0) || v.isTop || (p.isTop && v.recipe === p.recipe);
+                              const isRibbon2000h = Boolean((v && v.isRibbon2000h) || (p && p.isRibbon2000h));
+                              const ribbonSpeedPct = Number((v && v.ribbonSpeedPct) || (p && p.ribbonSpeedPct) || (isRibbon2000h ? 12 : 0));
                               const zIndex = isTopNode ? 45 : Math.max(35 - pIdx * 3 - vIdx, 5);
                               tailTrackNodes.push({
                                 p,
@@ -129,6 +133,8 @@
                                 vIdx,
                                 scaledCount,
                                 isTopNode,
+                                isRibbon2000h,
+                                ribbonSpeedPct,
                                 zIndex
                               });
                             });
@@ -152,7 +158,7 @@
                                 (n) => {
                                   const top3 = n.scaledCount > 0 && n.scaledCount >= tailTop3Threshold;
                                   const ingSel = (typeof hasPokemonIngSelectSkill === 'function') && hasPokemonIngSelectSkill(n.p.name);
-                                  return top3 || ingSel;
+                                  return top3 || ingSel || Boolean(n.isRibbon2000h);
                                 },
                                 tailCanvasW,
                                 tailMinGap
@@ -185,26 +191,40 @@
                             const leftStyle = `clamp(12px, ${rawTailPosExpr}, calc(100% - 12px))`;
                             const isTop3 = node.scaledCount > 0 && node.scaledCount >= tailTop3Threshold;
                             const hasIngSelectSkill = (typeof hasPokemonIngSelectSkill === 'function') && hasPokemonIngSelectSkill(node.p.name);
-                            const showCountBadge = isTop3 || hasIngSelectSkill;
+                            const isRibbon2000h = Boolean(node.isRibbon2000h);
+                            const ribbonSpeedPct = node.ribbonSpeedPct || 12;
+                            const showCountBadge = isTop3 || hasIngSelectSkill || isRibbon2000h;
                             const effectiveTailZIndex = tailPriorityInfo
                               ? (node.isTopNode ? 48 : Math.max(44 - tailPriorityInfo.rankIdx, 30))
                               : Math.min(node.zIndex, 24);
+                            const tailBadgeTitleAttr = hasIngSelectSkill
+                              ? `title="${window.I18N?.t?.('wiki.ldr_ing_select_pkm_title') ?? '食材精選類技能寶可夢'}"`
+                              : (isRibbon2000h
+                                ? `title="${window.I18N?.t?.('wiki.ldr_ribbon_2000h_badge_title', { pct: ribbonSpeedPct }) ?? `2000h 睡飽飽獎章特例 (幫速 -${ribbonSpeedPct}%)`}"`
+                                : '');
 
                             return `
-                              <div class="ladder-node ${node.isTopNode ? 'node-top1' : ''} ${hasIngSelectSkill ? 'node-has-ing-select' : ''} ${tailAlignClass} recipe-${node.v.recipe.toLowerCase()} ${groupSize > 1 ? 'node-in-cluster' : ''}" 
+                              <div class="ladder-node ${node.isTopNode ? 'node-top1' : ''} ${hasIngSelectSkill ? 'node-has-ing-select' : ''} ${isRibbon2000h ? 'node-has-ribbon-2000h' : ''} ${tailAlignClass} recipe-${node.v.recipe.toLowerCase()} ${groupSize > 1 ? 'node-in-cluster' : ''}" 
                                    data-pkm-group="${node.p.name}"
                                    data-pkm="${node.p.name}" 
-                                   data-recipe="${node.v.recipe}"
+                                   data-recipe="${node.v.recipe}"${isRibbon2000h ? ` data-ribbon-2000h="1" data-ribbon-pct="${ribbonSpeedPct}"` : ''}
                                    style="left: ${leftStyle}; z-index: ${effectiveTailZIndex};">
                                 <div class="node-avatar-wrapper">
                                   <img src="${node.p.icon}" class="node-avatar-img" alt="${node.pkmDisplayName}" width="22" height="22" loading="lazy" decoding="async">
+                                  ${isRibbon2000h ? `<img src="${ribbonLv4Icon}" class="node-ribbon-corner-icon" alt="" width="11" height="11" loading="lazy" decoding="async" aria-hidden="true">` : ''}
                                 </div>
                                 ${showCountBadge ? `
-                                  <div class="node-count-badge ${hasIngSelectSkill ? 'badge-ing-select' : ''}" ${hasIngSelectSkill ? `title="${window.I18N?.t?.('wiki.ldr_ing_select_pkm_title') ?? '食材精選類技能寶可夢'}"` : ''}>${node.scaledCount}</div>
+                                  <div class="node-count-badge ${hasIngSelectSkill ? 'badge-ing-select' : ''} ${isRibbon2000h ? 'badge-ribbon-2000h' : ''}" ${tailBadgeTitleAttr}>${node.scaledCount}</div>
                                 ` : ''}
                                 <div class="ladder-node-tooltip">
                                   <div class="tooltip-title">${node.isTopNode ? (window.I18N?.t?.('wiki.ldr_top1_yield') ?? '產量 TOP 1 ') : ''}${node.pkmDisplayName} <span class="node-recipe-tag-inline recipe-tag-${node.v.recipe.toLowerCase()}">${node.v.recipe}</span></div>
                                   <div class="tooltip-detail">${window.I18N?.t?.('wiki.ldr_est_daily_output') ?? '預估日產：'}<span class="text-success font-bold">${node.scaledCount} ${window.I18N?.t?.('wiki.ldr_per_day') ?? '顆/天'}</span></div>
+                                  ${isRibbon2000h ? `
+                                    <div class="tooltip-ribbon-banner">
+                                      <img src="${ribbonLv4Icon}" class="tooltip-ribbon-icon" alt="" width="14" height="14" loading="lazy" decoding="async" aria-hidden="true">
+                                      <span class="tooltip-ribbon-text">${window.I18N?.t?.('wiki.ldr_ribbon_2000h_tooltip', { pct: ribbonSpeedPct }) ?? `2000h 睡飽飽獎章 (幫速 -${ribbonSpeedPct}%)`}</span>
+                                    </div>
+                                  ` : ''}
                                   <div class="tooltip-note">${formatLadderNote(node.v.note || '')}</div>
                                 </div>
                               </div>

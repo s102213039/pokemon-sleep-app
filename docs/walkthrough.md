@@ -5,6 +5,28 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-08 已完成（食材天梯 2000h 睡飽飽獎章特例自動偵測＋玫瑰紅專屬光環與全 8 主題 WCAG AA 視覺識別）
+
+- **變更摘要**：
+  1. **JS／Python 雙建構器演算法自動偵測 2000h 睡飽飽獎章超越最終進化特例（[wiki_ladder_builder.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/wiki/wiki_ladder_builder.js)、[build_ingredient_ladder.py](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/scripts/build_ingredient_ladder.py)、[ladder_lv60.json](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/data/ladder_lv60.json)、[ladder_data.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/data/ladder_data.js)、[manifest.json](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/data/manifest.json)）**：
+     - 依官方睡飽飽獎章 Lv.4（2000h）幫速機制（剩餘 1 階 `-12%` / `*0.88`、剩餘 2 階 `-25%` / `*0.75`）與動態進化鏈推算（涵蓋線性、地區型態配對含 `#7045/#7046`、分支進化、南瓜精四體型與單階變裝），零寫死名單自動篩出 Lv.60 日食材幫忙次數嚴格超越（`>100%`）最終進化之 6 隻未進化寶可夢：
+       - `#113 吉利蛋`（食材型、剩餘 1 階 `-12%`，`105.86%` 勝幸福蛋）：特選蛋 AAA **83**（超越幸福蛋 78 成為全食材天梯新科 #1）、窩心洋芋 ABB **65**（並列 #4）、甜甜蜜 XXC **47**（#5）。
+       - `#259 沼躍魚`（樹果型、`-12%`，`118.31%` 勝巨沼怪）：哞哞鮮奶 ABB **36**（#6）、萌綠玉米 AAA **31**（#5）、品鮮蘑菇 XXC **13**。
+       - `#258 水躍魚`（樹果型、`-25%`，`104.48%` 勝巨沼怪）：哞哞鮮奶 ABB **32**（#8）、萌綠玉米 AAA **28**、品鮮蘑菇 XXC **12**。
+       - `#200 夢妖`（技能型、`-12%`，`102.91%` 勝夢妖魔）：窩心洋芋 AAA **31**（#15）、醒腦咖啡豆 ABB **22**、好眠番茄 XXC **18**。
+       - `#253 森林蜥蜴`（技能型、`-12%`，`111.07%` 勝蜥蜴王）與 `#252 木守宮`（技能型、`-25%`，`109.56%` 勝蜥蜴王）：特選蛋 AAA **26**、醒腦咖啡豆 ABB **19 / 18**、粗枝大蔥 XXC **7**。
+     - 產出項目與變體統一標記 `isRibbon2000h: true`、`ribbonHours: 2000`、`ribbonSpeedPct`（`12` / `25`）、`ribbonSpeedDiscount`（`0.12` / `0.25`）與 `isFinal: false`；開啟「僅顯示最終進化」時自動保留 `isFinal || isRibbon2000h`（稀有軌道保底仍只計真 `isFinal`），關閉時則原地升級避免同物種跨度條與 `data-pkm-group` 碰撞。全 20 軌道共 376 筆資料，JS 與 Python 100% 位元組一致（`json_updated=False, js_updated=False`）。
+  2. **專屬玫瑰紅光環、`ribbon_lv4.png` 徽章、Tooltip 橫幅與排名彈窗標籤（[wiki_render_ladder.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/wiki/wiki_render_ladder.js)、[wiki_render_ladder_tail.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/wiki/wiki_render_ladder_tail.js)、[wiki_calculators.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/wiki/wiki_calculators.js)、[wiki_ladder_nodes.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/wiki/wiki_ladder_nodes.css)、[wiki_values_grid.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/wiki/wiki_values_grid.css)、[wiki_ladder_overrides.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/wiki/wiki_ladder_overrides.css)、[ing_rank_modal.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/components/modals/ing_rank_modal.css)、[wiki_values_camps_h5.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/wiki_values_camps_h5.css)、[res_wiki_ladder.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/core/i18n/res_wiki_ladder.js)、[res_wiki_core.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/core/i18n/res_wiki_core.js)）**：
+     - 採用獨立玫瑰紅色系（與 Top-1 金黃及食材精選紫明確區隔），於節點右上角掛載官方 `assets/ribbons/ribbon_lv4.png` 微徽章（透過 `window.__DATA_BASE_PATH__` 雙端路徑解析、`pointer-events: none` 不侵占左側表頭），並納入 PAVA 防重疊優先分離與常駐數值徽章（`.node-has-ribbon-2000h` / `.badge-ribbon-2000h`）。
+     - Tooltip 新增專屬扁平橫幅 `.tooltip-ribbon-banner`（避開 `.tooltip-yield-breakdown` 確保不破壞食材精選拆解結構），食材排名彈窗同步加入 `.ing-rank-ribbon-tag`（`2000h -{pct}%`）與三語說明（zh-TW / en-US / zh-CN），並更新最終進化開關提示與 `?` 基線說明。
+     - 嚴格遵守零 Emoji、零裝飾字形、單層外框、75 份 CSS 模組 `<= 800` 行、JS 模組 `<= 1,000` 行與全 8 主題 WCAG 2.1 AA `>= 4.5:1`（實測深淺與 H5 最低對比 `6.68:1` ~ `8.28:1`）。
+  3. **完整回歸測試與實機視覺驗收（[test_dynamic_ingredient_ladder.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/test_dynamic_ingredient_ladder.js)、[test_r1_r5_theme_pwa_css.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/test_r1_r5_theme_pwa_css.js)、[test_e2e_r1_r5_pwa_ui.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/test_e2e_r1_r5_pwa_ui.js)）**：
+     - 補齊 Suite 8（6 隻自動偵測、吉利蛋 #1 83 vs 幸福蛋 78、零誤判、無重複物種、合成未來新進化鏈驗證）、8 主題 CSS 選擇器與數學對比驗證、以及桌面與 H5 E2E 獎章光環／彈窗實測。
+- **驗證結果**：
+  - `npm run build` 通過（版號 `20261208_1443`）；`python3 scripts/build_ingredient_ladder.py` 100% 一致（`json_updated=False, js_updated=False`）。
+  - `node tests/test_dynamic_ingredient_ladder.js`：**465 / 465 PASS**；`node tests/test_r1_r5_theme_pwa_css.js`：**10 / 10 PASS**；`node tests/test_systemic_hardening.js`：**7 / 7 PASS**；`node scripts/sync_manager.js --dry-run` 通過。
+  - Headless Chrome 雙端 4 張實機截圖與幾何／對比審計（Desktop 1440x900 `midnight` / `dawn`、Mobile H5 390x844 `midnight` / `dawn` Egg Modal）全部 PASS（0 破圖、0 表頭重疊、WCAG AA `>= 6.68:1`）；`npm run test:fast`（168/172）、`npm test`（290/296）與 `test_e2e_r1_r5_pwa_ui.js`（11/12）確認本次改動零回歸（其餘失敗均為上游自動同步 `b31db70` 既有項目）。
+
 ## 交接：2026-12-05 已完成（天梯網頁版數值放大＋全軌道前幾名防遮擋碰撞分離＋側邊篩選器零跳動修復）
 
 - **變更摘要**：

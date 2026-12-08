@@ -16,6 +16,13 @@
   height: 22px !important;
 }
 
+.mobile-h5-app .node-ribbon-corner-icon {
+  width: 10px !important;
+  height: 10px !important;
+  top: -3px !important;
+  right: -3px !important;
+}
+
 .mobile-h5-app .tick-label {
   font-size: 10px !important;
 }

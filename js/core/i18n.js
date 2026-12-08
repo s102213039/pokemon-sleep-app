@@ -3305,7 +3305,11 @@ registerResources({
     'wiki.ui_ladder_baseline_title': ['基準：Lv.60 滿活力 (0.45x)', 'Baseline: Lv.60 Ideal Energy (0.45x)', '基准：Lv.60 满活力 (0.45x)'],
     'wiki.ui_reset_filters_title': ['重設所有條件', 'Reset Filters', '重设所有条件'],
     'wiki.ui_ladder_energy_help_title': ['天梯基準：Lv.60 滿活力', 'Baseline: Lv.60 Ideal Energy', '天梯基准：Lv.60 满活力'],
-    'wiki.ui_ladder_energy_help_body': ['以 Lv.60 滿活力理想狀態 (活力 ≥ 80%，間隔 0.45x) 試算單日產能。', 'Calculated at Lv.60 under ideal energy (≥80%, 0.45x interval) for daily yield.', '以 Lv.60 满活力理想状态 (活力 ≥ 80%，间隔 0.45x) 试算单日产能。'],
+    'wiki.ui_ladder_energy_help_body': [
+      '以 Lv.60 滿活力理想狀態 (活力 ≥ 80%，間隔 0.45x) 試算單日產能。<br>玫瑰紅光環與獎章標記代表 2000h 睡飽飽獎章 (幫速 -12% / -25%) 反超最終進化的特例寶可夢。',
+      'Calculated at Lv.60 under ideal energy (≥80%, 0.45x interval) for daily yield.<br>Rose-highlighted nodes with the ribbon mark indicate pre-evolutions surpassing their final form via the 2000h Good-Night Ribbon (-12% / -25% help speed).',
+      '以 Lv.60 满活力理想状态 (活力 ≥ 80%，间隔 0.45x) 试算单日产能。<br>玫瑰红光环与奖章标记代表 2000h 睡饱饱奖章 (帮速 -12% / -25%) 反超最终进化的特例宝可梦。'
+    ],
     'wiki.ui_search_pkm': ['搜尋寶可夢', 'Search Pokémon', '搜索宝可梦'],
     'wiki.ui_search_pkm_ph': ['搜尋寶可夢名稱...', 'Search Pokémon...', '搜索宝可梦名称...'],
     'wiki.ui_track_sorting': ['天梯軌道排序', 'Track Sorting', '天梯轨道排序'],
@@ -3316,7 +3320,11 @@ registerResources({
     'wiki.ui_sort_yield_desc': ['產量：多到少', 'Yield: Desc', '产量：多到少'],
     'wiki.ui_sort_demand_desc': ['大菜需求：多到少', 'Demand: Desc', '大菜需求：多到少'],
     'wiki.ui_supply_tier': ['產量供餐梯隊', 'Supply Tier', '产量供餐梯队'],
-    'wiki.ui_final_evo_title': ['僅顯示最終進化（稀有食材不足 2 種時自動補入未進化）', 'Show Final Evolution Only (rare ingredients <2 final evos auto-include pre-evos)', '仅显示最终进化（稀有食材不足 2 种时自动补入未进化）'],
+    'wiki.ui_final_evo_title': [
+      '僅顯示最終進化（含 2000h 睡飽飽獎章反超特例，稀有食材不足 2 種時自動補入未進化）',
+      'Show Final Evolution Only (includes 2000h Good-Night Ribbon outperformers; rare ingredients <2 auto-include pre-evos)',
+      '仅显示最终进化（含 2000h 睡饱饱奖章反超特例，稀有食材不足 2 种时自动补入未进化）'
+    ],
     'wiki.ui_final_evo': ['最終進化', 'Final Evo', '最终进化'],
     'wiki.ui_top5': ['前五名', 'Top 5', '前五名'],
     'wiki.ui_meals_3': ['滿載 3 餐', '3 Meals', '满载 3 餐'],
@@ -3485,9 +3493,9 @@ registerResources({
     'wiki.ldr_collapse_ladder_sidebar': ['收合天梯篩選側邊欄', 'Collapse Filter'],
     'wiki.ldr_ing_help_title': ['天梯基準：Lv.60 滿活力', 'Baseline: Lv.60 Ideal Energy', '天梯基准：Lv.60 满活力'],
     'wiki.ldr_ing_help_body': [
-      '以 Lv.60 滿活力理想狀態 (活力 ≥ 80%，間隔 0.45x) 試算單日產能。',
-      'Calculated at Lv.60 under ideal energy (≥80%, 0.45x interval) for daily yield.',
-      '以 Lv.60 满活力理想状态 (活力 ≥ 80%，间隔 0.45x) 试算单日产能。'
+      '以 Lv.60 滿活力理想狀態 (活力 ≥ 80%，間隔 0.45x) 試算單日產能。<br>玫瑰紅光環與獎章標記代表 2000h 睡飽飽獎章 (幫速 -12% / -25%) 反超最終進化的特例寶可夢。',
+      'Calculated at Lv.60 under ideal energy (≥80%, 0.45x interval) for daily yield.<br>Rose-highlighted nodes with the ribbon mark indicate pre-evolutions surpassing their final form via the 2000h Good-Night Ribbon (-12% / -25% help speed).',
+      '以 Lv.60 满活力理想状态 (活力 ≥ 80%，间隔 0.45x) 试算单日产能。<br>玫瑰红光环与奖章标记代表 2000h 睡饱饱奖章 (帮速 -12% / -25%) 反超最终进化的特例宝可梦。'
     ],
     'wiki.ldr_high_tier_dish': ['高階料理', 'High Tier Dish'],
     'wiki.ldr_dish': ['料理', 'Dish'],
@@ -3512,6 +3520,21 @@ registerResources({
       '常规食材掉落: {drop} + 食材精选S Lv.7: {bonus}'
     ],
     'wiki.ldr_ing_select_pkm_title': ['食材精選類技能寶可夢', 'Ingredient Selection Skill Pokemon'],
+    'wiki.ldr_ribbon_2000h_tooltip': [
+      '2000h 睡飽飽獎章 (幫速 -{pct}%)',
+      '2000h Good-Night Ribbon (Speed -{pct}%)',
+      '2000h 睡饱饱奖章 (帮速 -{pct}%)'
+    ],
+    'wiki.ldr_ribbon_2000h_badge_title': [
+      '2000h 睡飽飽獎章特例 (幫速 -{pct}%)',
+      '2000h Good-Night Ribbon Outperformer (Speed -{pct}%)',
+      '2000h 睡饱饱奖章特例 (帮速 -{pct}%)'
+    ],
+    'wiki.ldr_ribbon_2000h_chip': [
+      '2000h -{pct}%',
+      '2000h -{pct}%',
+      '2000h -{pct}%'
+    ],
     'wiki.ldr_top1_yield': ['產量 TOP 1 ', 'Top 1 Yield '],
     'wiki.ldr_est_daily_total': ['預估總日產：', 'Est. Daily Output: '],
     'wiki.ldr_est_daily_output': ['預估日產：', 'Est. Daily Output: '],

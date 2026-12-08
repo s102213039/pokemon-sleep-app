@@ -394,3 +394,61 @@
   color: var(--text-muted);
   font-size: 12px;
 }
+
+.ing-rank-avatar-box.is-ribbon-2000h {
+  border: 1.5px solid #fb7185 !important;
+  box-shadow: 0 0 8px rgba(244, 63, 94, 0.5) !important;
+}
+
+.ing-rank-avatar-box.rank-1.is-ribbon-2000h {
+  border: 2px solid #fbbf24 !important;
+  box-shadow: 0 0 0 1.5px rgba(251, 113, 133, 0.75), 0 0 10px rgba(244, 63, 94, 0.5) !important;
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .ing-rank-avatar-box.is-ribbon-2000h,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .ing-rank-avatar-box.is-ribbon-2000h,
+[data-theme="midnight"][data-theme-inverted="true"] .ing-rank-avatar-box.is-ribbon-2000h,
+[data-theme="onyx"][data-theme-inverted="true"] .ing-rank-avatar-box.is-ribbon-2000h {
+  border: 1.5px solid #be123c !important;
+  box-shadow: 0 0 0 1.5px rgba(190, 18, 60, 0.22) !important;
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .ing-rank-avatar-box.rank-1.is-ribbon-2000h,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .ing-rank-avatar-box.rank-1.is-ribbon-2000h,
+[data-theme="midnight"][data-theme-inverted="true"] .ing-rank-avatar-box.rank-1.is-ribbon-2000h,
+[data-theme="onyx"][data-theme-inverted="true"] .ing-rank-avatar-box.rank-1.is-ribbon-2000h {
+  border: 2px solid #d97706 !important;
+  box-shadow: 0 0 0 1.5px rgba(190, 18, 60, 0.65) !important;
+}
+
+.ing-rank-ribbon-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  flex-shrink: 0;
+  background: rgba(244, 63, 94, 0.18);
+  border: 1px solid rgba(251, 113, 133, 0.45);
+  color: #fda4af;
+}
+
+.ing-rank-ribbon-icon {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .ing-rank-ribbon-tag,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .ing-rank-ribbon-tag,
+[data-theme="midnight"][data-theme-inverted="true"] .ing-rank-ribbon-tag,
+[data-theme="onyx"][data-theme-inverted="true"] .ing-rank-ribbon-tag {
+  background: #fff1f2;
+  border-color: rgba(190, 18, 60, 0.35);
+  color: #9f1239;
+}

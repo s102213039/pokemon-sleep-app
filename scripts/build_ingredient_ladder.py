@@ -136,6 +136,158 @@ def is_final_evo(p):
     return v in ('〇', True, 'true', 'O', 1)
 
 
+def _calc_ladder_ing_helps(p, ribbon_speed_discount=0.0):
+    if not p:
+        return 0.0
+    base_interval_sec = parse_interval_sec(p.get('interval') or p.get('help_interval') or p.get('frequency'))
+    ing_rate = parse_ing_rate(p.get('ingredient_rate') if 'ingredient_rate' in p else p.get('ingredientRate'))
+    if base_interval_sec <= 0 or ing_rate <= 0:
+        return 0.0
+    disc = ribbon_speed_discount or 0.0
+    effective_sec = max(600, js_round(base_interval_sec * 0.882 * (1.0 - disc)))
+    ideal_sec = effective_sec * 0.45
+    return (86400.0 / ideal_sec) * ing_rate
+
+
+def _build_ladder_evolution_context(pokemon_list):
+    costume_single_ids = {'9001', '9002', '9004', '9005', '9006', '9007'}
+    by_id = {}
+    by_cn = {}
+    clean = []
+    clean_idx_by_key = {}
+
+    for p in pokemon_list:
+        if not p:
+            continue
+        id_str = str(p.get('id') or '')
+        cn = p.get('name_cn') or p.get('name') or ''
+        if id_str and id_str not in by_id:
+            by_id[id_str] = p
+        if cn and cn not in by_cn:
+            by_cn[cn] = p
+        if id_str not in costume_single_ids:
+            key = f'{id_str}|{cn}'
+            if key not in clean_idx_by_key:
+                clean_idx_by_key[key] = len(clean)
+            clean.append(p)
+
+    pair_families = [
+        ['37', '38'],
+        ['7006', '7007'],
+        ['58', '59'],
+        ['7045', '7046'],
+        ['7013', '7014'],
+        ['194', '195'],
+        ['7054', '980'],
+    ]
+    pair_map = {}
+    for pair in pair_families:
+        pair_map[pair[0]] = pair
+        pair_map[pair[1]] = pair
+
+    branch_families = [
+        [['133'], ['134', '135', '136', '196', '197', '470', '471', '700']],
+        [['79'], ['80', '199']],
+        [['280'], ['281'], ['282', '475']],
+        [['848'], ['849', '8001']],
+    ]
+    branch_map = {}
+    for stages_ids in branch_families:
+        for st in stages_ids:
+            for pid in st:
+                branch_map[pid] = stages_ids
+
+    def get_family_stages(p):
+        if not p:
+            return []
+        id_str = str(p.get('id') or '')
+        cn = p.get('name_cn') or p.get('name') or ''
+        if id_str in costume_single_ids:
+            return [[p]]
+
+        if id_str in pair_map:
+            return [[by_id[pid]] for pid in pair_map[id_str] if pid in by_id]
+
+        if id_str in branch_map:
+            out_stages = []
+            for st in branch_map[id_str]:
+                nodes = [by_id[pid] for pid in st if pid in by_id]
+                if nodes:
+                    out_stages.append(nodes)
+            return out_stages
+
+        if cn.startswith('南瓜精') or cn.startswith('南瓜怪人'):
+            m = re.search(r'\((.+?)\)', cn)
+            suffix = (' (' + m.group(1) + ')') if m else ''
+            s1 = by_cn.get('南瓜精' + suffix)
+            s2 = by_cn.get('南瓜怪人' + suffix)
+            return [[s1], [s2]] if (s1 and s2) else [[p]]
+
+        key = f'{id_str}|{cn}'
+        idx = clean_idx_by_key.get(key, -1)
+        if idx == -1:
+            return [[p]]
+        if not p.get('evo_req') and is_final_evo(p):
+            return [[p]]
+
+        start = idx
+        while start > 0 and clean[start].get('evo_req'):
+            start -= 1
+        stages = [[clean[start]]]
+        cur = start + 1
+        while cur < len(clean) and clean[cur].get('evo_req'):
+            stages.append([clean[cur]])
+            if is_final_evo(clean[cur]):
+                break
+            cur += 1
+        return stages
+
+    def evaluate_ribbon_2000h(p):
+        if not p or is_final_evo(p):
+            return None
+        stages = get_family_stages(p)
+        if len(stages) < 2:
+            return None
+        id_str = str(p.get('id') or '')
+        cn = p.get('name_cn') or p.get('name') or ''
+        stage_idx = -1
+        for s_idx, st in enumerate(stages):
+            if any(str(n.get('id') or '') == id_str and (n.get('name_cn') or n.get('name') or '') == cn for n in st):
+                stage_idx = s_idx
+                break
+        if stage_idx < 0:
+            return None
+        rem_evos = len(stages) - 1 - stage_idx
+        if rem_evos not in (1, 2):
+            return None
+
+        final_stage = [f for f in stages[-1] if is_final_evo(f)]
+        if not final_stage:
+            return None
+        max_final_ing_helps = 0.0
+        for f in final_stage:
+            fh = _calc_ladder_ing_helps(f, 0.0)
+            if fh > max_final_ing_helps:
+                max_final_ing_helps = fh
+        if max_final_ing_helps <= 0.0:
+            return None
+
+        ribbon_speed_discount = 0.25 if rem_evos == 2 else 0.12
+        ribbon_speed_pct = 25 if rem_evos == 2 else 12
+        ribbon_ing_helps = _calc_ladder_ing_helps(p, ribbon_speed_discount)
+        if ribbon_ing_helps > max_final_ing_helps:
+            return {
+                'isRibbon2000h': True,
+                'ribbonHours': 2000,
+                'ribbonSpeedPct': ribbon_speed_pct,
+                'ribbonSpeedDiscount': ribbon_speed_discount,
+                'ing_helps_per_day': ribbon_ing_helps,
+            }
+        return None
+
+    return evaluate_ribbon_2000h
+
+
 def _num(v):
     if v is None or v == '':
         return 0
@@ -176,7 +328,10 @@ def build_dynamic_ingredient_ladder(pokemon_list, final_only=True, min_final_saf
             ordered_tracks.append(tm)
 
     # Deduplicate same-ID same-icon body-size variants (e.g., Gourgeist sizes)
-    # and consolidate the 8 Eeveelutions into 伊布家族（8種進化）
+    # and consolidate the 8 Eeveelutions into 伊布家族（8種進化）.
+    # Algorithmically detect non-final Pokemon whose 2000h Good-Night Ribbon (-12% / -25% speed)
+    # strictly beats their final evolution in Lv.60 daily ingredient helps, upgrading their entry.
+    evaluate_ribbon_2000h = _build_ladder_evolution_context(pokemon_list)
     eeveelution_names = {'水伊布', '雷伊布', '火伊布', '太陽伊布', '月亮伊布', '葉伊布', '冰伊布', '仙子伊布'}
     dedupe_buckets = {}
     bucket_order = []
@@ -194,9 +349,10 @@ def build_dynamic_ingredient_ladder(pokemon_list, final_only=True, min_final_saf
         is_eevee_fam = fin and raw_cn in eeveelution_names
         key = 'eevee_family_8' if is_eevee_fam else f"{p.get('id', raw_idx)}|{icon_stem}|{'1' if fin else '0'}"
 
+        ribbon_meta = evaluate_ribbon_2000h(p) if not fin else None
         effective_sec = max(600, js_round(base_interval_sec * 0.882))
         ideal_sec = effective_sec * 0.45
-        ing_helps_per_day = (86400.0 / ideal_sec) * ing_rate
+        ing_helps_per_day = ribbon_meta['ing_helps_per_day'] if ribbon_meta else ((86400.0 / ideal_sec) * ing_rate)
 
         if key not in dedupe_buckets:
             dedupe_buckets[key] = []
@@ -205,6 +361,10 @@ def build_dynamic_ingredient_ladder(pokemon_list, final_only=True, min_final_saf
             'p': p,
             'raw_idx': raw_idx,
             'is_final': fin,
+            'is_ribbon_2000h': bool(ribbon_meta),
+            'ribbon_hours': ribbon_meta['ribbonHours'] if ribbon_meta else 0,
+            'ribbon_speed_pct': ribbon_meta['ribbonSpeedPct'] if ribbon_meta else 0,
+            'ribbon_speed_discount': ribbon_meta['ribbonSpeedDiscount'] if ribbon_meta else 0.0,
             'ing_helps_per_day': ing_helps_per_day,
             'is_eevee_fam': is_eevee_fam
         })
@@ -293,6 +453,10 @@ def build_dynamic_ingredient_ladder(pokemon_list, final_only=True, min_final_saf
                 'name_en': item['display_name_en'],
                 '_num_id': num_id,
                 'isFinal': item['is_final'],
+                'isRibbon2000h': bool(item.get('is_ribbon_2000h')),
+                'ribbonHours': item.get('ribbon_hours', 0),
+                'ribbonSpeedPct': item.get('ribbon_speed_pct', 0),
+                'ribbonSpeedDiscount': item.get('ribbon_speed_discount', 0.0),
                 'specialty': spec,
                 'icon': icon_url,
                 'recipe': top_var['recipe'],
@@ -337,7 +501,11 @@ def build_dynamic_ingredient_ladder(pokemon_list, final_only=True, min_final_saf
         all_entries = track_entries_map.get(meta['name'], [])
         if final_only:
             finals = [e for e in all_entries if e['isFinal']]
-            chosen = finals if len(finals) >= min_final_safety_floor else list(all_entries)
+            chosen = (
+                [e for e in all_entries if e['isFinal'] or e['isRibbon2000h']]
+                if len(finals) >= min_final_safety_floor
+                else list(all_entries)
+            )
         else:
             chosen = list(all_entries)
 
@@ -354,6 +522,11 @@ def build_dynamic_ingredient_ladder(pokemon_list, final_only=True, min_final_saf
                     out_v['isTop'] = True
                 if 'origRecipes' in v:
                     out_v['origRecipes'] = list(v['origRecipes'])
+                if entry['isRibbon2000h']:
+                    out_v['isRibbon2000h'] = True
+                    out_v['ribbonHours'] = entry['ribbonHours']
+                    out_v['ribbonSpeedPct'] = entry['ribbonSpeedPct']
+                    out_v['ribbonSpeedDiscount'] = entry['ribbonSpeedDiscount']
                 clean_variants.append(out_v)
             out_entry = {
                 'name': entry['name'],
@@ -366,6 +539,11 @@ def build_dynamic_ingredient_ladder(pokemon_list, final_only=True, min_final_saf
                 'isFinal': entry['isFinal'],
                 'variants': clean_variants
             }
+            if entry['isRibbon2000h']:
+                out_entry['isRibbon2000h'] = True
+                out_entry['ribbonHours'] = entry['ribbonHours']
+                out_entry['ribbonSpeedPct'] = entry['ribbonSpeedPct']
+                out_entry['ribbonSpeedDiscount'] = entry['ribbonSpeedDiscount']
             if entry.get('name_en'):
                 out_entry['name_en'] = entry['name_en']
             clean_pokemon.append(out_entry)

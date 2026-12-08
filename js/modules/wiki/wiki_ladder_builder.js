@@ -4,10 +4,11 @@
   // 單一真相來源：直接從 data/data.json (allPokemons) 與 recipes.json 即時推算
   // Lv.60 滿活力 (0.45x) 全食材日產量天梯，支援：
   //   1. 24h 滿活力統一公式 (86400 / (Math.max(600, round(interval * 0.882)) * 0.45) * ingRate)
-  //   2. Slot A (AAA/ABA/AAX/ABX)、Slot B (ABB/AAB/ABX)、Slot C (XXC) 自動展開與去重
-  //   3. 同 ID 同圖示體型自動合併 (如南瓜怪人四種體型取最高產代表)，保留不同圖示形態
-  //   4. 最終進化開關 (預設開啟) + 稀有食材 (<2 最終進化) 自動補入未進化保底
-  //   5. 未來第 21 種以上新食材自動建軌並從 recipes.json 自動挑選最高能量代表料理
+  //   2. 2000h 睡飽飽獎章自動偵測 (剩餘1階 -12% / 剩餘2階 -25%)，嚴格超越最終進化者自動入榜
+  //   3. Slot A (AAA/ABA/AAX/ABX)、Slot B (ABB/AAB/ABX)、Slot C (XXC) 自動展開與去重
+  //   4. 同 ID 同圖示體型自動合併 (如南瓜怪人四種體型取最高產代表)，保留不同圖示形態
+  //   5. 最終進化開關 (預設開啟，含 2000h 獎章特例) + 稀有食材 (<2 最終進化) 自動補入未進化保底
+  //   6. 未來第 21 種以上新食材自動建軌並從 recipes.json 自動挑選最高能量代表料理
   // =========================================================================
 
   let ladderFinalOnly = true;
@@ -98,6 +99,143 @@
     if (!p) return false;
     const v = p.is_final;
     return v === '〇' || v === true || v === 'true' || v === 'O' || v === 1;
+  }
+
+  function _calcLadderIngHelps(p, ribbonSpeedDiscount) {
+    if (!p) return 0;
+    const baseIntervalSec = _parseLadderIntervalSec(p.interval || p.help_interval || p.frequency);
+    const ingRate = _parseLadderIngRate(p.ingredient_rate || p.ingredientRate);
+    if (baseIntervalSec <= 0 || ingRate <= 0) return 0;
+    const disc = ribbonSpeedDiscount || 0;
+    const effectiveSec = Math.max(600, Math.round(baseIntervalSec * 0.882 * (1 - disc)));
+    const idealSec = effectiveSec * 0.45;
+    return (86400 / idealSec) * ingRate;
+  }
+
+  function _buildLadderEvolutionContext(list) {
+    const COSTUME_SINGLE_IDS = new Set(['9001', '9002', '9004', '9005', '9006', '9007']);
+    const byId = new Map();
+    const byCn = new Map();
+    const clean = [];
+    const cleanIdxByKey = new Map();
+
+    list.forEach(p => {
+      if (!p) return;
+      const idStr = String(p.id || '');
+      const cn = p.name_cn || p.name || '';
+      if (idStr && !byId.has(idStr)) byId.set(idStr, p);
+      if (cn && !byCn.has(cn)) byCn.set(cn, p);
+      if (!COSTUME_SINGLE_IDS.has(idStr)) {
+        const key = `${idStr}|${cn}`;
+        if (!cleanIdxByKey.has(key)) cleanIdxByKey.set(key, clean.length);
+        clean.push(p);
+      }
+    });
+
+    const PAIR_FAMILIES = [
+      ['37', '38'],
+      ['7006', '7007'],
+      ['58', '59'],
+      ['7045', '7046'],
+      ['7013', '7014'],
+      ['194', '195'],
+      ['7054', '980']
+    ];
+    const PAIR_MAP = new Map();
+    PAIR_FAMILIES.forEach(pair => {
+      PAIR_MAP.set(pair[0], pair);
+      PAIR_MAP.set(pair[1], pair);
+    });
+
+    const BRANCH_FAMILIES = [
+      [['133'], ['134', '135', '136', '196', '197', '470', '471', '700']],
+      [['79'], ['80', '199']],
+      [['280'], ['281'], ['282', '475']],
+      [['848'], ['849', '8001']]
+    ];
+    const BRANCH_MAP = new Map();
+    BRANCH_FAMILIES.forEach(stagesIds => {
+      stagesIds.forEach(st => st.forEach(id => BRANCH_MAP.set(id, stagesIds)));
+    });
+
+    function getFamilyStages(p) {
+      if (!p) return [];
+      const idStr = String(p.id || '');
+      const cn = p.name_cn || p.name || '';
+      if (COSTUME_SINGLE_IDS.has(idStr)) return [[p]];
+
+      if (PAIR_MAP.has(idStr)) {
+        const pair = PAIR_MAP.get(idStr);
+        return pair.map(id => byId.get(id)).filter(Boolean).map(x => [x]);
+      }
+
+      if (BRANCH_MAP.has(idStr)) {
+        return BRANCH_MAP.get(idStr)
+          .map(st => st.map(id => byId.get(id)).filter(Boolean))
+          .filter(st => st.length > 0);
+      }
+
+      if (cn.startsWith('南瓜精') || cn.startsWith('南瓜怪人')) {
+        const m = cn.match(/\((.+?)\)/);
+        const suffix = m ? ' (' + m[1] + ')' : '';
+        const s1 = byCn.get('南瓜精' + suffix);
+        const s2 = byCn.get('南瓜怪人' + suffix);
+        return (s1 && s2) ? [[s1], [s2]] : [[p]];
+      }
+
+      const key = `${idStr}|${cn}`;
+      const idx = cleanIdxByKey.has(key) ? cleanIdxByKey.get(key) : -1;
+      if (idx === -1) return [[p]];
+      if (!p.evo_req && isPokemonFinalEvoForLadder(p)) return [[p]];
+
+      let start = idx;
+      while (start > 0 && clean[start].evo_req) start--;
+      const stages = [[clean[start]]];
+      let cur = start + 1;
+      while (cur < clean.length && clean[cur].evo_req) {
+        stages.push([clean[cur]]);
+        if (isPokemonFinalEvoForLadder(clean[cur])) break;
+        cur++;
+      }
+      return stages;
+    }
+
+    function evaluateRibbon2000h(p) {
+      if (!p || isPokemonFinalEvoForLadder(p)) return null;
+      const stages = getFamilyStages(p);
+      if (stages.length < 2) return null;
+      const idStr = String(p.id || '');
+      const cn = p.name_cn || p.name || '';
+      const stageIdx = stages.findIndex(st => st.some(n => String(n.id || '') === idStr && (n.name_cn || n.name || '') === cn));
+      if (stageIdx < 0) return null;
+      const remEvos = stages.length - 1 - stageIdx;
+      if (remEvos !== 1 && remEvos !== 2) return null;
+
+      const finalStage = stages[stages.length - 1].filter(f => isPokemonFinalEvoForLadder(f));
+      if (finalStage.length === 0) return null;
+      let maxFinalIngHelps = 0;
+      finalStage.forEach(f => {
+        const fh = _calcLadderIngHelps(f, 0);
+        if (fh > maxFinalIngHelps) maxFinalIngHelps = fh;
+      });
+      if (maxFinalIngHelps <= 0) return null;
+
+      const ribbonSpeedDiscount = remEvos === 2 ? 0.25 : 0.12;
+      const ribbonSpeedPct = remEvos === 2 ? 25 : 12;
+      const ribbonIngHelps = _calcLadderIngHelps(p, ribbonSpeedDiscount);
+      if (ribbonIngHelps > maxFinalIngHelps) {
+        return {
+          isRibbon2000h: true,
+          ribbonHours: 2000,
+          ribbonSpeedPct: ribbonSpeedPct,
+          ribbonSpeedDiscount: ribbonSpeedDiscount,
+          ingHelpsPerDay: ribbonIngHelps
+        };
+      }
+      return null;
+    }
+
+    return { evaluateRibbon2000h };
   }
 
   function _getLivePokemonSourceForLadder() {
@@ -281,6 +419,9 @@
 
     // 2. Deduplicate same-ID same-icon body-size variants (e.g., Gourgeist Small/Average/Large/Super)
     //    and consolidate the 8 Eeveelutions (identical ingredient production) into 伊布家族（8種進化）.
+    //    Algorithmically detect non-final Pokemon whose 2000h Good-Night Ribbon (-12% / -25% speed)
+    //    strictly beats their final evolution in Lv.60 daily ingredient helps, upgrading their entry.
+    const evoCtx = _buildLadderEvolutionContext(list);
     const EEVEELUTION_NAMES = new Set(['水伊布', '雷伊布', '火伊布', '太陽伊布', '月亮伊布', '葉伊布', '冰伊布', '仙子伊布']);
     const dedupeBuckets = new Map();
     const bucketOrder = [];
@@ -296,15 +437,26 @@
       const isEeveeFam = isFinal && EEVEELUTION_NAMES.has(rawCn);
       const key = isEeveeFam ? 'eevee_family_8' : `${String(p.id || rawIdx)}|${iconStem}|${isFinal ? '1' : '0'}`;
 
+      const ribbonMeta = !isFinal ? evoCtx.evaluateRibbon2000h(p) : null;
       const effectiveSec = Math.max(600, Math.round(baseIntervalSec * 0.882));
       const idealSec = effectiveSec * 0.45;
-      const ingHelpsPerDay = (86400 / idealSec) * ingRate;
+      const ingHelpsPerDay = ribbonMeta ? ribbonMeta.ingHelpsPerDay : ((86400 / idealSec) * ingRate);
 
       if (!dedupeBuckets.has(key)) {
         dedupeBuckets.set(key, []);
         bucketOrder.push(key);
       }
-      dedupeBuckets.get(key).push({ p, rawIdx, isFinal, ingHelpsPerDay, isEeveeFam });
+      dedupeBuckets.get(key).push({
+        p,
+        rawIdx,
+        isFinal,
+        isRibbon2000h: Boolean(ribbonMeta),
+        ribbonHours: ribbonMeta ? ribbonMeta.ribbonHours : 0,
+        ribbonSpeedPct: ribbonMeta ? ribbonMeta.ribbonSpeedPct : 0,
+        ribbonSpeedDiscount: ribbonMeta ? ribbonMeta.ribbonSpeedDiscount : 0,
+        ingHelpsPerDay,
+        isEeveeFam
+      });
     });
 
     const selectedPokemon = [];
@@ -387,6 +539,10 @@
           id: String(p.id || ''),
           _numId: numericId,
           isFinal: item.isFinal,
+          isRibbon2000h: Boolean(item.isRibbon2000h),
+          ribbonHours: item.ribbonHours || 0,
+          ribbonSpeedPct: item.ribbonSpeedPct || 0,
+          ribbonSpeedDiscount: item.ribbonSpeedDiscount || 0,
           specialty: spec,
           icon: iconUrl,
           recipe: topVar.recipe,
@@ -451,7 +607,9 @@
       let chosen = allEntries;
       if (finalOnly) {
         const finals = allEntries.filter(e => e.isFinal);
-        chosen = finals.length >= minFinalSafetyFloor ? finals : allEntries;
+        chosen = finals.length >= minFinalSafetyFloor
+          ? allEntries.filter(e => e.isFinal || e.isRibbon2000h)
+          : allEntries;
       }
 
       chosen.sort((a, b) => (b.count - a.count) || ((b.isFinal ? 1 : 0) - (a.isFinal ? 1 : 0)) || (a._numId - b._numId));
@@ -463,6 +621,12 @@
           const out = { recipe: v.recipe, count: v.count, note: v.note };
           if (isTop && vIdx === 0) out.isTop = true;
           if (v.origRecipes) out.origRecipes = v.origRecipes.slice();
+          if (entry.isRibbon2000h) {
+            out.isRibbon2000h = true;
+            out.ribbonHours = entry.ribbonHours;
+            out.ribbonSpeedPct = entry.ribbonSpeedPct;
+            out.ribbonSpeedDiscount = entry.ribbonSpeedDiscount;
+          }
           return out;
         });
         const outEntry = {
@@ -476,6 +640,12 @@
           isFinal: entry.isFinal,
           variants: cleanVariants
         };
+        if (entry.isRibbon2000h) {
+          outEntry.isRibbon2000h = true;
+          outEntry.ribbonHours = entry.ribbonHours;
+          outEntry.ribbonSpeedPct = entry.ribbonSpeedPct;
+          outEntry.ribbonSpeedDiscount = entry.ribbonSpeedDiscount;
+        }
         if (entry.name_en) outEntry.name_en = entry.name_en;
         return outEntry;
       });

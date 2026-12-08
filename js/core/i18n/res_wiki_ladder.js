@@ -34,9 +34,9 @@
     'wiki.ldr_collapse_ladder_sidebar': ['收合天梯篩選側邊欄', 'Collapse Filter'],
     'wiki.ldr_ing_help_title': ['天梯基準：Lv.60 滿活力', 'Baseline: Lv.60 Ideal Energy', '天梯基准：Lv.60 满活力'],
     'wiki.ldr_ing_help_body': [
-      '以 Lv.60 滿活力理想狀態 (活力 ≥ 80%，間隔 0.45x) 試算單日產能。',
-      'Calculated at Lv.60 under ideal energy (≥80%, 0.45x interval) for daily yield.',
-      '以 Lv.60 满活力理想状态 (活力 ≥ 80%，间隔 0.45x) 试算单日产能。'
+      '以 Lv.60 滿活力理想狀態 (活力 ≥ 80%，間隔 0.45x) 試算單日產能。<br>玫瑰紅光環與獎章標記代表 2000h 睡飽飽獎章 (幫速 -12% / -25%) 反超最終進化的特例寶可夢。',
+      'Calculated at Lv.60 under ideal energy (≥80%, 0.45x interval) for daily yield.<br>Rose-highlighted nodes with the ribbon mark indicate pre-evolutions surpassing their final form via the 2000h Good-Night Ribbon (-12% / -25% help speed).',
+      '以 Lv.60 满活力理想状态 (活力 ≥ 80%，间隔 0.45x) 试算单日产能。<br>玫瑰红光环与奖章标记代表 2000h 睡饱饱奖章 (帮速 -12% / -25%) 反超最终进化的特例宝可梦。'
     ],
     'wiki.ldr_high_tier_dish': ['高階料理', 'High Tier Dish'],
     'wiki.ldr_dish': ['料理', 'Dish'],
@@ -61,6 +61,21 @@
       '常规食材掉落: {drop} + 食材精选S Lv.7: {bonus}'
     ],
     'wiki.ldr_ing_select_pkm_title': ['食材精選類技能寶可夢', 'Ingredient Selection Skill Pokemon'],
+    'wiki.ldr_ribbon_2000h_tooltip': [
+      '2000h 睡飽飽獎章 (幫速 -{pct}%)',
+      '2000h Good-Night Ribbon (Speed -{pct}%)',
+      '2000h 睡饱饱奖章 (帮速 -{pct}%)'
+    ],
+    'wiki.ldr_ribbon_2000h_badge_title': [
+      '2000h 睡飽飽獎章特例 (幫速 -{pct}%)',
+      '2000h Good-Night Ribbon Outperformer (Speed -{pct}%)',
+      '2000h 睡饱饱奖章特例 (帮速 -{pct}%)'
+    ],
+    'wiki.ldr_ribbon_2000h_chip': [
+      '2000h -{pct}%',
+      '2000h -{pct}%',
+      '2000h -{pct}%'
+    ],
     'wiki.ldr_top1_yield': ['產量 TOP 1 ', 'Top 1 Yield '],
     'wiki.ldr_est_daily_total': ['預估總日產：', 'Est. Daily Output: '],
     'wiki.ldr_est_daily_output': ['預估日產：', 'Est. Daily Output: '],

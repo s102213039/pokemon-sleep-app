@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "manifestHash": "9063703866f7df97",
-  "updatedAt": "2026-12-07T05:04:43Z",
+  "manifestHash": "e8380492ac47d1e3",
+  "updatedAt": "2026-12-08T14:41:13Z",
   "files": {
     "data.json": {
       "hash": "add553ba0726982e",
@@ -34,8 +34,8 @@
       "count": 42
     },
     "ladder_lv60.json": {
-      "hash": "428e29f6a5e24556",
-      "size": 298931,
+      "hash": "6fbe0f369d650086",
+      "size": 322748,
       "count": 20
     }
   }

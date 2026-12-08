@@ -2238,10 +2238,11 @@
   // 單一真相來源：直接從 data/data.json (allPokemons) 與 recipes.json 即時推算
   // Lv.60 滿活力 (0.45x) 全食材日產量天梯，支援：
   //   1. 24h 滿活力統一公式 (86400 / (Math.max(600, round(interval * 0.882)) * 0.45) * ingRate)
-  //   2. Slot A (AAA/ABA/AAX/ABX)、Slot B (ABB/AAB/ABX)、Slot C (XXC) 自動展開與去重
-  //   3. 同 ID 同圖示體型自動合併 (如南瓜怪人四種體型取最高產代表)，保留不同圖示形態
-  //   4. 最終進化開關 (預設開啟) + 稀有食材 (<2 最終進化) 自動補入未進化保底
-  //   5. 未來第 21 種以上新食材自動建軌並從 recipes.json 自動挑選最高能量代表料理
+  //   2. 2000h 睡飽飽獎章自動偵測 (剩餘1階 -12% / 剩餘2階 -25%)，嚴格超越最終進化者自動入榜
+  //   3. Slot A (AAA/ABA/AAX/ABX)、Slot B (ABB/AAB/ABX)、Slot C (XXC) 自動展開與去重
+  //   4. 同 ID 同圖示體型自動合併 (如南瓜怪人四種體型取最高產代表)，保留不同圖示形態
+  //   5. 最終進化開關 (預設開啟，含 2000h 獎章特例) + 稀有食材 (<2 最終進化) 自動補入未進化保底
+  //   6. 未來第 21 種以上新食材自動建軌並從 recipes.json 自動挑選最高能量代表料理
   // =========================================================================
 
   let ladderFinalOnly = true;
@@ -2332,6 +2333,143 @@
     if (!p) return false;
     const v = p.is_final;
     return v === '〇' || v === true || v === 'true' || v === 'O' || v === 1;
+  }
+
+  function _calcLadderIngHelps(p, ribbonSpeedDiscount) {
+    if (!p) return 0;
+    const baseIntervalSec = _parseLadderIntervalSec(p.interval || p.help_interval || p.frequency);
+    const ingRate = _parseLadderIngRate(p.ingredient_rate || p.ingredientRate);
+    if (baseIntervalSec <= 0 || ingRate <= 0) return 0;
+    const disc = ribbonSpeedDiscount || 0;
+    const effectiveSec = Math.max(600, Math.round(baseIntervalSec * 0.882 * (1 - disc)));
+    const idealSec = effectiveSec * 0.45;
+    return (86400 / idealSec) * ingRate;
+  }
+
+  function _buildLadderEvolutionContext(list) {
+    const COSTUME_SINGLE_IDS = new Set(['9001', '9002', '9004', '9005', '9006', '9007']);
+    const byId = new Map();
+    const byCn = new Map();
+    const clean = [];
+    const cleanIdxByKey = new Map();
+
+    list.forEach(p => {
+      if (!p) return;
+      const idStr = String(p.id || '');
+      const cn = p.name_cn || p.name || '';
+      if (idStr && !byId.has(idStr)) byId.set(idStr, p);
+      if (cn && !byCn.has(cn)) byCn.set(cn, p);
+      if (!COSTUME_SINGLE_IDS.has(idStr)) {
+        const key = `${idStr}|${cn}`;
+        if (!cleanIdxByKey.has(key)) cleanIdxByKey.set(key, clean.length);
+        clean.push(p);
+      }
+    });
+
+    const PAIR_FAMILIES = [
+      ['37', '38'],
+      ['7006', '7007'],
+      ['58', '59'],
+      ['7045', '7046'],
+      ['7013', '7014'],
+      ['194', '195'],
+      ['7054', '980']
+    ];
+    const PAIR_MAP = new Map();
+    PAIR_FAMILIES.forEach(pair => {
+      PAIR_MAP.set(pair[0], pair);
+      PAIR_MAP.set(pair[1], pair);
+    });
+
+    const BRANCH_FAMILIES = [
+      [['133'], ['134', '135', '136', '196', '197', '470', '471', '700']],
+      [['79'], ['80', '199']],
+      [['280'], ['281'], ['282', '475']],
+      [['848'], ['849', '8001']]
+    ];
+    const BRANCH_MAP = new Map();
+    BRANCH_FAMILIES.forEach(stagesIds => {
+      stagesIds.forEach(st => st.forEach(id => BRANCH_MAP.set(id, stagesIds)));
+    });
+
+    function getFamilyStages(p) {
+      if (!p) return [];
+      const idStr = String(p.id || '');
+      const cn = p.name_cn || p.name || '';
+      if (COSTUME_SINGLE_IDS.has(idStr)) return [[p]];
+
+      if (PAIR_MAP.has(idStr)) {
+        const pair = PAIR_MAP.get(idStr);
+        return pair.map(id => byId.get(id)).filter(Boolean).map(x => [x]);
+      }
+
+      if (BRANCH_MAP.has(idStr)) {
+        return BRANCH_MAP.get(idStr)
+          .map(st => st.map(id => byId.get(id)).filter(Boolean))
+          .filter(st => st.length > 0);
+      }
+
+      if (cn.startsWith('南瓜精') || cn.startsWith('南瓜怪人')) {
+        const m = cn.match(/\((.+?)\)/);
+        const suffix = m ? ' (' + m[1] + ')' : '';
+        const s1 = byCn.get('南瓜精' + suffix);
+        const s2 = byCn.get('南瓜怪人' + suffix);
+        return (s1 && s2) ? [[s1], [s2]] : [[p]];
+      }
+
+      const key = `${idStr}|${cn}`;
+      const idx = cleanIdxByKey.has(key) ? cleanIdxByKey.get(key) : -1;
+      if (idx === -1) return [[p]];
+      if (!p.evo_req && isPokemonFinalEvoForLadder(p)) return [[p]];
+
+      let start = idx;
+      while (start > 0 && clean[start].evo_req) start--;
+      const stages = [[clean[start]]];
+      let cur = start + 1;
+      while (cur < clean.length && clean[cur].evo_req) {
+        stages.push([clean[cur]]);
+        if (isPokemonFinalEvoForLadder(clean[cur])) break;
+        cur++;
+      }
+      return stages;
+    }
+
+    function evaluateRibbon2000h(p) {
+      if (!p || isPokemonFinalEvoForLadder(p)) return null;
+      const stages = getFamilyStages(p);
+      if (stages.length < 2) return null;
+      const idStr = String(p.id || '');
+      const cn = p.name_cn || p.name || '';
+      const stageIdx = stages.findIndex(st => st.some(n => String(n.id || '') === idStr && (n.name_cn || n.name || '') === cn));
+      if (stageIdx < 0) return null;
+      const remEvos = stages.length - 1 - stageIdx;
+      if (remEvos !== 1 && remEvos !== 2) return null;
+
+      const finalStage = stages[stages.length - 1].filter(f => isPokemonFinalEvoForLadder(f));
+      if (finalStage.length === 0) return null;
+      let maxFinalIngHelps = 0;
+      finalStage.forEach(f => {
+        const fh = _calcLadderIngHelps(f, 0);
+        if (fh > maxFinalIngHelps) maxFinalIngHelps = fh;
+      });
+      if (maxFinalIngHelps <= 0) return null;
+
+      const ribbonSpeedDiscount = remEvos === 2 ? 0.25 : 0.12;
+      const ribbonSpeedPct = remEvos === 2 ? 25 : 12;
+      const ribbonIngHelps = _calcLadderIngHelps(p, ribbonSpeedDiscount);
+      if (ribbonIngHelps > maxFinalIngHelps) {
+        return {
+          isRibbon2000h: true,
+          ribbonHours: 2000,
+          ribbonSpeedPct: ribbonSpeedPct,
+          ribbonSpeedDiscount: ribbonSpeedDiscount,
+          ingHelpsPerDay: ribbonIngHelps
+        };
+      }
+      return null;
+    }
+
+    return { evaluateRibbon2000h };
   }
 
   function _getLivePokemonSourceForLadder() {
@@ -2515,6 +2653,9 @@
 
     // 2. Deduplicate same-ID same-icon body-size variants (e.g., Gourgeist Small/Average/Large/Super)
     //    and consolidate the 8 Eeveelutions (identical ingredient production) into 伊布家族（8種進化）.
+    //    Algorithmically detect non-final Pokemon whose 2000h Good-Night Ribbon (-12% / -25% speed)
+    //    strictly beats their final evolution in Lv.60 daily ingredient helps, upgrading their entry.
+    const evoCtx = _buildLadderEvolutionContext(list);
     const EEVEELUTION_NAMES = new Set(['水伊布', '雷伊布', '火伊布', '太陽伊布', '月亮伊布', '葉伊布', '冰伊布', '仙子伊布']);
     const dedupeBuckets = new Map();
     const bucketOrder = [];
@@ -2530,15 +2671,26 @@
       const isEeveeFam = isFinal && EEVEELUTION_NAMES.has(rawCn);
       const key = isEeveeFam ? 'eevee_family_8' : `${String(p.id || rawIdx)}|${iconStem}|${isFinal ? '1' : '0'}`;
 
+      const ribbonMeta = !isFinal ? evoCtx.evaluateRibbon2000h(p) : null;
       const effectiveSec = Math.max(600, Math.round(baseIntervalSec * 0.882));
       const idealSec = effectiveSec * 0.45;
-      const ingHelpsPerDay = (86400 / idealSec) * ingRate;
+      const ingHelpsPerDay = ribbonMeta ? ribbonMeta.ingHelpsPerDay : ((86400 / idealSec) * ingRate);
 
       if (!dedupeBuckets.has(key)) {
         dedupeBuckets.set(key, []);
         bucketOrder.push(key);
       }
-      dedupeBuckets.get(key).push({ p, rawIdx, isFinal, ingHelpsPerDay, isEeveeFam });
+      dedupeBuckets.get(key).push({
+        p,
+        rawIdx,
+        isFinal,
+        isRibbon2000h: Boolean(ribbonMeta),
+        ribbonHours: ribbonMeta ? ribbonMeta.ribbonHours : 0,
+        ribbonSpeedPct: ribbonMeta ? ribbonMeta.ribbonSpeedPct : 0,
+        ribbonSpeedDiscount: ribbonMeta ? ribbonMeta.ribbonSpeedDiscount : 0,
+        ingHelpsPerDay,
+        isEeveeFam
+      });
     });
 
     const selectedPokemon = [];
@@ -2621,6 +2773,10 @@
           id: String(p.id || ''),
           _numId: numericId,
           isFinal: item.isFinal,
+          isRibbon2000h: Boolean(item.isRibbon2000h),
+          ribbonHours: item.ribbonHours || 0,
+          ribbonSpeedPct: item.ribbonSpeedPct || 0,
+          ribbonSpeedDiscount: item.ribbonSpeedDiscount || 0,
           specialty: spec,
           icon: iconUrl,
           recipe: topVar.recipe,
@@ -2685,7 +2841,9 @@
       let chosen = allEntries;
       if (finalOnly) {
         const finals = allEntries.filter(e => e.isFinal);
-        chosen = finals.length >= minFinalSafetyFloor ? finals : allEntries;
+        chosen = finals.length >= minFinalSafetyFloor
+          ? allEntries.filter(e => e.isFinal || e.isRibbon2000h)
+          : allEntries;
       }
 
       chosen.sort((a, b) => (b.count - a.count) || ((b.isFinal ? 1 : 0) - (a.isFinal ? 1 : 0)) || (a._numId - b._numId));
@@ -2697,6 +2855,12 @@
           const out = { recipe: v.recipe, count: v.count, note: v.note };
           if (isTop && vIdx === 0) out.isTop = true;
           if (v.origRecipes) out.origRecipes = v.origRecipes.slice();
+          if (entry.isRibbon2000h) {
+            out.isRibbon2000h = true;
+            out.ribbonHours = entry.ribbonHours;
+            out.ribbonSpeedPct = entry.ribbonSpeedPct;
+            out.ribbonSpeedDiscount = entry.ribbonSpeedDiscount;
+          }
           return out;
         });
         const outEntry = {
@@ -2710,6 +2874,12 @@
           isFinal: entry.isFinal,
           variants: cleanVariants
         };
+        if (entry.isRibbon2000h) {
+          outEntry.isRibbon2000h = true;
+          outEntry.ribbonHours = entry.ribbonHours;
+          outEntry.ribbonSpeedPct = entry.ribbonSpeedPct;
+          outEntry.ribbonSpeedDiscount = entry.ribbonSpeedDiscount;
+        }
         if (entry.name_en) outEntry.name_en = entry.name_en;
         return outEntry;
       });
@@ -3735,6 +3905,8 @@
       variants.forEach(v => {
         const dropCount = Math.round(v.count * mult);
         const totalCount = dropCount + skillBonus;
+        const isRibbon2000h = Boolean((v && v.isRibbon2000h) || (p && p.isRibbon2000h));
+        const ribbonSpeedPct = Number((v && v.ribbonSpeedPct) || (p && p.ribbonSpeedPct) || (isRibbon2000h ? 12 : 0));
         rankingList.push({
           name: p.name,
           name_en: p.name_en,
@@ -3745,6 +3917,8 @@
           skillBonus: skillBonus,
           rawCount: v.count,
           isTop: v.isTop || (p.isTop && v.recipe === p.recipe),
+          isRibbon2000h: isRibbon2000h,
+          ribbonSpeedPct: ribbonSpeedPct,
           specialty: pkmSpec,
           note: v.note
         });
@@ -3778,6 +3952,8 @@
 
     const perDayText = window.I18N?.t?.('wiki.ui_per_day') ?? '顆/天';
     const spacePerDayText = window.I18N?.t?.('wiki.ui_space_per_day') ?? ' 顆/天';
+    const assetBase = (typeof window !== 'undefined' && window.__DATA_BASE_PATH__) ? window.__DATA_BASE_PATH__ : '';
+    const ribbonLv4Icon = `${assetBase}assets/ribbons/ribbon_lv4.png`;
     const itemsHTML = rankedList.length === 0 ? `
       <div class="ing-rank-empty">
         <p>${window.I18N?.t?.('wiki.ui_ladder_modal_empty') ?? '當前篩選條件下查無符合之寶可夢。'}</p>
@@ -3788,17 +3964,27 @@
           const rank = item.rank;
           const rankClass = rank === 1 ? 'rank-1' : (rank === 2 ? 'rank-2' : (rank === 3 ? 'rank-3' : 'rank-other'));
           const pkmDisplayName = window.I18N?.getPokemonName?.(item.name) || (window.I18N?.field?.(item, 'name') ?? item.name);
+          const ribbonPct = item.ribbonSpeedPct || 12;
+          const ribbonTitleSuffix = item.isRibbon2000h
+            ? ` · ${window.I18N?.t?.('wiki.ldr_ribbon_2000h_tooltip', { pct: ribbonPct }) ?? `2000h 睡飽飽獎章 (幫速 -${ribbonPct}%)`}`
+            : '';
 
           return `
-            <div class="ing-rank-card ${rankClass}" title="${pkmDisplayName} (${item.recipe}) · ${item.count} ${perDayText}">
+            <div class="ing-rank-card ${rankClass} ${item.isRibbon2000h ? 'is-ribbon-2000h' : ''}"${item.isRibbon2000h ? ` data-ribbon-2000h="1" data-ribbon-pct="${ribbonPct}"` : ''} title="${pkmDisplayName} (${item.recipe}) · ${item.count} ${perDayText}${ribbonTitleSuffix}">
               <div class="ing-rank-left">
                 <div class="ing-rank-num ${rankClass}">
                   #${rank}
                 </div>
-                <div class="ing-rank-avatar-box ${rankClass}">
+                <div class="ing-rank-avatar-box ${rankClass} ${item.isRibbon2000h ? 'is-ribbon-2000h' : ''}">
                   <img src="${item.icon}" class="ing-rank-avatar-img" width="32" height="32" alt="${pkmDisplayName}" loading="lazy" decoding="async">
                 </div>
                 <span class="node-recipe-tag-inline recipe-tag-${item.recipe.toLowerCase()}">${item.recipe}</span>
+                ${item.isRibbon2000h ? `
+                  <span class="ing-rank-ribbon-tag" title="${window.I18N?.t?.('wiki.ldr_ribbon_2000h_tooltip', { pct: ribbonPct }) ?? `2000h 睡飽飽獎章 (幫速 -${ribbonPct}%)`}">
+                    <img src="${ribbonLv4Icon}" class="ing-rank-ribbon-icon" width="12" height="12" alt="" loading="lazy" decoding="async" aria-hidden="true">
+                    <span>${window.I18N?.t?.('wiki.ldr_ribbon_2000h_chip', { pct: ribbonPct }) ?? `2000h -${ribbonPct}%`}</span>
+                  </span>
+                ` : ''}
               </div>
               <div class="ing-rank-right">
                 <span class="ing-rank-yield-line"><span class="ing-rank-yield-num">${item.count}</span><span class="ing-rank-yield-unit">${spacePerDayText}</span></span>
@@ -7297,6 +7483,8 @@
 
   // 獨立美味尾巴專屬天梯子渲染器 (Standalone Slowpoke Tail Ladder Sub-Renderer)
   function renderTailStandaloneLadder(tailIng, highlightMarks, highlightedIngMap, mult) {
+            const assetBase = (typeof window !== 'undefined' && window.__DATA_BASE_PATH__) ? window.__DATA_BASE_PATH__ : '';
+            const ribbonLv4Icon = `${assetBase}assets/ribbons/ribbon_lv4.png`;
             const tailReqMarks = highlightMarks.get('美味尾巴') || highlightMarks.get('Slowpoke Tail') || [];
             const tailReqCount = highlightedIngMap ? (highlightedIngMap.get('美味尾巴') || highlightedIngMap.get('Slowpoke Tail')) : null;
             const isTailHighlighted = tailReqMarks.length > 0;
@@ -7417,6 +7605,8 @@
                             p.variants.forEach((v, vIdx) => {
                               const scaledCount = Math.round(v.count * mult);
                               const isTopNode = (scaledCount === tailMaxYield && scaledCount > 0) || v.isTop || (p.isTop && v.recipe === p.recipe);
+                              const isRibbon2000h = Boolean((v && v.isRibbon2000h) || (p && p.isRibbon2000h));
+                              const ribbonSpeedPct = Number((v && v.ribbonSpeedPct) || (p && p.ribbonSpeedPct) || (isRibbon2000h ? 12 : 0));
                               const zIndex = isTopNode ? 45 : Math.max(35 - pIdx * 3 - vIdx, 5);
                               tailTrackNodes.push({
                                 p,
@@ -7426,6 +7616,8 @@
                                 vIdx,
                                 scaledCount,
                                 isTopNode,
+                                isRibbon2000h,
+                                ribbonSpeedPct,
                                 zIndex
                               });
                             });
@@ -7449,7 +7641,7 @@
                                 (n) => {
                                   const top3 = n.scaledCount > 0 && n.scaledCount >= tailTop3Threshold;
                                   const ingSel = (typeof hasPokemonIngSelectSkill === 'function') && hasPokemonIngSelectSkill(n.p.name);
-                                  return top3 || ingSel;
+                                  return top3 || ingSel || Boolean(n.isRibbon2000h);
                                 },
                                 tailCanvasW,
                                 tailMinGap
@@ -7482,26 +7674,40 @@
                             const leftStyle = `clamp(12px, ${rawTailPosExpr}, calc(100% - 12px))`;
                             const isTop3 = node.scaledCount > 0 && node.scaledCount >= tailTop3Threshold;
                             const hasIngSelectSkill = (typeof hasPokemonIngSelectSkill === 'function') && hasPokemonIngSelectSkill(node.p.name);
-                            const showCountBadge = isTop3 || hasIngSelectSkill;
+                            const isRibbon2000h = Boolean(node.isRibbon2000h);
+                            const ribbonSpeedPct = node.ribbonSpeedPct || 12;
+                            const showCountBadge = isTop3 || hasIngSelectSkill || isRibbon2000h;
                             const effectiveTailZIndex = tailPriorityInfo
                               ? (node.isTopNode ? 48 : Math.max(44 - tailPriorityInfo.rankIdx, 30))
                               : Math.min(node.zIndex, 24);
+                            const tailBadgeTitleAttr = hasIngSelectSkill
+                              ? `title="${window.I18N?.t?.('wiki.ldr_ing_select_pkm_title') ?? '食材精選類技能寶可夢'}"`
+                              : (isRibbon2000h
+                                ? `title="${window.I18N?.t?.('wiki.ldr_ribbon_2000h_badge_title', { pct: ribbonSpeedPct }) ?? `2000h 睡飽飽獎章特例 (幫速 -${ribbonSpeedPct}%)`}"`
+                                : '');
 
                             return `
-                              <div class="ladder-node ${node.isTopNode ? 'node-top1' : ''} ${hasIngSelectSkill ? 'node-has-ing-select' : ''} ${tailAlignClass} recipe-${node.v.recipe.toLowerCase()} ${groupSize > 1 ? 'node-in-cluster' : ''}" 
+                              <div class="ladder-node ${node.isTopNode ? 'node-top1' : ''} ${hasIngSelectSkill ? 'node-has-ing-select' : ''} ${isRibbon2000h ? 'node-has-ribbon-2000h' : ''} ${tailAlignClass} recipe-${node.v.recipe.toLowerCase()} ${groupSize > 1 ? 'node-in-cluster' : ''}" 
                                    data-pkm-group="${node.p.name}"
                                    data-pkm="${node.p.name}" 
-                                   data-recipe="${node.v.recipe}"
+                                   data-recipe="${node.v.recipe}"${isRibbon2000h ? ` data-ribbon-2000h="1" data-ribbon-pct="${ribbonSpeedPct}"` : ''}
                                    style="left: ${leftStyle}; z-index: ${effectiveTailZIndex};">
                                 <div class="node-avatar-wrapper">
                                   <img src="${node.p.icon}" class="node-avatar-img" alt="${node.pkmDisplayName}" width="22" height="22" loading="lazy" decoding="async">
+                                  ${isRibbon2000h ? `<img src="${ribbonLv4Icon}" class="node-ribbon-corner-icon" alt="" width="11" height="11" loading="lazy" decoding="async" aria-hidden="true">` : ''}
                                 </div>
                                 ${showCountBadge ? `
-                                  <div class="node-count-badge ${hasIngSelectSkill ? 'badge-ing-select' : ''}" ${hasIngSelectSkill ? `title="${window.I18N?.t?.('wiki.ldr_ing_select_pkm_title') ?? '食材精選類技能寶可夢'}"` : ''}>${node.scaledCount}</div>
+                                  <div class="node-count-badge ${hasIngSelectSkill ? 'badge-ing-select' : ''} ${isRibbon2000h ? 'badge-ribbon-2000h' : ''}" ${tailBadgeTitleAttr}>${node.scaledCount}</div>
                                 ` : ''}
                                 <div class="ladder-node-tooltip">
                                   <div class="tooltip-title">${node.isTopNode ? (window.I18N?.t?.('wiki.ldr_top1_yield') ?? '產量 TOP 1 ') : ''}${node.pkmDisplayName} <span class="node-recipe-tag-inline recipe-tag-${node.v.recipe.toLowerCase()}">${node.v.recipe}</span></div>
                                   <div class="tooltip-detail">${window.I18N?.t?.('wiki.ldr_est_daily_output') ?? '預估日產：'}<span class="text-success font-bold">${node.scaledCount} ${window.I18N?.t?.('wiki.ldr_per_day') ?? '顆/天'}</span></div>
+                                  ${isRibbon2000h ? `
+                                    <div class="tooltip-ribbon-banner">
+                                      <img src="${ribbonLv4Icon}" class="tooltip-ribbon-icon" alt="" width="14" height="14" loading="lazy" decoding="async" aria-hidden="true">
+                                      <span class="tooltip-ribbon-text">${window.I18N?.t?.('wiki.ldr_ribbon_2000h_tooltip', { pct: ribbonSpeedPct }) ?? `2000h 睡飽飽獎章 (幫速 -${ribbonSpeedPct}%)`}</span>
+                                    </div>
+                                  ` : ''}
                                   <div class="tooltip-note">${formatLadderNote(node.v.note || '')}</div>
                                 </div>
                               </div>
@@ -7645,6 +7851,8 @@
     const livePkmLen = (typeof window !== 'undefined' && ((window.PokemonApp && window.PokemonApp.allPokemons && window.PokemonApp.allPokemons.length) || (window.allPokemons && window.allPokemons.length) || (window.allPokemon && window.allPokemon.length))) || 0;
     const liveRecLen = (typeof window !== 'undefined' && ((window.allRecipes && window.allRecipes.length) || (window.__RECIPES_CACHE__ && window.__RECIPES_CACHE__.length))) || 0;
     const isH5Surface = typeof document !== 'undefined' && document.body && document.body.classList && document.body.classList.contains('mobile-h5-app');
+    const assetBase = (typeof window !== 'undefined' && window.__DATA_BASE_PATH__) ? window.__DATA_BASE_PATH__ : '';
+    const ribbonLv4Icon = `${assetBase}assets/ribbons/ribbon_lv4.png`;
     const mainCanvasWidthPx = getEstimatedLadderCanvasWidth(false);
     const mainTopMinGapPx = (isH5Surface || mainCanvasWidthPx < 520) ? 20 : 28;
     const cacheKey = isDefaultData ? [
@@ -7997,6 +8205,8 @@
                 const dropCount = Math.round(v.count * mult);
                 const scaledCount = dropCount + skillBonus;
                 const isTopNode = (scaledCount === trackMaxYield && scaledCount > 0) || v.isTop || (p.isTop && v.recipe === p.recipe);
+                const isRibbon2000h = Boolean((v && v.isRibbon2000h) || (p && p.isRibbon2000h));
+                const ribbonSpeedPct = Number((v && v.ribbonSpeedPct) || (p && p.ribbonSpeedPct) || (isRibbon2000h ? 12 : 0));
                 const zIndex = isTopNode ? 45 : Math.max(35 - pIdx * 3 - vIdx, 5);
                 trackNodes.push({
                   p,
@@ -8008,6 +8218,8 @@
                   skillBonus,
                   scaledCount,
                   isTopNode,
+                  isRibbon2000h,
+                  ribbonSpeedPct,
                   zIndex
                 });
               });
@@ -8081,14 +8293,14 @@
                     const distinctYields = [...new Set(trackNodes.map(n => n.scaledCount))].sort((a, b) => b - a);
                     const top3Threshold = distinctYields.length > 0 ? distinctYields[Math.min(2, distinctYields.length - 1)] : Infinity;
 
-                    // 前幾名（Top 3 梯隊與食材精選）保序防遮擋碰撞分離
+                    // 前幾名（Top 3 梯隊、食材精選與 2000h 睡飽飽獎章特例）保序防遮擋碰撞分離
                     const priorityOffsets = computeLadderPriorityOffsets(
                       trackNodes,
                       getPosPct,
                       (n) => {
                         const top3 = n.scaledCount > 0 && n.scaledCount >= top3Threshold;
                         const ingSel = (typeof hasPokemonIngSelectSkill === 'function') && hasPokemonIngSelectSkill(n.p.name);
-                        return top3 || ingSel || n.skillBonus > 0;
+                        return top3 || ingSel || n.skillBonus > 0 || Boolean(n.isRibbon2000h);
                       },
                       mainCanvasWidthPx,
                       mainTopMinGapPx
@@ -8136,25 +8348,35 @@
                       const isTop3 = node.scaledCount > 0 && node.scaledCount >= top3Threshold;
                       const hasIngSelectSkill = (typeof hasPokemonIngSelectSkill === 'function') && hasPokemonIngSelectSkill(node.p.name);
                       const hasSkillDraw = node.skillBonus > 0;
-                      const showCountBadge = isTop3 || hasIngSelectSkill || hasSkillDraw;
+                      const isRibbon2000h = Boolean(node.isRibbon2000h);
+                      const ribbonSpeedPct = node.ribbonSpeedPct || 12;
+                      const showCountBadge = isTop3 || hasIngSelectSkill || hasSkillDraw || isRibbon2000h;
                       const effectiveZIndex = priorityInfo
                         ? (node.isTopNode ? 48 : Math.max(44 - priorityInfo.rankIdx, 30))
                         : Math.min(node.zIndex, 24);
                       const dishLabel = isHighlighted
                         ? (window.I18N?.t?.('wiki.ldr_selected_dish') ?? '選定料理: ')
                         : (window.I18N?.t?.('wiki.ldr_key_dish') ?? '核心大菜: ');
+                      const badgeTitleAttr = hasSkillDraw
+                        ? `title="${window.I18N?.t?.('wiki.ldr_skill_draw_badge_title', { drop: node.dropCount, bonus: node.skillBonus }) ?? `常規食材掉落: ${node.dropCount} + 食材精選S Lv.7: ${node.skillBonus}`}"`
+                        : (hasIngSelectSkill
+                          ? `title="${window.I18N?.t?.('wiki.ldr_ing_select_pkm_title') ?? '食材精選類技能寶可夢'}"`
+                          : (isRibbon2000h
+                            ? `title="${window.I18N?.t?.('wiki.ldr_ribbon_2000h_badge_title', { pct: ribbonSpeedPct }) ?? `2000h 睡飽飽獎章特例 (幫速 -${ribbonSpeedPct}%)`}"`
+                            : ''));
 
                       return `
-                        <div class="ladder-node ${node.isTopNode ? 'node-top1' : ''} ${hasIngSelectSkill ? 'node-has-ing-select' : ''} ${hasSkillDraw ? 'node-has-skill-draw' : ''} ${alignClass} ${popupDirectionClass} recipe-${node.v.recipe.toLowerCase()} ${groupSize > 1 ? 'node-in-cluster' : ''}" 
+                        <div class="ladder-node ${node.isTopNode ? 'node-top1' : ''} ${hasIngSelectSkill ? 'node-has-ing-select' : ''} ${hasSkillDraw ? 'node-has-skill-draw' : ''} ${isRibbon2000h ? 'node-has-ribbon-2000h' : ''} ${alignClass} ${popupDirectionClass} recipe-${node.v.recipe.toLowerCase()} ${groupSize > 1 ? 'node-in-cluster' : ''}" 
                              data-pkm-group="${node.p.name}"
                              data-pkm="${node.p.name}" 
-                             data-recipe="${node.v.recipe}"
+                             data-recipe="${node.v.recipe}"${isRibbon2000h ? ` data-ribbon-2000h="1" data-ribbon-pct="${ribbonSpeedPct}"` : ''}
                              style="left: ${leftStyle}; z-index: ${effectiveZIndex};">
                           <div class="node-avatar-wrapper">
                             <img src="${node.p.icon}" class="node-avatar-img" alt="${node.pkmDisplayName}" width="22" height="22" loading="lazy" decoding="async">
+                            ${isRibbon2000h ? `<img src="${ribbonLv4Icon}" class="node-ribbon-corner-icon" alt="" width="11" height="11" loading="lazy" decoding="async" aria-hidden="true">` : ''}
                           </div>
                           ${showCountBadge ? `
-                            <div class="node-count-badge ${hasIngSelectSkill ? 'badge-ing-select' : ''} ${hasSkillDraw ? 'badge-skill-draw' : ''}" ${hasSkillDraw ? `title="${window.I18N?.t?.('wiki.ldr_skill_draw_badge_title', { drop: node.dropCount, bonus: node.skillBonus }) ?? `常規食材掉落: ${node.dropCount} + 食材精選S Lv.7: ${node.skillBonus}`}"` : (hasIngSelectSkill ? `title="${window.I18N?.t?.('wiki.ldr_ing_select_pkm_title') ?? '食材精選類技能寶可夢'}"` : '')}>
+                            <div class="node-count-badge ${hasIngSelectSkill ? 'badge-ing-select' : ''} ${hasSkillDraw ? 'badge-skill-draw' : ''} ${isRibbon2000h ? 'badge-ribbon-2000h' : ''}" ${badgeTitleAttr}>
                               ${node.scaledCount}
                             </div>
                           ` : ''}
@@ -8162,6 +8384,12 @@
                           <div class="ladder-node-tooltip">
                             <div class="tooltip-title">${node.isTopNode ? (window.I18N?.t?.('wiki.ldr_top1_yield') ?? '產量 TOP 1 ') : ''}${node.pkmDisplayName} <span class="node-recipe-tag-inline recipe-tag-${node.v.recipe.toLowerCase()}">${node.v.recipe}</span></div>
                             <div class="tooltip-detail">${window.I18N?.t?.('wiki.ldr_est_daily_total') ?? '預估總日產：'}<span class="text-success font-bold">${node.scaledCount} ${window.I18N?.t?.('wiki.ldr_per_day') ?? '顆/天'}</span></div>
+                            ${isRibbon2000h ? `
+                              <div class="tooltip-ribbon-banner">
+                                <img src="${ribbonLv4Icon}" class="tooltip-ribbon-icon" alt="" width="14" height="14" loading="lazy" decoding="async" aria-hidden="true">
+                                <span class="tooltip-ribbon-text">${window.I18N?.t?.('wiki.ldr_ribbon_2000h_tooltip', { pct: ribbonSpeedPct }) ?? `2000h 睡飽飽獎章 (幫速 -${ribbonSpeedPct}%)`}</span>
+                              </div>
+                            ` : ''}
                             
                             ${hasSkillDraw ? `
                               <!-- 食材掉落與技能獲取雙區塊拆解 -->
