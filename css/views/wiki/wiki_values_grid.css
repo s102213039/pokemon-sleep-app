@@ -272,7 +272,7 @@
 [data-theme="midnight"][data-theme-inverted="true"] .ladder-node.node-top1 .node-count-badge.badge-ribbon-2000h,
 [data-theme="onyx"][data-theme-inverted="true"] .ladder-node.node-top1 .node-count-badge.badge-ribbon-2000h {
   background: #ffe4e6;
-  border: 1.5px solid #be123c;
+  border: 1px solid #be123c;
   color: #9f1239;
   box-shadow: none;
 }

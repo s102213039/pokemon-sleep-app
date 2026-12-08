@@ -5,6 +5,19 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-08 補充優化（2000h 獎章特例收斂為食材型 AAA 專屬、修正天梯節點光環上下裁切、數據百科子分頁排序調整）
+
+- **變更摘要**：
+  1. **2000h 睡飽飽獎章特例收斂為「食材專長 + AAA 組合」專屬（[wiki_ladder_builder.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/wiki/wiki_ladder_builder.js)、[build_ingredient_ladder.py](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/scripts/build_ingredient_ladder.py)、[ladder_lv60.json](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/data/ladder_lv60.json)、[ladder_data.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/data/ladder_data.js)、[manifest.json](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/data/manifest.json)）**：
+     - 限制 `evaluateRibbon2000h` 僅篩選 `specialty === '食材'`（食材型）且 2000h 幫速下嚴格超越最終進化的寶可夢，並於預設 `finalOnly=true` 僅展示 `AAA` 純種組合（目前僅呈現特選蛋軌道第 1 名「吉利蛋 AAA 83」，排除沼躍魚／水躍魚／夢妖／森林蜥蜴／木守宮與吉利蛋非 AAA 雜訊），全 20 軌道共 359 筆，JS 與 Python 100% 位元一致。
+  2. **修復天梯節點外框與數值徽章上下裁切（[base.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/base.css)、[wiki_ladder_nodes.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/wiki/wiki_ladder_nodes.css)、[wiki_ladder_overrides.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/wiki/wiki_ladder_overrides.css)、[wiki_values_grid.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/wiki/wiki_values_grid.css)）**：
+     - 移除 `.ladder-track-row` 之 `content-visibility: auto`（消除 `contain: paint` 對 32px 列高造成的頂底切線），並將玫瑰紅頭像光環收斂為 `1.5px` 精簡邊框＋緊緻光暈、右上角獎章微調至 `10x10`（`-2px`）、`.badge-ribbon-2000h` 邊框收斂為 `1px`，徹底消除上下截斷。
+  3. **數據百科子分頁排序調整（[wiki_render_layout.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/wiki/wiki_render_layout.js)、[wiki_skills_matrix.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/wiki/wiki_skills_matrix.js)、[pokedex_nav.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/pokedex/pokedex_nav.js)）**：
+     - 桌面與行動 H5 統一調整為：**食材產量天梯榜 (`ingredients`) -> 主技能天梯榜 (`skills_ladder`) -> 培育與評級指南 (`ratings`) -> 主技能數值庫 (`skills`) -> 副技能與性格指南 (`subskills`) -> 樹果與食材能量 (`values`) -> 島嶼營地與EX模式 (`islands`) -> 道具百科 (`items`)**，並同步更新 `VALID_WIKI_SUBTABS` 與回歸測試（[test_systemic_hardening.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/test_systemic_hardening.js)）。
+- **驗證結果**：
+  - `npm run build` 通過（版號 `20261208_1527`）；`python3 scripts/build_ingredient_ladder.py` 100% 位元一致（359 entries）。
+  - `node tests/test_dynamic_ingredient_ladder.js`：**441 / 441 PASS**；`node tests/test_r1_r5_theme_pwa_css.js`：**10 / 10 PASS**；`node tests/test_systemic_hardening.js`：**7 / 7 PASS**；Headless Chrome E2E 確認零回歸。
+
 ## 交接：2026-12-08 已完成（食材天梯 2000h 睡飽飽獎章特例自動偵測＋玫瑰紅專屬光環與全 8 主題 WCAG AA 視覺識別）
 
 - **變更摘要**：

@@ -1344,7 +1344,7 @@
   })();
 
   const STORAGE_KEY_WIKI_SUBTAB = 'pksleep_active_wiki_subtab';
-  const VALID_WIKI_SUBTABS = ['skills', 'subskills', 'ingredients', 'skills_ladder', 'values', 'ratings', 'islands', 'items'];
+  const VALID_WIKI_SUBTABS = ['ingredients', 'skills_ladder', 'ratings', 'skills', 'subskills', 'values', 'islands', 'items'];
 
   const STORAGE_KEY_SKILLS_CATEGORY = 'pksleep_wiki_skills_category';
   const VALID_SKILLS_CATEGORIES = ['all', 'energy', 'energy_heal', 'ingredient', 'special', 'shards'];
@@ -2436,6 +2436,8 @@
 
     function evaluateRibbon2000h(p) {
       if (!p || isPokemonFinalEvoForLadder(p)) return null;
+      const specStr = String(p.specialty || '').trim();
+      if (!specStr.includes('食材') && specStr !== 'Ingredients' && specStr !== 'Ingredient') return null;
       const stages = getFamilyStages(p);
       if (stages.length < 2) return null;
       const idStr = String(p.id || '');
@@ -2841,9 +2843,26 @@
       let chosen = allEntries;
       if (finalOnly) {
         const finals = allEntries.filter(e => e.isFinal);
-        chosen = finals.length >= minFinalSafetyFloor
-          ? allEntries.filter(e => e.isFinal || e.isRibbon2000h)
-          : allEntries;
+        if (finals.length >= minFinalSafetyFloor) {
+          chosen = [];
+          allEntries.forEach(e => {
+            if (e.isFinal) {
+              chosen.push(e);
+            } else if (e.isRibbon2000h) {
+              const aaaVariants = (e.variants || []).filter(v => v.recipe === 'AAA');
+              if (aaaVariants.length > 0) {
+                chosen.push(Object.assign({}, e, {
+                  recipe: aaaVariants[0].recipe,
+                  count: aaaVariants[0].count,
+                  note: aaaVariants[0].note,
+                  variants: aaaVariants
+                }));
+              }
+            }
+          });
+        } else {
+          chosen = allEntries;
+        }
       }
 
       chosen.sort((a, b) => (b.count - a.count) || ((b.isFinal ? 1 : 0) - (a.isFinal ? 1 : 0)) || (a._numId - b._numId));
@@ -11819,12 +11838,12 @@
         <!-- 二級子分頁導航 (Sub-tabs) - 精簡無大標題橫幅 -->
         <div class="wiki-subnav-bar">
           <div class="wiki-subnav-tabs" role="tablist">
-            <button type="button" class="wiki-subtab-btn ${currentWikiSubTab === 'skills' ? 'active' : ''}" data-subtab="skills" onclick="window.WikiDB.switchSubTab('skills')">${window.I18N?.t?.(isMobileH5 ? 'wiki.ui_tab_skills_m' : 'wiki.ui_tab_skills') ?? '主技能數值庫'}</button>
-            <button type="button" class="wiki-subtab-btn ${currentWikiSubTab === 'subskills' ? 'active' : ''}" data-subtab="subskills" onclick="window.WikiDB.switchSubTab('subskills')">${window.I18N?.t?.(isMobileH5 ? 'wiki.ui_tab_subskills_m' : 'wiki.ui_tab_subskills') ?? '副技能與性格指南'}</button>
             <button type="button" class="wiki-subtab-btn ${currentWikiSubTab === 'ingredients' ? 'active' : ''}" data-subtab="ingredients" onclick="window.WikiDB.switchSubTab('ingredients')">${window.I18N?.t?.(isMobileH5 ? 'wiki.ui_tab_ing_m' : 'wiki.ui_tab_ing') ?? '食材產量天梯榜'}</button>
             <button type="button" class="wiki-subtab-btn ${currentWikiSubTab === 'skills_ladder' ? 'active' : ''}" data-subtab="skills_ladder" onclick="window.WikiDB.switchSubTab('skills_ladder')">${window.I18N?.t?.(isMobileH5 ? 'wiki.ui_tab_skl_m' : 'wiki.ui_tab_skl') ?? '主技能天梯榜'}</button>
-            <button type="button" class="wiki-subtab-btn ${currentWikiSubTab === 'values' ? 'active' : ''}" data-subtab="values" onclick="window.WikiDB.switchSubTab('values')">${window.I18N?.t?.(isMobileH5 ? 'wiki.ui_tab_values_m' : 'wiki.ui_tab_values') ?? '樹果與食材能量'}</button>
             <button type="button" class="wiki-subtab-btn ${currentWikiSubTab === 'ratings' ? 'active' : ''}" data-subtab="ratings" onclick="window.WikiDB.switchSubTab('ratings')">${window.I18N?.t?.(isMobileH5 ? 'wiki.ui_tab_ratings_m' : 'wiki.ui_tab_ratings') ?? '培育與評級指南'}</button>
+            <button type="button" class="wiki-subtab-btn ${currentWikiSubTab === 'skills' ? 'active' : ''}" data-subtab="skills" onclick="window.WikiDB.switchSubTab('skills')">${window.I18N?.t?.(isMobileH5 ? 'wiki.ui_tab_skills_m' : 'wiki.ui_tab_skills') ?? '主技能數值庫'}</button>
+            <button type="button" class="wiki-subtab-btn ${currentWikiSubTab === 'subskills' ? 'active' : ''}" data-subtab="subskills" onclick="window.WikiDB.switchSubTab('subskills')">${window.I18N?.t?.(isMobileH5 ? 'wiki.ui_tab_subskills_m' : 'wiki.ui_tab_subskills') ?? '副技能與性格指南'}</button>
+            <button type="button" class="wiki-subtab-btn ${currentWikiSubTab === 'values' ? 'active' : ''}" data-subtab="values" onclick="window.WikiDB.switchSubTab('values')">${window.I18N?.t?.(isMobileH5 ? 'wiki.ui_tab_values_m' : 'wiki.ui_tab_values') ?? '樹果與食材能量'}</button>
             <button type="button" class="wiki-subtab-btn ${currentWikiSubTab === 'islands' ? 'active' : ''}" data-subtab="islands" onclick="window.WikiDB.switchSubTab('islands')">${window.I18N?.t?.(isMobileH5 ? 'wiki.ui_tab_islands_m' : 'wiki.ui_tab_islands') ?? '島嶼營地與EX模式'}</button>
             <button type="button" class="wiki-subtab-btn ${currentWikiSubTab === 'items' ? 'active' : ''}" data-subtab="items" onclick="window.WikiDB.switchSubTab('items')">${window.I18N?.t?.('wiki.ui_tab_items') ?? '道具百科'}</button>
           </div>

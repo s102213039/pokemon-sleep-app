@@ -100,6 +100,13 @@ check('P3/P4: CSS base & mobile wiki subpanels include stats-pending-badge, moda
   const styles = fs.readFileSync(path.join(ROOT, 'css/styles.css'), 'utf8');
   assert(styles.includes('.stats-pending-badge'), 'css/styles.css must include .stats-pending-badge');
   assert(styles.includes('overscroll-behavior-x: contain'), 'css/styles.css must include mobile ladder overscroll containment');
+  const layoutSrc = fs.readFileSync(path.join(ROOT, 'js/modules/wiki/wiki_render_layout.js'), 'utf8');
+  const tabMatches = [...layoutSrc.matchAll(/data-subtab="([^"]+)"/g)].map(m => m[1]);
+  assert.deepStrictEqual(
+    tabMatches,
+    ['ingredients', 'skills_ladder', 'ratings', 'skills', 'subskills', 'values', 'islands', 'items'],
+    'Wiki sub-tabs must follow exact order: ingredients, skills_ladder, ratings, skills, subskills, values, islands, items'
+  );
   for (const langFile of ['i18n_dict_zh_tw.js', 'i18n_dict_zh_cn.js', 'i18n_dict_en_us.js']) {
     const content = fs.readFileSync(path.join(ROOT, 'js/core/i18n', langFile), 'utf8');
     assert(content.includes("'pokedex.stats_pending'"), `${langFile} must define pokedex.stats_pending`);

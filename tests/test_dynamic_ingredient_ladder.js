@@ -411,7 +411,7 @@ console.log('\n[Suite 7] R2 Bounds & R3 Top-3 / Ingredient Selection Skill Badge
   assert(totalCheckedTracks === 20, `Checked all 20 tracks (19 main + tail), got ${totalCheckedTracks}`);
   assert(totalHiddenBadges > 50, `Non-Top-3 non-skill nodes omit .node-count-badge (${totalHiddenBadges} hidden)`);
   assert(totalIngSelectBadges >= 6, `Ingredient Selection skill Pokemon retain badges (${totalIngSelectBadges} shown)`);
-  assert(totalRibbon2kBadges >= 6, `2000h Good-Night Ribbon outperformer nodes retain badges (${totalRibbon2kBadges} shown)`);
+  assert(totalRibbon2kBadges === 1, `2000h Good-Night Ribbon Ingredient Specialist AAA node retains badge (${totalRibbon2kBadges} shown)`);
 
   // Also test pre-evolution 萌虻 (Cutiefly) rendered on live ladder when finalOnly = false
   WikiDB.toggleLadderFinalOnly(false);
@@ -435,16 +435,14 @@ console.log('\n[Suite 8] 2000h Good-Night Ribbon Algorithmic Outperformer Auto-D
     });
   });
 
-  const expectedRibbonSpecies = ['吉利蛋', '沼躍魚', '水躍魚', '夢妖', '森林蜥蜴', '木守宮'];
-  assertEquals(ribbonSpecies.size, expectedRibbonSpecies.length, 'Exactly 6 non-final species strictly beat their final evo with 2000h ribbon');
-  expectedRibbonSpecies.forEach(name => {
-    assert(ribbonSpecies.has(name), `2000h outperformer auto-detected: ${name}`);
-  });
+  const expectedRibbonSpecies = ['吉利蛋'];
+  assertEquals(ribbonSpecies.size, expectedRibbonSpecies.length, 'Only Ingredient Specialist non-finals strictly beating final evo qualify for 2000h ribbon');
+  assert(ribbonSpecies.has('吉利蛋'), '2000h Ingredient Specialist outperformer auto-detected: 吉利蛋');
 
-  // Verify famous Berry/Speed ribbon Pokemon that do NOT beat final evo on ingredients are excluded when finalOnly=true
-  const excludedNames = ['過動猿', '大岩蛇', '皮卡丘', '黑暗鴉', '狃拉', '伊布'];
+  // Verify non-Ingredient-Specialist ribbon outperformers & non-qualifying pre-evos are excluded when finalOnly=true
+  const excludedNames = ['沼躍魚', '水躍魚', '夢妖', '森林蜥蜴', '木守宮', '過動猿', '大岩蛇', '皮卡丘', '黑暗鴉', '狃拉', '伊布'];
   excludedNames.forEach(name => {
-    assert(!ribbonSpecies.has(name), `Non-qualifying pre-evo excluded from 2000h outperformers: ${name}`);
+    assert(!ribbonSpecies.has(name), `Non-Ingredient or non-qualifying pre-evo excluded from 2000h outperformers: ${name}`);
   });
 
   const findEntry = (tracks, trackId, name) => {
@@ -452,31 +450,17 @@ console.log('\n[Suite 8] 2000h Good-Night Ribbon Algorithmic Outperformer Auto-D
     return t ? t.pokemon.find(p => p.name === name) : null;
   };
 
-  // Chansey #113 (-12%, 1 evo left) beats Blissey #242 across all 3 tracks and takes #1 on Egg
+  // Chansey #113 (-12%, 1 evo left) shows ONLY AAA on Egg (83, #1 overall) under finalOnly=true; no Potato/Honey clutter
   const chanseyEgg = findEntry(tracksFinalOnly, 'egg', '吉利蛋');
   const blisseyEgg = findEntry(tracksFinalOnly, 'egg', '幸福蛋');
   const chanseyPotato = findEntry(tracksFinalOnly, 'potato', '吉利蛋');
   const chanseyHoney = findEntry(tracksFinalOnly, 'honey', '吉利蛋');
   assert(chanseyEgg && chanseyEgg.count === 83 && chanseyEgg.isTop === true, 'Chansey (2000h) takes #1 on Egg track (AAA 83, isTop=true)');
+  assert(chanseyEgg && chanseyEgg.variants.length === 1 && chanseyEgg.variants[0].recipe === 'AAA', 'Chansey (2000h) under finalOnly=true renders AAA variant only');
   assert(blisseyEgg && blisseyEgg.count === 78 && blisseyEgg.isTop === false, 'Blissey is 78 (isTop=false) behind 2000h Chansey on Egg track');
   assert(chanseyEgg && chanseyEgg.isFinal === false && chanseyEgg.isRibbon2000h === true && chanseyEgg.ribbonHours === 2000 && chanseyEgg.ribbonSpeedPct === 12 && chanseyEgg.ribbonSpeedDiscount === 0.12, 'Chansey carries full 2000h -12% ribbon metadata');
   assert(chanseyEgg.variants.every(v => v.isRibbon2000h === true && v.ribbonHours === 2000 && v.ribbonSpeedPct === 12 && v.ribbonSpeedDiscount === 0.12), 'Chansey variants inherit full 2000h ribbon metadata');
-  assert(chanseyPotato && chanseyPotato.count === 65 && chanseyPotato.recipe === 'ABB', 'Chansey (2000h) yields 65 ABB Potato (beats Blissey 61)');
-  assert(chanseyHoney && chanseyHoney.count === 47 && chanseyHoney.recipe === 'XXC', 'Chansey (2000h) yields 47 XXC Honey (beats Blissey 45)');
-
-  // Verify -25% (2 evos left) and other -12% (1 evo left) outperformers
-  const marshtompMilk = findEntry(tracksFinalOnly, 'milk', '沼躍魚');
-  const marshtompCorn = findEntry(tracksFinalOnly, 'corn', '沼躍魚');
-  const mudkipMilk = findEntry(tracksFinalOnly, 'milk', '水躍魚');
-  const treeckoEgg = findEntry(tracksFinalOnly, 'egg', '木守宮');
-  const grovyleEgg = findEntry(tracksFinalOnly, 'egg', '森林蜥蜴');
-  const misdreavusPotato = findEntry(tracksFinalOnly, 'potato', '夢妖');
-  assert(marshtompMilk && marshtompMilk.count === 36 && marshtompMilk.ribbonSpeedPct === 12, 'Marshtomp (2000h -12%) yields 36 ABB Milk');
-  assert(marshtompCorn && marshtompCorn.count === 31 && marshtompCorn.ribbonSpeedPct === 12, 'Marshtomp (2000h -12%) yields 31 AAA Corn');
-  assert(mudkipMilk && mudkipMilk.count === 32 && mudkipMilk.ribbonSpeedPct === 25 && mudkipMilk.ribbonSpeedDiscount === 0.25, 'Mudkip (2000h -25%) yields 32 ABB Milk');
-  assert(treeckoEgg && treeckoEgg.count === 26 && treeckoEgg.ribbonSpeedPct === 25 && treeckoEgg.ribbonSpeedDiscount === 0.25, 'Treecko (2000h -25%) yields 26 AAA Egg');
-  assert(grovyleEgg && grovyleEgg.count === 26 && grovyleEgg.ribbonSpeedPct === 12, 'Grovyle (2000h -12%) yields 26 AAA Egg');
-  assert(misdreavusPotato && misdreavusPotato.count === 31 && misdreavusPotato.ribbonSpeedPct === 12, 'Misdreavus (2000h -12%) yields 31 AAA Potato');
+  assert(!chanseyPotato && !chanseyHoney, 'Non-AAA tracks (Potato ABB / Honey XXC) do not show 2000h Chansey under finalOnly=true');
 
   // Verify finalOnly=false upgrades qualifying species in-place with zero duplicate species per track
   let dupeCount = 0;

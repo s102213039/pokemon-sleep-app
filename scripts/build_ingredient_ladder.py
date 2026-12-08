@@ -245,6 +245,9 @@ def _build_ladder_evolution_context(pokemon_list):
     def evaluate_ribbon_2000h(p):
         if not p or is_final_evo(p):
             return None
+        spec_str = str(p.get('specialty') or '').strip()
+        if ('食材' not in spec_str) and (spec_str not in ('Ingredients', 'Ingredient')):
+            return None
         stages = get_family_stages(p)
         if len(stages) < 2:
             return None
@@ -501,11 +504,22 @@ def build_dynamic_ingredient_ladder(pokemon_list, final_only=True, min_final_saf
         all_entries = track_entries_map.get(meta['name'], [])
         if final_only:
             finals = [e for e in all_entries if e['isFinal']]
-            chosen = (
-                [e for e in all_entries if e['isFinal'] or e['isRibbon2000h']]
-                if len(finals) >= min_final_safety_floor
-                else list(all_entries)
-            )
+            if len(finals) >= min_final_safety_floor:
+                chosen = []
+                for e in all_entries:
+                    if e['isFinal']:
+                        chosen.append(e)
+                    elif e['isRibbon2000h']:
+                        aaa_variants = [v for v in e['variants'] if v['recipe'] == 'AAA']
+                        if aaa_variants:
+                            e_aaa = dict(e)
+                            e_aaa['recipe'] = aaa_variants[0]['recipe']
+                            e_aaa['count'] = aaa_variants[0]['count']
+                            e_aaa['note'] = aaa_variants[0]['note']
+                            e_aaa['variants'] = aaa_variants
+                            chosen.append(e_aaa)
+            else:
+                chosen = list(all_entries)
         else:
             chosen = list(all_entries)
 

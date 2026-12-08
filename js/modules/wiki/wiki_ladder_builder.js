@@ -202,6 +202,8 @@
 
     function evaluateRibbon2000h(p) {
       if (!p || isPokemonFinalEvoForLadder(p)) return null;
+      const specStr = String(p.specialty || '').trim();
+      if (!specStr.includes('食材') && specStr !== 'Ingredients' && specStr !== 'Ingredient') return null;
       const stages = getFamilyStages(p);
       if (stages.length < 2) return null;
       const idStr = String(p.id || '');
@@ -607,9 +609,26 @@
       let chosen = allEntries;
       if (finalOnly) {
         const finals = allEntries.filter(e => e.isFinal);
-        chosen = finals.length >= minFinalSafetyFloor
-          ? allEntries.filter(e => e.isFinal || e.isRibbon2000h)
-          : allEntries;
+        if (finals.length >= minFinalSafetyFloor) {
+          chosen = [];
+          allEntries.forEach(e => {
+            if (e.isFinal) {
+              chosen.push(e);
+            } else if (e.isRibbon2000h) {
+              const aaaVariants = (e.variants || []).filter(v => v.recipe === 'AAA');
+              if (aaaVariants.length > 0) {
+                chosen.push(Object.assign({}, e, {
+                  recipe: aaaVariants[0].recipe,
+                  count: aaaVariants[0].count,
+                  note: aaaVariants[0].note,
+                  variants: aaaVariants
+                }));
+              }
+            }
+          });
+        } else {
+          chosen = allEntries;
+        }
       }
 
       chosen.sort((a, b) => (b.count - a.count) || ((b.isFinal ? 1 : 0) - (a.isFinal ? 1 : 0)) || (a._numId - b._numId));

@@ -3271,7 +3271,7 @@ if (typeof document !== 'undefined') {
 
       const STORAGE_KEY_MAIN_TAB = 'pksleep_active_main_tab';
       const VALID_MAIN_TABS = ['pokemon', 'recipes', 'wiki', 'box', 'news'];
-      const VALID_WIKI_SUBTABS = ['skills', 'subskills', 'ingredients', 'skills_ladder', 'values', 'ratings', 'islands', 'items'];
+      const VALID_WIKI_SUBTABS = ['ingredients', 'skills_ladder', 'ratings', 'skills', 'subskills', 'values', 'islands', 'items'];
       const VALID_BOX_SUBTABS = ['list', 'lab'];
 
       let _activeMainTab = 'pokemon';
