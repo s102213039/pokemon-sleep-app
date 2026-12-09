@@ -5,6 +5,20 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-09 已完成（幫手照應S 圖鑑特殊技能說明與官方數值校正、網頁版副技能指南區塊外框、倉庫 Tab 間歇性頭像消失根因修復）
+
+- **變更摘要**：
+  1. **幫手照應S（Skillful Help S / おてつだいカバーS）官方數值校正與圖鑑特殊說明修復（[pokedex_skill_descriptions.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/pokedex/pokedex_skill_descriptions.js)、[wiki_skills_data.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/wiki/wiki_skills_data.js)、[pokedex_calc.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/pokedex/pokedex_calc.js)）**：
+     - 核實官方 Lv.1–Lv.7 實際數值：並非 Lv.1 即 5 次，而是 **幫忙次數 Lv.1~7 為 `3 / 3 / 4 / 4 / 5 / 6 / 7` 次**，且每次觸發同時依目標隊友自身主技能機率進行 **主技能發動加成抽選 `1 / 2 / 2 / 3 / 4 / 5 / 6` 次**。
+     - 將 `'幫手照應S'` 由 `BASE_SKILL_DETAILS` 移入 `SPECIAL_SKILL_DETAILS`（修正先前圖鑑列表未渲染 `.special-skill-badge` 互動浮窗說明之根因），同步校正百科主技能數值庫與圖鑑詳情頁主技能產出試算。
+  2. **網頁版「副技能與性格指南」各主題獨立區塊外框（[modal_overrides.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/modal_overrides.css)）**：
+     - 最低改動恢復桌面版 `body:not(.mobile-h5-app) #wiki-subpanel-subskills .wiki-card`（含觸發機率矩陣、幫速計算、獎章指南、副技能總覽、性格表）之卡片底色、邊框、圓角與陰影，並柔化內部表格外框避免雙重邊框壓迫感。
+  3. **倉庫 Tab 間歇性灰色空白頭像根因修復（[box_render.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/box/box_render.js)、[box_modal_conflict.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/box/box_modal_conflict.js)、[box_main.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/box/box_main.js)）**：
+     - 根因一：倉庫卡片與表格原先使用 `onerror="this.style.display='none';"`，每逢外部 Serebii 圖床併發限流或瞬斷即永久隱藏 `<img>` 露出底層灰色方塊，未走 `handlePokemonIconError` 本地回退與重試機制；改為新增 `resolveBoxPokemonIcon` 優先透過 `mapExternalToLocalAsset` 載入本地 `assets/pokemon/icon/` 資產，並全面改用 `handlePokemonIconError(this)`。
+     - 根因二：`box.min.js` 延遲載入完成時若 `data.json` 已先載入完畢，`allPokemonsRef` 可能仍為空；於 `box_main.js` 補上載入時自動從 `window.PokemonApp.allPokemons` 水合同步。
+- **驗證結果**：
+  - `npm run build` 通過（版號 `20261209_0948`）；`test_systemic_hardening.js` **8 / 8 PASS**；`test_r1_r5_theme_pwa_css.js` **10 / 10 PASS**；行為檢查確認 `幫手照應S` 位於 `SPECIAL_SKILL_DETAILS` 且 `box_render.js` 零 `display='none'` 隱藏殘留。
+
 ## 交接：2026-12-08 補充優化 2（洗翠卡蒂狗／風速狗官方圖示自動探測覆蓋、特殊主技能「幫手照應S」浮窗與三語支援、動態官方圖鑑排序）
 
 - **變更摘要**：

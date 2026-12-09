@@ -224,6 +224,19 @@ function getPokedexMainSkillYield(mainSkillName, skillLevel, dailyTriggers) {
     valueText = tr('dex.ui_sy_helper_boost_val', { val: dailyTotal.toFixed(1) });
     singleText = tr('dex.ui_sy_helper_boost_sgl', { val: singleVal });
   }
+  // 20a. 幫手照應S (洗翠卡蒂狗 / 洗翠風速狗：Lv.1~7 幫忙 3/3/4/4/5/6/7 次 + 技能加成抽選 1/2/2/3/4/5/6 次)
+  else if (s.includes('幫手照應') || s.includes('帮手照应') || s.includes('Skillful Help')) {
+    const helpTable = [3, 3, 4, 4, 5, 6, 7];
+    const rollTable = [1, 2, 2, 3, 4, 5, 6];
+    const idx = Math.min(lvlIdx, helpTable.length - 1);
+    singleVal = helpTable[idx];
+    const singleRolls = rollTable[idx];
+    dailyTotal = dailyTriggers * singleVal;
+    const isEn = typeof window !== 'undefined' && window.I18N && window.I18N.getLang && window.I18N.getLang() === 'en-US';
+    label = isEn ? 'Skillful Help S' : '幫手照應S';
+    valueText = tr('dex.ui_sy_extra_helpful_val', { val: dailyTotal.toFixed(1) });
+    singleText = isEn ? `${singleVal} helps + ${singleRolls} skill roll(s)` : `${singleVal} 次幫忙 + 抽 ${singleRolls} 次技能加成`;
+  }
   // 20. 幫手支援S
   else if (s.includes('幫手支援') || s.includes('Extra Helpful')) {
     const table = [6, 7, 8, 9, 10, 11, 12];

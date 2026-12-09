@@ -1724,12 +1724,32 @@
     return String(str).replace(/<[^>]+>/g, '').trim();
   }
 
+  function resolveBoxPokemonIcon(base, p) {
+    let raw = '';
+    if (base && typeof window !== 'undefined' && typeof window.getItemIcon === 'function') {
+      raw = window.getItemIcon(base) || '';
+    }
+    if (!raw && base) {
+      raw = base.icon_url || base.icon || '';
+    }
+    if (!raw && p && (p.pokemonId || p.id)) {
+      const pid = String(p.pokemonId || p.id).trim();
+      if (/^\d+$/.test(pid)) {
+        raw = `https://www.serebii.net/pokemonsleep/pokemon/icon/${pid.padStart(3, '0')}.png`;
+      }
+    }
+    if (raw && typeof window !== 'undefined' && typeof window.mapExternalToLocalAsset === 'function') {
+      raw = window.mapExternalToLocalAsset(raw) || raw;
+    }
+    return raw;
+  }
+
   function renderBoxGrid(list, container) {
     container.innerHTML = `
       <div class="box-grid">
         ${list.map(p => {
           const base = findPokemonBase(p.pokemonId || p.name);
-          const iconUrl = (base && window.getItemIcon) ? window.getItemIcon(base) : (base ? base.icon : '');
+          const iconUrl = resolveBoxPokemonIcon(base, p);
           const natureObj = _getBoxNature(p.nature);
           const prInfo = calculatePokemonPR(p, base);
           const unknownLabel = (typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_unknown') : undefined) ?? '未知';
@@ -1754,7 +1774,7 @@
             <div class="box-card" data-uid="${p.uid}" title="${escapeHtml(stripHtml(prInfo.summaryNote || ''))}">
               <div class="box-card-header">
                 <div class="box-card-img-wrap">
-                  ${iconUrl ? `<img src="${iconUrl}" width="40" height="40" alt="${escapeHtml(pkmDisplayName)}" class="box-card-icon" loading="lazy" decoding="async" onerror="this.style.display='none';">` : ''}
+                  ${iconUrl ? `<img src="${iconUrl}" width="40" height="40" alt="${escapeHtml(pkmDisplayName)}" class="box-card-icon" loading="lazy" decoding="async" onerror="if(typeof handlePokemonIconError==='function'){handlePokemonIconError(this)}">` : ''}
                 </div>
                 <div class="box-card-info">
                   <div class="box-card-name-row">
@@ -1897,7 +1917,7 @@
           <tbody>
             ${list.map(p => {
               const base = findPokemonBase(p.pokemonId || p.name);
-              const iconUrl = (base && window.getItemIcon) ? window.getItemIcon(base) : (base ? base.icon : '');
+              const iconUrl = resolveBoxPokemonIcon(base, p);
               const prInfo = calculatePokemonPR(p, base);
               const unknownLabel = (typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_unknown') : undefined) ?? '未知';
               const pkmDisplayName = (window.I18N && typeof window.I18N.getPokemonName === 'function')
@@ -1910,7 +1930,7 @@
                 <tr data-uid="${p.uid}" title="${escapeHtml(stripHtml(prInfo.summaryNote || ''))}">
                   <td class="td-icon" style="text-align:center;">
                     <div class="table-icon-wrapper" style="margin:0 auto;width:34px;height:34px;">
-                      ${iconUrl ? `<img src="${iconUrl}" width="34" height="34" alt="${pkmDisplayName}" class="table-icon" loading="lazy" decoding="async" onerror="this.style.display='none';">` : ''}
+                      ${iconUrl ? `<img src="${iconUrl}" width="34" height="34" alt="${pkmDisplayName}" class="table-icon" loading="lazy" decoding="async" onerror="if(typeof handlePokemonIconError==='function'){handlePokemonIconError(this)}">` : ''}
                     </div>
                   </td>
                   <td style="text-align:center;">
@@ -1978,7 +1998,7 @@
       ? (base ? window.I18N.getPokemonName(base) : (item.name ? window.I18N.getPokemonName(item.name) : unknownLabel))
       : (item.name || (base ? (base.name_cn || base.name_en) : unknownLabel));
     const displayName = item.nickname ? `${pkmName} (${item.nickname})` : pkmName;
-    const iconUrl = (base && window.getItemIcon) ? window.getItemIcon(base) : (base ? base.icon : '');
+    const iconUrl = resolveBoxPokemonIcon(base, p);
 
     let modal = document.getElementById('box-delete-confirm-modal');
     if (!modal) {
@@ -3365,7 +3385,8 @@
       ? (base ? window.I18N.getPokemonName(base) : window.I18N.getPokemonName(existingCandidate.name || ''))
       : (existingCandidate.name || (base ? (base.name_cn || base.name_en) : ''));
     const candidateDisplayName = existingCandidate.nickname ? `${pkmDisplayName} (${existingCandidate.nickname})` : pkmDisplayName;
-    const iconUrl = (base && window.getItemIcon) ? window.getItemIcon(base) : (base ? base.icon : '');
+    const rawIcon = (base && window.getItemIcon) ? window.getItemIcon(base) : (base ? (base.icon_url || base.icon) : '');
+    const iconUrl = (rawIcon && typeof window.mapExternalToLocalAsset === 'function') ? (window.mapExternalToLocalAsset(rawIcon) || rawIcon) : rawIcon;
 
     const comparisons = comparePokemonDetails(existingCandidate, parsedData);
     const diffItems = comparisons.filter(c => !c.isSame);
@@ -3376,7 +3397,7 @@
     if (summaryEl) {
       summaryEl.innerHTML = `
         <div class="box-conflict-summary-pkm">
-          ${iconUrl ? `<img src="${iconUrl}" class="box-conflict-pkm-icon" width="32" height="32" alt="" loading="lazy" decoding="async">` : ''}
+          ${iconUrl ? `<img src="${iconUrl}" class="box-conflict-pkm-icon" width="32" height="32" alt="" loading="lazy" decoding="async" onerror="if(typeof handlePokemonIconError==='function'){handlePokemonIconError(this)}">` : ''}
           <div class="box-conflict-pkm-names">
             <div class="box-conflict-pkm-main">${escapeHtml(candidateDisplayName)}</div>
             <div class="box-conflict-pkm-sub">UID: ${existingCandidate.uid ? existingCandidate.uid.slice(-8) : ''} · ${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_existing_lv', { level: existingCandidate.level || 1 }) : undefined) ?? ('現有 Lv.' + (existingCandidate.level || 1))}</div>
@@ -5635,6 +5656,16 @@
         renderBox();
       }
     };
+
+    // If box.min.js lazy-loaded after data.json already hydrated window.PokemonApp.allPokemons, sync immediately
+    if (allPokemonsRef.length === 0) {
+      const preloaded = (window.PokemonApp && Array.isArray(window.PokemonApp.allPokemons) && window.PokemonApp.allPokemons.length > 0)
+        ? window.PokemonApp.allPokemons
+        : (Array.isArray(window.allPokemons) && window.allPokemons.length > 0 ? window.allPokemons : null);
+      if (preloaded) {
+        allPokemonsRef = preloaded;
+      }
+    }
 
     const NATURE_DICT = {};
     NATURE_DATA.forEach(n => { NATURE_DICT[n.name] = n; });

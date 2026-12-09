@@ -1107,6 +1107,10 @@ const SPECIAL_SKILL_DETAILS = {
     'zh-TW': '同時發動「料理強化S」與「料理成功S」兩種效果：擴大下次料理時鍋子的容量上限（7~31個），並提升下次料理漂亮成功（大成功）的機率（+1%~+5%）。已提升的機率在料理漂亮成功或移動營地後重置。',
     'en-US': 'Combines Cooking Power-Up S and Tasty Chance S: expands cooking pot size (+7~31) and raises Extra Tasty rate of the next dish (+1%~+5%). Rate resets upon Extra Tasty or changing campsites.'
   },
+  '幫手照應S': {
+    'zh-TW': '洗翠卡蒂狗／風速狗專屬特殊技能：立即讓隊伍中隨機 1 隻幫手寶可夢完成 3~7 次平常幫忙（Lv.1~7：3/3/4/4/5/6/7次），同時依該隊友自身主技能機率進行 1~6 次抽選（Lv.1~7：1/2/2/3/4/5/6次），命中時賦予「主技能發動加成」，可額外獨立再發動 1 次自身主技能（不可重複疊加，於下次睡眠研究或移動營地後重置）。',
+    'en-US': 'Hisuian Growlithe/Arcanine special skill: instantly gets 3~7 usual helps from 1 random teammate (Lv.1~7: 3/3/4/4/5/6/7) and rolls 1~6 times (Lv.1~7: 1/2/2/3/4/5/6) using that teammate\'s own skill trigger rate to grant a Main Skill activation bonus (1 extra independent trigger; does not stack; resets on next sleep research or campsite change).'
+  },
   '月光': {
     'zh-TW': '讓自己回復活力（12~43點）；若發生「漂亮成功」時，額外隨機讓隊伍中的 1 隻寶可夢回復活力（6~22點）。',
     'en-US': 'Restores energy to self (12~43 pts). On Extra Tasty triggers, also restores energy to a random teammate (6~22 pts).'
@@ -1440,10 +1444,6 @@ const BASE_SKILL_DETAILS = {
   '幫手支援S': {
     'zh-TW': '隨機讓隊伍中的 1 隻隊友立刻完成 6~12 次幫忙。',
     'en-US': 'Instantly gets 6~12 helps from a random teammate.'
-  },
-  '幫手照應S': {
-    'zh-TW': '立即取得隊伍中隨機 1 隻幫手寶可夢的平常幫忙；若幸運觸發，該寶可夢還會獲得「主技能發動加成」，可額外再獨立發動 1 次自身主技能（不可重複疊加，於下次睡眠研究或移動營地後重置）。',
-    'en-US': 'Instantly gets the usual help from a random helper Pokemon. If lucky, that Pokemon also gains a Main Skill activation bonus, allowing an extra independent trigger (does not stack; resets on next sleep research or campsite change).'
   },
   '幫手加速': {
     'zh-TW': '隊伍中同屬性寶可夢立刻完成數次幫忙（同屬性不同種類越多越強，最高 11 次）。',
@@ -7009,6 +7009,19 @@ function getPokedexMainSkillYield(mainSkillName, skillLevel, dailyTriggers) {
       : hbTw;
     valueText = tr('dex.ui_sy_helper_boost_val', { val: dailyTotal.toFixed(1) });
     singleText = tr('dex.ui_sy_helper_boost_sgl', { val: singleVal });
+  }
+  // 20a. 幫手照應S (洗翠卡蒂狗 / 洗翠風速狗：Lv.1~7 幫忙 3/3/4/4/5/6/7 次 + 技能加成抽選 1/2/2/3/4/5/6 次)
+  else if (s.includes('幫手照應') || s.includes('帮手照应') || s.includes('Skillful Help')) {
+    const helpTable = [3, 3, 4, 4, 5, 6, 7];
+    const rollTable = [1, 2, 2, 3, 4, 5, 6];
+    const idx = Math.min(lvlIdx, helpTable.length - 1);
+    singleVal = helpTable[idx];
+    const singleRolls = rollTable[idx];
+    dailyTotal = dailyTriggers * singleVal;
+    const isEn = typeof window !== 'undefined' && window.I18N && window.I18N.getLang && window.I18N.getLang() === 'en-US';
+    label = isEn ? 'Skillful Help S' : '幫手照應S';
+    valueText = tr('dex.ui_sy_extra_helpful_val', { val: dailyTotal.toFixed(1) });
+    singleText = isEn ? `${singleVal} helps + ${singleRolls} skill roll(s)` : `${singleVal} 次幫忙 + 抽 ${singleRolls} 次技能加成`;
   }
   // 20. 幫手支援S
   else if (s.includes('幫手支援') || s.includes('Extra Helpful')) {

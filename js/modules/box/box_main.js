@@ -432,6 +432,16 @@
       }
     };
 
+    // If box.min.js lazy-loaded after data.json already hydrated window.PokemonApp.allPokemons, sync immediately
+    if (allPokemonsRef.length === 0) {
+      const preloaded = (window.PokemonApp && Array.isArray(window.PokemonApp.allPokemons) && window.PokemonApp.allPokemons.length > 0)
+        ? window.PokemonApp.allPokemons
+        : (Array.isArray(window.allPokemons) && window.allPokemons.length > 0 ? window.allPokemons : null);
+      if (preloaded) {
+        allPokemonsRef = preloaded;
+      }
+    }
+
     const NATURE_DICT = {};
     NATURE_DATA.forEach(n => { NATURE_DICT[n.name] = n; });
 

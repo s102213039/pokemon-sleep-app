@@ -448,7 +448,8 @@
       ? (base ? window.I18N.getPokemonName(base) : window.I18N.getPokemonName(existingCandidate.name || ''))
       : (existingCandidate.name || (base ? (base.name_cn || base.name_en) : ''));
     const candidateDisplayName = existingCandidate.nickname ? `${pkmDisplayName} (${existingCandidate.nickname})` : pkmDisplayName;
-    const iconUrl = (base && window.getItemIcon) ? window.getItemIcon(base) : (base ? base.icon : '');
+    const rawIcon = (base && window.getItemIcon) ? window.getItemIcon(base) : (base ? (base.icon_url || base.icon) : '');
+    const iconUrl = (rawIcon && typeof window.mapExternalToLocalAsset === 'function') ? (window.mapExternalToLocalAsset(rawIcon) || rawIcon) : rawIcon;
 
     const comparisons = comparePokemonDetails(existingCandidate, parsedData);
     const diffItems = comparisons.filter(c => !c.isSame);
@@ -459,7 +460,7 @@
     if (summaryEl) {
       summaryEl.innerHTML = `
         <div class="box-conflict-summary-pkm">
-          ${iconUrl ? `<img src="${iconUrl}" class="box-conflict-pkm-icon" width="32" height="32" alt="" loading="lazy" decoding="async">` : ''}
+          ${iconUrl ? `<img src="${iconUrl}" class="box-conflict-pkm-icon" width="32" height="32" alt="" loading="lazy" decoding="async" onerror="if(typeof handlePokemonIconError==='function'){handlePokemonIconError(this)}">` : ''}
           <div class="box-conflict-pkm-names">
             <div class="box-conflict-pkm-main">${escapeHtml(candidateDisplayName)}</div>
             <div class="box-conflict-pkm-sub">UID: ${existingCandidate.uid ? existingCandidate.uid.slice(-8) : ''} · ${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_existing_lv', { level: existingCandidate.level || 1 }) : undefined) ?? ('現有 Lv.' + (existingCandidate.level || 1))}</div>

@@ -34848,13 +34848,20 @@ body:not(.mobile-h5-app) .island-sleep-cell-wrap:hover {
 body:not(.mobile-h5-app) #wiki-subpanel-subskills .wiki-card,
 body:not(.mobile-h5-app) #wiki-subpanel-subskills .wiki-card-trigger-matrix,
 body:not(.mobile-h5-app) #wiki-subpanel-subskills .wiki-card-speed-guide,
+body:not(.mobile-h5-app) #wiki-subpanel-subskills .wiki-card-ribbon-guide,
 body:not(.mobile-h5-app) #wiki-subpanel-subskills .wiki-card-subskills-overview,
 body:not(.mobile-h5-app) #wiki-subpanel-subskills .wiki-card-natures-table {
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-  border-radius: 0 !important;
-  padding: 0 0 18px !important;
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border-color) !important;
+  box-shadow: var(--shadow-sm) !important;
+  border-radius: var(--radius-lg, 14px) !important;
+  padding: 18px 22px !important;
+  margin-bottom: 18px !important;
+}
+
+body:not(.mobile-h5-app) #wiki-subpanel-subskills .wiki-card .wiki-table-wrapper {
+  border-color: var(--border-color-subtle, rgba(148, 163, 184, 0.22));
+  box-shadow: none;
 }
 
 body:not(.mobile-h5-app) #wiki-subpanel-ratings .wiki-strategy-card,
