@@ -581,3 +581,156 @@
   font-weight: 700;
   color: var(--text-secondary);
 }
+
+/* ─── 網頁版隊伍卡組件重排（長英文名稱免擠壓＋更換鈕移至底部對齊，H5 維持不變） ─── */
+@media (min-width: 901px) {
+  body:not(.mobile-h5-app) .lab-team-slot-card:not(.lab-team-slot-empty) {
+    padding: 10px 11px 9px;
+    gap: 6px;
+  }
+
+  body:not(.mobile-h5-app) .lab-slot-main-row {
+    display: contents;
+  }
+
+  body:not(.mobile-h5-app) .lab-slot-identity-group {
+    order: 1;
+    width: 100%;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  body:not(.mobile-h5-app) .lab-slot-avatar-img {
+    width: 40px;
+    height: 40px;
+  }
+
+  body:not(.mobile-h5-app) .lab-slot-name-row {
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 4px;
+  }
+
+  body:not(.mobile-h5-app) .lab-slot-name {
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.25;
+    white-space: normal;
+    word-break: break-word;
+  }
+
+  body:not(.mobile-h5-app) .lab-slot-spec-row {
+    order: 2;
+    justify-content: flex-start;
+    margin: 0;
+  }
+
+  body:not(.mobile-h5-app) .lab-slot-ings-right {
+    margin-left: 0;
+  }
+
+  body:not(.mobile-h5-app) .lab-slot-bottom-row {
+    order: 3;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    padding-top: 6px;
+    margin-top: 0;
+  }
+
+  body:not(.mobile-h5-app) .lab-slot-skill-name {
+    white-space: normal;
+    line-height: 1.3;
+  }
+
+  body:not(.mobile-h5-app) .lab-slot-bottom-right {
+    justify-content: flex-end;
+    margin-left: 0;
+  }
+
+  body:not(.mobile-h5-app) .lab-slot-replace-top-btn {
+    order: 4;
+    margin-top: auto;
+    width: 100%;
+    justify-content: center;
+    padding: 4px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    border-radius: 7px;
+  }
+}
+
+/* ─── 淺色 4 主題光環與卡片文字外框高對比修復 ─── */
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .lab-team-aura-chip.chip-helping,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .lab-team-aura-chip.chip-helping,
+[data-theme="midnight"][data-theme-inverted="true"] .lab-team-aura-chip.chip-helping,
+[data-theme="onyx"][data-theme-inverted="true"] .lab-team-aura-chip.chip-helping,
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .lab-slot-aura-badge.aura-active,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .lab-slot-aura-badge.aura-active,
+[data-theme="midnight"][data-theme-inverted="true"] .lab-slot-aura-badge.aura-active,
+[data-theme="onyx"][data-theme-inverted="true"] .lab-slot-aura-badge.aura-active {
+  background: rgba(217, 119, 6, 0.14);
+  border-color: rgba(180, 83, 9, 0.42);
+  color: #92400e;
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .lab-team-aura-chip.chip-energy,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .lab-team-aura-chip.chip-energy,
+[data-theme="midnight"][data-theme-inverted="true"] .lab-team-aura-chip.chip-energy,
+[data-theme="onyx"][data-theme-inverted="true"] .lab-team-aura-chip.chip-energy {
+  background: rgba(22, 163, 74, 0.14);
+  border-color: rgba(21, 128, 61, 0.42);
+  color: #166534;
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .lab-team-aura-chip.chip-sleepexp,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .lab-team-aura-chip.chip-sleepexp,
+[data-theme="midnight"][data-theme-inverted="true"] .lab-team-aura-chip.chip-sleepexp,
+[data-theme="onyx"][data-theme-inverted="true"] .lab-team-aura-chip.chip-sleepexp {
+  background: rgba(2, 132, 199, 0.14);
+  border-color: rgba(3, 105, 161, 0.42);
+  color: #0369a1;
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .lab-team-aura-chip.chip-researchexp,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .lab-team-aura-chip.chip-researchexp,
+[data-theme="midnight"][data-theme-inverted="true"] .lab-team-aura-chip.chip-researchexp,
+[data-theme="onyx"][data-theme-inverted="true"] .lab-team-aura-chip.chip-researchexp {
+  background: rgba(147, 51, 234, 0.13);
+  border-color: rgba(126, 34, 206, 0.4);
+  color: #6b21a8;
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .lab-team-aura-chip.chip-dreamshard,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .lab-team-aura-chip.chip-dreamshard,
+[data-theme="midnight"][data-theme-inverted="true"] .lab-team-aura-chip.chip-dreamshard,
+[data-theme="onyx"][data-theme-inverted="true"] .lab-team-aura-chip.chip-dreamshard {
+  background: rgba(219, 39, 119, 0.13);
+  border-color: rgba(190, 24, 93, 0.4);
+  color: #9d174d;
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .lab-slot-aura-badge.aura-locked,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .lab-slot-aura-badge.aura-locked,
+[data-theme="midnight"][data-theme-inverted="true"] .lab-slot-aura-badge.aura-locked,
+[data-theme="onyx"][data-theme-inverted="true"] .lab-slot-aura-badge.aura-locked {
+  background: rgba(15, 23, 42, 0.05);
+  border-color: rgba(15, 23, 42, 0.22);
+  color: #475569;
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .lab-slot-lv-badge,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .lab-slot-lv-badge,
+[data-theme="midnight"][data-theme-inverted="true"] .lab-slot-lv-badge,
+[data-theme="onyx"][data-theme-inverted="true"] .lab-slot-lv-badge {
+  background: #1e293b;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .lab-slot-bottom-row,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .lab-slot-bottom-row,
+[data-theme="midnight"][data-theme-inverted="true"] .lab-slot-bottom-row,
+[data-theme="onyx"][data-theme-inverted="true"] .lab-slot-bottom-row {
+  border-top-color: rgba(15, 23, 42, 0.12);
+}

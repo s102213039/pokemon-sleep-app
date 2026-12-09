@@ -5,6 +5,18 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-09 補充修復 4（深度研究室幫手組隊：網頁版島嶼背景圖、淺色 4 主題高對比修復與隊伍卡重排）
+
+- **變更摘要**：
+  1. **比照島嶼 Tab 的全幅島嶼背景圖片（[lab_team_ui.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/lab/lab_team_ui.js)、[lab_team.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/lab/lab_team.css)）**：
+     - 於 `.lab-team-view-container` 內嵌 `.lab-island-scene-layer`（使用當前選中島嶼之 `assets/islands/hd/*.jpg` 與漸層遮罩 `.lab-island-scene-fade`），僅桌面網頁版顯示（H5 隱藏維持不變），並為 5 張隊伍卡、供需看板與 KPI 卡套用微霧半透底色（`color-mix` + `backdrop-filter: blur(8px)`）確保背景可辨識且前景銳利。
+  2. **淺色 4 主題文字、徽章、外框與語意按鈕高對比修復（[wiki_ladder_overrides.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/wiki/wiki_ladder_overrides.css)、[lab_team_nav.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/lab/lab_team_nav.css)、[lab_team.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/lab/lab_team.css)）**：
+     - 修正 `wiki_ladder_overrides.css` 過廣的 `.lab-team-pill.active` 選擇器覆蓋掉策略／料理語意漸層色之問題。
+     - 將「隊伍全體光環疊加」（`幫手獎勵` 等 5 種光環）、卡片內光環徽章、等級角標、供需看板的達成率／充裕／缺口／料理分類標籤、日產數值與底部食材膠囊全面改為深琥珀／深綠／深藍／深紅高對比配色，並強化淺色主題下卡片與分隔線外框可見度。
+  3. **網頁版寶可夢隊伍卡組件重排與「更換」按鈕移位（[lab_team_nav.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/lab/lab_team_nav.css)）**：
+     - 僅針對桌面網頁版（`min-width: 901px` 且 `body:not(.mobile-h5-app)`，H5 App 維持原狀），透過 `display: contents` 與 `order` 重排：頂部 100% 寬度保留給頭像、完整寶可夢名稱（支援長英文名自動換行不擠壓）與樹果／性格；中段食材靠左齊排；下段顯示主技能／光環與每日能量；「更換」按鈕移至卡片最底端全寬貼齊（`margin-top: auto`），5 張卡片底部對齊整齊。
+- **驗證**：`npm run build` 通過（17 份壓縮包更新，CSS 維持 75 模組且單檔皆 `<= 800` 行）；`test_r1_r5_theme_pwa_css.js` **10 / 10 PASS**；`test_systemic_hardening.js` **8 / 8 PASS**；Box / Lab / Team / Appraisal 專項測試 **69 / 70 PASS**。
+
 ## 交接：2026-12-09 補充修復 3（寶可夢倉庫卡片排版重構、深度研究室目標料理整合至食材隊與網頁版配色升級）
 
 - **變更摘要**：

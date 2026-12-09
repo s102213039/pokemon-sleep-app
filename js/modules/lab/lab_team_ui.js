@@ -458,21 +458,14 @@
       const isCategoryKey = keyIngs.includes(iName);
       const isCookMatch = isTargetIng || isSurplusDaily || isCategoryKey;
 
-      const chipBorder = isSurplusDaily
-        ? '1px solid #22c55e'
-        : (isCookMatch ? '1px solid var(--accent-color, #38bdf8)' : 'none');
-      const chipBg = isSurplusDaily
-        ? 'rgba(34, 197, 94, 0.12)'
-        : (isCookMatch ? 'rgba(56, 189, 248, 0.12)' : 'transparent');
-      const chipPadding = (isSurplusDaily || isCookMatch) ? '1px 5px' : '0 2px';
-      const numColor = isSurplusDaily
-        ? '#4ade80'
-        : (isCookMatch ? '#38bdf8' : '#e2e8f0');
+      const chipClass = isSurplusDaily
+        ? 'lab-top-ing-chip is-surplus'
+        : (isCookMatch ? 'lab-top-ing-chip is-match' : 'lab-top-ing-chip is-neutral');
 
       return `
-        <div style="display:inline-flex;align-items:center;gap:3px;background:${chipBg};border:${chipBorder};border-radius:4px;padding:${chipPadding};font-size:10.5px;" title="${escapeHtml(iDisplayName)}${isSurplusDaily ? (window.I18N?.t?.('lab.t_ing_surplus_paren') ?? 'lab.t_ing_surplus_paren') : (isCookMatch ? (window.I18N?.t?.('lab.t_ing_synergy_paren') ?? 'lab.t_ing_synergy_paren') : '')}">
+        <div class="${chipClass}" title="${escapeHtml(iDisplayName)}${isSurplusDaily ? (window.I18N?.t?.('lab.t_ing_surplus_paren') ?? 'lab.t_ing_surplus_paren') : (isCookMatch ? (window.I18N?.t?.('lab.t_ing_synergy_paren') ?? 'lab.t_ing_synergy_paren') : '')}">
           ${iconUrl ? `<img src="${iconUrl}" width="16" height="16" loading="lazy" decoding="async" style="width:16px;height:16px;object-fit:contain;vertical-align:middle;" alt="${escapeHtml(iDisplayName)}">` : ''}
-          <span style="color:${numColor};font-weight:700;">x${count}</span>
+          <span class="lab-top-ing-count">x${count}</span>
         </div>
       `;
     }).join('');
@@ -489,7 +482,7 @@
           : `${item.diff} ${window.I18N?.t?.('lab.t_supply_deficit') ?? 'lab.t_supply_deficit'}`;
         const diffClass = isSurplus ? 'lab-supply-surplus' : 'lab-supply-deficit';
         const barPct = Math.min(100, Math.max(0, item.fulfillmentPct));
-        const barColor = item.fulfillmentPct >= 100 ? '#22c55e' : (item.fulfillmentPct >= 60 ? 'var(--accent-color, #38bdf8)' : '#f59e0b');
+        const barColor = item.fulfillmentPct >= 100 ? '#16a34a' : (item.fulfillmentPct >= 60 ? '#0284c7' : '#d97706');
 
         return `
           <div class="lab-supply-row">
@@ -507,7 +500,7 @@
               <span class="lab-supply-mid-sep">·</span>
               <span title="${window.I18N?.t?.('lab.t_supply_daily_title') ?? 'lab.t_supply_daily_title'}">${window.I18N?.t?.('lab.t_supply_daily_lbl') ?? 'lab.t_supply_daily_lbl'} <strong>x${item.dailyDemand}</strong></span>
               <span class="lab-supply-mid-sep">·</span>
-              <span title="${window.I18N?.t?.('lab.t_supply_yield_title') ?? 'lab.t_supply_yield_title'}">${window.I18N?.t?.('lab.t_supply_yield_lbl') ?? 'lab.t_supply_yield_lbl'} <strong style="color:#22c55e;">x${item.teamYield}</strong></span>
+              <span title="${window.I18N?.t?.('lab.t_supply_yield_title') ?? 'lab.t_supply_yield_title'}">${window.I18N?.t?.('lab.t_supply_yield_lbl') ?? 'lab.t_supply_yield_lbl'} <strong class="lab-supply-yield-val">x${item.teamYield}</strong></span>
             </div>
             <div class="lab-supply-col-progress">
               <div class="lab-supply-progress-bar-bg">
@@ -558,9 +551,19 @@
     }
 
     const islandNameDisplay = window.I18N?.getIslandName?.(island.name) ?? (window.I18N?.field?.(island, 'name') || island.name);
+    const baseDataPath = (typeof window !== 'undefined' && window.__DATA_BASE_PATH__) || '';
+    const islandSceneUrl = (island && island.image)
+      ? (/^https?:\/\//.test(island.image) ? island.image : `${baseDataPath}${island.image}`)
+      : '';
 
     return `
-      <div class="lab-team-view-container">
+      <div class="lab-team-view-container${islandSceneUrl ? ' has-lab-island-scene' : ''}">
+        ${islandSceneUrl ? `
+          <div class="lab-island-scene-layer" aria-hidden="true">
+            <img class="lab-island-scene-photo" src="${escapeHtml(islandSceneUrl)}" width="2560" height="1372" decoding="async" alt="">
+            <div class="lab-island-scene-fade"></div>
+          </div>
+        ` : ''}
         <div class="lab-island-config-row">
           <div class="lab-island-selector-col">
             <div class="lab-island-circles-row">

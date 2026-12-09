@@ -162,10 +162,10 @@ body:not(.mobile-h5-app) .values-compact-grid.values-ing-grid::-webkit-scrollbar
   color: var(--text-primary);
 }
 
-[data-theme="dawn"]:not([data-theme-inverted="true"]) .lab-team-pill.active,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .lab-team-pill.active,
-[data-theme="midnight"][data-theme-inverted="true"] .lab-team-pill.active,
-[data-theme="onyx"][data-theme-inverted="true"] .lab-team-pill.active {
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .lab-team-pill.active:not([class*="strat-"]):not([class*="cook-"]),
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .lab-team-pill.active:not([class*="strat-"]):not([class*="cook-"]),
+[data-theme="midnight"][data-theme-inverted="true"] .lab-team-pill.active:not([class*="strat-"]):not([class*="cook-"]),
+[data-theme="onyx"][data-theme-inverted="true"] .lab-team-pill.active:not([class*="strat-"]):not([class*="cook-"]) {
   background: var(--accent-btn-bg, var(--accent-color));
   color: var(--accent-btn-text, #ffffff);
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.14);

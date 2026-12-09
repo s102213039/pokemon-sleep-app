@@ -592,5 +592,196 @@
 [data-theme="emerald"]:not([data-theme-inverted="true"]) .lab-supply-progress-bar-bg,
 [data-theme="midnight"][data-theme-inverted="true"] .lab-supply-progress-bar-bg,
 [data-theme="onyx"][data-theme-inverted="true"] .lab-supply-progress-bar-bg {
-  background: rgba(15, 23, 42, 0.1);
+  background: rgba(15, 23, 42, 0.12);
+}
+
+/* ─── 網頁版幫手組隊：比照島嶼 Tab 的島嶼背景圖片層（H5 隱藏不受影響） ─── */
+.lab-island-scene-layer {
+  display: none;
+}
+
+body:not(.mobile-h5-app) .lab-team-view-container.has-lab-island-scene {
+  position: relative;
+}
+
+body:not(.mobile-h5-app) .lab-team-view-container.has-lab-island-scene > *:not(.lab-island-scene-layer) {
+  position: relative;
+  z-index: 1;
+}
+
+body:not(.mobile-h5-app) .lab-island-scene-layer {
+  display: block;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+body:not(.mobile-h5-app) .lab-island-scene-photo {
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+html[data-theme="midnight"]:not([data-theme-inverted="true"]) body:not(.mobile-h5-app) .lab-island-scene-photo,
+html[data-theme="onyx"]:not([data-theme-inverted="true"]) body:not(.mobile-h5-app) .lab-island-scene-photo,
+html[data-theme="dawn"][data-theme-inverted="true"] body:not(.mobile-h5-app) .lab-island-scene-photo,
+html[data-theme="emerald"][data-theme-inverted="true"] body:not(.mobile-h5-app) .lab-island-scene-photo {
+  opacity: 0.18;
+}
+
+body:not(.mobile-h5-app) .lab-island-scene-fade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.08) 0%,
+    transparent 16%,
+    transparent 64%,
+    color-mix(in srgb, var(--bg-dark) 42%, transparent) 86%,
+    color-mix(in srgb, var(--bg-dark) 72%, transparent) 100%
+  );
+}
+
+body:not(.mobile-h5-app) .lab-team-view-container.has-lab-island-scene .lab-team-slot-card,
+body:not(.mobile-h5-app) .lab-team-view-container.has-lab-island-scene .lab-recipe-supply-board,
+body:not(.mobile-h5-app) .lab-team-view-container.has-lab-island-scene .lab-metric-card {
+  background: color-mix(in srgb, var(--bg-card) 92%, transparent);
+  backdrop-filter: blur(8px);
+}
+
+/* ─── 食材產出膠囊與供需數值（暗／淺色全主題清晰對比） ─── */
+.lab-top-ing-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  border-radius: 5px;
+  font-size: 10.5px;
+  padding: 1px 5px;
+}
+
+.lab-top-ing-chip .lab-top-ing-count {
+  font-weight: 700;
+}
+
+.lab-top-ing-chip.is-surplus {
+  background: rgba(34, 197, 94, 0.14);
+  border: 1px solid rgba(34, 197, 94, 0.55);
+  color: #4ade80;
+}
+
+.lab-top-ing-chip.is-match {
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.5);
+  color: #38bdf8;
+}
+
+.lab-top-ing-chip.is-neutral {
+  background: transparent;
+  border: none;
+  padding: 0 2px;
+  color: var(--text-primary);
+}
+
+.lab-supply-yield-val {
+  color: #4ade80;
+}
+
+/* ─── 淺色 4 主題外框、徽章與數值全面高對比補強 ─── */
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .lab-top-ing-chip.is-surplus,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .lab-top-ing-chip.is-surplus,
+[data-theme="midnight"][data-theme-inverted="true"] .lab-top-ing-chip.is-surplus,
+[data-theme="onyx"][data-theme-inverted="true"] .lab-top-ing-chip.is-surplus {
+  background: rgba(22, 163, 74, 0.13);
+  border-color: rgba(21, 128, 61, 0.45);
+  color: #166534;
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .lab-top-ing-chip.is-match,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .lab-top-ing-chip.is-match,
+[data-theme="midnight"][data-theme-inverted="true"] .lab-top-ing-chip.is-match,
+[data-theme="onyx"][data-theme-inverted="true"] .lab-top-ing-chip.is-match {
+  background: rgba(2, 132, 199, 0.12);
+  border-color: rgba(3, 105, 161, 0.42);
+  color: #0369a1;
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .lab-supply-yield-val,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .lab-supply-yield-val,
+[data-theme="midnight"][data-theme-inverted="true"] .lab-supply-yield-val,
+[data-theme="onyx"][data-theme-inverted="true"] .lab-supply-yield-val {
+  color: #15803d;
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .lab-supply-overall-badge.pending,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .lab-supply-overall-badge.pending,
+[data-theme="midnight"][data-theme-inverted="true"] .lab-supply-overall-badge.pending,
+[data-theme="onyx"][data-theme-inverted="true"] .lab-supply-overall-badge.pending {
+  background: rgba(217, 119, 6, 0.15);
+  border-color: rgba(180, 83, 9, 0.42);
+  color: #92400e;
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .lab-supply-overall-badge.satisfied,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .lab-supply-overall-badge.satisfied,
+[data-theme="midnight"][data-theme-inverted="true"] .lab-supply-overall-badge.satisfied,
+[data-theme="onyx"][data-theme-inverted="true"] .lab-supply-overall-badge.satisfied,
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .lab-supply-diff-badge.lab-supply-surplus,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .lab-supply-diff-badge.lab-supply-surplus,
+[data-theme="midnight"][data-theme-inverted="true"] .lab-supply-diff-badge.lab-supply-surplus,
+[data-theme="onyx"][data-theme-inverted="true"] .lab-supply-diff-badge.lab-supply-surplus {
+  background: rgba(22, 163, 74, 0.14);
+  border-color: rgba(21, 128, 61, 0.42);
+  color: #166534;
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .lab-supply-diff-badge.lab-supply-deficit,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .lab-supply-diff-badge.lab-supply-deficit,
+[data-theme="midnight"][data-theme-inverted="true"] .lab-supply-diff-badge.lab-supply-deficit,
+[data-theme="onyx"][data-theme-inverted="true"] .lab-supply-diff-badge.lab-supply-deficit {
+  background: rgba(220, 38, 38, 0.12);
+  border-color: rgba(185, 28, 28, 0.38);
+  color: #b91c1c;
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .lab-supply-dish-badge,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .lab-supply-dish-badge,
+[data-theme="midnight"][data-theme-inverted="true"] .lab-supply-dish-badge,
+[data-theme="onyx"][data-theme-inverted="true"] .lab-supply-dish-badge {
+  background: rgba(217, 119, 6, 0.15);
+  border: 1px solid rgba(180, 83, 9, 0.38);
+  color: #92400e;
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .lab-team-slot-card,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .lab-team-slot-card,
+[data-theme="midnight"][data-theme-inverted="true"] .lab-team-slot-card,
+[data-theme="onyx"][data-theme-inverted="true"] .lab-team-slot-card,
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .lab-recipe-supply-board,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .lab-recipe-supply-board,
+[data-theme="midnight"][data-theme-inverted="true"] .lab-recipe-supply-board,
+[data-theme="onyx"][data-theme-inverted="true"] .lab-recipe-supply-board,
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .lab-metric-card,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .lab-metric-card,
+[data-theme="midnight"][data-theme-inverted="true"] .lab-metric-card,
+[data-theme="onyx"][data-theme-inverted="true"] .lab-metric-card,
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .lab-supply-row,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .lab-supply-row,
+[data-theme="midnight"][data-theme-inverted="true"] .lab-supply-row,
+[data-theme="onyx"][data-theme-inverted="true"] .lab-supply-row {
+  border-color: rgba(15, 23, 42, 0.15);
 }
