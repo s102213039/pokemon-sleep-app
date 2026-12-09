@@ -478,6 +478,100 @@
   transition: background 0.15s ease;
 }
 
+/* ─── 淺色 4 主題：挑選隊員／選手視窗深淺配色區分（消除深色底塊與低對比文字） ─── */
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .lab-picker-secondary-filters,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .lab-picker-secondary-filters,
+[data-theme="midnight"][data-theme-inverted="true"] .lab-picker-secondary-filters,
+[data-theme="onyx"][data-theme-inverted="true"] .lab-picker-secondary-filters {
+  border-bottom-color: rgba(15, 23, 42, 0.08);
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .lab-picker-berry-chip-btn,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .lab-picker-berry-chip-btn,
+[data-theme="midnight"][data-theme-inverted="true"] .lab-picker-berry-chip-btn,
+[data-theme="onyx"][data-theme-inverted="true"] .lab-picker-berry-chip-btn,
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .lab-picker-ing-chip-btn,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .lab-picker-ing-chip-btn,
+[data-theme="midnight"][data-theme-inverted="true"] .lab-picker-ing-chip-btn,
+[data-theme="onyx"][data-theme-inverted="true"] .lab-picker-ing-chip-btn {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.13);
+  color: #334155;
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .lab-picker-berry-chip-btn:hover,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .lab-picker-berry-chip-btn:hover,
+[data-theme="midnight"][data-theme-inverted="true"] .lab-picker-berry-chip-btn:hover,
+[data-theme="onyx"][data-theme-inverted="true"] .lab-picker-berry-chip-btn:hover,
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .lab-picker-ing-chip-btn:hover,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .lab-picker-ing-chip-btn:hover,
+[data-theme="midnight"][data-theme-inverted="true"] .lab-picker-ing-chip-btn:hover,
+[data-theme="onyx"][data-theme-inverted="true"] .lab-picker-ing-chip-btn:hover {
+  background: #f1f5f9;
+  border-color: rgba(15, 23, 42, 0.28);
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .lab-picker-berry-chip-btn.active,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .lab-picker-berry-chip-btn.active,
+[data-theme="midnight"][data-theme-inverted="true"] .lab-picker-berry-chip-btn.active,
+[data-theme="onyx"][data-theme-inverted="true"] .lab-picker-berry-chip-btn.active,
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .lab-picker-ing-chip-btn.active,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .lab-picker-ing-chip-btn.active,
+[data-theme="midnight"][data-theme-inverted="true"] .lab-picker-ing-chip-btn.active,
+[data-theme="onyx"][data-theme-inverted="true"] .lab-picker-ing-chip-btn.active {
+  background: rgba(2, 132, 199, 0.12);
+  border-color: var(--accent-color, #0284c7);
+  box-shadow: 0 0 0 1px rgba(2, 132, 199, 0.24);
+  color: #0369a1;
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .lab-picker-card,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .lab-picker-card,
+[data-theme="midnight"][data-theme-inverted="true"] .lab-picker-card,
+[data-theme="onyx"][data-theme-inverted="true"] .lab-picker-card {
+  border-color: rgba(15, 23, 42, 0.12);
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .lab-picker-card.selected,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .lab-picker-card.selected,
+[data-theme="midnight"][data-theme-inverted="true"] .lab-picker-card.selected,
+[data-theme="onyx"][data-theme-inverted="true"] .lab-picker-card.selected {
+  background: rgba(2, 132, 199, 0.08);
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .lab-picker-lv,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .lab-picker-lv,
+[data-theme="midnight"][data-theme-inverted="true"] .lab-picker-lv,
+[data-theme="onyx"][data-theme-inverted="true"] .lab-picker-lv {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #334155;
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .lab-picker-ing-chip,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .lab-picker-ing-chip,
+[data-theme="midnight"][data-theme-inverted="true"] .lab-picker-ing-chip,
+[data-theme="onyx"][data-theme-inverted="true"] .lab-picker-ing-chip {
+  background: #f1f5f9;
+  border-color: rgba(15, 23, 42, 0.1);
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .lab-picker-nick,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .lab-picker-nick,
+[data-theme="midnight"][data-theme-inverted="true"] .lab-picker-nick,
+[data-theme="onyx"][data-theme-inverted="true"] .lab-picker-nick {
+  color: #0f172a;
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .lab-picker-occupied-badge,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .lab-picker-occupied-badge,
+[data-theme="midnight"][data-theme-inverted="true"] .lab-picker-occupied-badge,
+[data-theme="onyx"][data-theme-inverted="true"] .lab-picker-occupied-badge {
+  background: rgba(220, 38, 38, 0.12);
+  border-color: rgba(185, 28, 28, 0.36);
+  color: #b91c1c;
+}
+
 .appraisal-edit-btn:hover {
   background: rgba(56, 189, 248, 0.25);
 }

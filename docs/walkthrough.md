@@ -15,6 +15,8 @@
      - 將「隊伍全體光環疊加」（`幫手獎勵` 等 5 種光環）、卡片內光環徽章、等級角標、供需看板的達成率／充裕／缺口／料理分類標籤、日產數值與底部食材膠囊全面改為深琥珀／深綠／深藍／深紅高對比配色，並強化淺色主題下卡片與分隔線外框可見度。
   3. **網頁版寶可夢隊伍卡組件重排與「更換」按鈕移位（[lab_team_nav.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/lab/lab_team_nav.css)）**：
      - 僅針對桌面網頁版（`min-width: 901px` 且 `body:not(.mobile-h5-app)`，H5 App 維持原狀），透過 `display: contents` 與 `order` 重排：頂部 100% 寬度保留給頭像、完整寶可夢名稱（支援長英文名自動換行不擠壓）與樹果／性格；中段食材靠左齊排；下段顯示主技能／光環與每日能量；「更換」按鈕移至卡片最底端全寬貼齊（`margin-top: auto`），5 張卡片底部對齊整齊。
+  4. **挑選隊員／選手彈窗深淺主題配色區分（[lab_pokemon_picker.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/lab/lab_pokemon_picker.css)）**：
+     - 針對 4 套淺色主題將原深色樣式的等級角標（`.lab-picker-lv`）、食材槽底塊（`.lab-picker-ing-chip`）、寶可夢名稱（`.lab-picker-nick`）、樹果／食材快篩鈕、卡片外框與已佔用徽章（`.lab-picker-occupied-badge`）全面改為淺色高對比配色，深色主題維持原本深色視覺。
 - **驗證**：`npm run build` 通過（17 份壓縮包更新，CSS 維持 75 模組且單檔皆 `<= 800` 行）；`test_r1_r5_theme_pwa_css.js` **10 / 10 PASS**；`test_systemic_hardening.js` **8 / 8 PASS**；Box / Lab / Team / Appraisal 專項測試 **69 / 70 PASS**。
 
 ## 交接：2026-12-09 補充修復 3（寶可夢倉庫卡片排版重構、深度研究室目標料理整合至食材隊與網頁版配色升級）
