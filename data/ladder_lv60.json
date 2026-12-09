@@ -5314,20 +5314,46 @@
     "icon": "https://www.serebii.net/pokemonsleep/ingredients/fancyegg.png",
     "pokemon": [
       {
+        "name": "吉利蛋",
+        "specialty": "食材",
+        "icon": "https://www.serebii.net/pokemonsleep/pokemon/icon/113.png",
+        "recipe": "AAA",
+        "count": 83,
+        "note": "AAA 特選蛋 純種產出",
+        "isTop": true,
+        "isFinal": false,
+        "variants": [
+          {
+            "recipe": "AAA",
+            "count": 83,
+            "note": "AAA 特選蛋 純種產出",
+            "isTop": true,
+            "isRibbon2000h": true,
+            "ribbonHours": 2000,
+            "ribbonSpeedPct": 12,
+            "ribbonSpeedDiscount": 0.12
+          }
+        ],
+        "isRibbon2000h": true,
+        "ribbonHours": 2000,
+        "ribbonSpeedPct": 12,
+        "ribbonSpeedDiscount": 0.12,
+        "name_en": "Chansey"
+      },
+      {
         "name": "幸福蛋",
         "specialty": "食材",
         "icon": "https://www.serebii.net/pokemonsleep/pokemon/icon/242.png",
         "recipe": "AAA",
         "count": 78,
         "note": "AAA 特選蛋 純種產出",
-        "isTop": true,
+        "isTop": false,
         "isFinal": true,
         "variants": [
           {
             "recipe": "AAA",
             "count": 78,
-            "note": "AAA 特選蛋 純種產出",
-            "isTop": true
+            "note": "AAA 特選蛋 純種產出"
           },
           {
             "recipe": "ABA",

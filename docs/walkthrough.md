@@ -5,6 +5,12 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-09 補充修復（修正跨世代進化鏈於全國圖鑑排序下斷鏈導致 2000h 吉利蛋 AAA 83 消失之問題）
+
+- **根因**：`data/data.json` 改為依全國圖鑑編號排序後，跨世代進化線（如 `#440 小福蛋 -> #113 吉利蛋 -> #242 幸福蛋`）在陣列中不再相鄰；原先依相鄰列推導進化鏈的 `_buildLadderEvolutionContext()` 無法將吉利蛋與幸福蛋配對，導致自動同步 `5fa0264` 重建 `ladder_lv60.json` 時漏掉 2000h 吉利蛋 AAA（83）。
+- **修復**：於 [wiki_ladder_builder.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/wiki/wiki_ladder_builder.js) 與 [build_ingredient_ladder.py](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/scripts/build_ingredient_ladder.py) 同步加入全部 13 組跨世代非相鄰進化線（含 `440 -> 113 -> 242` 等），使其完全不受 `data.json` 排序影響；重算 [ladder_lv60.json](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/data/ladder_lv60.json)、[ladder_data.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/data/ladder_data.js)、[manifest.json](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/data/manifest.json) 並執行 `npm run build`（版號 `20261209_1039`）。
+- **驗證**：JS／Python 100% 位元一致（20 軌道 359 筆）；`node tests/test_dynamic_ingredient_ladder.js` **441 / 441 PASS**（確認特選蛋 #1 恢復為吉利蛋 AAA 83）。
+
 ## 交接：2026-12-09 已完成（幫手照應S 圖鑑特殊技能說明與官方數值校正、網頁版副技能指南區塊外框、倉庫 Tab 間歇性頭像消失根因修復）
 
 - **變更摘要**：
