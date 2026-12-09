@@ -275,8 +275,31 @@ body:not(.mobile-h5-app) .box-content-container .pokemon-table-container {
 .box-card-tags {
   display: flex;
   align-items: center;
-  gap: 6px;
+  justify-content: space-between;
+  gap: 8px;
   margin-top: 4px;
+  flex-wrap: nowrap;
+}
+
+.box-card-tags-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex-shrink: 0;
+}
+
+.box-card-tags-ings {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.box-card-nature-row {
+  padding: 2px 0 4px;
+  border-bottom: 1px solid var(--border-color-subtle, rgba(148, 163, 184, 0.14));
 }
 
 .box-spec-tag {

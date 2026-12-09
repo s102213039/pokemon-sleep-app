@@ -1806,32 +1806,49 @@
                   </div>
                   ${p.nickname ? `<div class="box-card-nickname">${escapeHtml(p.nickname)}</div>` : ''}
                   <div class="box-card-tags">
-                    ${(p.shiny || p.isShiny || p.is_shiny) ? `
-                      <span class="box-shiny-tag" title="${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_shiny_pokemon') : undefined) ?? '異色寶可夢'}">${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_shiny_tag') : undefined) ?? '異色'}</span>
-                    ` : ''}
-                    ${berry && berry.icon ? `
-                    <span class="pkm-berry-icon-wrapper" title="${berryName}">
-                      <img src="${berry.icon}" width="18" height="18" alt="${berryName}" loading="lazy" decoding="async" style="width:18px;height:18px;object-fit:contain;vertical-align:middle;">
-                    </span>` : ''}
-                    ${(window.I18N && window.I18N.getSpecialtyIconHtml) ? window.I18N.getSpecialtyIconHtml(base ? base.specialty : p.specialty, 18) : `<span class="box-spec-tag ${specClass}">${specName}</span>`}
-                    ${p.ribbon ? `
-                      <span class="box-ribbon-tag" title="${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_ribbon_tier_title', { tier: p.ribbon }) : undefined) ?? '睡飽飽獎章'}">
-                        <img src="${(typeof window !== 'undefined' && window.__DATA_BASE_PATH__ ? window.__DATA_BASE_PATH__ : '')}assets/ribbons/ribbon_lv${p.ribbon}.png" class="box-ribbon-icon" width="20" height="20" loading="lazy" decoding="async" alt="Ribbon" />
-                      </span>
-                    ` : ''}
+                    <div class="box-card-tags-left">
+                      ${(p.shiny || p.isShiny || p.is_shiny) ? `
+                        <span class="box-shiny-tag" title="${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_shiny_pokemon') : undefined) ?? '異色寶可夢'}">${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_shiny_tag') : undefined) ?? '異色'}</span>
+                      ` : ''}
+                      ${berry && berry.icon ? `
+                      <span class="pkm-berry-icon-wrapper" title="${berryName}">
+                        <img src="${berry.icon}" width="18" height="18" alt="${berryName}" loading="lazy" decoding="async" style="width:18px;height:18px;object-fit:contain;vertical-align:middle;">
+                      </span>` : ''}
+                      ${(window.I18N && window.I18N.getSpecialtyIconHtml) ? window.I18N.getSpecialtyIconHtml(base ? base.specialty : p.specialty, 18) : `<span class="box-spec-tag ${specClass}">${specName}</span>`}
+                      ${p.ribbon ? `
+                        <span class="box-ribbon-tag" title="${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_ribbon_tier_title', { tier: p.ribbon }) : undefined) ?? '睡飽飽獎章'}">
+                          <img src="${(typeof window !== 'undefined' && window.__DATA_BASE_PATH__ ? window.__DATA_BASE_PATH__ : '')}assets/ribbons/ribbon_lv${p.ribbon}.png" class="box-ribbon-icon" width="20" height="20" loading="lazy" decoding="async" alt="Ribbon" />
+                        </span>
+                      ` : ''}
+                    </div>
+                    <div class="box-ing-parallel-row box-card-tags-ings">
+                      <div class="box-ing-chips-grid">
+                        ${renderBoxCardIngSlot(p.ing1, base, 0, p.level || 1)}
+                        ${renderBoxCardIngSlot(p.ing2, base, 1, p.level || 1)}
+                        ${renderBoxCardIngSlot(p.ing3, base, 2, p.level || 1)}
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
 
-              <!-- 食材插槽組合 (精簡單行3個食材並行展示，未解鎖插槽半透明) -->
-              <div class="box-card-section box-card-section-ing">
-                <div class="box-ing-parallel-row">
-                  <span class="box-ing-row-label">${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_card_ingredients') : undefined) ?? '食材：'}</span>
-                  <div class="box-ing-chips-grid">
-                    ${renderBoxCardIngSlot(p.ing1, base, 0, p.level || 1)}
-                    ${renderBoxCardIngSlot(p.ing2, base, 1, p.level || 1)}
-                    ${renderBoxCardIngSlot(p.ing3, base, 2, p.level || 1)}
-                  </div>
+              <!-- 性格與修正 (置於副技能上方，同一行精簡展示) -->
+              <div class="box-card-nature-row">
+                <div class="box-nature-single-row">
+                  <span class="box-nature-label">${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_card_nature') : undefined) ?? '性格：'}</span>
+                  <span class="box-nature-name font-bold">${escapeHtml(natureDisplayName || ((typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_default_nature_hardy') : undefined) ?? '坦率'))}</span>
+                  ${(p.cleanseMint || p.mint) ? `
+                    <span class="box-nature-effects">
+                      <span class="nature-mint-tag" title="${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_cleanse_mint_title') : undefined) ?? '使用淨白薄荷消除個性效果'}">${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_cleanse_mint_tag') : undefined) ?? '使用淨白薄荷消除個性效果'}</span>
+                    </span>
+                  ` : (natureObj && natureObj.buff ? `
+                    <span class="box-nature-effects">
+                      ${natureObj.buff !== '無增減' ? `
+                        <span class="nature-buff">▲▲ ${(typeof window !== 'undefined' ? window.I18N?.field?.(natureObj, 'buff') : undefined) ?? natureObj.buff}</span>
+                        <span class="nature-debuff">▼▼ ${(typeof window !== 'undefined' ? window.I18N?.field?.(natureObj, 'debuff') : undefined) ?? natureObj.debuff}</span>
+                      ` : `<span class="nature-neutral">${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_nature_neutral') : undefined) ?? '無修正'}</span>`}
+                    </span>
+                  ` : '')}
                 </div>
               </div>
 
@@ -1860,34 +1877,6 @@
                   }).join('')}
                 </div>
               </div>
-
-              <!-- 性格與修正 (同一行展示，無外框) -->
-              <div class="box-card-footer">
-                <div class="box-nature-single-row">
-                  <span class="box-nature-label">${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_card_nature') : undefined) ?? '性格：'}</span>
-                  <span class="box-nature-name font-bold">${escapeHtml(natureDisplayName || ((typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_default_nature_hardy') : undefined) ?? '坦率'))}</span>
-                  ${(p.cleanseMint || p.mint) ? `
-                    <span class="box-nature-effects">
-                      <span class="nature-mint-tag" title="${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_cleanse_mint_title') : undefined) ?? '使用淨白薄荷消除個性效果'}">${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_cleanse_mint_tag') : undefined) ?? '使用淨白薄荷消除個性效果'}</span>
-                    </span>
-                  ` : (natureObj && natureObj.buff ? `
-                    <span class="box-nature-effects">
-                      ${natureObj.buff !== '無增減' ? `
-                        <span class="nature-buff">▲▲ ${(typeof window !== 'undefined' ? window.I18N?.field?.(natureObj, 'buff') : undefined) ?? natureObj.buff}</span>
-                        <span class="nature-debuff">▼▼ ${(typeof window !== 'undefined' ? window.I18N?.field?.(natureObj, 'debuff') : undefined) ?? natureObj.debuff}</span>
-                      ` : `<span class="nature-neutral">${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_nature_neutral') : undefined) ?? '無修正'}</span>`}
-                    </span>
-                  ` : '')}
-                </div>
-              </div>
-
-              <!-- 智能簡評摘要 (直通頂尖料理精選) -->
-              ${prInfo.summaryNote ? `
-                <div class="box-card-summary" title="${escapeHtml(stripHtml(prInfo.summaryNote))}">
-                  <span class="box-card-summary-label">${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_card_appraisal_note') : undefined) ?? '智能簡評：'}</span>
-                  <span class="box-card-summary-text">${prInfo.summaryNote}</span>
-                </div>
-              ` : ''}
             </div>
           `;
         }).join('')}

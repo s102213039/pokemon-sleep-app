@@ -4279,11 +4279,12 @@ const TARGET_TOP_RECIPES = [
   }
 
   function setTeamStrategy(strategy) {
-    if (['balanced', 'berries', 'ingredients', 'skills', 'recipe'].includes(strategy)) {
-      labState.teamStrategy = strategy;
+    const normalized = strategy === 'recipe' ? 'ingredients' : strategy;
+    if (['balanced', 'berries', 'ingredients', 'skills'].includes(normalized)) {
+      labState.teamStrategy = normalized;
       try {
         if (typeof localStorage !== 'undefined') {
-          localStorage.setItem('pksleep_lab_team_strategy', strategy);
+          localStorage.setItem('pksleep_lab_team_strategy', normalized);
         }
       } catch (e) {}
       autoOptimizeTeam(false);
@@ -5317,38 +5318,29 @@ const TARGET_TOP_RECIPES = [
       </div>
     `;
 
+    const isIngredientOrRecipeStrategy = labState.teamStrategy === 'ingredients' || labState.teamStrategy === 'recipe';
+    const supplyCatClass = (catKey === 'lab.t_cook_salad') ? 'cat-salad' : (catKey === 'lab.t_cook_dessert' ? 'cat-dessert' : 'cat-curry');
+
     const teamVariablesBarHtml = `
       <div class="lab-team-config-col lab-team-config-panel">
         <div class="lab-team-config-group">
           <span class="lab-team-config-label">${window.I18N?.t?.('lab.t_team_focus_label') ?? 'lab.t_team_focus_label'}</span>
           <div class="lab-team-pills">
-            <button type="button" class="lab-team-pill ${labState.teamStrategy === 'balanced' ? 'active' : ''}" onclick="window.AppraisalLab.setTeamStrategy('balanced')">${window.I18N?.t?.('lab.t_strat_balanced') ?? 'lab.t_strat_balanced'}</button>
-            <button type="button" class="lab-team-pill ${labState.teamStrategy === 'berries' ? 'active' : ''}" onclick="window.AppraisalLab.setTeamStrategy('berries')">${window.I18N?.t?.('lab.t_pill_berries') ?? 'lab.t_pill_berries'}</button>
-            <button type="button" class="lab-team-pill ${labState.teamStrategy === 'ingredients' ? 'active' : ''}" onclick="window.AppraisalLab.setTeamStrategy('ingredients')">${window.I18N?.t?.('lab.t_pill_ingredients') ?? 'lab.t_pill_ingredients'}</button>
-            <button type="button" class="lab-team-pill ${labState.teamStrategy === 'skills' ? 'active' : ''}" onclick="window.AppraisalLab.setTeamStrategy('skills')">${window.I18N?.t?.('lab.t_pill_skills') ?? 'lab.t_pill_skills'}</button>
-            <button type="button" class="lab-team-pill ${labState.teamStrategy === 'recipe' ? 'active' : ''}" onclick="window.AppraisalLab.setTeamStrategy('recipe')">${window.I18N?.t?.('lab.t_pill_recipe') ?? 'lab.t_pill_recipe'}</button>
+            <button type="button" class="lab-team-pill${labState.teamStrategy === 'balanced' ? ' active' : ''} strat-balanced" onclick="window.AppraisalLab.setTeamStrategy('balanced')">${window.I18N?.t?.('lab.t_strat_balanced') ?? 'lab.t_strat_balanced'}</button>
+            <button type="button" class="lab-team-pill${labState.teamStrategy === 'berries' ? ' active' : ''} strat-berries" onclick="window.AppraisalLab.setTeamStrategy('berries')">${window.I18N?.t?.('lab.t_pill_berries') ?? 'lab.t_pill_berries'}</button>
+            <button type="button" class="lab-team-pill${isIngredientOrRecipeStrategy ? ' active' : ''} strat-ingredients" onclick="window.AppraisalLab.setTeamStrategy('ingredients')">${window.I18N?.t?.('lab.t_pill_ingredients') ?? 'lab.t_pill_ingredients'}</button>
+            <button type="button" class="lab-team-pill${labState.teamStrategy === 'skills' ? ' active' : ''} strat-skills" onclick="window.AppraisalLab.setTeamStrategy('skills')">${window.I18N?.t?.('lab.t_pill_skills') ?? 'lab.t_pill_skills'}</button>
           </div>
         </div>
 
-        ${isTargetRecipeStrategy ? `
-          <div class="lab-team-config-group lab-target-recipe-config-group">
-            <span class="lab-team-config-label">${window.I18N?.t?.('lab.t_target_dish_label') ?? 'lab.t_target_dish_label'}</span>
-            <div class="lab-target-recipe-chip" onclick="window.AppraisalLab.openPicker({ type: 'recipe' })" title="${escapeHtml(targetRecipeDisplayName)} (${window.I18N?.t?.('lab.t_click_to_change') ?? 'lab.t_click_to_change'})">
-              ${targetRecipe.icon ? `<img src="${targetRecipe.icon}" class="lab-target-recipe-chip-icon" width="26" height="26" loading="lazy" decoding="async" alt="${escapeHtml(targetRecipeDisplayName)}">` : ''}
-              <span class="lab-target-recipe-chip-badge">${escapeHtml(targetRecipeCategory)}</span>
-              <span class="lab-target-recipe-chip-btn">${window.I18N?.t?.('lab.t_change') ?? 'lab.t_change'}</span>
-            </div>
+        <div class="lab-team-config-group">
+          <span class="lab-team-config-label">${window.I18N?.t?.('lab.t_cooking_goal_label') ?? 'lab.t_cooking_goal_label'}</span>
+          <div class="lab-team-pills">
+            <button type="button" class="lab-team-pill${labState.cookingType === 'curry' ? ' active' : ''} cook-curry" onclick="window.AppraisalLab.setCookingType('curry')">${window.I18N?.t?.('lab.t_cook_curry') ?? 'lab.t_cook_curry'}</button>
+            <button type="button" class="lab-team-pill${labState.cookingType === 'salad' ? ' active' : ''} cook-salad" onclick="window.AppraisalLab.setCookingType('salad')">${window.I18N?.t?.('lab.t_cook_salad') ?? 'lab.t_cook_salad'}</button>
+            <button type="button" class="lab-team-pill${labState.cookingType === 'dessert' ? ' active' : ''} cook-dessert" onclick="window.AppraisalLab.setCookingType('dessert')">${window.I18N?.t?.('lab.t_cook_dessert') ?? 'lab.t_cook_dessert'}</button>
           </div>
-        ` : `
-          <div class="lab-team-config-group">
-            <span class="lab-team-config-label">${window.I18N?.t?.('lab.t_cooking_goal_label') ?? 'lab.t_cooking_goal_label'}</span>
-            <div class="lab-team-pills">
-              <button type="button" class="lab-team-pill ${labState.cookingType === 'curry' ? 'active' : ''}" onclick="window.AppraisalLab.setCookingType('curry')">${window.I18N?.t?.('lab.t_cook_curry') ?? 'lab.t_cook_curry'}</button>
-              <button type="button" class="lab-team-pill ${labState.cookingType === 'salad' ? 'active' : ''}" onclick="window.AppraisalLab.setCookingType('salad')">${window.I18N?.t?.('lab.t_cook_salad') ?? 'lab.t_cook_salad'}</button>
-              <button type="button" class="lab-team-pill ${labState.cookingType === 'dessert' ? 'active' : ''}" onclick="window.AppraisalLab.setCookingType('dessert')">${window.I18N?.t?.('lab.t_cook_dessert') ?? 'lab.t_cook_dessert'}</button>
-            </div>
-          </div>
-        `}
+        </div>
 
         ${potControlHtml}
       </div>
@@ -5512,12 +5504,16 @@ const TARGET_TOP_RECIPES = [
         `;
       }
 
+      const rawSlotSpec = (base && base.specialty) || item.specialty || '';
+      const slotSpecClass = (rawSlotSpec.includes('樹果') || rawSlotSpec === 'Berries') ? 'slot-spec-berry'
+        : ((rawSlotSpec.includes('食材') || rawSlotSpec === 'Ingredients') ? 'slot-spec-ingredient' : 'slot-spec-skill');
+
       return `
-        <div class="lab-team-slot-card">
+        <div class="lab-team-slot-card ${slotSpecClass}">
           <div class="lab-slot-main-row">
             <div class="lab-slot-identity-group">
               <div class="lab-slot-avatar-wrap">
-                <img src="${avatarUrl}" class="lab-slot-avatar-img" width="36" height="36" alt="${escapeHtml(displayName)}" loading="lazy" decoding="async">
+                <img src="${avatarUrl}" class="lab-slot-avatar-img" width="36" height="36" alt="${escapeHtml(displayName)}" loading="lazy" decoding="async" onerror="if(typeof handlePokemonIconError==='function'){handlePokemonIconError(this)}">
                 <span class="lab-slot-lv-badge">Lv.${item.level || 1}</span>
               </div>
               <div class="lab-slot-name-col">
@@ -5641,7 +5637,7 @@ const TARGET_TOP_RECIPES = [
         : `<span class="lab-supply-overall-badge pending">${window.I18N?.t?.('lab.t_supply_overall', { pct: targetAnalysis.overallFulfillmentPct }) ?? 'lab.t_supply_overall'}</span>`;
 
       supplyDemandBoardHtml = `
-        <div class="lab-recipe-supply-board" id="lab-team-recipe-supply-demand">
+        <div class="lab-recipe-supply-board ${supplyCatClass}" id="lab-team-recipe-supply-demand">
           <div class="lab-supply-board-header">
             <div class="lab-supply-board-title-group">
               ${targetRecipe.icon ? `<img src="${targetRecipe.icon}" class="lab-supply-dish-icon" width="44" height="44" loading="lazy" decoding="async" alt="${escapeHtml(targetRecipeDisplayName)}" title="${escapeHtml(targetRecipeDisplayName)}">` : ''}
@@ -5724,7 +5720,7 @@ const TARGET_TOP_RECIPES = [
             </div>
           </div>
 
-          <div class="lab-metric-card">
+          <div class="lab-metric-card lab-metric-ings-card">
             <div style="font-size:11.5px;font-weight:700;color:var(--text-muted);">${window.I18N?.t?.('lab.t_est_daily_ings') ?? 'lab.t_est_daily_ings'}</div>
             <div class="lab-metric-value" style="color:#22c55e;">${simulation.totalDailyIngredientsCount} <span style="font-size:12px;font-weight:600;color:var(--text-muted);">${window.I18N?.t?.('lab.t_items_per_day') ?? 'lab.t_items_per_day'}</span></div>
             <div style="display:flex;gap:3px;flex-wrap:wrap;margin-top:2px;">

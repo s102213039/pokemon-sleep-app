@@ -80,9 +80,10 @@ function registerTier4Part3() {
     const html = container.innerHTML;
     assert(html.includes('box-card-name-row'), 'Box card must render box-card-name-row');
     assert(html.includes('box-card-name'), 'Box card must render box-card-name');
-    assert(html.includes('box-card-section-ing'), 'Box card must render box-card-section-ing');
+    assert(html.includes('box-card-tags-ings'), 'Box card must render box-card-tags-ings on right of tags row');
     assert(html.includes('box-ing-parallel-row'), 'Box card must render box-ing-parallel-row');
     assert(html.includes('box-ing-chips-grid'), 'Box card must render box-ing-chips-grid');
+    assert(html.indexOf('box-card-nature-row') !== -1 && html.indexOf('box-card-nature-row') < html.indexOf('box-subskills-grid'), 'Nature row must appear above Subskills section');
 
     // Verify dual PR badges are NOT inside box-card-name-row (preventing name clipping)
     const nameRowMatch = html.match(/<div class="box-card-name-row">([\s\S]*?)<\/div>/);
@@ -90,7 +91,7 @@ function registerTier4Part3() {
     assert(!nameRowMatch[1].includes('box-dual-pr-badges'), 'box-card-name-row must NOT contain box-dual-pr-badges (relocated to box-card-tags to prevent name truncation)');
 
     // Verify ingredients no longer contain redundant Lv.1, Lv.30, Lv.60 labels
-    const ingSectionMatch = html.match(/<div class="box-card-section box-card-section-ing">([\s\S]*?)<\/div>\s*<\/div>/);
+    const ingSectionMatch = html.match(/<div class="box-ing-parallel-row box-card-tags-ings">([\s\S]*?)<\/div>\s*<\/div>/);
     assert(ingSectionMatch, 'ingredient section markup must exist');
     assert(!ingSectionMatch[1].includes('Lv.1'), 'Single-line compact ingredients must not include redundant Lv.1 badge');
     assert(!ingSectionMatch[1].includes('Lv.30'), 'Single-line compact ingredients must not include redundant Lv.30 badge');

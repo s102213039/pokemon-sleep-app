@@ -238,13 +238,11 @@ function registerTier4Part4() {
     assert(prResult && prResult.summaryNote, 'calculatePokemonPR must produce summaryNote');
     assert(prResult.summaryNote.includes('直通頂尖料理') || prResult.summaryNote.includes('土王閃電泡芙') || prResult.summaryNote.includes('採蜜巧克力格子鬆餅'), 'PR summaryNote must contain signature dishes');
 
-    // 4. Verify renderBoxGrid renders box-card-summary with target recipes
+    // 4. Verify renderBoxGrid intentionally omits box-card-summary (moved exclusively to Appraisal Detail Modal)
     const container = new MiniElement('div', 'box-container');
     appCtx.PokemonBoxApp.renderBoxGrid([boxAbsol], container);
     const gridHtml = container.innerHTML;
-    assert(gridHtml.includes('box-card-summary'), 'renderBoxGrid must render box-card-summary element');
-    assert(gridHtml.includes('智能簡評：') || gridHtml.includes('智能簡評'), 'renderBoxGrid must display intelligent summary label');
-    assert(gridHtml.includes('土王閃電泡芙') || gridHtml.includes('採蜜巧克力格子鬆餅') || gridHtml.includes('直通頂尖料理'), 'renderBoxGrid must include target dish names in card');
+    assert(!gridHtml.includes('box-card-summary'), 'renderBoxGrid must omit box-card-summary element per card redesign');
   });
 
 
@@ -1513,7 +1511,7 @@ function registerTier4Part4() {
     Lab.setTargetRecipe('彈跳咖哩烏龍麵');
     assert(mockStorage.get('pksleep_lab_target_recipe') === '彈跳咖哩烏龍麵', 'localStorage must persist pksleep_lab_target_recipe');
     Lab.setTeamStrategy('recipe');
-    assert(mockStorage.get('pksleep_lab_team_strategy') === 'recipe', 'localStorage must persist pksleep_lab_team_strategy as recipe');
+    assert(mockStorage.get('pksleep_lab_team_strategy') === 'ingredients', 'localStorage must normalize legacy recipe strategy to ingredients');
 
     // 5. Test autoOptimizeTeam in Target Recipe mode (食材最大化模式)
     Lab.autoOptimizeTeam(false);
@@ -1553,7 +1551,7 @@ function registerTier4Part4() {
     const mockContainer = mockDOMElement('appraisal-lab-container');
     Lab.renderLab(mockContainer);
     assert(mockContainer.innerHTML.includes('id="lab-team-recipe-supply-demand"'), 'Rendered lab must contain #lab-team-recipe-supply-demand');
-    assert(mockContainer.innerHTML.includes('lab-target-recipe-chip'), 'Rendered lab must contain .lab-target-recipe-chip');
+    assert(mockContainer.innerHTML.includes("openPicker({ type: 'recipe' })"), 'Rendered lab must contain integrated change-recipe picker button inside supply-demand board');
     assert(mockContainer.innerHTML.includes('Random Reroll') || mockContainer.innerHTML.includes('隨機擲骰'), 'Rendered lab must contain Random Reroll button');
     assert(mockContainer.innerHTML.includes('Roll & Build') || mockContainer.innerHTML.includes('擲骰並自動配隊'), 'Rendered lab must contain Roll & Build button');
     assert(mockContainer.innerHTML.includes('lab-supply-row'), 'Supply-demand board must render .lab-supply-row');
@@ -2469,8 +2467,7 @@ function registerTier4Part4() {
     };
     appCtx.PokemonBoxApp.renderBoxGrid([boxAbsol], container);
     const renderedGrid = container.innerHTML;
-    assert(renderedGrid.includes('appraisal-summary-recipe-chip'), 'renderBoxGrid must render recipe chip in DOM');
-    assert(renderedGrid.includes('appraisal-summary-recipe-icon'), 'renderBoxGrid must render recipe icon in DOM');
+    assert(!renderedGrid.includes('box-card-summary'), 'renderBoxGrid must omit box-card-summary after card redesign');
   });
 
   // Test 241: Misdreavus & Mismagius Final Evolution & Spawns, Official News Reader Universal Drawer & Anti-Stale Cache Invalidation

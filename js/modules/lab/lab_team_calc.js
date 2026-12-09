@@ -397,11 +397,12 @@
   }
 
   function setTeamStrategy(strategy) {
-    if (['balanced', 'berries', 'ingredients', 'skills', 'recipe'].includes(strategy)) {
-      labState.teamStrategy = strategy;
+    const normalized = strategy === 'recipe' ? 'ingredients' : strategy;
+    if (['balanced', 'berries', 'ingredients', 'skills'].includes(normalized)) {
+      labState.teamStrategy = normalized;
       try {
         if (typeof localStorage !== 'undefined') {
-          localStorage.setItem('pksleep_lab_team_strategy', strategy);
+          localStorage.setItem('pksleep_lab_team_strategy', normalized);
         }
       } catch (e) {}
       autoOptimizeTeam(false);

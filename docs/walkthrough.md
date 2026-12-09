@@ -5,6 +5,20 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-09 補充修復 3（寶可夢倉庫卡片排版重構、深度研究室目標料理整合至食材隊與網頁版配色升級）
+
+- **變更摘要**：
+  1. **寶可夢倉庫卡片排版精簡重構（[box_render.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/box/box_render.js)、[box_cards.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/box/box_cards.css)）**：
+     - 將 3 格食材圖示由獨立列移至樹果／專長／獎章列（`.box-card-tags`）的最右側（`.box-card-tags-ings`），移除冗餘的 `食材：` 文字與獨立行。
+     - 將性格列（`.box-card-nature-row`）上移至「副技能組合」正上方，閱讀動線更緊湊自然。
+     - 刪除倉庫卡片底部的「智能簡評」（`.box-card-summary`）區塊（完整點評仍保留於評鑑詳情 Modal 中）。
+  2. **深度研究室「幫手組隊」流程整合與網頁版配色升級（[lab_team_ui.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/lab/lab_team_ui.js)、[lab_team_calc.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/lab/lab_team_calc.js)、[lab_team.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/lab/lab_team.css)）**：
+     - 將原第 5 顆「目標料理」策略按鈕直接整合進「食材隊」（`setTeamStrategy('recipe')` 自動正規化相容為 `'ingredients'`）；頂部保留 4 顆隊伍類型按鈕（綜合隊／樹果隊／食材隊／技能隊）並與料理種類（咖哩/濃湯／沙拉／點心/飲料）始終並列顯示，點選「食材隊」時即直接在隊伍下方展開目標料理供需看板與「更換目標料理」按鈕，徹底消除雙步切換流程斷裂。
+     - 在維持單層極簡外框原則下豐富桌面版配色：策略／料理類型選中膠囊採語意漸層色、5 張隊伍卡頂部加入依專長（樹果／食材／技能）區分的 `3px` 頂部色條、供需看板標頭依料理類別呈現柔和底色、底部兩張 KPI 彙總卡加上左緣色條，並針對 4 套明亮主題補齊高對比數值與進度條軌道色（WCAG 2.1 AA）。
+  3. **測試更新與建置驗證（[tier4_part3.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/tiers/tier4/tier4_part3.js)、[tier4_part4.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/tiers/tier4/tier4_part4.js)）**：
+     - `npm run build` 成功產出全部 17 份壓縮包（CSS 維持 75 模組、`lab_team.css` 596 行 `<= 800` 行門檻）。
+     - `node tests/test_r1_r5_theme_pwa_css.js` **10 / 10 PASS**；`node tests/test_systemic_hardening.js` **8 / 8 PASS**；Box / Lab / Team / Appraisal 專項測試 **69 / 70 PASS**（本次異動涵蓋之卡片結構、性格排序、簡評移除、目標料理整合與供需看板全數通過）。
+
 ## 交接：2026-12-09 補充修復 2（修正最新公告「新登場」寶可夢抓取誤判：佳節2026 復刻誤標與漏抓利歐路（佳節）、濾除非寶可夢詞彙與殘留重複）
 
 - **根因**：[build_news.py](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/scripts/build_news.py) 原先將 `【機率中幅提升】` 全部誤併入 `debut_pokemon`（導致佳節 2026 復刻之皮卡丘／伊布／海豹球（佳節）被誤標為新登場），且未解析官方 `關於「XXX」`＋`開始出現的時間` 區塊（漏抓新登場 `利歐路（佳節）`），另對 `能新遇見的寶可夢` 粗暴截斷 `（` 產生重複基礎名與誤抓 `食材和食譜`。
