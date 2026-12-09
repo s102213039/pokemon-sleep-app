@@ -5,6 +5,15 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-09 補充修復 2（修正最新公告「新登場」寶可夢抓取誤判：佳節2026 復刻誤標與漏抓利歐路（佳節）、濾除非寶可夢詞彙與殘留重複）
+
+- **根因**：[build_news.py](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/scripts/build_news.py) 原先將 `【機率中幅提升】` 全部誤併入 `debut_pokemon`（導致佳節 2026 復刻之皮卡丘／伊布／海豹球（佳節）被誤標為新登場），且未解析官方 `關於「XXX」`＋`開始出現的時間` 區塊（漏抓新登場 `利歐路（佳節）`），另對 `能新遇見的寶可夢` 粗暴截斷 `（` 產生重複基礎名與誤抓 `食材和食譜`。
+- **修復**：
+  - 重寫 [build_news.py](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/scripts/build_news.py) `extract_pokemon_highlights`：`【機率中幅提升】` 僅歸類為 `featured_pokemon`/`mid_rateup_pokemon`；精準以 4 組官方結構（標題 `【新登場】`、`能新遇見的寶可夢` 保留型態括號僅去除屬性／睡眠類型、`關於「XXX」...開始出現的時間`、內文 `新登場的...` 搭配非寶可夢停用詞過濾）提取 `debut_pokemon`，並移除被完整型態名覆蓋之重複基礎名。
+  - 更新 [res_recipes_news.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/core/i18n/res_recipes_news.js) 與 [news_render.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/news/news_render.js)，將 `news.ui_hl_rateup_mid` 由誤導性的 `機率中幅提升 新登場/焦點` 改為 `機率中幅提升`。
+  - 重跑全部 25 篇 [news.json](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/data/news.json)（佳節2026 修正為 `debut=['利歐路（佳節）', '雪吞蟲', '雪絨蛾']`，洗翠公告無重複基礎名、大餐週無 `食材和食譜`），更新 [manifest.json](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/data/manifest.json) 並執行 `npm run build`（版號 `20261209_1423`）。
+- **驗證**：`node tests/test_systemic_hardening.js` **8 / 8 PASS**；25 篇公告全數逐篇核對通過。
+
 ## 交接：2026-12-09 補充修復（修正跨世代進化鏈於全國圖鑑排序下斷鏈導致 2000h 吉利蛋 AAA 83 消失之問題）
 
 - **根因**：`data/data.json` 改為依全國圖鑑編號排序後，跨世代進化線（如 `#440 小福蛋 -> #113 吉利蛋 -> #242 幸福蛋`）在陣列中不再相鄰；原先依相鄰列推導進化鏈的 `_buildLadderEvolutionContext()` 無法將吉利蛋與幸福蛋配對，導致自動同步 `5fa0264` 重建 `ladder_lv60.json` 時漏掉 2000h 吉利蛋 AAA（83）。

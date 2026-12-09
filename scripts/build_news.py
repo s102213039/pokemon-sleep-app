@@ -530,6 +530,11 @@ ITEM_DICT_EN = {
     "巨鍛匠": "Tinkaton",
     "走鯨": "Cetoddle",
     "浩大鯨": "Cetitan",
+    "雪吞蟲": "Snom",
+    "雪絨蛾": "Frosmoth",
+    "利歐路（佳節）": "Riolu (Holiday)",
+    "利歐路": "Riolu",
+    "佳節2026：夢之碎片倍增研究": "Holiday 2026: Double Dream Shard Research",
     "皮皮": "Clefairy",
     "皮可西": "Clefable",
     "皮寶寶": "Cleffa",
@@ -597,21 +602,45 @@ def determine_badge_type(category, title):
     else:
         return 'notice', '重要通知', '#8b5cf6'
 
+_NON_POKEMON_DEBUT_STOPWORDS = (
+    '活動', '企畫', '企劃', '通知', '資訊', '禮包', '同樂包', '限定包', '包', 'NEW',
+    '能新遇見', '特別', '食材', '食譜', '料理', '功能', '系統', '道具', '獎勵', '任務',
+    '寶可夢', '島嶼', '營地', '技能', '和', '與', '等', '可以', '將會', '進行', '登場',
+    '機率', '提升', '大幅', '中幅', '小幅', '期間', '時間', '薰香', '糖果', '碎片',
+    '好禮', '禮物', '帽子', '造型', '外觀', '以上', '以下', '之後', '之前', '開始', '結束'
+)
+
+def _clean_debut_candidate(raw):
+    if not raw:
+        return ''
+    s = re.sub(r'^[・\-\*•\s]+', '', str(raw)).strip()
+    s = re.sub(r'[\s。！!？?：:；;「」『』]+$', '', s).strip()
+    s = re.sub(r'^[「『]+', '', s).strip()
+    # Strip trailing sleep-type, element-type, or note parentheses while preserving form parentheses (e.g. 洗翠的樣子 / 佳節 / 萬聖節)
+    s = re.sub(r'\s*[\(（](?:安然入睡|深深入眠|淺淺入夢|浅浅入梦|NEW|新登場|[^)）]*屬性|[^)）]*属性)[^)）]*[\)）]\s*$', '', s).strip()
+    if not s or len(s) < 2 or len(s) > 14:
+        return ''
+    if any(k in s for k in _NON_POKEMON_DEBUT_STOPWORDS):
+        return ''
+    if re.search(r'[0-9/：:～~]', s):
+        return ''
+    return s
+
 def extract_pokemon_highlights(title, clean_text):
     debut_pokes = []
     featured_pokes = []
     mid_rateup_pokes = []
 
-    # 1. 機率中幅提升（官方通常代表新出的焦點寶可夢）
+    # 1. 機率中幅提升（多為復刻或次要焦點寶可夢，不應自動誤判為「新登場」）
     mid_match = re.search(r'【\s*機率中幅提升\s*】\s*([^\n【]+)', clean_text)
     if mid_match:
         for p in re.split(r'[,、\s]+', mid_match.group(1)):
             p = p.strip()
             if len(p) >= 2:
                 mid_rateup_pokes.append(p)
-                debut_pokes.append(p)
+                featured_pokes.append(p)
 
-    # 2. 機率大幅提升
+    # 2. 機率大幅提升（主要活動焦點寶可夢）
     large_match = re.search(r'【\s*機率大幅提升\s*】\s*([^\n【]+)', clean_text)
     if large_match:
         for p in re.split(r'[,、\s]+', large_match.group(1)):
@@ -619,33 +648,57 @@ def extract_pokemon_highlights(title, clean_text):
             if len(p) >= 2:
                 featured_pokes.append(p)
 
-    # 3. 新登場標記
-    if '新登場' in title or '新登場' in clean_text:
-        m = re.findall(r'(?:新登場[的：:\s]*|【新登場】\s*)([^\n，,。！!]+)', title + ' ' + clean_text)
-        for cand in m:
-            cand_pokes = [p.strip() for p in re.split(r'[,、\s]+', cand) if len(p.strip()) >= 2 and not any(k in p for k in ['活動', '企畫', '企劃', '通知', '資訊', '包', 'NEW', '能新遇見', '特別'])]
-            debut_pokes.extend(cand_pokes)
+    # 3A. 標題明確標註【新登場】
+    title_debut = re.search(r'【\s*新登場\s*】\s*([^\n【]+)', title)
+    if title_debut:
+        for raw_p in re.split(r'[,、\s]+', title_debut.group(1)):
+            cleaned = _clean_debut_candidate(raw_p)
+            if cleaned:
+                debut_pokes.append(cleaned)
 
+    # 3B. 官方專屬「能新遇見的寶可夢」區塊（保留地區／節慶型態括號，僅移除睡眠類型括號）
     debut_match = re.search(r'能新遇見的寶可夢\s*(.*?)(?:敬請期待|注意事項|$)', clean_text, re.DOTALL)
     if debut_match:
         for line in debut_match.group(1).split('\n'):
-            p_name = re.sub(r'^[・\-\*]\s*', '', line).split('（')[0].strip()
-            if p_name and len(p_name) >= 2 and '寶可夢' not in p_name and 'NEW' not in p_name:
-                debut_pokes.append(p_name)
+            line_s = line.strip()
+            if not line_s or line_s.startswith('※') or '睡眠類型' in line_s or '營地' in line_s:
+                continue
+            cleaned = _clean_debut_candidate(line_s)
+            if cleaned:
+                debut_pokes.append(cleaned)
+
+    # 3C. 官方專屬新造型／新寶可夢 debut 區塊：「關於「XXX」」緊接「開始出現的時間」
+    for m_about in re.finditer(r'關於\s*[「『]([^」』\n]{2,14})[」』]\s*(?:\n+\s*)*開始出現的時間', clean_text):
+        cleaned = _clean_debut_candidate(m_about.group(1))
+        if cleaned:
+            debut_pokes.append(cleaned)
+
+    # 3D. 內文「新登場的 XXX」精準提取（僅抓緊跟在「新登場的」後的純寶可夢列舉，排除食材/食譜/功能等非寶可夢片語）
+    for m_inline in re.finditer(r'新登場的\s*([^\n，,。！!；;]+)', clean_text):
+        segment = re.split(r'(?:或|以及|並|將|等)', m_inline.group(1))[0]
+        for raw_p in re.split(r'[,、\s]+', segment):
+            cleaned = _clean_debut_candidate(raw_p)
+            if cleaned:
+                debut_pokes.append(cleaned)
 
     # 4. 常見傳說/焦點名單
     for key_p in ['皮卡丘（船長）', '小鍛匠', '巧鍛匠', '巨鍛匠', '摔角鷹人', '超夢', '夢幻', '炎帝', '雷公', '水君', '皮皮', '皮可西', '皮寶寶']:
         if (key_p in title or key_p in clean_text) and key_p not in featured_pokes and key_p not in debut_pokes:
             featured_pokes.append(key_p)
 
-    debut_clean = []
+    # 去重並移除已被完整型態名覆蓋的基礎名（例如同時出現「卡蒂狗（洗翠的樣子）」與「卡蒂狗」）
+    debut_raw = []
     for p in debut_pokes:
-        if p and p not in debut_clean and len(p) <= 12:
-            debut_clean.append(p)
+        if p and p not in debut_raw and len(p) <= 14:
+            debut_raw.append(p)
+    debut_clean = [
+        p for p in debut_raw
+        if not any(other != p and other.startswith(p + '（') for other in debut_raw)
+    ]
 
     featured_clean = []
     for p in featured_pokes:
-        if p and p not in featured_clean and p not in debut_clean and len(p) <= 12:
+        if p and p not in featured_clean and p not in debut_clean and len(p) <= 14:
             featured_clean.append(p)
 
     return debut_clean, featured_clean, mid_rateup_pokes

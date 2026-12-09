@@ -1260,7 +1260,7 @@
     let formatted = escapeHtml(processed);
 
     // 1. 機率分級標題高亮 (無 Emoji)
-    formatted = formatted.replace(/【\s*(?:機率中幅提升|几率中幅提升|Greater Appearance Rate)(?:\s*(?:新登場|新登场)\/(?:焦點|焦点))?\s*】/g, '<span class="hl-rateup-mid">【' + (window.I18N?.t?.('news.ui_hl_rateup_mid') ?? '機率中幅提升 新登場/焦點') + '】</span>');
+    formatted = formatted.replace(/【\s*(?:機率中幅提升|几率中幅提升|Greater Appearance Rate)(?:\s*(?:新登場|新登场)\/(?:焦點|焦点))?\s*】/g, '<span class="hl-rateup-mid">【' + (window.I18N?.t?.('news.ui_hl_rateup_mid') ?? '機率中幅提升') + '】</span>');
     formatted = formatted.replace(/【\s*(?:機率大幅提升|几率大幅提升|Significantly Greater Appearance Rate)(?:\s*(?:超絕UP|超绝UP))?\s*】/g, '<span class="hl-rateup-large">【' + (window.I18N?.t?.('news.ui_hl_rateup_large') ?? '機率大幅提升 超絕UP') + '】</span>');
     formatted = formatted.replace(/【\s*(?:機率小幅提升|几率小幅提升|Slightly Greater Appearance Rate)\s*】/g, '<span class="hl-rateup-small">【' + (window.I18N?.t?.('news.ui_hl_rateup_small') ?? '機率小幅提升') + '】</span>');
     formatted = formatted.replace(/【\s*(?:新登場|新登场|New Debut)\s*】/g, '<span class="hl-rateup-mid">【' + (window.I18N?.t?.('news.ui_hl_new_debut') ?? '新登場') + '】</span>');

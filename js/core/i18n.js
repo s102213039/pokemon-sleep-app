@@ -2847,7 +2847,7 @@
     'news.ui_status_ongoing': ['進行中', 'ONGOING', '进行中'],
     'news.ui_status_upcoming': ['即將開始', 'UPCOMING', '即将开始'],
     'news.ui_official_link': ['官方原文 ↗', 'Official ↗'],
-    'news.ui_hl_rateup_mid': ['機率中幅提升 新登場/焦點', 'Greater Appearance Rate', '几率中幅提升 新登场/焦点'],
+    'news.ui_hl_rateup_mid': ['機率中幅提升', 'Greater Appearance Rate', '几率中幅提升'],
     'news.ui_hl_rateup_large': ['機率大幅提升 超絕UP', 'Significantly Greater Appearance Rate', '几率大幅提升 超绝UP'],
     'news.ui_hl_rateup_small': ['機率小幅提升', 'Slightly Greater Appearance Rate', '几率小幅提升'],
     'news.ui_hl_new_debut': ['新登場', 'New Debut', '新登场']
