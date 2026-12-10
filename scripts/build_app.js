@@ -17,6 +17,7 @@ const OUTPUT_FILE = path.join(ROOT_DIR, 'js', 'modules', 'app.js');
 
 const POKEDEX_MODULES = [
   'pokedex_base.js',
+  'pokedex_sort.js',
   'pokedex_skill_descriptions.js',
   'pokedex_skills.js',
   'pokedex_pinyin.js',

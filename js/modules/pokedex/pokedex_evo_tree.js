@@ -159,6 +159,7 @@ function getPokemonEvolutionFamily(pkmOrId, allList) {
   if (['37', '38'].includes(idStr)) return [[byId('37')], [byId('38')]].filter(s => s[0]);
   if (['7006', '7007'].includes(idStr)) return [[byId('7006')], [byId('7007')]].filter(s => s[0]);
   if (['58', '59'].includes(idStr)) return [[byId('58')], [byId('59')]].filter(s => s[0]);
+  if (['7045', '7046'].includes(idStr)) return [[byId('7045')], [byId('7046')]].filter(s => s[0]);
   if (['7013', '7014'].includes(idStr)) return [[byId('7013')], [byId('7014')]].filter(s => s[0]);
   if (['194', '195'].includes(idStr)) return [[byId('194')], [byId('195')]].filter(s => s[0]);
   if (['7054', '980'].includes(idStr)) {
@@ -187,6 +188,28 @@ function getPokemonEvolutionFamily(pkmOrId, allList) {
     const s1 = byId('848');
     const s2 = ['849', '8001'].map(byId).filter(Boolean);
     return [s1 ? [s1] : [], s2].filter(s => s.length > 0);
+  }
+  // Cross-generation non-adjacent evolution lines (order-independent under National Dex sorting)
+  const crossGenFamilies = [
+    [['440'], ['113'], ['242']],
+    [['172'], ['25'], ['26']],
+    [['173'], ['35'], ['36']],
+    [['174'], ['39'], ['40']],
+    [['81'], ['82'], ['462']],
+    [['95'], ['208']],
+    [['175'], ['176'], ['468']],
+    [['198'], ['430']],
+    [['200'], ['429']],
+    [['215'], ['461']],
+    [['438'], ['185']],
+    [['439'], ['122']],
+    [['360'], ['202']]
+  ];
+  for (let i = 0; i < crossGenFamilies.length; i++) {
+    const stagesIds = crossGenFamilies[i];
+    if (stagesIds.some(st => st.includes(idStr))) {
+      return stagesIds.map(st => st.map(byId).filter(Boolean)).filter(st => st.length > 0);
+    }
   }
   if (cn.startsWith('南瓜精') || cn.startsWith('南瓜怪人')) {
     const m = cn.match(/\((.+?)\)/);

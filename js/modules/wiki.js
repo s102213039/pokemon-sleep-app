@@ -2058,7 +2058,7 @@
     "雷丘": "樹果", "穿山鼠": "技能", "穿山王": "技能", "皮寶寶": "樹果", "皮皮": "樹果", "皮可西": "樹果",
     "六尾": "樹果", "六尾（阿羅拉的樣子）": "樹果", "九尾": "樹果", "九尾（阿羅拉的樣子）": "樹果",
     "寶寶丁": "技能", "胖丁": "技能", "胖可丁": "技能", "地鼠": "食材", "三地鼠": "食材", "喵喵": "技能", "貓老大": "技能",
-    "可達鴨": "技能", "哥達鴨": "技能", "猴怪": "樹果", "火爆猴": "樹果", "卡蒂狗": "技能", "風速狗": "技能",
+    "可達鴨": "技能", "哥達鴨": "技能", "猴怪": "樹果", "火爆猴": "樹果", "卡蒂狗": "技能", "卡蒂狗（洗翠的樣子）": "技能", "風速狗": "技能", "風速狗（洗翠的樣子）": "技能",
     "喇叭芽": "食材", "口呆花": "食材", "大食花": "食材", "小拳石": "食材", "隆隆石": "食材", "隆隆岩": "食材",
     "呆呆獸": "技能", "呆殼獸": "技能", "呆呆王": "技能", "小磁怪": "技能", "三合一磁怪": "技能", "自爆磁怪": "技能",
     "大蔥鴨": "食材", "嘟嘟": "樹果", "嘟嘟利": "樹果", "鬼斯": "食材", "鬼斯通": "食材", "耿鬼": "食材",
@@ -5160,6 +5160,7 @@
             { name: "布土撥", name_en: "Pawmo", type: "電", s1: "Great 1", s2: "Great 4", s3: "Ultra 5", s4: "Master 2" }, { name: "巴布土撥", name_en: "Pawmot", type: "電", s1: "Ultra 2", s2: "Master 2", s3: "Master 10", s4: "Master 13" },
             { name: "小鍛匠", name_en: "Tinkatink", type: "妖精", s1: "Basic 1", s2: "Great 1", s3: "Ultra 2", s4: "Ultra 4" }, { name: "巧鍛匠", name_en: "Tinkatuff", type: "妖精", s1: "Great 2", s2: "Ultra 1", s3: "Master 2", s4: "Master 4" },
             { name: "巨鍛匠", name_en: "Tinkaton", type: "妖精", s1: "Ultra 2", s2: "Master 1", s3: "Master 10", s4: "-" },
+            { name: "卡蒂狗 (洗翠的樣子)", name_en: "Hisuian Growlithe", type: "岩石", s1: "Basic 1", s2: "Great 3", s3: "Ultra 4", s4: "Master 1" }, { name: "風速狗 (洗翠的樣子)", name_en: "Hisuian Arcanine", type: "岩石", s1: "Ultra 1", s2: "Master 3", s3: "Master 11", s4: "Master 12" },
           ],
           slumbering: [
             { name: "傑尼龜", name_en: "Squirtle", type: "水", s1: "Basic 1", s2: "Basic 5", s3: "Great 2", s4: "Great 3" }, { name: "卡咪龜", name_en: "Wartortle", type: "水", s1: "Basic 5", s2: "Great 2", s3: "Great 5", s4: "Ultra 1" },
@@ -5244,6 +5245,7 @@
             { name: "蝶結萌虻", name_en: "Ribombee", type: "妖精", s1: "Great 3", s2: "Ultra 2", s3: "Master 2", s4: "Master 5" }, { name: "花療環環", name_en: "Comfey", type: "妖精", s1: "Great 2", s2: "Ultra 1", s3: "Ultra 5", s4: "Master 1" },
             { name: "小鍛匠", name_en: "Tinkatink", type: "妖精", s1: "Basic 1", s2: "Great 1", s3: "Ultra 2", s4: "Ultra 3" }, { name: "巧鍛匠", name_en: "Tinkatuff", type: "妖精", s1: "Great 2", s2: "Great 5", s3: "Master 1", s4: "Master 3" },
             { name: "巨鍛匠", name_en: "Tinkaton", type: "妖精", s1: "Ultra 2", s2: "Ultra 5", s3: "Master 8", s4: "-" },
+            { name: "卡蒂狗 (洗翠的樣子)", name_en: "Hisuian Growlithe", type: "岩石", s1: "Basic 1", s2: "Great 3", s3: "Ultra 4", s4: "Ultra 5" }, { name: "風速狗 (洗翠的樣子)", name_en: "Hisuian Arcanine", type: "岩石", s1: "Ultra 1", s2: "Master 2", s3: "Master 9", s4: "Master 10" },
           ],
           slumbering: [
             { name: "傑尼龜", name_en: "Squirtle", type: "水", s1: "Basic 1", s2: "Basic 5", s3: "Great 2", s4: "Great 3" }, { name: "卡咪龜", name_en: "Wartortle", type: "水", s1: "Basic 5", s2: "Great 2", s3: "Great 5", s4: "Ultra 1" },
@@ -5304,6 +5306,7 @@
           { name: "火岩鼠", name_en: "Quilava", type: "火", s1: "Basic 5", s2: "Great 4", s3: "Ultra 5", s4: "Great 5" }, { name: "火爆獸", name_en: "Typhlosion", type: "火", s1: "Master 1", s2: "Master 5", s3: "Master 11", s4: "Master 6" },
           { name: "炎帝", name_en: "Entei", type: "火", s1: "Master 5", s2: "Master 9", s3: "Master 15", s4: "-" }, { name: "呆火鱷", name_en: "Fuecoco", type: "火", s1: "Basic 2", s2: "Great 1", s3: "Ultra 2", s4: "Ultra 1" },
           { name: "炙燙鱷", name_en: "Crocalor", type: "火", s1: "Great 3", s2: "Ultra 2", s3: "Master 3", s4: "Master 1" }, { name: "小火焰猴", name_en: "Chimchar", type: "火", s1: "Basic 2", s2: "Great 1", s3: "Ultra 2", s4: "Great 2" },
+          { name: "卡蒂狗 (洗翠的樣子)", name_en: "Hisuian Growlithe", type: "岩石", s1: "Basic 3", s2: "Great 2", s3: "Ultra 3", s4: "Ultra 1" }, { name: "風速狗 (洗翠的樣子)", name_en: "Hisuian Arcanine", type: "岩石", s1: "Master 4", s2: "Master 8", s3: "Master 14", s4: "Master 9" },
         ],
         slumbering: [
           { name: "穿山鼠", name_en: "Sandshrew", type: "地面", s1: "Basic 2", s2: "Great 1", s3: "Ultra 2", s4: "Great 1" }, { name: "穿山王", name_en: "Sandslash", type: "地面", s1: "Great 5", s2: "Ultra 4", s3: "Master 5", s4: "Master 1" },
@@ -5359,6 +5362,7 @@
           { name: "懶人獺", name_en: "Slakoth", type: "一般", s1: "Basic 1", s2: "Basic 1", s3: "Great 2", s4: "Ultra 1" }, { name: "請假王", name_en: "Slaking", type: "一般", s1: "Master 2", s2: "Master 6", s3: "Master 12", s4: "Master 7" },
           { name: "克雷色利亞", name_en: "Cresselia", type: "超能力", s1: "Master 4", s2: "Master 8", s3: "Master 14", s4: "-" }, { name: "布撥", name_en: "Pawmi", type: "電", s1: "Basic 1", s2: "Basic 5", s3: "Ultra 1", s4: "Great 1" },
           { name: "布土撥", name_en: "Pawmo", type: "電", s1: "Great 2", s2: "Ultra 1", s3: "Master 2", s4: "Ultra 2" }, { name: "巴布土撥", name_en: "Pawmot", type: "電", s1: "Master 4", s2: "Master 8", s3: "Master 14", s4: "Master 9" },
+          { name: "卡蒂狗 (洗翠的樣子)", name_en: "Hisuian Growlithe", type: "岩石", s1: "Basic 2", s2: "Great 1", s3: "Ultra 2", s4: "Ultra 1" }, { name: "風速狗 (洗翠的樣子)", name_en: "Hisuian Arcanine", type: "岩石", s1: "Master 3", s2: "Master 7", s3: "Master 13", s4: "Master 8" },
         ],
         slumbering: [
           { name: "六尾 (阿羅拉的樣子)", name_en: "Alolan Vulpix", type: "冰", s1: "Basic 2", s2: "Great 1", s3: "Ultra 2", s4: "Great 2" }, { name: "九尾 (阿羅拉的樣子)", name_en: "Alolan Ninetales", type: "冰", s1: "Master 2", s2: "Master 6", s3: "Master 12", s4: "Master 7" },
@@ -5631,6 +5635,7 @@
           { name: "巧鍛匠", name_en: "Tinkatuff", type: "妖精", s1: "Ultra 2", s2: "Master 1", s3: "-", s4: "Master 2" }, { name: "巨鍛匠", name_en: "Tinkaton", type: "妖精", s1: "Master 7", s2: "Master 11", s3: "-", s4: "-" },
           { name: "超夢", name_en: "Mewtwo", type: "超能力", s1: "Master 10", s2: "Master 14", s3: "Master 20", s4: "-" }, { name: "小火焰猴", name_en: "Chimchar", type: "火", s1: "Great 1", s2: "Great 5", s3: "-", s4: "Ultra 1" },
           { name: "木棉球", name_en: "Cottonee", type: "妖精", s1: "Great 2", s2: "Ultra 1", s3: "-", s4: "Ultra 2" }, { name: "風妖精", name_en: "Whimsicott", type: "妖精", s1: "Master 8", s2: "Master 12", s3: "-", s4: "Master 13" },
+          { name: "卡蒂狗 (洗翠的樣子)", name_en: "Hisuian Growlithe", type: "岩石", s1: "Great 2", s2: "Ultra 1", s3: "-", s4: "Ultra 2" }, { name: "風速狗 (洗翠的樣子)", name_en: "Hisuian Arcanine", type: "岩石", s1: "Master 8", s2: "Master 12", s3: "-", s4: "Master 13" },
         ],
         slumbering: [
           { name: "傑尼龜", name_en: "Squirtle", type: "水", s1: "Basic 2", s2: "Great 1", s3: "-", s4: "Great 2" }, { name: "卡咪龜", name_en: "Wartortle", type: "水", s1: "Great 4", s2: "Ultra 3", s3: "-", s4: "Ultra 4" },
@@ -5911,7 +5916,8 @@
     "Meowth": "052", "meowth": "052", "貓老大": "053", "Persian": "053", "persian": "053", "可達鴨": "054",
     "Psyduck": "054", "psyduck": "054", "哥達鴨": "055", "Golduck": "055", "golduck": "055", "猴怪": "056",
     "Mankey": "056", "mankey": "056", "火爆猴": "057", "Primeape": "057", "primeape": "057", "卡蒂狗": "058",
-    "Growlithe": "058", "growlithe": "058", "風速狗": "059", "Arcanine": "059", "arcanine": "059", "喇叭芽": "069",
+    "Growlithe": "058", "growlithe": "058", "卡蒂狗（洗翠的樣子）": "058-hisuiangrowlithe", "卡蒂狗 (洗翠的樣子)": "058-hisuiangrowlithe", "Growlithe (Hisuian Form)": "058-hisuiangrowlithe", "growlithe (hisuian form)": "058-hisuiangrowlithe", "Hisuian Growlithe": "058-hisuiangrowlithe", "hisuian growlithe": "058-hisuiangrowlithe",
+    "風速狗": "059", "Arcanine": "059", "arcanine": "059", "風速狗（洗翠的樣子）": "059-hisuianarcanine", "風速狗 (洗翠的樣子)": "059-hisuianarcanine", "Arcanine (Hisuian Form)": "059-hisuianarcanine", "arcanine (hisuian form)": "059-hisuianarcanine", "Hisuian Arcanine": "059-hisuianarcanine", "hisuian arcanine": "059-hisuianarcanine", "喇叭芽": "069",
     "Bellsprout": "069", "bellsprout": "069", "口呆花": "070", "Weepinbell": "070", "weepinbell": "070", "大食花": "071",
     "Victreebel": "071", "victreebel": "071", "小拳石": "074", "Geodude": "074", "geodude": "074", "隆隆石": "075",
     "Graveler": "075", "graveler": "075", "隆隆岩": "076", "Golem": "076", "golem": "076", "呆呆獸": "079",

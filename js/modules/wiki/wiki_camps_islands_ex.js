@@ -84,6 +84,7 @@
             { name: "布土撥", name_en: "Pawmo", type: "電", s1: "Great 1", s2: "Great 4", s3: "Ultra 5", s4: "Master 2" }, { name: "巴布土撥", name_en: "Pawmot", type: "電", s1: "Ultra 2", s2: "Master 2", s3: "Master 10", s4: "Master 13" },
             { name: "小鍛匠", name_en: "Tinkatink", type: "妖精", s1: "Basic 1", s2: "Great 1", s3: "Ultra 2", s4: "Ultra 4" }, { name: "巧鍛匠", name_en: "Tinkatuff", type: "妖精", s1: "Great 2", s2: "Ultra 1", s3: "Master 2", s4: "Master 4" },
             { name: "巨鍛匠", name_en: "Tinkaton", type: "妖精", s1: "Ultra 2", s2: "Master 1", s3: "Master 10", s4: "-" },
+            { name: "卡蒂狗 (洗翠的樣子)", name_en: "Hisuian Growlithe", type: "岩石", s1: "Basic 1", s2: "Great 3", s3: "Ultra 4", s4: "Master 1" }, { name: "風速狗 (洗翠的樣子)", name_en: "Hisuian Arcanine", type: "岩石", s1: "Ultra 1", s2: "Master 3", s3: "Master 11", s4: "Master 12" },
           ],
           slumbering: [
             { name: "傑尼龜", name_en: "Squirtle", type: "水", s1: "Basic 1", s2: "Basic 5", s3: "Great 2", s4: "Great 3" }, { name: "卡咪龜", name_en: "Wartortle", type: "水", s1: "Basic 5", s2: "Great 2", s3: "Great 5", s4: "Ultra 1" },
@@ -168,6 +169,7 @@
             { name: "蝶結萌虻", name_en: "Ribombee", type: "妖精", s1: "Great 3", s2: "Ultra 2", s3: "Master 2", s4: "Master 5" }, { name: "花療環環", name_en: "Comfey", type: "妖精", s1: "Great 2", s2: "Ultra 1", s3: "Ultra 5", s4: "Master 1" },
             { name: "小鍛匠", name_en: "Tinkatink", type: "妖精", s1: "Basic 1", s2: "Great 1", s3: "Ultra 2", s4: "Ultra 3" }, { name: "巧鍛匠", name_en: "Tinkatuff", type: "妖精", s1: "Great 2", s2: "Great 5", s3: "Master 1", s4: "Master 3" },
             { name: "巨鍛匠", name_en: "Tinkaton", type: "妖精", s1: "Ultra 2", s2: "Ultra 5", s3: "Master 8", s4: "-" },
+            { name: "卡蒂狗 (洗翠的樣子)", name_en: "Hisuian Growlithe", type: "岩石", s1: "Basic 1", s2: "Great 3", s3: "Ultra 4", s4: "Ultra 5" }, { name: "風速狗 (洗翠的樣子)", name_en: "Hisuian Arcanine", type: "岩石", s1: "Ultra 1", s2: "Master 2", s3: "Master 9", s4: "Master 10" },
           ],
           slumbering: [
             { name: "傑尼龜", name_en: "Squirtle", type: "水", s1: "Basic 1", s2: "Basic 5", s3: "Great 2", s4: "Great 3" }, { name: "卡咪龜", name_en: "Wartortle", type: "水", s1: "Basic 5", s2: "Great 2", s3: "Great 5", s4: "Ultra 1" },

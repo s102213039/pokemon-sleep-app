@@ -346,16 +346,22 @@ await check('Network Timeouts: build_webapp_data.py and build_recipes.py include
 // 9. Agent Safety Scripts & Documentation Zero-Glyph Policy Verification
 // ---------------------------------------------------------------------------
 await check('Agent Safety: sync-brain.sh validates UUID and project boundaries, zero emojis in agent-docs', () => {
-  const syncBrainCode = fs.readFileSync(path.join(process.env.HOME, '.gemini', 'agent-docs', 'scripts', 'sync-brain.sh'), 'utf8');
+  const syncBrainPath = path.join(ROOT_DIR, 'scripts', 'agent', 'sync-brain.sh');
+  const syncBrainCode = fs.readFileSync(syncBrainPath, 'utf8');
 
   assert(syncBrainCode.includes('UUID_PATTERN'), 'sync-brain.sh must define UUID regex pattern');
   assert(syncBrainCode.includes('Path traversal detected'), 'sync-brain.sh must validate project directory boundaries');
   assert(!syncBrainCode.includes('\u2713'), 'sync-brain.sh must not contain unescaped unicode checkmark glyph');
   assert(syncBrainCode.includes('[v]'), 'sync-brain.sh must use ASCII [v] indicator');
 
-  const agentDocsReadme = fs.readFileSync(path.join(process.env.HOME, '.gemini', 'agent-docs', 'README.md'), 'utf8');
-  assert(!agentDocsReadme.includes('\u2705'), 'agent-docs/README.md must not contain checkmark emojis (U+2705)');
-  assert(!agentDocsReadme.includes('→'), 'agent-docs/README.md must not contain arrow glyphs');
+  // Personal ~/.gemini/agent-docs/README.md lists local private projects and is intentionally absent on CI
+  const homeDir = process.env.HOME || '';
+  const agentDocsReadmePath = homeDir ? path.join(homeDir, '.gemini', 'agent-docs', 'README.md') : '';
+  if (!process.env.CI && agentDocsReadmePath && fs.existsSync(agentDocsReadmePath)) {
+    const agentDocsReadme = fs.readFileSync(agentDocsReadmePath, 'utf8');
+    assert(!agentDocsReadme.includes('\u2705'), 'agent-docs/README.md must not contain checkmark emojis (U+2705)');
+    assert(!agentDocsReadme.includes('→'), 'agent-docs/README.md must not contain arrow glyphs');
+  }
 });
 
 // ---------------------------------------------------------------------------

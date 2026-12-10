@@ -40,6 +40,7 @@
           { name: "火岩鼠", name_en: "Quilava", type: "火", s1: "Basic 5", s2: "Great 4", s3: "Ultra 5", s4: "Great 5" }, { name: "火爆獸", name_en: "Typhlosion", type: "火", s1: "Master 1", s2: "Master 5", s3: "Master 11", s4: "Master 6" },
           { name: "炎帝", name_en: "Entei", type: "火", s1: "Master 5", s2: "Master 9", s3: "Master 15", s4: "-" }, { name: "呆火鱷", name_en: "Fuecoco", type: "火", s1: "Basic 2", s2: "Great 1", s3: "Ultra 2", s4: "Ultra 1" },
           { name: "炙燙鱷", name_en: "Crocalor", type: "火", s1: "Great 3", s2: "Ultra 2", s3: "Master 3", s4: "Master 1" }, { name: "小火焰猴", name_en: "Chimchar", type: "火", s1: "Basic 2", s2: "Great 1", s3: "Ultra 2", s4: "Great 2" },
+          { name: "卡蒂狗 (洗翠的樣子)", name_en: "Hisuian Growlithe", type: "岩石", s1: "Basic 3", s2: "Great 2", s3: "Ultra 3", s4: "Ultra 1" }, { name: "風速狗 (洗翠的樣子)", name_en: "Hisuian Arcanine", type: "岩石", s1: "Master 4", s2: "Master 8", s3: "Master 14", s4: "Master 9" },
         ],
         slumbering: [
           { name: "穿山鼠", name_en: "Sandshrew", type: "地面", s1: "Basic 2", s2: "Great 1", s3: "Ultra 2", s4: "Great 1" }, { name: "穿山王", name_en: "Sandslash", type: "地面", s1: "Great 5", s2: "Ultra 4", s3: "Master 5", s4: "Master 1" },
@@ -95,6 +96,7 @@
           { name: "懶人獺", name_en: "Slakoth", type: "一般", s1: "Basic 1", s2: "Basic 1", s3: "Great 2", s4: "Ultra 1" }, { name: "請假王", name_en: "Slaking", type: "一般", s1: "Master 2", s2: "Master 6", s3: "Master 12", s4: "Master 7" },
           { name: "克雷色利亞", name_en: "Cresselia", type: "超能力", s1: "Master 4", s2: "Master 8", s3: "Master 14", s4: "-" }, { name: "布撥", name_en: "Pawmi", type: "電", s1: "Basic 1", s2: "Basic 5", s3: "Ultra 1", s4: "Great 1" },
           { name: "布土撥", name_en: "Pawmo", type: "電", s1: "Great 2", s2: "Ultra 1", s3: "Master 2", s4: "Ultra 2" }, { name: "巴布土撥", name_en: "Pawmot", type: "電", s1: "Master 4", s2: "Master 8", s3: "Master 14", s4: "Master 9" },
+          { name: "卡蒂狗 (洗翠的樣子)", name_en: "Hisuian Growlithe", type: "岩石", s1: "Basic 2", s2: "Great 1", s3: "Ultra 2", s4: "Ultra 1" }, { name: "風速狗 (洗翠的樣子)", name_en: "Hisuian Arcanine", type: "岩石", s1: "Master 3", s2: "Master 7", s3: "Master 13", s4: "Master 8" },
         ],
         slumbering: [
           { name: "六尾 (阿羅拉的樣子)", name_en: "Alolan Vulpix", type: "冰", s1: "Basic 2", s2: "Great 1", s3: "Ultra 2", s4: "Great 2" }, { name: "九尾 (阿羅拉的樣子)", name_en: "Alolan Ninetales", type: "冰", s1: "Master 2", s2: "Master 6", s3: "Master 12", s4: "Master 7" },
