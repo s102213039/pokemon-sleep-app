@@ -191,7 +191,7 @@
     "波加曼": "Piplup", "波皇子": "Prinplup", "帝王拿波": "Empoleon",
     "小貓怪": "Shinx", "勒克貓": "Luxio", "倫琴貓": "Luxray",
     "飄飄球": "Drifloon", "隨風球": "Drifblim", "花岩怪": "Spiritomb",
-    "利歐路": "Riolu", "路卡利歐": "Lucario", "不良蛙": "Croagunk",
+    "利歐路（佳節）": "Riolu (Holiday)", "利歐路": "Riolu", "路卡利歐": "Lucario", "不良蛙": "Croagunk",
     "毒骷蛙": "Toxicroak", "雪笠怪": "Snover", "暴雪王": "Abomasnow",
     "克雷色利亞": "Cresselia", "達克萊伊": "Darkrai", "食夢夢": "Munna",
     "夢夢蝕": "Musharna", "石居蟹": "Dwebble", "岩殿居蟹": "Crustle",
@@ -213,7 +213,7 @@
     "布撥": "Pawmi", "布土撥": "Pawmo", "巴布土撥": "Pawmot",
     "小鍛匠": "Tinkatink", "巧鍛匠": "Tinkatuff", "巨鍛匠": "Tinkaton",
     "哎呀球菇":"Foongus", "敗露球菇":"Amoonguss", "走鯨": "Cetoddle",
-    "浩大鯨": "Cetitan", "木棉球":"Cottonee", "風妖精":"Whimsicott"
+    "浩大鯨": "Cetitan", "雪吞蟲": "Snom", "雪絨蛾": "Frosmoth", "雪绒蛾": "Frosmoth", "木棉球":"Cottonee", "風妖精":"Whimsicott"
   };
 
   // 預排序與預建立英文對照快取，避免於每次呼叫時重複排序與建構陣列

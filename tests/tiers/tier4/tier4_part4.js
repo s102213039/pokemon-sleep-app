@@ -2001,6 +2001,7 @@ function registerTier4Part4() {
     }
     allPokemons.forEach(p => {
       assert(p.name_cn && p.id, `Pokemon must have name_cn and id: ${p.name_cn}`);
+      if (p.stats_pending && !p.specialty) return;
       assert(['樹果', '食材', '技能', '全部'].includes(p.specialty), `Pokemon ${p.name_cn} specialty must be 樹果, 食材, 技能, or 全部 (got: ${p.specialty})`);
       const sec = parseIntervalSec(p.interval);
       assert(sec >= 1500 && sec <= 8000, `Pokemon ${p.name_cn} base interval (${sec}s) must be realistic (1500-8000s)`);

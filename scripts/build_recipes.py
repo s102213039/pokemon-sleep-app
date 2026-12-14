@@ -151,76 +151,97 @@ def get_bonus_pct(pot_size):
     else:
         return 78
 
-def main():
-    print('Fetching main dishes page from Serebii...')
-    req = urllib.request.Request(URL_DISHES, headers={'User-Agent': 'Mozilla/5.0'})
-    html = urllib.request.urlopen(req, timeout=30).read().decode('utf-8', errors='ignore')
+_DISH_ROW_RE = re.compile(
+    r'<tr>\s*<td class="cen"><a href="(/pokemonsleep/dishes/[^"]+)"><img src="([^"]+)"[^>]*>(?:</a>)?\s*</td>\s*'
+    r'<td class="fooinfo"><a href="[^"]+"><u>([^<]+)</u></a></td>\s*'
+    r'<td class="fooinfo">([^<]*)</td>\s*<td class="fooinfo">(.*?)</td>\s*</tr>',
+    re.DOTALL,
+)
 
+def parse_base_energy(detail_html):
+    if not detail_html:
+        return 0
+    m = re.search(
+        r'<td class="fooinfo">\s*Level 1\s*</td>\s*<td class="fooinfo">\s*0\s*</td>\s*<td class="fooinfo">\s*([0-9,]+)\s*</td>',
+        detail_html,
+    )
+    if m:
+        return int(m.group(1).replace(',', ''))
+    m2 = re.search(
+        r'Separate Base Power\s*</td>\s*<td class="fooinfo"[^>]*>\s*([0-9,]+)\s*</td>',
+        detail_html,
+    )
+    if m2:
+        return int(m2.group(1).replace(',', ''))
+    return 0
+
+def parse_dish_catalog(html):
+    """Parse a saved Serebii dishes page. base_energy stays 0; _detail_path is the relative detail URL."""
     curry_part = html[html.find('<h2>List of Curry</h2>'):html.find('<h2>List of Salads</h2>')]
     salad_part = html[html.find('<h2>List of Salads</h2>'):html.find('<h2>List of Desserts</h2>')]
     dessert_part = html[html.find('<h2>List of Desserts</h2>'):]
-
     categories = [('咖哩', curry_part), ('沙拉', salad_part), ('甜點', dessert_part)]
-
     all_dishes = []
 
     for cat_name, part in categories:
-        rows = re.findall(
-            r'<tr>\s*<td class=\"cen\"><a href=\"(/pokemonsleep/dishes/[^\"]+)\"><img src=\"([^\"]+)\"[^>]*>(?:</a>)?\s*</td>\s*<td class=\"fooinfo\"><a href=\"[^\"]+\"><u>([^<]+)</u></a></td>\s*<td class=\"fooinfo\">([^<]*)</td>\s*<td class=\"fooinfo\">(.*?)</td>\s*</tr>',
-            part,
-            re.DOTALL
-        )
+        rows = _DISH_ROW_RE.findall(part)
         print(f'Category {cat_name}: {len(rows)} rows found')
         for link, icon, name_en, desc, ings_html in rows:
             if 'mixed' in link:
                 continue
-            
+
             name_en_clean = name_en.strip()
             norm_key = name_en_clean.lower()
             name_cn = NAME_CN_MAP.get(norm_key, name_en_clean)
 
-            # Parse ingredients
             if norm_key in RECIPE_INGREDIENTS_OVERRIDES:
                 ings = [dict(x) for x in RECIPE_INGREDIENTS_OVERRIDES[norm_key]]
             else:
                 ings = []
-                ing_matches = re.findall(r'/pokemonsleep/ingredients/([a-z0-9_]+)\.shtml[^>]*>[^<]+</a>\s*\*\s*(\d+)', ings_html)
+                ing_matches = re.findall(
+                    r'/pokemonsleep/ingredients/([a-z0-9_]+)\.shtml[^>]*>[^<]+</a>\s*\*\s*(\d+)',
+                    ings_html,
+                )
                 for ing_slug, count_str in ing_matches:
                     count = int(count_str)
-                    info = ING_MAP.get(ing_slug, {'name': ing_slug, 'icon': f'https://www.serebii.net/pokemonsleep/ingredients/{ing_slug}.png'})
+                    info = ING_MAP.get(ing_slug, {
+                        'name': ing_slug,
+                        'icon': f'https://www.serebii.net/pokemonsleep/ingredients/{ing_slug}.png',
+                    })
                     ings.append({'name': info['name'], 'count': count, 'icon': info['icon']})
 
             pot_size = sum(i['count'] for i in ings)
-            bonus_pct = get_bonus_pct(pot_size)
-
-            # Fetch detail page for base energy
-            detail_url = 'https://www.serebii.net' + link
-            base_energy = 0
-            try:
-                dreq = urllib.request.Request(detail_url, headers={'User-Agent': 'Mozilla/5.0'})
-                dhtml = urllib.request.urlopen(dreq, timeout=30).read().decode('utf-8', errors='ignore')
-                m = re.search(r'<td class=\"fooinfo\">\s*Level 1\s*</td>\s*<td class=\"fooinfo\">\s*0\s*</td>\s*<td class=\"fooinfo\">\s*([0-9,]+)\s*</td>', dhtml)
-                if m:
-                    base_energy = int(m.group(1).replace(',', ''))
-                else:
-                    m2 = re.search(r'Separate Base Power\s*</td>\s*<td class=\"fooinfo\"[^>]*>\s*([0-9,]+)\s*</td>', dhtml)
-                    if m2:
-                        base_energy = int(m2.group(1).replace(',', ''))
-            except Exception as e:
-                print(f'Error fetching {name_en_clean}: {e}')
-
             icon_url = 'https://www.serebii.net' + icon if not icon.startswith('http') else icon
-
             all_dishes.append({
                 'name_cn': name_cn,
                 'name_en': name_en_clean,
                 'category': cat_name,
                 'pot_size': pot_size,
-                'base_energy': base_energy,
-                'bonus_pct': bonus_pct,
+                'base_energy': 0,
+                'bonus_pct': get_bonus_pct(pot_size),
                 'icon': icon_url,
-                'ingredients': ings
+                'ingredients': ings,
+                '_detail_path': link,
             })
+
+    return all_dishes
+
+def main():
+    print('Fetching main dishes page from Serebii...')
+    req = urllib.request.Request(URL_DISHES, headers={'User-Agent': 'Mozilla/5.0'})
+    html = urllib.request.urlopen(req, timeout=30).read().decode('utf-8', errors='ignore')
+    all_dishes = parse_dish_catalog(html)
+
+    for dish in all_dishes:
+        link = dish.pop('_detail_path', '')
+        detail_url = 'https://www.serebii.net' + link
+        try:
+            dreq = urllib.request.Request(detail_url, headers={'User-Agent': 'Mozilla/5.0'})
+            dhtml = urllib.request.urlopen(dreq, timeout=30).read().decode('utf-8', errors='ignore')
+            dish['base_energy'] = parse_base_energy(dhtml)
+        except Exception as e:
+            print(f'Error fetching {dish.get("name_en")}: {e}')
+            dish['base_energy'] = 0
 
     print(f'Total dishes constructed: {len(all_dishes)}')
 

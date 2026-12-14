@@ -477,11 +477,16 @@ console.log('\n[Suite 4] Pokémon Database & Main Skill Coverage Verification');
     }
   }
 
-  assertEquals(unreleasedCount, 0, 'Exactly 0 unreleased Pokemon without main skills');
+  const unskilled = rawPokemonData
+    .filter(p => !(p.main_skill || '').trim())
+    .map(p => p.name_cn)
+    .sort();
+  assertEquals(unreleasedCount, unskilled.length, 'Unreleased count matches Pokemon with no main skill');
+  assertEquals(unskilled.join('|'), '雪吞蟲|雪绒蛾', 'Only stats-pending Snom and Frosmoth lack a main skill');
   assertEquals(excludedCount, 10, 'Exactly 10 Pokemon excluded due to random/copy skills');
-  assertEquals(coveredCount, 245, 'Exactly 245 released non-random Pokemon covered');
+  assertEquals(coveredCount, rawPokemonData.length - unreleasedCount - excludedCount, 'Every Pokemon with a main skill is covered or excluded');
   assertEquals(compositeCount, 17, 'Exactly 17 Pokemon with composite dual-track skills');
-  assertEquals(totalPlacements, 262, 'Total track placements across 9 tracks equals 262 (245 - 17 + 34)');
+  assertEquals(totalPlacements, coveredCount + compositeCount, 'Each composite skill adds one extra track placement');
 }
 
 // -----------------------------------------------------------------------------

@@ -9,6 +9,7 @@
   },
   "scripts": {
     "test": "node tests/run_tests.js",
+    "test:data": "python3 -m unittest discover -s tests/python -v",
     "test:fast": "node tests/run_tests.js --fast",
     "test:tier1": "node tests/run_tests.js --tier=1",
     "test:tier2": "node tests/run_tests.js --tier=2",

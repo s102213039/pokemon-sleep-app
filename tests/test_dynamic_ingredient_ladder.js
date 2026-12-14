@@ -158,6 +158,7 @@ console.log('\n[Suite 2] Zero Missing Final Evolutions Across All Tracks');
   let missingCount = 0;
   DATA_JSON.forEach(p => {
     if (p.is_final !== '〇') return;
+    if (p.stats_pending) return; // Placeholder rows are not on the published ladder yet
     if (!p.interval || !p.ingredient_rate) return; // Skip unreleased Pokemon without stats yet
     const expectedName = eeveelutions.has(p.name_cn)
       ? '伊布家族（8種進化）'

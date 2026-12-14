@@ -767,7 +767,37 @@
     },
     getRecommendedFillers: getRecommendedFillers,
     calculateMealEnergyWithFillers: calculateMealEnergyWithFillers,
-    openPotFillerModal: openPotFillerModal
+    openPotFillerModal: openPotFillerModal,
+    queryRecipes: function(opts) {
+      opts = opts || {};
+      if (Array.isArray(opts.recipes)) {
+        allRecipes = opts.recipes;
+        for (let i = 0; i < allRecipes.length; i++) {
+          const recipe = allRecipes[i];
+          if (recipe && typeof recipe === 'object') {
+            delete recipe._ingNameSet;
+            delete recipe._searchStr;
+            delete recipe._cachedEnergy;
+          }
+        }
+      }
+      if (opts.category != null) selectedCategory = opts.category;
+      if (opts.minBonus != null) minBonus = Number(opts.minBonus) || 0;
+      if (opts.minPot != null) minPot = Number(opts.minPot) || 0;
+      if (opts.search != null) currentSearch = String(opts.search).trim().toLowerCase();
+      if (opts.matchMode != null) matchMode = opts.matchMode === 'all' ? 'all' : 'any';
+      if (opts.sort != null) sortOption = opts.sort;
+      if (opts.cookableOnly != null) filterCookableOnly = Boolean(opts.cookableOnly);
+      if (Array.isArray(opts.include)) selectedIngredients = new Set(opts.include);
+      if (Array.isArray(opts.exclude)) excludedIngredients = new Set(opts.exclude);
+      if (opts.level != null) recipeLevel = opts.level;
+      if (opts.island != null) islandBonus = opts.island;
+      if (opts.event != null) eventBonus = opts.event;
+      if (opts.pantry && typeof opts.pantry === 'object') pantryInventory = Object.assign({}, opts.pantry);
+      return getFilteredRecipes().map(function(recipe) {
+        return (recipe && (recipe.name_cn || recipe.name_en || recipe.name)) || '';
+      });
+    }
   };
 }
 

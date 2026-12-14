@@ -95,7 +95,9 @@ const { registerTier4Tests } = require('./tiers/tier4_scenarios');
       { name: 'Standalone: Security Audit & Hardening Regression Suite', file: 'test_security_audit.js' },
       { name: 'Standalone: Milestone 3 Recipes Reverse-Search & Pot Optimization Suite', file: 'test_milestone3_recipes.js' },
       { name: 'Standalone: Milestone 4 Pokedex Evolution Tree & Island Sleep Style Tracker Suite', file: 'test_milestone4_pokedex_camps.js' },
-      { name: 'Standalone: R1-R5 Theme Boot, Standalone PWA & CSS Sync Suite', file: 'test_r1_r5_theme_pwa_css.js' }
+      { name: 'Standalone: R1-R5 Theme Boot, Standalone PWA & CSS Sync Suite', file: 'test_r1_r5_theme_pwa_css.js' },
+      { name: 'Standalone: Recipe Filter, SPA Hash, and Python Data Pipeline', file: 'test_recipe_filter_and_spa_hash.js' },
+      { name: 'Standalone: Python Data Parsers, Manifest, and JSON Schema', file: 'python_data_pipeline_tests.js' }
     ];
 
     for (const suite of standaloneSuites) {

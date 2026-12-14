@@ -343,8 +343,21 @@ def deep_ai_extract_sections(category, title, clean_text):
         "sections": sections
     }
 
+def _english_ordinal(number):
+    n = int(number)
+    if 10 <= (n % 100) <= 20:
+        suffix = 'th'
+    else:
+        suffix = {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')
+    return f'{n}{suffix}'
+
+def _ordinal_event_title(tail):
+    def repl(match):
+        return _english_ordinal(match.group(1)) + tail
+    return repl
+
 TITLE_TRANSLATIONS = [
-    (r"第(\d+)次「新月日」", r"\1th New Moon Day"),
+    (r"第(\d+)次「新月日」", _ordinal_event_title(' New Moon Day')),
     (r"新月日限定包vol\.(\d+)", r"New Moon Day Bundle Vol. \1"),
     (r"iOS也能和Fitbit裝置連結了！", r"iOS Fitbit Device Link Support"),
     (r"「來什麼都吃光光！大餐週vol\.(\d+)」", r'"Eat Everything in Sight! Feast Week Vol. \1"'),
@@ -369,7 +382,7 @@ TITLE_TRANSLATIONS = [
     (r"異常問題修復通知", r"Bug Fixes Notification"),
     (r"異常問題通知", r"Known Issues Notification"),
     (r"慶祝寶可夢動畫合作週登場", r"Pokemon Anime Collab Celebration"),
-    (r"第(\d+)次「好眠日」", r"\1th Good Sleep Day"),
+    (r"第(\d+)次「好眠日」", _ordinal_event_title(' Good Sleep Day')),
     (r"「好眠日限定包vol\.(\d+)」介紹", r"Good Sleep Day Bundle Vol. \1"),
     (r"「好眠日限定包vol\.(\d+)」", r"Good Sleep Day Bundle Vol. \1"),
     (r"好眠日限定包vol\.(\d+)", r"Good Sleep Day Bundle Vol. \1"),
@@ -627,6 +640,9 @@ def _clean_debut_candidate(raw):
     # Strip trailing sleep-type, element-type, or note parentheses while preserving form parentheses (e.g. 洗翠的樣子 / 佳節 / 萬聖節)
     s = re.sub(r'\s*[\(（](?:安然入睡|深深入眠|淺淺入夢|浅浅入梦|NEW|新登場|[^)）]*屬性|[^)）]*属性)[^)）]*[\)）]\s*$', '', s).strip()
     if not s or len(s) < 2 or len(s) > 14:
+        return ''
+    # 「關於「利歐路（佳節）」」是區塊標題，名字由後方引號規則提取，不能整行當寶可夢。
+    if s.startswith('關於') or '「' in s or '『' in s:
         return ''
     if any(k in s for k in _NON_POKEMON_DEBUT_STOPWORDS):
         return ''
