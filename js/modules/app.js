@@ -804,7 +804,7 @@ function getItemNo(p) {
 }
 
 const _POKEDEX_FALLBACK_FORM_ORDER = {
-  9001: 2501, 9002: 2502, 9003: 2503, 9007: 2503,
+  9001: 2501, 9002: 2502, 9003: 2503, 9007: 2503, 9008: 44701,
   7006: 3701, 7007: 3801, 7013: 5801, 7014: 5901, 7045: 5801, 7046: 5901,
   9004: 13301, 9005: 13302, 7054: 19401, 9006: 36301, 8001: 84901
 };
@@ -6009,7 +6009,8 @@ function getPokemonEvolutionFamily(pkmOrId, allList) {
   const idStr = String(pkm.id || '');
   const cn = pkm.name_cn || '';
 
-  if (['9001', '9002', '9004', '9005', '9006', '9007'].includes(idStr)) return [[pkm]];
+  const costumeId = parseInt(idStr, 10);
+  if (costumeId >= 9001 && costumeId <= 9099) return [[pkm]];
   if (['37', '38'].includes(idStr)) return [[byId('37')], [byId('38')]].filter(s => s[0]);
   if (['7006', '7007'].includes(idStr)) return [[byId('7006')], [byId('7007')]].filter(s => s[0]);
   if (['58', '59'].includes(idStr)) return [[byId('58')], [byId('59')]].filter(s => s[0]);
@@ -6073,7 +6074,10 @@ function getPokemonEvolutionFamily(pkmOrId, allList) {
     return (s1 && s2) ? [[s1], [s2]] : [[pkm]];
   }
 
-  const clean = all.filter(x => x && !['9001', '9002', '9004', '9005', '9006', '9007'].includes(String(x.id)));
+  const clean = all.filter(x => {
+    const n = parseInt(x && x.id, 10);
+    return x && !(n >= 9001 && n <= 9099);
+  });
   const idx = clean.findIndex(x => x.name_cn === pkm.name_cn && String(x.id) === idStr);
   if (idx === -1) return [[pkm]];
   if (!pkm.evo_req && pkm.is_final === '〇') return [[pkm]];

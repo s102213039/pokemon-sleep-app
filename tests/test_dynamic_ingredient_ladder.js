@@ -20,6 +20,7 @@ const vm = require('vm');
 const { execFileSync } = require('child_process');
 
 const ROOT_DIR = path.resolve(__dirname, '..');
+const { dexCoverageErrors } = require('./lib/dex_coverage');
 const DATA_JSON = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'data', 'data.json'), 'utf8'));
 const RECIPES_JSON = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'data', 'recipes.json'), 'utf8'));
 const LADDER_JSON = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'data', 'ladder_lv60.json'), 'utf8'));
@@ -156,10 +157,17 @@ console.log('\n[Suite 2] Zero Missing Final Evolutions Across All Tracks');
   const eeveelutions = new Set(['水伊布', '雷伊布', '火伊布', '太陽伊布', '月亮伊布', '葉伊布', '冰伊布', '仙子伊布']);
 
   let missingCount = 0;
+  let finalWithStats = 0;
+  let finalIngredientPairs = 0;
   DATA_JSON.forEach(p => {
     if (p.is_final !== '〇') return;
     if (p.stats_pending) return; // Placeholder rows are not on the published ladder yet
     if (!p.interval || !p.ingredient_rate) return; // Skip unreleased Pokemon without stats yet
+    const namedIngs = (p.ingredients || []).filter(ing => ing && ing.name);
+    if (namedIngs.length) {
+      finalWithStats++;
+      finalIngredientPairs += namedIngs.length;
+    }
     const expectedName = eeveelutions.has(p.name_cn)
       ? '伊布家族（8種進化）'
       : (p.name_cn.startsWith('南瓜怪人') ? '南瓜怪人' : p.name_cn);
@@ -172,6 +180,10 @@ console.log('\n[Suite 2] Zero Missing Final Evolutions Across All Tracks');
     });
   });
   assertEquals(missingCount, 0, 'Every final-evolution (Pokemon, Ingredient) pair in data.json appears in its track');
+  const coverageErrors = dexCoverageErrors(DATA_JSON, {
+    ingredient: { final_with_stats: finalWithStats, final_ingredient_pairs: finalIngredientPairs }
+  });
+  assertEquals(coverageErrors.length, 0, `Ingredient ladder counts match the checked-in snapshot (${coverageErrors.join('; ')})`);
 
   // Spot-check previously missing Pokemon
   const findEntry = (trackId, name) => {

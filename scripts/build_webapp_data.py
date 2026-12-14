@@ -9,6 +9,8 @@ if hasattr(sys.stdout, 'reconfigure'):
     sys.stdout.reconfigure(encoding='utf-8')
 
 import pokemon_sleep_sync as sync
+import form_ids
+import coverage_manifest
 
 url = 'https://docs.google.com/spreadsheets/d/1JkV2QxGGFDBzUfDxfOhTD3hrJJzu9qCS4A6c_HicIDc/export?format=csv&gid=87785598'
 req = urllib.request.urlopen(url, timeout=30)
@@ -227,19 +229,26 @@ for idx, r in enumerate(rows_ref):
         entry["stats_pending"] = True
     pokemons.append(entry)
 
+try:
+    form_ids.resolve_colliding_form_ids(pokemons)
+except ValueError as exc:
+    raise SystemExit(f"[build_webapp_data] {exc}")
+
 target_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data")
 out_file = os.path.join(target_dir, "data.json")
+repo_root = os.path.dirname(target_dir)
 
-# Non-destructive merge with existing data.json:
-# 1. Preserve complete fields (ingredients, icon_url, is_final, rates) if sheet row is incomplete
-# 2. Preserve newly added / pre-release Pokemon (e.g. #546 Cottonee, #547 Whimsicott) not yet in sheet
-existing_by_id = {}
+# Non-destructive merge with existing data.json, keyed by id AND name.
+# A shared display id must not copy one species' stats onto another.
+# 1. Preserve complete fields if the same Pokemon's sheet row is incomplete
+# 2. Preserve newly added / pre-release Pokemon (e.g. #546 Cottonee) not yet in the sheet
+existing_by_key = {}
 if os.path.exists(out_file):
     try:
         with open(out_file, "r", encoding="utf-8") as ef:
             for ep in json.load(ef):
                 if ep and "id" in ep:
-                    existing_by_id[str(ep["id"])] = ep
+                    existing_by_key[(str(ep["id"]), (ep.get("name_cn") or "").strip())] = ep
     except Exception:
         pass
 
@@ -308,8 +317,8 @@ for idx_p, p in enumerate(pokemons):
     en_k = (p.get("name_en") or "").strip().lower()
     if cn_k or en_k:
         seen_names.add((cn_k, en_k))
-    old_p = existing_by_id.get(pid_s)
-    if old_p:
+    old_p = existing_by_key.get((pid_s, cn_k))
+    if old_p and not p.get("stats_pending"):
         if not p.get("ingredients") and old_p.get("ingredients"):
             p["ingredients"] = old_p["ingredients"]
         if not p.get("is_final") and old_p.get("is_final"):
@@ -321,7 +330,7 @@ for idx_p, p in enumerate(pokemons):
         if str(old_p.get("icon_url", "")).startswith("assets/"):
             p["icon_url"] = old_p["icon_url"]
 
-for pid_s, old_p in existing_by_id.items():
+for (pid_s, _cn_k), old_p in existing_by_key.items():
     if pid_s not in seen_ids:
         cn_k = (old_p.get("name_cn") or "").strip()
         en_k = (old_p.get("name_en") or "").strip().lower()
@@ -344,28 +353,61 @@ for p in pokemons:
         if cn_base and cn_base not in base_cn_to_dex:
             base_cn_to_dex[cn_base] = dex_num
 
+# A collided sheet id stamps the other species' icon during parse. Drop it
+# unless this row's own id or name owns that URL.
+icon_owners = {}
+for map_key, map_url in special_map.items():
+    if str(map_key).isdigit() and map_url:
+        icon_owners.setdefault(map_url, set()).add(str(map_key))
+for p in pokemons:
+    pid_s = str(p.get("id") or "")
+    if not (pid_s.isdigit() and int(pid_s) > 1025):
+        continue
+    mapped = (
+        special_map.get((p.get("name_cn") or "").strip())
+        or special_map.get((p.get("name_en") or "").strip())
+        or special_map.get(pid_s)
+    )
+    if mapped and not _is_placeholder_icon_url(mapped):
+        p["icon_url"] = mapped
+        continue
+    owners = icon_owners.get(p.get("icon_url") or "", set())
+    if owners and pid_s not in owners:
+        p["icon_url"] = ""
+
+def _base_species_icon(base_dex):
+    return f"https://www.serebii.net/pokemonsleep/pokemon/icon/{int(base_dex):03d}.png"
+
 special_map_dirty = False
 for p in pokemons:
     pid_s = str(p.get("id") or "")
-    if _is_placeholder_icon_url(p.get("icon_url")):
-        base_dex = None
-        if pid_s.isdigit() and 1 <= int(pid_s) <= 1025:
-            base_dex = int(pid_s)
-        else:
-            en_base = _strip_form_suffix(p.get("name_en")).lower()
-            cn_base = _strip_form_suffix(p.get("name_cn"))
-            base_dex = base_en_to_dex.get(en_base) or base_cn_to_dex.get(cn_base)
-        if base_dex:
-            official_url = _probe_serebii_icon(_derive_serebii_icon_candidates(base_dex, p.get("name_en")))
-            if official_url:
-                p["icon_url"] = official_url
-                special_map[pid_s] = official_url
-                if p.get("name_cn"):
-                    special_map[p["name_cn"]] = official_url
-                if p.get("name_en"):
-                    special_map[p["name_en"]] = official_url
-                special_map_dirty = True
-                print(f"[build_webapp_data] Auto-upgraded official Serebii icon for #{pid_s} ({p.get('name_cn')}): {official_url}")
+    base_dex = None
+    if pid_s.isdigit() and 1 <= int(pid_s) <= 1025:
+        base_dex = int(pid_s)
+    else:
+        en_base = _strip_form_suffix(p.get("name_en")).lower()
+        cn_base = _strip_form_suffix(p.get("name_cn"))
+        base_dex = base_en_to_dex.get(en_base) or base_cn_to_dex.get(cn_base)
+    icon_now = p.get("icon_url") or ""
+    # ponytail: a costume still showing the plain base-species icon is retried
+    # for "{dex}-{form}.png" on each sync. Upgrade path is that HEAD succeeding.
+    needs_icon = _is_placeholder_icon_url(icon_now) or (
+        base_dex and pid_s.isdigit() and int(pid_s) > 1025 and icon_now == _base_species_icon(base_dex)
+    )
+    if needs_icon and base_dex:
+        official_url = _probe_serebii_icon(_derive_serebii_icon_candidates(base_dex, p.get("name_en")))
+        if official_url:
+            p["icon_url"] = official_url
+            special_map[pid_s] = official_url
+            if p.get("name_cn"):
+                special_map[p["name_cn"]] = official_url
+            if p.get("name_en"):
+                special_map[p["name_en"]] = official_url
+            special_map_dirty = True
+            print(f"[build_webapp_data] Auto-upgraded official Serebii icon for #{pid_s} ({p.get('name_cn')}): {official_url}")
+        elif _is_placeholder_icon_url(p.get("icon_url")) and int(pid_s) > 1025:
+            p["icon_url"] = _base_species_icon(base_dex)
+            print(f"[build_webapp_data] Costume #{pid_s} ({p.get('name_cn')}) uses base icon until Serebii publishes a form file")
 
 if special_map_dirty:
     with open(special_icons_file, "w", encoding="utf-8") as sf:
@@ -373,7 +415,7 @@ if special_map_dirty:
 
 # Sort exported data.json in dynamic official National Dex order (regional/costume forms beside base species)
 _FORM_SUB_ORDER = {
-    9001: 1, 9002: 2, 9003: 3, 9007: 3,
+    9001: 1, 9002: 2, 9003: 3, 9007: 3, 9008: 1,
     9004: 1, 9005: 2, 9006: 1,
     7006: 1, 7007: 1, 7045: 1, 7046: 1, 7054: 1, 8001: 1
 }
@@ -414,6 +456,7 @@ with open(out_file, "w", encoding="utf-8") as f:
     json.dump(pokemons, f, ensure_ascii=False, separators=(",", ":"))
 
 print(f"Successfully exported {len(pokemons)} pokemons to {out_file}")
+coverage_manifest.update_coverage_manifest(repo_root, allow_drop="--allow-drop" in sys.argv)
 
 # Report icon coverage
 with_icon = sum(1 for p in pokemons for ing in p['ingredients'] if ing['icon'])

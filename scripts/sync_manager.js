@@ -836,7 +836,8 @@ function checkIslandsDataDrift(dataset, campsDataPath = CAMPS_DATA_FILES, sleepS
   for (const p of dataset) {
     if (!p) continue;
     const idStr = String(p.id || p.formatted_no || '');
-    if (EVENT_ONLY_POKEMON_IDS.has(idStr)) continue;
+    const eventDex = Number(idStr);
+    if (EVENT_ONLY_POKEMON_IDS.has(idStr) || (Number.isInteger(eventDex) && eventDex >= 9001 && eventDex <= 9099)) continue;
     if (!p.interval && !p.ingredient_rate) continue; // Skip unreleased upcoming debut Pokemon without in-game stats yet
     if (idStr === '710' || idStr === '711') {
       const baseName = idStr === '710' ? '南瓜精' : '南瓜怪人';

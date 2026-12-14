@@ -75,10 +75,16 @@ runTest('Captain Pikachu ID Alignment (9007 and 9003)', () => {
   assert.strictEqual(specialIconsJson['9007'], expectedUrl, 'special_icons.json 9007 must map to captain icon');
   assert.strictEqual(specialIconsJson['9003'], expectedUrl, 'special_icons.json 9003 alias must map to captain icon');
 
-  const captainEntry = pokemonData.find(p => String(p.id) === '9007');
-  if (captainEntry) {
-    assert.strictEqual(captainEntry.icon_url, expectedUrl, 'pokemonData 9007 icon_url matches');
-  }
+  const captains = pokemonData.filter(p => String(p.id) === '9007');
+  assert.strictEqual(captains.length, 1, '9007 must belong to exactly one Pokemon');
+  assert.strictEqual(captains[0].name_cn, '皮卡丘（船長）');
+  assert.strictEqual(captains[0].icon_url, expectedUrl, 'pokemonData 9007 icon_url matches');
+
+  const holiday = pokemonData.filter(p => p.name_cn === '利歐路（佳節）');
+  assert.strictEqual(holiday.length, 1, 'Holiday Riolu must be present once');
+  assert.strictEqual(String(holiday[0].id), '9008');
+  assert.ok(String(holiday[0].icon_url).endsWith('/447.png'), 'Holiday Riolu must not use the captain icon');
+  assert.notStrictEqual(holiday[0].icon_url, expectedUrl);
 });
 
 // 2. isFinalEvolution Accuracy & Boundary Protection

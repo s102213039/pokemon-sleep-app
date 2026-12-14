@@ -462,6 +462,7 @@
     9002: 2502,  // Pikachu (Holiday)
     9003: 2503,  // Pikachu (Captain legacy alias)
     9007: 2503,  // Pikachu (Captain)
+    9008: 44701, // Riolu (Holiday) — next free 9xxx; 9003 stays the captain alias
     7006: 3701,  // Vulpix (Alola)
     7007: 3801,  // Ninetales (Alola)
     7013: 5801,  // Growlithe (Hisui legacy alias)

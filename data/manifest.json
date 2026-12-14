@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "manifestHash": "cd21fe6d4b810f39",
-  "updatedAt": "2026-12-11T12:44:08Z",
+  "manifestHash": "fd6dbd1d526bbd61",
+  "updatedAt": "2026-12-14T17:17:30Z",
   "files": {
     "data.json": {
-      "hash": "44ac91ecb349855f",
-      "size": 204148,
+      "hash": "6f933b0a2593fbf9",
+      "size": 204119,
       "count": 258
     },
     "recipes.json": {
@@ -14,7 +14,7 @@
       "count": 81
     },
     "news.json": {
-      "hash": "d57fcfc4b596090a",
+      "hash": "bed59fe771a68e85",
       "size": 217869,
       "count": 25
     },

@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'scripts'))
 
 import generate_manifest as gm  # noqa: E402
+import form_ids  # noqa: E402
 
 from net_guard import NoNetworkMixin  # noqa: E402
 
@@ -152,8 +153,21 @@ class SchemaTests(NoNetworkMixin, unittest.TestCase):
             bases = {n.split(' (')[0].split('（')[0] for n in name_set}
             if len(bases) > 1:
                 cross_species[dex_id] = name_set
-        # 9007 is shared by 皮卡丘（船長） and 利歐路（佳節）. Published dex data is left unchanged.
-        self.assertLessEqual(set(cross_species), {'9007'})
+        self.assertEqual(cross_species, {})
+        by_name = {}
+        for mon in pokemon:
+            by_name.setdefault(mon['name_cn'], []).append(str(mon['id']))
+        self.assertEqual(by_name['皮卡丘（船長）'], ['9007'])
+        self.assertEqual(by_name['利歐路（佳節）'], ['9008'])
+        holiday = next(mon for mon in pokemon if mon['name_cn'] == '利歐路（佳節）')
+        captain = next(mon for mon in pokemon if mon['name_cn'] == '皮卡丘（船長）')
+        self.assertNotEqual(holiday['icon_url'], captain['icon_url'])
+        self.assertTrue(holiday['icon_url'].endswith('/447.png'))
+        self.assertTrue(holiday.get('stats_pending'))
+        self.assertFalse(captain.get('stats_pending'))
+        manifest = json.loads((ROOT / 'tests' / 'fixtures' / 'dex_coverage_manifest.json').read_text(encoding='utf-8'))
+        self.assertEqual(manifest['pokemon_count'], len(pokemon))
+        self.assertEqual(set(manifest['keys']), {f"{mon['id']}|{mon['name_cn']}" for mon in pokemon})
 
         items = load('items.json')
         item_ids = [item['id'] for item in items]
@@ -172,6 +186,42 @@ class SchemaTests(NoNetworkMixin, unittest.TestCase):
                 for field in ('star', 'name', 'exp', 'shards', 'candy'):
                     self.assertIn(field, star, name)
                 self.assertIsInstance(star['exp'], int)
+
+
+class FormIdTests(unittest.TestCase):
+    def test_sheet_collision_assigns_next_costume_id_and_keeps_captain(self):
+        rows = [
+            {'id': '9007', 'name_cn': '皮卡丘（船長）', 'name_en': 'Pikachu (Captain)'},
+            {'id': '9007', 'name_cn': '利歐路（佳節）', 'name_en': 'Riolu (Holiday)', 'stats_pending': True},
+            {'id': '710', 'name_cn': '南瓜精 (小顆種)', 'name_en': 'Pumpkaboo (Small Variety)'},
+            {'id': '710', 'name_cn': '南瓜精 (巨顆種)', 'name_en': 'Pumpkaboo (Jumbo Variety)'},
+        ]
+        form_ids.resolve_colliding_form_ids(rows)
+        self.assertEqual(rows[0]['id'], '9007')
+        self.assertEqual(rows[1]['id'], '9008')
+        self.assertEqual(rows[1]['formatted_no'], '9008')
+        self.assertEqual(rows[2]['id'], '710')
+        self.assertEqual(rows[3]['id'], '710')
+
+    def test_reserved_captain_alias_is_not_reused(self):
+        rows = [
+            {'id': '9007', 'name_cn': '皮卡丘（船長）', 'name_en': 'Pikachu (Captain)'},
+            {'id': '9007', 'name_cn': '新服裝', 'name_en': 'New Costume', 'stats_pending': True},
+        ]
+        form_ids.resolve_colliding_form_ids(rows)
+        self.assertEqual(rows[1]['id'], '9009')
+        self.assertNotIn(rows[1]['id'], form_ids.RESERVED_FORM_IDS)
+
+    def test_resolve_is_stable(self):
+        rows = [
+            {'id': '9007', 'name_cn': '利歐路（佳節）', 'name_en': 'Riolu (Holiday)', 'stats_pending': True},
+            {'id': '9007', 'name_cn': '皮卡丘（船長）', 'name_en': 'Pikachu (Captain)'},
+        ]
+        form_ids.resolve_colliding_form_ids(rows)
+        form_ids.resolve_colliding_form_ids(rows)
+        ids = {row['name_cn']: row['id'] for row in rows}
+        self.assertEqual(ids['皮卡丘（船長）'], '9007')
+        self.assertEqual(ids['利歐路（佳節）'], '9008')
 
 
 if __name__ == '__main__':

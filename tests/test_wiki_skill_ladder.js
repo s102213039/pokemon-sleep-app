@@ -25,6 +25,7 @@ const path = require('path');
 const vm = require('vm');
 
 const WORKSPACE_ROOT = path.resolve(__dirname, '..');
+const { dexCoverageErrors } = require('./lib/dex_coverage');
 
 let totalTests = 0;
 let passedTests = 0;
@@ -482,11 +483,18 @@ console.log('\n[Suite 4] Pokémon Database & Main Skill Coverage Verification');
     .map(p => p.name_cn)
     .sort();
   assertEquals(unreleasedCount, unskilled.length, 'Unreleased count matches Pokemon with no main skill');
-  assertEquals(unskilled.join('|'), '雪吞蟲|雪绒蛾', 'Only stats-pending Snom and Frosmoth lack a main skill');
-  assertEquals(excludedCount, 10, 'Exactly 10 Pokemon excluded due to random/copy skills');
   assertEquals(coveredCount, rawPokemonData.length - unreleasedCount - excludedCount, 'Every Pokemon with a main skill is covered or excluded');
-  assertEquals(compositeCount, 17, 'Exactly 17 Pokemon with composite dual-track skills');
   assertEquals(totalPlacements, coveredCount + compositeCount, 'Each composite skill adds one extra track placement');
+  const coverageErrors = dexCoverageErrors(rawPokemonData, {
+    skill: {
+      covered: coveredCount,
+      excluded: excludedCount,
+      composite: compositeCount,
+      placements: totalPlacements,
+      unskilled
+    }
+  });
+  assertEquals(coverageErrors.length, 0, `Skill ladder counts match the checked-in snapshot (${coverageErrors.join('; ')})`);
 }
 
 // -----------------------------------------------------------------------------

@@ -2363,7 +2363,10 @@
   }
 
   function _buildLadderEvolutionContext(list) {
-    const COSTUME_SINGLE_IDS = new Set(['9001', '9002', '9004', '9005', '9006', '9007']);
+    const isCostumeSingleId = (idStr) => {
+      const n = parseInt(idStr, 10);
+      return n >= 9001 && n <= 9099;
+    };
     const byId = new Map();
     const byCn = new Map();
     const clean = [];
@@ -2375,7 +2378,7 @@
       const cn = p.name_cn || p.name || '';
       if (idStr && !byId.has(idStr)) byId.set(idStr, p);
       if (cn && !byCn.has(cn)) byCn.set(cn, p);
-      if (!COSTUME_SINGLE_IDS.has(idStr)) {
+      if (!isCostumeSingleId(idStr)) {
         const key = `${idStr}|${cn}`;
         if (!cleanIdxByKey.has(key)) cleanIdxByKey.set(key, clean.length);
         clean.push(p);
@@ -2426,7 +2429,7 @@
       if (!p) return [];
       const idStr = String(p.id || '');
       const cn = p.name_cn || p.name || '';
-      if (COSTUME_SINGLE_IDS.has(idStr)) return [[p]];
+      if (isCostumeSingleId(idStr)) return [[p]];
 
       if (PAIR_MAP.has(idStr)) {
         const pair = PAIR_MAP.get(idStr);

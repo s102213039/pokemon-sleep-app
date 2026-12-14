@@ -149,8 +149,14 @@ def _calc_ladder_ing_helps(p, ribbon_speed_discount=0.0):
     return (86400.0 / ideal_sec) * ing_rate
 
 
+def _is_costume_single(id_str):
+    # 9001-9099 are event costumes. 91xx+ stays a normal line so tests can
+    # synthesize a future evolution (9997 -> 9998) without a hardcoded family.
+    text = str(id_str or "")
+    return text.isdigit() and 9001 <= int(text) <= 9099
+
+
 def _build_ladder_evolution_context(pokemon_list):
-    costume_single_ids = {'9001', '9002', '9004', '9005', '9006', '9007'}
     by_id = {}
     by_cn = {}
     clean = []
@@ -165,7 +171,7 @@ def _build_ladder_evolution_context(pokemon_list):
             by_id[id_str] = p
         if cn and cn not in by_cn:
             by_cn[cn] = p
-        if id_str not in costume_single_ids:
+        if not _is_costume_single(id_str):
             key = f'{id_str}|{cn}'
             if key not in clean_idx_by_key:
                 clean_idx_by_key[key] = len(clean)
@@ -216,7 +222,7 @@ def _build_ladder_evolution_context(pokemon_list):
             return []
         id_str = str(p.get('id') or '')
         cn = p.get('name_cn') or p.get('name') or ''
-        if id_str in costume_single_ids:
+        if _is_costume_single(id_str):
             return [[p]]
 
         if id_str in pair_map:
