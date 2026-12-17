@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "manifestHash": "7f89fa9fa7baf87a",
-  "updatedAt": "2026-12-17T03:51:46Z",
+  "manifestHash": "96d47984ce088e6f",
+  "updatedAt": "2026-12-17T09:23:18Z",
   "files": {
     "data.json": {
-      "hash": "83125ab8c0b651bb",
-      "size": 204124,
+      "hash": "141b07b928d49bac",
+      "size": 204132,
       "count": 258
     },
     "recipes.json": {
@@ -29,9 +29,9 @@
       "count": 34
     },
     "special_icons.json": {
-      "hash": "25574dffda2c244e",
-      "size": 3879,
-      "count": 44
+      "hash": "24fe9f693a0a6fe6",
+      "size": 4132,
+      "count": 47
     },
     "ladder_lv60.json": {
       "hash": "dbe5ee06527882d0",
