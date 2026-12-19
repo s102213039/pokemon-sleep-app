@@ -436,6 +436,7 @@
         typeLabel,
         typeClass,
         typeColor,
+        isPack: typeClass === 'gantt-bar-pack',
         startStr: schedule.startStr,
         endStr: schedule.endStr,
         startCol,
@@ -446,6 +447,9 @@
     });
 
     return ganttItems.sort((a, b) => {
+      const isPackA = a.isPack ? 1 : 0;
+      const isPackB = b.isPack ? 1 : 0;
+      if (isPackA !== isPackB) return isPackA - isPackB;
       const priorityOrder = { 'snapshot': 1, 'mewtwo': 2, 'good-sleep': 3, 'festival': 4, 'collab': 5, 'new-moon': 6, 'event': 7, 'pack-growth': 8, 'pack-bundle': 9, 'update': 10 };
       const pa = priorityOrder[a.eventCat] || 99;
       const pb = priorityOrder[b.eventCat] || 99;
@@ -470,14 +474,15 @@
 
     newsTimelineContainer.style.display = 'block';
 
-    // 智能多軌道分配 (0, 1, 2, ...)，僅針對當月有重疊的活動並以日期區間防重疊分配軌道，
-    // 確保跨日活動在相同水平軌道連續貫穿，且較早發生的活動能正確複用低編號軌道
+    // 僅針對主活動進行多軌道分配，商城禮包改以右上角迷你標記呈現，避免互搶軌道或被截斷
     const monthStart = new Date(calCurrentYear, calCurrentMonth, 1, 0, 0, 0);
     const monthEnd = new Date(calCurrentYear, calCurrentMonth + 1, 0, 23, 59, 59);
     const monthGanttData = ganttData.filter(ev => ev.startDate <= monthEnd && ev.endDate >= monthStart);
+    const monthEventData = monthGanttData.filter(ev => !ev.isPack);
+    const monthPackData = monthGanttData.filter(ev => ev.isPack);
 
     const trackIntervals = [];
-    monthGanttData.forEach(ev => {
+    monthEventData.forEach(ev => {
       const evStartDay = new Date(ev.startDate.getFullYear(), ev.startDate.getMonth(), ev.startDate.getDate(), 0, 0, 0).getTime();
       const evEndDay = new Date(ev.endDate.getFullYear(), ev.endDate.getMonth(), ev.endDate.getDate(), 23, 59, 59).getTime();
       let assignedTrack = -1;
@@ -504,6 +509,28 @@
     const firstDayWeekday = new Date(calCurrentYear, calCurrentMonth, 1).getDay();
     const daysInMonth = new Date(calCurrentYear, calCurrentMonth + 1, 0).getDate();
 
+    // 預先計算每日活動/禮包與每週實際使用的軌道清單，讓同週色帶高度與位置保持一致
+    const dayEventsByDay = {};
+    const dayPacksByDay = {};
+    const weekTrackSets = {};
+    for (let d = 1; d <= daysInMonth; d++) {
+      const dayStart = new Date(calCurrentYear, calCurrentMonth, d, 0, 0, 0);
+      const dayEnd = new Date(calCurrentYear, calCurrentMonth, d, 23, 59, 59);
+      const dayEvents = monthEventData
+        .filter(ev => ev.startDate <= dayEnd && ev.endDate >= dayStart)
+        .sort((a, b) => (a.trackIndex || 0) - (b.trackIndex || 0));
+      const dayPacks = monthPackData.filter(ev => ev.startDate <= dayEnd && ev.endDate >= dayStart);
+      dayEventsByDay[d] = dayEvents;
+      dayPacksByDay[d] = dayPacks;
+      const weekIdx = Math.floor((firstDayWeekday + d - 1) / 7);
+      if (!weekTrackSets[weekIdx]) weekTrackSets[weekIdx] = new Set();
+      dayEvents.forEach(ev => weekTrackSets[weekIdx].add(ev.trackIndex || 0));
+    }
+    const weekTracksMap = {};
+    Object.keys(weekTrackSets).forEach(w => {
+      weekTracksMap[w] = Array.from(weekTrackSets[w]).sort((a, b) => a - b);
+    });
+
     // 建立日曆網格
     const dayCellsHTML = [];
     for (let i = 0; i < firstDayWeekday; i++) {
@@ -513,26 +540,21 @@
     for (let d = 1; d <= daysInMonth; d++) {
       const dateObj = new Date(calCurrentYear, calCurrentMonth, d);
       const dayOfWeek = dateObj.getDay(); // 0: Sun, 6: Sat
-      const dayStart = new Date(calCurrentYear, calCurrentMonth, d, 0, 0, 0);
-      const dayEnd = new Date(calCurrentYear, calCurrentMonth, d, 23, 59, 59);
-      const activeEvents = monthGanttData.filter(ev => ev.startDate <= dayEnd && ev.endDate >= dayStart)
-                                         .sort((a, b) => (a.trackIndex || 0) - (b.trackIndex || 0));
+      const activeEvents = dayEventsByDay[d] || [];
+      const activePacks = dayPacksByDay[d] || [];
+      const weekIdx = Math.floor((firstDayWeekday + d - 1) / 7);
+      const weekTracks = weekTracksMap[weekIdx] || [];
       const isToday = (calCurrentYear === _today.getFullYear() && calCurrentMonth === _today.getMonth() && d === _today.getDate());
       const isSelected = (d === calSelectedDay);
 
-      // 每個活動各自獨立的專屬色塊貫穿背景 (Head-Body-Foot 嚴格分段連續效果)
+      // 每個主活動各自獨立的專屬色塊貫穿背景 (按週對齊軌道，無截斷)
       let bgBandsHTML = '';
       let hasVisibleBand = false;
-      if (activeEvents.length > 0) {
+      if (activeEvents.length > 0 && weekTracks.length > 0) {
         const trackMap = {};
         activeEvents.forEach(ev => {
           trackMap[ev.trackIndex] = ev;
         });
-
-        const visibleSlots = [];
-        for (let t = 0; t < 3; t++) {
-          if (trackMap[t]) visibleSlots.push(t);
-        }
 
         const bands = [];
         const renderBandForEvent = (ev) => {
@@ -560,29 +582,32 @@
           `;
         };
 
-        if (visibleSlots.length > 0) {
-          const limitTracks = Math.max(...visibleSlots) + 1;
-          for (let t = 0; t < limitTracks; t++) {
-            const ev = trackMap[t];
-            if (!ev) {
-              bands.push('<div class="news-cal-bg-band band-empty"></div>');
-            } else {
-              bands.push(renderBandForEvent(ev));
-            }
-          }
-        } else {
-          // 若當日活動全落在第 4 軌以後，仍取最多 3 筆顯示色塊，避免白字落在空白底色上
-          activeEvents.slice(0, 3).forEach(ev => {
+        for (let i = 0; i < weekTracks.length; i++) {
+          const ev = trackMap[weekTracks[i]];
+          if (!ev) {
+            bands.push('<div class="news-cal-bg-band band-empty"></div>');
+          } else {
             bands.push(renderBandForEvent(ev));
-          });
+          }
         }
 
         bgBandsHTML = `<div class="news-cal-bg-bands">${bands.join('')}</div>`;
       }
 
+      let packBadgeHTML = '';
+      if (activePacks.length > 0) {
+        const packTitles = escapeHtml(activePacks.map(p => p.title).join(' / '));
+        if (activePacks.length === 1) {
+          packBadgeHTML = `<span class="news-cal-pack-badge is-dot" style="background-color: ${activePacks[0].typeColor};" title="${packTitles}" aria-label="${packTitles}"></span>`;
+        } else {
+          packBadgeHTML = `<span class="news-cal-pack-badge is-count" title="${packTitles}" aria-label="${packTitles}">${activePacks.length}</span>`;
+        }
+      }
+
       dayCellsHTML.push(`
-        <div class="news-cal-day-cell ${isToday ? 'is-today' : ''} ${isSelected ? 'is-selected' : ''} ${hasVisibleBand ? 'has-events' : ''}" data-day="${d}">
+        <div class="news-cal-day-cell ${isToday ? 'is-today' : ''} ${isSelected ? 'is-selected' : ''} ${hasVisibleBand ? 'has-events' : ''} ${activePacks.length > 0 ? 'has-packs' : ''}" data-day="${d}" data-dow="${dayOfWeek}">
           ${bgBandsHTML}
+          ${packBadgeHTML}
           <span class="news-cal-day-num">${d}</span>
         </div>
       `);
@@ -604,8 +629,12 @@
         } else {
           evStatus = `<span class="news-cal-status-tag status-upcoming">${window.I18N?.t?.('news.ui_cal_status_upcoming') ?? '即將開始'}</span>`;
         }
+        const evStartDayDate = new Date(ev.startDate.getFullYear(), ev.startDate.getMonth(), ev.startDate.getDate(), 0, 0, 0);
+        const evEndDayDate = new Date(ev.endDate.getFullYear(), ev.endDate.getMonth(), ev.endDate.getDate(), 0, 0, 0);
+        const clampedStart = evStartDayDate < monthStart ? 1 : evStartDayDate.getDate();
+        const clampedEnd = evEndDayDate > monthEnd ? daysInMonth : evEndDayDate.getDate();
         return `
-        <div class="news-cal-event-item cat-${ev.eventCat} ${_today > ev.endDate ? 'is-expired' : ''}" data-event-id="${ev.id}" data-event-title="${escapeHtml(ev.title)}" title="${window.I18N?.t?.('news.ui_cal_click_search') ?? '點擊直接搜尋此活動'}">
+        <div class="news-cal-event-item cat-${ev.eventCat} ${_today > ev.endDate ? 'is-expired' : ''}" data-event-id="${ev.id}" data-event-title="${escapeHtml(ev.title)}" data-start-day="${clampedStart}" data-end-day="${clampedEnd}" data-event-color="${ev.typeColor}" title="${window.I18N?.t?.('news.ui_cal_click_search') ?? '點擊直接搜尋此活動'}">
           <div class="news-cal-event-left">
             <span class="news-cal-event-badge badge-${ev.eventCat}" style="border-left: 3px solid ${ev.typeColor};">${ev.typeLabel}</span>
             <span class="news-cal-event-name">${escapeHtml(ev.title)}</span>
@@ -675,6 +704,44 @@
     // 綁定日曆切換與點選事件 (單一委派監聽)
     if (!newsTimelineContainer._hasTimelineListener) {
       newsTimelineContainer._hasTimelineListener = true;
+      const clearCalendarRangeHighlight = () => {
+        newsTimelineContainer.querySelectorAll('.news-cal-day-cell.is-range-highlighted').forEach(cell => {
+          cell.classList.remove('is-range-highlighted', 'range-start', 'range-end', 'range-single');
+          cell.style.removeProperty('--range-hl-color');
+        });
+      };
+      const applyCalendarRangeHighlight = (startDay, endDay, color) => {
+        clearCalendarRangeHighlight();
+        if (!Number.isFinite(startDay) || !Number.isFinite(endDay)) return;
+        newsTimelineContainer.querySelectorAll('.news-cal-day-cell[data-day]').forEach(cell => {
+          const day = parseInt(cell.getAttribute('data-day'), 10);
+          if (day >= startDay && day <= endDay) {
+            cell.classList.add('is-range-highlighted');
+            cell.style.setProperty('--range-hl-color', color || '#0d9488');
+            const dow = parseInt(cell.getAttribute('data-dow'), 10);
+            const isStart = (day === startDay || dow === 0);
+            const isEnd = (day === endDay || dow === 6);
+            if (isStart && isEnd) cell.classList.add('range-single');
+            else if (isStart) cell.classList.add('range-start');
+            else if (isEnd) cell.classList.add('range-end');
+          }
+        });
+      };
+      newsTimelineContainer.addEventListener('mouseover', e => {
+        if (typeof document !== 'undefined' && document.body && document.body.classList.contains('mobile-h5-app')) return;
+        const item = e.target && e.target.closest ? e.target.closest('.news-cal-event-item') : null;
+        if (!item) {
+          clearCalendarRangeHighlight();
+          return;
+        }
+        const sDay = parseInt(item.getAttribute('data-start-day'), 10);
+        const eDay = parseInt(item.getAttribute('data-end-day'), 10);
+        const color = item.getAttribute('data-event-color') || '#0d9488';
+        applyCalendarRangeHighlight(sDay, eDay, color);
+      });
+      newsTimelineContainer.addEventListener('mouseleave', () => {
+        clearCalendarRangeHighlight();
+      });
       newsTimelineContainer.addEventListener('click', e => {
         const target = e.target;
         if (!target || !target.closest) return;

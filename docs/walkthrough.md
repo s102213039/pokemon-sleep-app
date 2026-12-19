@@ -5,6 +5,20 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-20 活動日曆禮包標記分離、按週軌道對齊與桌面版懸停區間高亮
+
+- **根因**：[news_timeline.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/news/news_timeline.js) 原將主活動與商城禮包共用軌道並寫死 `t < 3` 上限；當 12/07～12/15 同時有 5 項活動／禮包重疊時，排在第 3、4 軌的培育包與同樂包於 12/07～12/14 被截斷不顯示，直到 12/15 前 3 軌全數結束落入 `else` 補位才突然出現。
+- **變更摘要**：
+  1. **活動與禮包軌道完全分離（[news_timeline.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/news/news_timeline.js)、[news_h5.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/news_h5.css)）**：
+     - 日曆主色帶（`.news-cal-bg-bands`）僅繪製主活動，移除 `t < 3` 硬性上限與 `else` 補位，並改以「每週（7 天）」為單位計算該週實際使用之軌道清單（`weekTracks`），維持同週色帶高度與垂直位置一致且無幽靈空軌。
+     - 所有商城禮包（`typeClass === 'gantt-bar-pack'`，含限定包、培育包、同樂包、紀念包、活動禮包）統一改以右上角迷你標記（`.news-cal-pack-badge`）顯示：1 個禮包顯示對應色圓點（`.is-dot`），2 個以上顯示數量膠囊（`.is-count`）；桌面版與 H5 手機版同步套用，維持字面結束日期與右側清單一致。
+  2. **右側清單排序修正與桌面版懸停反向高亮**：
+     - `parseEventTimeline` 新增 `isPack` 並以其為主排序鍵，確保右側單一清單嚴格維持「主活動在上、禮包在下」（修正新月日限定包排在技能週上方之問題）。
+     - 桌面版滑鼠移入右側 `.news-cal-event-item` 時，利用 `data-start-day` / `data-end-day` / `data-event-color` 與 `.is-range-highlighted::before` 即時高亮該項目於當月的完整日期區間（避開 `.is-today::after` 今日黃色心跳點），移開後自動清除。
+  3. **淺色 4 主題與 H5 相容性**：
+     - 補齊 4 套淺色主題下 `.news-cal-pack-badge` 白色外環與純禮包選取日深色日期文字（`#0f172a`）；`.news-cal-bg-band` 調整 `min-height: 3px` 容納多條軌道。
+- **驗證**：`npm run build` 通過（`news_timeline.js` 846 行 `<= 1000`、`news_h5.css` 764 行 `<= 800`、CSS 維持 75 模組）；`test_r1_r5_theme_pwa_css.js` **10 / 10 PASS**；`test_systemic_hardening.js` **8 / 8 PASS**；`npm test -- -g "News"` 日曆相關測試全數通過（其餘 2 筆為既有的上游自動同步資料問題：Holiday 2026 `title_en` 含中文與 `#7045` 睡姿）；Node 模擬 2026 年 12 月完整渲染與懸停高亮驗證 **25 / 25 PASS**。
+
 ## 交接：2026-12-09 補充修復 4（深度研究室幫手組隊：網頁版島嶼背景圖、淺色 4 主題高對比修復與隊伍卡重排）
 
 - **變更摘要**：

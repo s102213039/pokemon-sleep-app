@@ -24633,7 +24633,7 @@ html[data-theme="emerald"][data-theme-inverted="true"] .mobile-h5-app .island-sc
 .news-cal-bg-band {
   width: 100% !important;
   flex: 1 1 0 !important;
-  min-height: 4px !important;
+  min-height: 3px !important;
   opacity: 0.85 !important;
   transition: opacity 0.15s ease !important;
   box-sizing: border-box !important;
@@ -24855,8 +24855,10 @@ html[data-theme="emerald"][data-theme-inverted="true"] .mobile-h5-app .island-sc
   box-shadow: none !important;
 }
 
-[data-theme="dawn"] .news-cal-day-cell.is-selected:not(.is-today) .news-cal-day-num,
-[data-theme="emerald"] .news-cal-day-cell.is-selected:not(.is-today) .news-cal-day-num {
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .news-cal-day-cell.is-selected:not(.is-today):not(.has-events) .news-cal-day-num,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .news-cal-day-cell.is-selected:not(.is-today):not(.has-events) .news-cal-day-num,
+[data-theme="midnight"][data-theme-inverted="true"] .news-cal-day-cell.is-selected:not(.is-today):not(.has-events) .news-cal-day-num,
+[data-theme="onyx"][data-theme-inverted="true"] .news-cal-day-cell.is-selected:not(.is-today):not(.has-events) .news-cal-day-num {
   color: #0f172a !important;
 }
 
@@ -24893,6 +24895,99 @@ html[data-theme="emerald"][data-theme-inverted="true"] .mobile-h5-app .island-sc
   padding-bottom: 6px !important;
   border-bottom: 1px solid var(--border-color, rgba(255, 255, 255, 0.06)) !important;
   gap: 8px !important;
+}
+
+/* 商城禮包右上角迷你標記 (1 個顯示色點，2 個以上顯示數量膠囊) */
+.news-cal-pack-badge {
+  position: absolute !important;
+  top: 2px !important;
+  right: 2px !important;
+  z-index: 7 !important;
+  pointer-events: none !important;
+  box-sizing: border-box !important;
+}
+
+.news-cal-pack-badge.is-dot {
+  width: 6px !important;
+  height: 6px !important;
+  border-radius: 50% !important;
+  box-shadow: 0 0 0 1.5px var(--bg-card, #18181b) !important;
+}
+
+.news-cal-pack-badge.is-count {
+  min-width: 13px !important;
+  height: 12px !important;
+  padding: 0 3px !important;
+  border-radius: 999px !important;
+  background: #0d9488 !important;
+  color: #ffffff !important;
+  font-size: 8.5px !important;
+  font-weight: 800 !important;
+  line-height: 12px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-shadow: 0 0 0 1.5px var(--bg-card, #18181b) !important;
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .news-cal-pack-badge,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .news-cal-pack-badge,
+[data-theme="midnight"][data-theme-inverted="true"] .news-cal-pack-badge,
+[data-theme="onyx"][data-theme-inverted="true"] .news-cal-pack-badge {
+  box-shadow: 0 0 0 1.5px #ffffff !important;
+}
+
+.mobile-h5-app .news-cal-pack-badge {
+  top: 1.5px !important;
+  right: 1.5px !important;
+}
+
+.mobile-h5-app .news-cal-pack-badge.is-dot {
+  width: 5px !important;
+  height: 5px !important;
+}
+
+.mobile-h5-app .news-cal-pack-badge.is-count {
+  min-width: 11px !important;
+  height: 10px !important;
+  padding: 0 2.5px !important;
+  font-size: 7.5px !important;
+  line-height: 10px !important;
+}
+
+/* 桌面版滑鼠懸停右側清單時，反向高亮日曆完整區間 (使用 ::before 避開 .is-today::after) */
+.news-cal-day-cell.is-range-highlighted::before {
+  content: '' !important;
+  position: absolute !important;
+  inset: 1px 0 !important;
+  z-index: 4 !important;
+  pointer-events: none !important;
+  background: rgba(13, 148, 136, 0.2) !important;
+  background: color-mix(in srgb, var(--range-hl-color, #0d9488) 22%, transparent) !important;
+  border-top: 2px solid var(--range-hl-color, #0d9488) !important;
+  border-bottom: 2px solid var(--range-hl-color, #0d9488) !important;
+  box-sizing: border-box !important;
+}
+
+.news-cal-day-cell.is-range-highlighted.range-start::before {
+  left: 1px !important;
+  border-left: 2px solid var(--range-hl-color, #0d9488) !important;
+  border-top-left-radius: 5px !important;
+  border-bottom-left-radius: 5px !important;
+}
+
+.news-cal-day-cell.is-range-highlighted.range-end::before {
+  right: 1px !important;
+  border-right: 2px solid var(--range-hl-color, #0d9488) !important;
+  border-top-right-radius: 5px !important;
+  border-bottom-right-radius: 5px !important;
+}
+
+.news-cal-day-cell.is-range-highlighted.range-single::before {
+  left: 1px !important;
+  right: 1px !important;
+  border: 2px solid var(--range-hl-color, #0d9488) !important;
+  border-radius: 5px !important;
 }
 .mobile-h5-app .news-cal-box-title-row {
   font-size: 11px !important;
