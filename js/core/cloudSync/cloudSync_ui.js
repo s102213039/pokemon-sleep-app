@@ -676,9 +676,13 @@
 
   /* ─── 頁面載入完成後自動初始化 ───────────────────────────── */
   if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
-    window.addEventListener('DOMContentLoaded', () => {
+    if (typeof document !== 'undefined' && document.readyState && document.readyState !== 'loading') {
       initClient();
-    });
+    } else {
+      window.addEventListener('DOMContentLoaded', () => {
+        initClient();
+      });
+    }
   }
 
   /* ─── 全域命名空間匯出 ───────────────────────────────────── */

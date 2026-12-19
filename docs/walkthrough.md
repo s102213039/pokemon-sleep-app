@@ -5,6 +5,22 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-20 補充修復（寶可夢倉庫登入後切換分頁顯示空白之根因修復與即時同步硬化）
+
+- **根因**：
+  1. `index.html` 與 `app/index.html` 以 lazy-load 載入 `box.min.js`。從非倉庫分頁進入時，`data.json` 與 `CloudSync.triggerInitialSyncAndMerge()` 完成時 `box.min.js` 尚未載入；後續點進倉庫分頁時，`box_main.js` 僅同步了 `allPokemonsRef`，未呼叫 `loadUserBox()` 與 `initBoxEvents()`，導致記憶體 `userBox` 為空陣列且未綁定 `CloudSync` 回調。
+  2. `cloudSync_data.js` 在觸發 `remoteUpdateCallbacks` 前已寫入 `localStorage`，使 `box_events.js` 之 `onRemoteUpdate` 比對 `localStorage` 時永遠相等而略過跨裝置更新。
+  3. `cloudSync_data.js` 於 `fetchRemoteBox() === null`（查詢失敗／斷線）時未解除 5 分鐘冷卻且可能以空陣列覆蓋狀態。
+  4. `setUserBox` 未同步通知 `AppraisalLab.updateBoxItems()`；`box_events.js` 初始化時在隱藏面板也會誤加 `box-lab-active`；`cloudSync_ui.js` 僅監聽 `DOMContentLoaded`，若 DOM 已就緒則不會啟動 `initClient()`。
+- **修復**：
+  - [box_main.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/box/box_main.js)：新增冪等 `ensureBoxInitialized()` 並於 `switchBoxSubtab()` 與 `switchMainTab('box')` 呼叫；模組載入時同步呼叫 `loadUserBox()`、在 DOM 就緒且存在 `#panel-box` 時立即執行 `initBoxEvents()` / `initBoxFilters()`，並監聽 `pokemon-data-updated`；`setUserBox` 同步呼叫 `AppraisalLab.updateBoxItems()`。
+  - [box_events.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/box/box_events.js)：`onRemoteUpdate` 改與記憶體 `userBox` 比對避免誤略過；背景初始化時僅在 `#panel-box` 可見時才切換 `'lab'` 子分頁。
+  - [box_render.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/box/box_render.js)：`renderBox()` 入口在 `userBox.length === 0` 且 `localStorage` 存有非空陣列（`raw.length > 2`）時自動呼叫 `loadUserBox()` 自癒。
+  - [cloudSync_data.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/core/cloudSync/cloudSync_data.js)：`remoteBox === null` 時重置 `lastInitialSyncTimestamp = 0` 保留重試機會與本機資料，設 `syncStatus = 'offline'`，保留既有 4 項防重複推送防線。
+  - [cloudSync_ui.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/core/cloudSync/cloudSync_ui.js)：支援 `document.readyState !== 'loading'` 時立即執行 `initClient()`。
+  - [pokedex_nav.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/pokedex/pokedex_nav.js)：切入 `box` 分頁時先呼叫 `ensureInitialized()`，若已登入但倉庫仍空則觸發 `CloudSync.syncNow(false)`。
+- **驗證**：`npm run build` 通過（6 支 JS 模組皆 `<= 1000` 行，最高 `pokedex_nav.js` 950 行）；`test_r1_r5_theme_pwa_css.js` **10 / 10 PASS**；`test_systemic_hardening.js` **8 / 8 PASS**；`test_security_audit.js` **10 / 10 PASS**；Box / CloudSync 專項測試 **41 / 43 PASS**（其餘 2 筆為既有的 mock `document.createElement` 與上游 `special_icons.json` manifest 雜湊不符）；Node 實測情境 A（lazy-load 還原）、B（Realtime 跨裝置同步）、C（暫時性斷線重試）與 4 項靜態防線全數 PASS。
+
 ## 交接：2026-12-20 活動日曆禮包標記分離、按週軌道對齊與桌面版懸停區間高亮
 
 - **根因**：[news_timeline.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/news/news_timeline.js) 原將主活動與商城禮包共用軌道並寫死 `t < 3` 上限；當 12/07～12/15 同時有 5 項活動／禮包重疊時，排在第 3、4 軌的培育包與同樂包於 12/07～12/14 被截斷不顯示，直到 12/15 前 3 軌全數結束落入 `else` 補位才突然出現。

@@ -1544,6 +1544,15 @@
   function renderBox() {
 
     if (typeof document === 'undefined') return;
+    if (userBox.length === 0) {
+      try {
+        const st = getBoxStorage();
+        const raw = st ? st.getItem(STORAGE_KEY) : null;
+        if (raw && raw.length > 2) {
+          loadUserBox();
+        }
+      } catch (e) {}
+    }
     if (typeof renderBoxQuickFilterChips === 'function') renderBoxQuickFilterChips();
     syncBoxVisibility();
     updateBoxActiveFilterBadge();
@@ -5158,8 +5167,10 @@
     if (subtabLab) subtabLab.addEventListener('click', () => switchBoxSubtab('lab'));
 
     try {
+      const panelBoxEl = typeof document !== 'undefined' ? document.getElementById('panel-box') : null;
+      const isPanelVisible = !!(panelBoxEl && panelBoxEl.style && panelBoxEl.style.display !== 'none');
       const initialSubtab = getSavedBoxSubtab();
-      if (initialSubtab === 'lab') {
+      if (isPanelVisible && initialSubtab === 'lab') {
         switchBoxSubtab('lab');
       }
     } catch (e) {}
@@ -5169,13 +5180,10 @@
       let lastReceivedBoxHash = '';
       window.CloudSync.onRemoteUpdate((remoteBox) => {
         const newHash = JSON.stringify(remoteBox || []);
-        let currentLocalHash = '';
-        try {
-          currentLocalHash = localStorage.getItem(STORAGE_KEY) || '[]';
-        } catch (e) {}
+        const currentMemoryHash = JSON.stringify(userBox || []);
 
-        // 若雲端推送的內容與目前本地完全一樣，或與上次接收的完全一樣，直接略過，不重複渲染亦不彈出 Toast
-        if (newHash === currentLocalHash || newHash === lastReceivedBoxHash) {
+        // 若雲端推送的內容與目前記憶體中倉庫完全一致，或與上次接收的完全一致，直接略過
+        if (newHash === currentMemoryHash || newHash === lastReceivedBoxHash) {
           return;
         }
         lastReceivedBoxHash = newHash;
@@ -5475,7 +5483,26 @@
     return 'list';
   }
 
+  function ensureBoxInitialized() {
+    if (allPokemonsRef.length === 0 && typeof window !== 'undefined') {
+      const preloaded = (window.PokemonApp && Array.isArray(window.PokemonApp.allPokemons) && window.PokemonApp.allPokemons.length > 0)
+        ? window.PokemonApp.allPokemons
+        : (Array.isArray(window.allPokemons) && window.allPokemons.length > 0 ? window.allPokemons : null);
+      if (preloaded) {
+        allPokemonsRef = preloaded;
+      }
+    }
+    if (typeof document !== 'undefined' && typeof boxEventsInitialized !== 'undefined' && !boxEventsInitialized) {
+      initBoxEvents();
+      initBoxFilters();
+    } else if (userBox.length === 0) {
+      // Defensive re-read in case CloudSync wrote to localStorage before Box initialized or between tab switches
+      loadUserBox();
+    }
+  }
+
   function switchBoxSubtab(tab) {
+    ensureBoxInitialized();
     if (typeof window !== 'undefined' && typeof window.cancelPullToRefresh === 'function') {
       try { window.cancelPullToRefresh(); } catch (e) {}
     }
@@ -5655,6 +5682,28 @@
         allPokemonsRef = preloaded;
       }
     }
+    try {
+      loadUserBox();
+    } catch (e) {}
+    try {
+      if (typeof document !== 'undefined' && document.readyState !== 'loading' && typeof document.getElementById === 'function' && document.getElementById('panel-box')) {
+        initBoxEvents();
+        initBoxFilters();
+      }
+    } catch (e) {}
+    if (typeof window.addEventListener === 'function') {
+      window.addEventListener('pokemon-data-updated', (e) => {
+        if (e && Array.isArray(e.detail) && e.detail.length > 0) {
+          allPokemonsRef = e.detail;
+          try {
+            const boxPanel = (typeof document !== 'undefined' && typeof document.getElementById === 'function') ? document.getElementById('panel-box') : null;
+            if (boxPanel && boxPanel.style && boxPanel.style.display !== 'none') {
+              renderBox();
+            }
+          } catch (err) {}
+        }
+      });
+    }
 
     const NATURE_DICT = {};
     NATURE_DATA.forEach(n => { NATURE_DICT[n.name] = n; });
@@ -5670,7 +5719,12 @@
         userBox = sanitized;
         saveUserBox(skipCloudPush);
         renderBox();
+        if (typeof window !== 'undefined' && window.AppraisalLab && typeof window.AppraisalLab.updateBoxItems === 'function') {
+          try { window.AppraisalLab.updateBoxItems(); } catch (e) {}
+        }
       },
+      ensureInitialized: ensureBoxInitialized,
+      reloadUserBox: () => { loadUserBox(); renderBox(); },
       sanitizeImportedPokemon: sanitizeImportedPokemon,
       renderBox: renderBox,
       syncBoxVisibility,

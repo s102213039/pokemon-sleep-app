@@ -378,8 +378,10 @@
     if (subtabLab) subtabLab.addEventListener('click', () => switchBoxSubtab('lab'));
 
     try {
+      const panelBoxEl = typeof document !== 'undefined' ? document.getElementById('panel-box') : null;
+      const isPanelVisible = !!(panelBoxEl && panelBoxEl.style && panelBoxEl.style.display !== 'none');
       const initialSubtab = getSavedBoxSubtab();
-      if (initialSubtab === 'lab') {
+      if (isPanelVisible && initialSubtab === 'lab') {
         switchBoxSubtab('lab');
       }
     } catch (e) {}
@@ -389,13 +391,10 @@
       let lastReceivedBoxHash = '';
       window.CloudSync.onRemoteUpdate((remoteBox) => {
         const newHash = JSON.stringify(remoteBox || []);
-        let currentLocalHash = '';
-        try {
-          currentLocalHash = localStorage.getItem(STORAGE_KEY) || '[]';
-        } catch (e) {}
+        const currentMemoryHash = JSON.stringify(userBox || []);
 
-        // 若雲端推送的內容與目前本地完全一樣，或與上次接收的完全一樣，直接略過，不重複渲染亦不彈出 Toast
-        if (newHash === currentLocalHash || newHash === lastReceivedBoxHash) {
+        // 若雲端推送的內容與目前記憶體中倉庫完全一致，或與上次接收的完全一致，直接略過
+        if (newHash === currentMemoryHash || newHash === lastReceivedBoxHash) {
           return;
         }
         lastReceivedBoxHash = newHash;

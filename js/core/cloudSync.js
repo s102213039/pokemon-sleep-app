@@ -561,13 +561,14 @@
         let shouldPush = false;
 
         if (remoteBox === null) {
-          // 雲端尚未建立此記錄或查詢失敗：若本機有資料才推送
-          if (localBox.length > 0) {
-            finalMerged = localBox;
-            shouldPush = true;
-          } else {
-            finalMerged = [];
+          // 查詢失敗（非新帳號空資料）：解除冷卻以便切換分頁或稍後重試，保留本機資料而不寫空陣列覆蓋
+          lastInitialSyncTimestamp = 0;
+          if (localBox.length > 0 && typeof window !== 'undefined' && window.PokemonBoxApp && typeof window.PokemonBoxApp.setUserBox === 'function') {
+            window.PokemonBoxApp.setUserBox(localBox, true);
           }
+          syncStatus = 'offline';
+          updateSyncUI();
+          return;
         } else if (remoteBox.length === 0 && localBox.length > 0) {
           // 雲端是空倉庫，本機有資料：上傳本機資料至雲端
           finalMerged = localBox;
@@ -2085,9 +2086,13 @@
 
   /* ─── 頁面載入完成後自動初始化 ───────────────────────────── */
   if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
-    window.addEventListener('DOMContentLoaded', () => {
+    if (typeof document !== 'undefined' && document.readyState && document.readyState !== 'loading') {
       initClient();
-    });
+    } else {
+      window.addEventListener('DOMContentLoaded', () => {
+        initClient();
+      });
+    }
   }
 
   /* ─── 全域命名空間匯出 ───────────────────────────────────── */

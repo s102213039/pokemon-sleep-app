@@ -3581,10 +3581,20 @@ if (typeof document !== 'undefined') {
               boxBookmarkHandle.style.visibility = 'hidden';
             }
           }
+          if (window.PokemonBoxApp && typeof window.PokemonBoxApp.ensureInitialized === 'function') {
+            try { window.PokemonBoxApp.ensureInitialized(); } catch (e) {}
+          }
           if (typeof window.switchBoxSubtab === 'function') {
             try { window.switchBoxSubtab(boxSubtab); } catch (e) {}
           } else if (window.PokemonBoxApp && typeof window.PokemonBoxApp.renderBox === 'function') {
             try { window.PokemonBoxApp.renderBox(); } catch (e) {}
+          }
+          // 若已登入但目前本機倉庫仍為空（例如首次載入同步失敗或剛切換裝置），主動觸發一次防抖雲端拉取
+          if (window.CloudSync && typeof window.CloudSync.isLoggedIn === 'function' && window.CloudSync.isLoggedIn() && typeof window.CloudSync.syncNow === 'function') {
+            const curBox = (window.PokemonBoxApp && typeof window.PokemonBoxApp.getUserBox === 'function') ? window.PokemonBoxApp.getUserBox() : null;
+            if (!Array.isArray(curBox) || curBox.length === 0) {
+              try { window.CloudSync.syncNow(false); } catch (e) {}
+            }
           }
           if (window.history && window.history.replaceState) {
             window.history.replaceState(null, '', boxSubtab === 'list' ? '#box' : `#box/${boxSubtab}`);

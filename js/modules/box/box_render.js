@@ -1,4 +1,13 @@
     if (typeof document === 'undefined') return;
+    if (userBox.length === 0) {
+      try {
+        const st = getBoxStorage();
+        const raw = st ? st.getItem(STORAGE_KEY) : null;
+        if (raw && raw.length > 2) {
+          loadUserBox();
+        }
+      } catch (e) {}
+    }
     if (typeof renderBoxQuickFilterChips === 'function') renderBoxQuickFilterChips();
     syncBoxVisibility();
     updateBoxActiveFilterBadge();
