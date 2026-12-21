@@ -5,6 +5,25 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-22 P1 地基重塑（8 主題語意 Token 體系、CSS 門檻放寬、模組拆分與公告主題統一）
+
+- **變更摘要**：
+  1. **全站 8 主題語意 Token 擴充（[tokens.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/tokens.css)、[tokens_inverted.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/tokens_inverted.css)）**：
+     - 覆蓋 4 套正色主題（`midnight`、`onyx`、`dawn`、`emerald`）與 4 套反色主題（`midnight[inverted]`、`onyx[inverted]`、`dawn[inverted]`、`emerald[inverted]`），新增 `--semantic-{success,warning,danger,info}-{bg,text,border}`、`--accent-{berry,ing,skill}-{color,soft}`、`--lvl-badge-{bg,text,border}`、`--avatar-slot-{bg,border}`（4 套淺色主題統一 `#f1f5f9` / `#e2e8f0`）、`--tip-box-{bg,text,border}`。
+     - 補齊 `dawn` 與 4 套反色主題缺漏的 `--color-accent-purple`，並於 4 套反色主題完整補齊 `--color-accent-{gold,green,rose}` 與 `--badge-cat-{curry,salad,dessert}-{bg,text,border}`。
+     - 全 8 主題 x 39 個關鍵 Token x 16 組文字背景配色實測通過 WCAG 2.1 AA >= 4.5:1（最低 `4.57:1`，同步微調 `midnight` `--accent-skill-color: #d8b4fe` 與 `--badge-cat-dessert-text: #f9a8d4`）。
+  2. **共用元件反色防護與 CSS 驗證門檻放寬（[back_to_top.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/components/back_to_top.css)、[test_r1_r5_theme_pwa_css.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/test_r1_r5_theme_pwa_css.js)）**：
+     - `back_to_top.css` 補上 `onyx:not([data-theme-inverted="true"])` 隔離與 `dawn`/`emerald` 反色深色邊框，並統一 4 套淺色主題高對比樣式（`rgba(15, 23, 42, 0.2)` 邊框與 `var(--text-title)` 文字）。
+     - `test_r1_r5_theme_pwa_css.js` 將固定 `CSS_MODULES.length === 75` 放寬為 `>= 75`，並新增實體檔存在性、單檔 `<= 800` 行與括號平衡檢查，完整保留既有全部 WCAG AA 對比斷言。
+  3. **接近上限模組無損拆分與公告 4 套淺色選擇器統一（[build_css.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/scripts/build_css.js)、[lab_team.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/lab/lab_team.css)、[lab_team_supply.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/lab/lab_team_supply.css)、[news_h5.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/news_h5.css)、[news_cal_grid.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/news/news_cal_grid.css)、[news_cards.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/news/news_cards.css)、[news_calendar.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/news/news_calendar.css)、[news_timeline.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/news/news_timeline.css)）**：
+     - 依原級聯順序將 `lab_team.css`（787L）拆為 `lab_team.css`（483L）+ `lab_team_supply.css`（303L）；將 `news_h5.css`（764L）拆為 `news_h5.css`（233L）+ `news_cal_grid.css`（542L）；`scripts/build_css.js` 更新為 77 支 CSS 模組。
+     - 全面清除公告系列 CSS 中的裸淺色選擇器，對齊全部 4 套淺色主題選擇器並收緊狀態標籤／連結／搜尋欄之 WCAG AA 對比度（同時移除註解內殘留 emoji）。
+- **行數檢核**：`tokens.css` 565L、`tokens_inverted.css` 458L、`back_to_top.css` 125L、`lab_team.css` 483L、`lab_team_supply.css` 303L、`news_h5.css` 233L、`news_cal_grid.css` 542L、`news_cards.css` 552L、`news_calendar.css` 572L、`news_timeline.css` 772L（CSS 全數 `<= 800`L 且括號平衡）；`scripts/build_css.js` 184L、`tests/test_r1_r5_theme_pwa_css.js` 978L（JS 全數 `<= 1000`L）。
+- **驗證與視覺實測**：
+  - `npm run build` 通過（77 CSS 模組，`css/styles.css` 1093.7 KB、`css/styles.min.css` 883.6 KB、gz 116.6 KB，stamp `20261221_1700`）。
+  - `test_r1_r5_theme_pwa_css.js` **10 / 10 Passed**；`test_systemic_hardening.js` **8 / 8 Passed**；`test_security_audit.js` **10 / 10 Passed**；`npm run test:fast` **171 / 174 Passed**（3 項失敗皆為既有上游自動同步資料問題：新年2027 `title_en` 含中文、Holiday Riolu icon、`special_icons.json` manifest 44 vs 47，零新增退化）。
+  - `ego-browser` 實測桌面版 1440x900（`midnight`、`dawn`、`midnight[inverted]`、`dawn[inverted]`）與 H5 390x844（`midnight`、`dawn`）之 `#news` 與 `#box/lab`：全數零水平溢出、零深淺漏色、淺色等級徽章與空槽底色清晰柔和。（另註既有非 P1 待追蹤項：淺色主題下 `.has-events` 且上層為 `.band-empty` 的日曆日期數字對比度偏低，與 HEAD 行為一致，將於後續階段收斂。）
+
 ## 交接：2026-12-22 合併 origin/main 自動同步資料並保留 PR #1 修正
 
 - **範圍**：`fix/python-schema-ci` 一般 merge `origin/main`（`e9b26c6`），不 rebase、不 force-push。

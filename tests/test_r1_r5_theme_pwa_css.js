@@ -269,11 +269,58 @@ check('R1-3: Throwing localStorage SecurityError fails safely in head boot scrip
     'pokedex_nav.js must route localStorage accesses through try/catch-guarded getStorage()');
 });
 
+function assertBalancedBraces(cssText, label) {
+  let depth = 0;
+  let inComment = false;
+  let quote = null;
+  for (let i = 0; i < cssText.length; i++) {
+    const ch = cssText[i];
+    const next = cssText[i + 1];
+    if (inComment) {
+      if (ch === '*' && next === '/') {
+        inComment = false;
+        i++;
+      }
+      continue;
+    }
+    if (quote) {
+      if (ch === '\\') {
+        i++;
+      } else if (ch === quote) {
+        quote = null;
+      }
+      continue;
+    }
+    if (ch === '/' && next === '*') {
+      inComment = true;
+      i++;
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+      continue;
+    }
+    if (ch === '{') {
+      depth++;
+    } else if (ch === '}') {
+      depth--;
+      assert(depth >= 0, `${label} has unexpected closing brace at offset ${i}`);
+    }
+  }
+  assert(!inComment, `${label} has unclosed comment`);
+  assert(!quote, `${label} has unclosed string literal`);
+  assert.strictEqual(depth, 0, `${label} has unclosed braces (depth=${depth})`);
+}
+
 check('R3+8-Theme WCAG AA CSS Sync: inverted theme isolation, light/dark tooltip & badge contrast, and <=800 line modular CSS', () => {
-  assert.strictEqual(CSS_MODULES.length, 75, 'scripts/build_css.js must list all 75 CSS modules');
+  assert(CSS_MODULES.length >= 75, `scripts/build_css.js must list at least 75 CSS modules (got ${CSS_MODULES.length})`);
   for (const mod of CSS_MODULES) {
-    const lines = fs.readFileSync(path.join(ROOT_DIR, 'css', mod), 'utf8').split('\n').length;
+    const modPath = path.join(ROOT_DIR, 'css', mod);
+    assert(fs.existsSync(modPath), `css/${mod} listed in scripts/build_css.js must exist on disk`);
+    const content = fs.readFileSync(modPath, 'utf8');
+    const lines = content.split('\n').length;
     assert(lines <= 800, `css/${mod} must stay <= 800 lines (got ${lines})`);
+    assertBalancedBraces(content, `css/${mod}`);
   }
 
   for (const [label, css] of [

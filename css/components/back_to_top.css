@@ -66,24 +66,38 @@
 }
 
 /* 主題適配 (Theme Adaptations) */
-[data-theme="onyx"] .back-to-top-btn {
+[data-theme="onyx"]:not([data-theme-inverted="true"]) .back-to-top-btn {
   background: rgba(18, 18, 18, 0.92);
-  border-color: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.22);
   color: #f8fafc;
 }
 
-[data-theme="dawn"]:not([data-theme-inverted="true"]) .back-to-top-btn {
-  background: rgba(255, 255, 255, 0.95);
-  border-color: rgba(0, 0, 0, 0.12);
-  color: #1e293b;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+[data-theme="dawn"][data-theme-inverted="true"] .back-to-top-btn,
+[data-theme="emerald"][data-theme-inverted="true"] .back-to-top-btn {
+  background: var(--bg-card-solid, #1e293b);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: var(--text-title, #f8fafc);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.34);
 }
 
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .back-to-top-btn {
-  background: rgba(255, 255, 255, 0.95);
-  border-color: rgba(16, 185, 129, 0.25);
-  color: #064e3b;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .back-to-top-btn,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .back-to-top-btn,
+[data-theme="midnight"][data-theme-inverted="true"] .back-to-top-btn,
+[data-theme="onyx"][data-theme-inverted="true"] .back-to-top-btn {
+  background: rgba(255, 255, 255, 0.96);
+  border-color: rgba(15, 23, 42, 0.2);
+  color: var(--text-title, #0f172a);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12);
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .back-to-top-btn:hover,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .back-to-top-btn:hover,
+[data-theme="midnight"][data-theme-inverted="true"] .back-to-top-btn:hover,
+[data-theme="onyx"][data-theme-inverted="true"] .back-to-top-btn:hover {
+  background: var(--bg-card-hover, #f1f5f9);
+  border-color: var(--accent-blue, #0284c7);
+  color: var(--accent-blue, #0284c7);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.16);
 }
 
 /* 行動端 H5 App 避讓與定位邏輯 */

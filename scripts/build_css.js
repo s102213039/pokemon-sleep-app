@@ -14,7 +14,7 @@ const ROOT_DIR = path.resolve(__dirname, '..');
 const CSS_DIR = path.join(ROOT_DIR, 'css');
 const OUTPUT_FILE = path.join(CSS_DIR, 'styles.css');
 
-// Exact runtime cascade order across 75 semantic CSS modules
+// Exact runtime cascade order across 77 semantic CSS modules
 const CSS_MODULES = [
   'tokens.css',
   'tokens_inverted.css',
@@ -46,6 +46,7 @@ const CSS_MODULES = [
   'views/lab/lab_appraisal_edit.css',
   'views/lab/lab_team_nav.css',
   'views/lab/lab_team.css',
+  'views/lab/lab_team_supply.css',
   'views/lab/lab_recipe_picker.css',
   'views/lab/lab_compare.css',
   'views/lab/lab_pokemon_picker.css',
@@ -63,6 +64,7 @@ const CSS_MODULES = [
   'mobile/wiki_ladder_h5.css',
   'mobile/wiki_values_camps_h5.css',
   'mobile/news_h5.css',
+  'views/news/news_cal_grid.css',
   'views/news/news_timeline.css',
   'components/modals/ing_rank_modal.css',
   'mobile/box_list.css',

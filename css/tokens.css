@@ -50,6 +50,36 @@
   --badge-special-border: rgba(56, 189, 248, 0.5);
   --badge-special-text: #7dd3fc;
 
+  /* Semantic Status & Specialty Tokens (Midnight Dark) */
+  --semantic-success-bg: rgba(16, 185, 129, 0.16);
+  --semantic-success-text: #34d399;
+  --semantic-success-border: rgba(52, 211, 153, 0.42);
+  --semantic-warning-bg: rgba(245, 158, 11, 0.16);
+  --semantic-warning-text: #fbbf24;
+  --semantic-warning-border: rgba(251, 191, 36, 0.45);
+  --semantic-danger-bg: rgba(239, 68, 68, 0.16);
+  --semantic-danger-text: #fca5a5;
+  --semantic-danger-border: rgba(248, 113, 113, 0.45);
+  --semantic-info-bg: rgba(56, 189, 248, 0.15);
+  --semantic-info-text: #7dd3fc;
+  --semantic-info-border: rgba(56, 189, 248, 0.42);
+
+  --accent-berry-color: #4ade80;
+  --accent-berry-soft: rgba(74, 222, 128, 0.14);
+  --accent-ing-color: #fbbf24;
+  --accent-ing-soft: rgba(251, 191, 36, 0.14);
+  --accent-skill-color: #d8b4fe;
+  --accent-skill-soft: rgba(192, 132, 252, 0.16);
+
+  --lvl-badge-bg: rgba(15, 23, 42, 0.85);
+  --lvl-badge-text: #7dd3fc;
+  --lvl-badge-border: rgba(56, 189, 248, 0.4);
+  --avatar-slot-bg: rgba(15, 23, 42, 0.72);
+  --avatar-slot-border: rgba(255, 255, 255, 0.12);
+  --tip-box-bg: rgba(245, 158, 11, 0.12);
+  --tip-box-text: #fde68a;
+  --tip-box-border: rgba(251, 191, 36, 0.38);
+
   /* Recipe Badges Tokens (Midnight Dark) */
   --badge-cat-curry-bg: rgba(245, 158, 11, 0.2);
   --badge-cat-curry-text: #fbbf24;
@@ -60,7 +90,7 @@
   --badge-cat-salad-border: rgba(34, 197, 94, 0.4);
 
   --badge-cat-dessert-bg: rgba(236, 72, 153, 0.2);
-  --badge-cat-dessert-text: #f472b6;
+  --badge-cat-dessert-text: #f9a8d4;
   --badge-cat-dessert-border: rgba(236, 72, 153, 0.4);
 
   --badge-pot-bg: rgba(56, 189, 248, 0.15);
@@ -183,6 +213,36 @@
   --badge-special-border: rgba(203, 213, 225, 0.45);
   --badge-special-text: #e2e8f0;
 
+  /* Semantic Status & Specialty Tokens (Onyx Dark) */
+  --semantic-success-bg: rgba(16, 185, 129, 0.16);
+  --semantic-success-text: #34d399;
+  --semantic-success-border: rgba(52, 211, 153, 0.42);
+  --semantic-warning-bg: rgba(245, 158, 11, 0.16);
+  --semantic-warning-text: #fbbf24;
+  --semantic-warning-border: rgba(251, 191, 36, 0.45);
+  --semantic-danger-bg: rgba(239, 68, 68, 0.16);
+  --semantic-danger-text: #fca5a5;
+  --semantic-danger-border: rgba(248, 113, 113, 0.45);
+  --semantic-info-bg: rgba(203, 213, 225, 0.14);
+  --semantic-info-text: #e2e8f0;
+  --semantic-info-border: rgba(203, 213, 225, 0.4);
+
+  --accent-berry-color: #4ade80;
+  --accent-berry-soft: rgba(74, 222, 128, 0.14);
+  --accent-ing-color: #fbbf24;
+  --accent-ing-soft: rgba(251, 191, 36, 0.14);
+  --accent-skill-color: #c084fc;
+  --accent-skill-soft: rgba(192, 132, 252, 0.16);
+
+  --lvl-badge-bg: rgba(9, 9, 11, 0.9);
+  --lvl-badge-text: #e2e8f0;
+  --lvl-badge-border: rgba(203, 213, 225, 0.35);
+  --avatar-slot-bg: rgba(24, 24, 27, 0.85);
+  --avatar-slot-border: rgba(255, 255, 255, 0.14);
+  --tip-box-bg: rgba(245, 158, 11, 0.12);
+  --tip-box-text: #fde68a;
+  --tip-box-border: rgba(251, 191, 36, 0.38);
+
   /* Recipe Badges Tokens (Onyx Dark - Muted Cool Silver) */
   --badge-cat-curry-bg: rgba(245, 158, 11, 0.22);
   --badge-cat-curry-text: #fbbf24;
@@ -281,9 +341,40 @@
   --color-accent-gold: #b45309;
   --color-accent-green: #15803d;
   --color-accent-rose: #be185d;
+  --color-accent-purple: #6d28d9;
   --badge-special-bg: #e0f2fe;
   --badge-special-border: #0284c7;
   --badge-special-text: #0c4a6e;
+
+  /* Semantic Status & Specialty Tokens (Dawn Light) */
+  --semantic-success-bg: #ecfdf5;
+  --semantic-success-text: #065f46;
+  --semantic-success-border: #6ee7b7;
+  --semantic-warning-bg: #fffbeb;
+  --semantic-warning-text: #92400e;
+  --semantic-warning-border: #fcd34d;
+  --semantic-danger-bg: #fef2f2;
+  --semantic-danger-text: #991b1b;
+  --semantic-danger-border: #fca5a5;
+  --semantic-info-bg: #f0f9ff;
+  --semantic-info-text: #075985;
+  --semantic-info-border: #7dd3fc;
+
+  --accent-berry-color: #166534;
+  --accent-berry-soft: #dcfce7;
+  --accent-ing-color: #92400e;
+  --accent-ing-soft: #fef3c7;
+  --accent-skill-color: #6b21a8;
+  --accent-skill-soft: #f3e8ff;
+
+  --lvl-badge-bg: #f1f5f9;
+  --lvl-badge-text: #0f172a;
+  --lvl-badge-border: #cbd5e1;
+  --avatar-slot-bg: #f1f5f9;
+  --avatar-slot-border: #e2e8f0;
+  --tip-box-bg: #fffbeb;
+  --tip-box-text: #78350f;
+  --tip-box-border: #fcd34d;
 
   /* Low-saturation, soft & readable badge palette for Dawn (Light Theme) */
   --badge-cat-curry-bg: #fef3c7;
@@ -387,6 +478,36 @@
   --badge-special-bg: rgba(71, 85, 105, 0.08);
   --badge-special-border: #64748b;
   --badge-special-text: #334155;
+
+  /* Semantic Status & Specialty Tokens (Emerald Light) */
+  --semantic-success-bg: #ecfdf5;
+  --semantic-success-text: #065f46;
+  --semantic-success-border: #6ee7b7;
+  --semantic-warning-bg: #fefce8;
+  --semantic-warning-text: #854d0e;
+  --semantic-warning-border: #fde047;
+  --semantic-danger-bg: #fef2f2;
+  --semantic-danger-text: #991b1b;
+  --semantic-danger-border: #fca5a5;
+  --semantic-info-bg: #f1f5f9;
+  --semantic-info-text: #1e293b;
+  --semantic-info-border: #cbd5e1;
+
+  --accent-berry-color: #15803d;
+  --accent-berry-soft: #dcfce7;
+  --accent-ing-color: #854d0e;
+  --accent-ing-soft: #fef9c3;
+  --accent-skill-color: #5b21b6;
+  --accent-skill-soft: #ede9fe;
+
+  --lvl-badge-bg: #f1f5f9;
+  --lvl-badge-text: #1e293b;
+  --lvl-badge-border: #cbd5e1;
+  --avatar-slot-bg: #f1f5f9;
+  --avatar-slot-border: #e2e8f0;
+  --tip-box-bg: #fefce8;
+  --tip-box-text: #713f12;
+  --tip-box-border: #fde047;
 
   /* Low-saturation, soft & readable badge palette for Emerald (Light Theme) */
   --badge-cat-curry-bg: #fef9c3;
