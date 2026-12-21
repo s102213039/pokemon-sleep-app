@@ -80,6 +80,7 @@ def step3_push_to_github():
             "data/recipes.json",
             "data/news.json",
             "data/ladder_lv60.json",
+            "data/special_icons.json",
             "js/data/ladder_data.js",
             "data/manifest.json"
         ]

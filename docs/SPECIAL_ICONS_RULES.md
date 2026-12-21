@@ -27,6 +27,8 @@
 | **9004** | 伊布（佳節） | Eevee (Holiday) | `https://www.serebii.net/pokemonsleep/pokemon/icon/133-holiday.png` | [200 OK] |
 | **9005** | 伊布（萬聖節） | Eevee (Halloween) | `https://www.serebii.net/pokemonsleep/pokemon/icon/133-halloween.png` | [200 OK] |
 | **9006** | 海豹球（佳節） | Spheal (Holiday) | `https://www.serebii.net/pokemonsleep/pokemon/icon/363-holiday.png` | [200 OK] |
+| **9007** | 皮卡丘（船長） | Pikachu (Captain) | `https://www.serebii.net/pokemonsleep/pokemon/icon/025-captain.png` | [200 OK] |
+| **9008** | 利歐路（佳節） | Riolu (Holiday) | `https://www.serebii.net/pokemonsleep/pokemon/icon/447-holiday.png` | [200 OK] |
 | **7006** | 六尾（阿羅拉的樣子） | Vulpix (Alolan) | `https://www.serebii.net/pokemonsleep/pokemon/icon/037-alolanvulpix.png` | [200 OK] |
 | **7007** | 九尾（阿羅拉的樣子） | Ninetales (Alolan) | `https://www.serebii.net/pokemonsleep/pokemon/icon/038-alolanninetales.png` | [200 OK] |
 | **7054** | 烏波（帕底亞的樣子） | Wooper (Paldean) | `https://www.serebii.net/pokemonsleep/pokemon/icon/194-paldeanwooper.png` | [200 OK] |
