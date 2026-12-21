@@ -5,6 +5,16 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-21 修復 main 上 3 項 Python CI 失敗與後續 JS 覆蓋測試
+
+- **範圍**：分支 `fix/python-schema-ci`，從 `origin/main` `37769e7` 出發。
+- **根因與修復**：
+  1. `data/manifest.json` 的 `special_icons.json` 記錄 47 筆，但提交檔仍是 44 筆。`build_webapp_data.py` 在自動同步時把利歐路（佳節）官方圖示寫入 `special_icons.json` 並重算 manifest，但 `sync.yml` / `update-data.yml` / `sync_all.py` 沒有把 `special_icons.json` 納入 commit。已補上 9008 對應、把該檔加入同步提交清單，並重產 manifest。
+  2. `build_news.py` 缺少「新年YYYY」「佳節YYYY歡慶包」英譯規則，自動同步寫入含中文的 `title_en`。已補翻譯規則並修正 `data/news.json`。
+  3. 利歐路（佳節）圖示測試仍要求 `/447.png`。Serebii 已發布 `447-holiday.png`（HTTP 200），自動同步已改用官方佳節圖。測試改為要求 `/447-holiday.png`，`sync_data.py` 對應表同步更新。
+  4. Python 通過後，JS 套件仍有兩項過期斷言：新聞新鮮度寫死 2026-10；睡姿覆蓋未略過 `stats_pending` 且已有 carry 的預告寶可夢。已改為檢查近期日期，並略過 `stats_pending`。
+- **驗證**：`python3 -m unittest discover -s tests/python -v` 21/21 PASS；`npm run build` 通過；`npm run data:minify` 後 `npm test` 298/298 PASS。
+
 ## 交接：2026-12-20 補充修復（寶可夢倉庫登入後切換分頁顯示空白之根因修復與即時同步硬化）
 
 - **根因**：

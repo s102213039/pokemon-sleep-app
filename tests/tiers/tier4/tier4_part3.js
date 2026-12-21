@@ -2268,7 +2268,9 @@ SP 4,316
 
     // 6. Fresh news data loaded
     assert(Array.isArray(newsJson) && newsJson.length > 0, 'data/news.json must be a non-empty array');
-    assert(newsJson.some(n => n.date && n.date.startsWith('2026-10')), 'data/news.json must contain up-to-date October 2026 articles');
+    const newestNewsDate = newsJson.map(n => n.date).filter(Boolean).sort().pop();
+    assert(newestNewsDate && /^\d{4}-\d{2}-\d{2}$/.test(newestNewsDate), 'data/news.json must contain dated official articles');
+    assert(newestNewsDate >= '2026-11-01', 'data/news.json must contain recent official articles');
   });
 
 
@@ -2513,7 +2515,7 @@ SP 4,316
     assert(sleepStylesJson.byName['顫弦蠑螈 (高調的樣子)'] && sleepStylesJson.byName['顫弦蠑螈（高調的樣子）'], 'sleep_styles.json must support both half-width and full-width parenthesis for Toxtricity Amped');
     for (const pkm of dataJson) {
       // Skip unreleased preview Pokémon whose stats & sleep styles are not yet published
-      if (!pkm.interval && !pkm.carry) continue;
+      if (pkm.stats_pending || (!pkm.interval && !pkm.carry)) continue;
       const byId = sleepStylesJson.byNo[String(pkm.id)];
       const byName = sleepStylesJson.byName[pkm.name_cn];
       assert(byId || byName, `Pokemon #${pkm.id} (${pkm.name_cn}) must have sleep styles defined in sleep_styles.json`);
