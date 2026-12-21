@@ -5,6 +5,13 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-22 合併 origin/main 自動同步資料並保留 PR #1 修正
+
+- **範圍**：`fix/python-schema-ci` 一般 merge `origin/main`（`e9b26c6`），不 rebase、不 force-push。
+- **衝突**：僅 `data/manifest.json`。`data/data.json` 採用 main 最新自動同步（雪吞蟲、雪绒蛾、利歐路（佳節）已解除 `stats_pending` 並寫入正式數值）。PR 的 `news.json`、`special_icons.json`、腳本、workflow、測試修正全部保留。
+- **合併後必要跟進**：main 同步未更新覆蓋快照與睡姿。已重產 `data/manifest.json` 與 `tests/fixtures/dex_coverage_manifest.json`；補上三隻已發布寶可夢的睡姿；Python 測試改為承認利歐路（佳節）已有正式數值，仍要求 `/447-holiday.png`。
+- **驗證**：見本次 merge commit 後的 Python / JS 全套結果。
+
 ## 交接：2026-12-21 修復 main 上 3 項 Python CI 失敗與後續 JS 覆蓋測試
 
 - **範圍**：分支 `fix/python-schema-ci`，從 `origin/main` `37769e7` 出發。

@@ -86,6 +86,7 @@
           { name: "烏鴉頭頭", name_en: "Honchkrow", type: "惡", s1: "Master 2", s2: "Master 6", s3: "Master 12", s4: "Master 7" }, { name: "花岩怪", name_en: "Spiritomb", type: "惡", s1: "Ultra 4", s2: "Master 3", s3: "Master 9", s4: "Master 4" },
           { name: "瑪狃拉", name_en: "Weavile", type: "惡", s1: "Master 2", s2: "Master 6", s3: "Master 12", s4: "Master 7" }, { name: "夢妖", name_en: "Misdreavus", type: "幽靈", s1: "Great 2", s2: "Ultra 1", s3: "Master 2", s4: "-" },
           { name: "夢妖魔", name_en: "Mismagius", type: "幽靈", s1: "Master 3", s2: "Master 7", s3: "Master 13", s4: "-" },
+          { name: "雪吞蟲", name_en: "Snom", type: "冰", s1: "Basic 2", s2: "Great 1", s3: "Ultra 2", s4: "Great 2" }, { name: "雪绒蛾", name_en: "Frosmoth", type: "冰", s1: "Master 3", s2: "Master 7", s3: "Master 13", s4: "Master 8" },
         ],
         snoozing: [
           { name: "小拉達", name_en: "Rattata", type: "一般", s1: "Basic 1", s2: "Basic 1", s3: "Great 1", s4: "Great 1" }, { name: "拉達", name_en: "Raticate", type: "一般", s1: "Basic 4", s2: "Great 3", s3: "Ultra 4", s4: "Great 4" },

@@ -265,38 +265,16 @@
     "980|土王",
     "9|水箭龜"
   ],
-  "stats_pending": [
-    {
-      "id": "872",
-      "name_cn": "雪吞蟲",
-      "name_en": "Snom",
-      "release_date": "2026-12-21 15:00"
-    },
-    {
-      "id": "873",
-      "name_cn": "雪绒蛾",
-      "name_en": "Frosmoth",
-      "release_date": "2026-12-21 15:00"
-    },
-    {
-      "id": "9008",
-      "name_cn": "利歐路（佳節）",
-      "name_en": "Riolu (Holiday)",
-      "release_date": "2026-12-21 15:00"
-    }
-  ],
+  "stats_pending": [],
   "skill_ladder": {
-    "covered": 246,
+    "covered": 248,
     "excluded": 10,
     "composite": 17,
-    "placements": 263,
-    "unskilled": [
-      "雪吞蟲",
-      "雪绒蛾"
-    ]
+    "placements": 265,
+    "unskilled": []
   },
   "ingredient_ladder": {
-    "final_with_stats": 131,
-    "final_ingredient_pairs": 393
+    "final_with_stats": 133,
+    "final_ingredient_pairs": 399
   }
 }

@@ -2696,6 +2696,28 @@
         "name_en": "Primeape"
       },
       {
+        "name": "雪绒蛾",
+        "specialty": "技能",
+        "icon": "https://www.serebii.net/pokemonsleep/pokemon/icon/873.png",
+        "recipe": "XXC",
+        "count": 21,
+        "note": "XXC 單甜甜蜜 補足",
+        "isTop": false,
+        "isFinal": true,
+        "variants": [
+          {
+            "recipe": "XXC",
+            "count": 21,
+            "note": "XXC 單甜甜蜜 補足",
+            "origRecipes": [
+              "AAC",
+              "ABC"
+            ]
+          }
+        ],
+        "name_en": "Frosmoth"
+      },
+      {
         "name": "壺壺",
         "specialty": "技能",
         "icon": "https://www.serebii.net/pokemonsleep/pokemon/icon/213.png",
@@ -5264,28 +5286,28 @@
         "name_en": "Whimsicott"
       },
       {
-        "name": "木棉球",
-        "specialty": "食材",
-        "icon": "https://www.serebii.net/pokemonsleep/pokemon/icon/546.png",
+        "name": "利歐路（佳節）",
+        "specialty": "技能",
+        "icon": "https://www.serebii.net/pokemonsleep/pokemon/icon/447-holiday.png",
         "recipe": "AAA",
-        "count": 44,
+        "count": 45,
         "note": "AAA 一口堅果 純種產出",
         "isTop": false,
-        "isFinal": false,
+        "isFinal": true,
         "variants": [
           {
             "recipe": "AAA",
-            "count": 44,
+            "count": 45,
             "note": "AAA 一口堅果 純種產出"
           },
           {
             "recipe": "ABA",
-            "count": 28,
+            "count": 32,
             "note": "ABA 雙一口堅果 產出"
           },
           {
             "recipe": "AAX",
-            "count": 22,
+            "count": 19,
             "note": "AAX 雙一口堅果 產出",
             "origRecipes": [
               "AAB",
@@ -5302,7 +5324,39 @@
             ]
           }
         ],
-        "name_en": "Cottonee"
+        "name_en": "Riolu (Holiday)"
+      },
+      {
+        "name": "雪绒蛾",
+        "specialty": "技能",
+        "icon": "https://www.serebii.net/pokemonsleep/pokemon/icon/873.png",
+        "recipe": "ABB",
+        "count": 33,
+        "note": "ABB 一口堅果 主力產出",
+        "isTop": false,
+        "isFinal": true,
+        "variants": [
+          {
+            "recipe": "ABB",
+            "count": 33,
+            "note": "ABB 一口堅果 主力產出"
+          },
+          {
+            "recipe": "AAB",
+            "count": 21,
+            "note": "AAB 一口堅果 後期主力"
+          },
+          {
+            "recipe": "ABX",
+            "count": 12,
+            "note": "ABX 一口堅果 兼顧",
+            "origRecipes": [
+              "ABA",
+              "ABC"
+            ]
+          }
+        ],
+        "name_en": "Frosmoth"
       }
     ]
   },
@@ -5853,6 +5907,28 @@
           }
         ],
         "name_en": "Latios"
+      },
+      {
+        "name": "利歐路（佳節）",
+        "specialty": "技能",
+        "icon": "https://www.serebii.net/pokemonsleep/pokemon/icon/447-holiday.png",
+        "recipe": "XXC",
+        "count": 26,
+        "note": "XXC 單特選蛋 補足",
+        "isTop": false,
+        "isFinal": true,
+        "variants": [
+          {
+            "recipe": "XXC",
+            "count": 26,
+            "note": "XXC 單特選蛋 補足",
+            "origRecipes": [
+              "AAC",
+              "ABC"
+            ]
+          }
+        ],
+        "name_en": "Riolu (Holiday)"
       },
       {
         "name": "蜥蜴王",
@@ -7329,6 +7405,38 @@
           }
         ],
         "name_en": "Clodsire"
+      },
+      {
+        "name": "利歐路（佳節）",
+        "specialty": "技能",
+        "icon": "https://www.serebii.net/pokemonsleep/pokemon/icon/447-holiday.png",
+        "recipe": "ABB",
+        "count": 39,
+        "note": "ABB 窩心洋芋 主力產出",
+        "isTop": false,
+        "isFinal": true,
+        "variants": [
+          {
+            "recipe": "ABB",
+            "count": 39,
+            "note": "ABB 窩心洋芋 主力產出"
+          },
+          {
+            "recipe": "AAB",
+            "count": 26,
+            "note": "AAB 窩心洋芋 後期主力"
+          },
+          {
+            "recipe": "ABX",
+            "count": 13,
+            "note": "ABX 窩心洋芋 兼顧",
+            "origRecipes": [
+              "ABA",
+              "ABC"
+            ]
+          }
+        ],
+        "name_en": "Riolu (Holiday)"
       },
       {
         "name": "土台龜",
@@ -9663,6 +9771,47 @@
           }
         ],
         "name_en": "Luxray"
+      },
+      {
+        "name": "雪绒蛾",
+        "specialty": "技能",
+        "icon": "https://www.serebii.net/pokemonsleep/pokemon/icon/873.png",
+        "recipe": "AAA",
+        "count": 29,
+        "note": "AAA 醒腦咖啡豆 純種產出",
+        "isTop": false,
+        "isFinal": true,
+        "variants": [
+          {
+            "recipe": "AAA",
+            "count": 29,
+            "note": "AAA 醒腦咖啡豆 純種產出"
+          },
+          {
+            "recipe": "ABA",
+            "count": 21,
+            "note": "ABA 雙醒腦咖啡豆 產出"
+          },
+          {
+            "recipe": "AAX",
+            "count": 12,
+            "note": "AAX 雙醒腦咖啡豆 產出",
+            "origRecipes": [
+              "AAB",
+              "AAC"
+            ]
+          },
+          {
+            "recipe": "ABX",
+            "count": 4,
+            "note": "ABX 單醒腦咖啡豆 混產",
+            "origRecipes": [
+              "ABB",
+              "ABC"
+            ]
+          }
+        ],
+        "name_en": "Frosmoth"
       },
       {
         "name": "烏鴉頭頭",

@@ -1439,14 +1439,10 @@ test('Tier 1 - Feature Coverage', 'Ingredient Ladder Universal Simplified Recipe
   assertEquals(whimVariants['ABX'], 12, 'Whimsicott ABX nuts count should be 12');
   assertEquals(whimsicott.variants.length, 4, 'Whimsicott should have exactly 4 variants (AAA, ABA, AAX, ABX)');
 
+  const frosmoth = nutsTrack.pokemon.find(p => p.name === '雪绒蛾');
+  assert(frosmoth && frosmoth.isFinal, 'Frosmoth must exist in snackablenuts track as a final evolution');
   const cottonee = nutsTrack.pokemon.find(p => p.name === '木棉球');
-  assert(cottonee, 'Cottonee must exist in snackablenuts track (rare-track <2 safety floor)');
-  const cotVariants = cottonee.variants.reduce((acc, v) => { acc[v.recipe] = v.count; return acc; }, {});
-  assertEquals(cotVariants['AAA'], 44, 'Cottonee AAA nuts count should be 44');
-  assertEquals(cotVariants['ABA'], 28, 'Cottonee ABA nuts count should be 28');
-  assertEquals(cotVariants['AAX'], 22, 'Cottonee AAX nuts count should be 22');
-  assertEquals(cotVariants['ABX'], 6, 'Cottonee ABX nuts count should be 6');
-  assertEquals(cottonee.variants.length, 4, 'Cottonee should have exactly 4 variants (AAA, ABA, AAX, ABX)');
+  assert(!cottonee, 'Cottonee stays off snackablenuts once the track has two or more final evolutions');
 
   // Verify specific Skeledirge calculations on Apple track (Lv.60 0.45x unified baseline)
   const appleTrack = ladderData.find(i => i.id === 'apple');
