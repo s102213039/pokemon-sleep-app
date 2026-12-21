@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "manifestHash": "96d47984ce088e6f",
-  "updatedAt": "2026-12-17T09:23:18Z",
+  "manifestHash": "73474d9bd37ccc53",
+  "updatedAt": "2026-12-21T10:08:41Z",
   "files": {
     "data.json": {
       "hash": "141b07b928d49bac",
@@ -14,8 +14,8 @@
       "count": 81
     },
     "news.json": {
-      "hash": "04e19181201f1d3d",
-      "size": 236236,
+      "hash": "8707141dac2c33cc",
+      "size": 236242,
       "count": 25
     },
     "sleep_styles.json": {
@@ -29,9 +29,9 @@
       "count": 34
     },
     "special_icons.json": {
-      "hash": "24fe9f693a0a6fe6",
-      "size": 4132,
-      "count": 47
+      "hash": "25574dffda2c244e",
+      "size": 3879,
+      "count": 44
     },
     "ladder_lv60.json": {
       "hash": "dbe5ee06527882d0",

@@ -112,6 +112,15 @@ class NewsParserTests(NoNetworkMixin, unittest.TestCase):
         self.assertEqual(bn.translate_title_en('中文標題', 'Official English Title'), 'Official English Title')
         self.assertEqual(bn.translate_title_en('中文標題', '仍有中文'), bn.translate_title_en('中文標題', None))
         self.assertEqual(bn.translate_title_en('【活動】', None), 'Pokemon Sleep Official Update')
+        self.assertEqual(bn.translate_title_en('【企畫】「新年2027」', None), '[Campaign] "New Year 2027"')
+        self.assertEqual(
+            bn.translate_title_en('【把握機會獲得夢之碎片！】佳節2026歡慶包', None),
+            '[Special Pack] Holiday 2026 Celebration Bundle',
+        )
+        self.assertEqual(
+            bn.translate_title_en('【活動】「佳節2026：夢之碎片倍增研究」', None),
+            '[Event] "Holiday 2026: Double Dream Shard Research"',
+        )
 
     def test_badge_type_priority(self):
         self.assertEqual(bn.determine_badge_type('維護', '例行')[0], 'maintenance')
