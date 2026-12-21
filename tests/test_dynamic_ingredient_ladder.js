@@ -237,7 +237,8 @@ console.log('\n[Suite 4] Final Evolution Toggle & Rare-Track Safety Floor');
   const defaultTracks = WikiDB.getActiveCoordinateLadderData();
   const defaultNuts = defaultTracks.find(t => t.id === 'snackablenuts').pokemon.map(p => p.name);
   const defaultHoney = defaultTracks.find(t => t.id === 'honey').pokemon.map(p => p.name);
-  assert(defaultNuts.includes('風妖精') && defaultNuts.includes('木棉球'), 'Rare track (<2 final evos) auto-includes Cottonee when finalOnly=true');
+  assert(defaultNuts.includes('風妖精') && defaultNuts.includes('雪绒蛾'), 'Snackablenuts final-only view includes Whimsicott and Frosmoth');
+  assert(!defaultNuts.includes('木棉球'), 'Snackablenuts no longer auto-includes Cottonee after a second final evolution arrived');
   assert(!defaultHoney.includes('妙蛙種子'), 'Normal track excludes pre-evo Bulbasaur when finalOnly=true');
 
   WikiDB.toggleLadderFinalOnly(false);
@@ -488,9 +489,11 @@ console.log('\n[Suite 8] 2000h Good-Night Ribbon Algorithmic Outperformer Auto-D
   const chanseyAllEgg = findEntry(tracksAll, 'egg', '吉利蛋');
   assert(chanseyAllEgg && chanseyAllEgg.count === 83 && chanseyAllEgg.isRibbon2000h === true, 'finalOnly=false uses upgraded 2000h Chansey entry (83)');
 
-  // Verify snackablenuts rare-track safety floor still includes unribboned Cottonee
-  const cottonee = findEntry(tracksFinalOnly, 'snackablenuts', '木棉球');
-  assert(cottonee && cottonee.isFinal === false && !cottonee.isRibbon2000h, 'Rare-track floor retains unribboned Cottonee on snackablenuts');
+  // Snackablenuts now has multiple final evolutions, so the rare-track floor no longer keeps Cottonee
+  const cottoneeFinal = findEntry(tracksFinalOnly, 'snackablenuts', '木棉球');
+  assert(!cottoneeFinal, 'finalOnly=true excludes Cottonee from snackablenuts after Frosmoth debut');
+  const cottoneeAll = findEntry(tracksAll, 'snackablenuts', '木棉球');
+  assert(cottoneeAll && cottoneeAll.isFinal === false, 'finalOnly=false still lists Cottonee on snackablenuts');
 
   // Verify zero hardcoding: synthetic future 2-stage line auto-qualifies when 2000h beats final evo
   const syntheticPre = {

@@ -241,6 +241,8 @@
     "利歐路": "447", "Riolu": "447", "riolu": "447", "路卡利歐": "448", "Lucario": "448", "lucario": "448",
     "不良蛙": "453", "Croagunk": "453", "croagunk": "453", "毒骷蛙": "454", "Toxicroak": "454", "toxicroak": "454",
     "雪笠怪": "459", "Snover": "459", "snover": "459", "暴雪王": "460", "Abomasnow": "460", "abomasnow": "460",
+    "雪吞蟲": "872", "Snom": "872", "snom": "872", "雪绒蛾": "873", "雪絨蛾": "873", "Frosmoth": "873", "frosmoth": "873",
+    "利歐路（佳節）": "447-holiday", "利歐路 (佳節)": "447-holiday", "Riolu (Holiday)": "447-holiday", "riolu (holiday)": "447-holiday",
     "克雷色利亞": "488", "Cresselia": "488", "cresselia": "488", "達克萊伊": "491", "Darkrai": "491", "darkrai": "491",
     "食夢夢": "517", "Munna": "517", "munna": "517", "夢夢蝕": "518", "Musharna": "518", "musharna": "518",
     "木棉球": "546", "Cottonee": "546", "cottonee": "546", "風妖精": "547", "Whimsicott": "547", "whimsicott": "547",

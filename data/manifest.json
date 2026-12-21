@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "manifestHash": "51e6d47cc4baaa4c",
-  "updatedAt": "2026-12-21T10:13:44Z",
+  "manifestHash": "c47e6aff99e7076d",
+  "updatedAt": "2026-12-21T16:30:20Z",
   "files": {
     "data.json": {
-      "hash": "eac061fcd6854fc9",
+      "hash": "9e4d36c9e71c6622",
       "size": 204867,
       "count": 258
     },
@@ -14,14 +14,14 @@
       "count": 81
     },
     "news.json": {
-      "hash": "04e19181201f1d3d",
-      "size": 236236,
+      "hash": "8707141dac2c33cc",
+      "size": 236242,
       "count": 25
     },
     "sleep_styles.json": {
-      "hash": "23733bd222d99a49",
-      "size": 273310,
-      "count": 280
+      "hash": "cb26c442a3e9bd42",
+      "size": 276907,
+      "count": 285
     },
     "items.json": {
       "hash": "0161979a00c13fab",
@@ -29,13 +29,13 @@
       "count": 34
     },
     "special_icons.json": {
-      "hash": "24fe9f693a0a6fe6",
+      "hash": "68047fe90801e4ab",
       "size": 4132,
       "count": 47
     },
     "ladder_lv60.json": {
-      "hash": "dbe5ee06527882d0",
-      "size": 299659,
+      "hash": "6ae5c42368ab148f",
+      "size": 303590,
       "count": 20
     }
   }

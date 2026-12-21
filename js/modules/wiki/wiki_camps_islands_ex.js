@@ -52,6 +52,7 @@
             { name: "顫弦蠑螈 (低調的樣子)", name_en: "Toxtricity Low Key Form", type: "毒", s1: "Ultra 1", s2: "Master 1", s3: "Master 9", s4: "Master 11" }, { name: "新葉喵", name_en: "Sprigatito", type: "草", s1: "Basic 1", s2: "Great 3", s3: "Ultra 2", s4: "Ultra 3" },
             { name: "蒂蕾喵", name_en: "Floragato", type: "草", s1: "Basic 5", s2: "Great 5", s3: "Ultra 5", s4: "Master 1" }, { name: "魔幻假面喵", name_en: "Meowscarada", type: "惡", s1: "Ultra 1", s2: "Ultra 5", s3: "Master 8", s4: "Master 10" },
             { name: "骨紋巨聲鱷", name_en: "Skeledirge", type: "幽靈", s1: "Ultra 1", s2: "Ultra 5", s3: "Master 8", s4: "Master 10" }, { name: "土王", name_en: "Clodsire", type: "毒", s1: "Great 3", s2: "Ultra 1", s3: "Master 3", s4: "Master 4" },
+            { name: "雪吞蟲", name_en: "Snom", type: "冰", s1: "Basic 1", s2: "Great 3", s3: "Ultra 4", s4: "Master 1" }, { name: "雪绒蛾", name_en: "Frosmoth", type: "冰", s1: "Ultra 1", s2: "Master 3", s3: "Master 11", s4: "Master 12" },
           ],
           snoozing: [
             { name: "小火龍", name_en: "Charmander", type: "火", s1: "Basic 1", s2: "Basic 5", s3: "Great 2", s4: "Great 3" }, { name: "火恐龍", name_en: "Charmeleon", type: "火", s1: "Basic 5", s2: "Great 2", s3: "Great 5", s4: "Ultra 1" },

@@ -69,7 +69,7 @@ SPECIAL_ICON_MAP = {
     '9005': SEREBII_ICON_BASE + '133-halloween.png',        # 伊布（萬聖節）
     '9006': SEREBII_ICON_BASE + '363-holiday.png',          # 海豹球（佳節）
     '9007': SEREBII_ICON_BASE + '025-captain.png',          # 皮卡丘（船長）
-    '9008': SEREBII_ICON_BASE + '447.png',                  # 利歐路（佳節）; Serebii has no 447-holiday.png yet
+    '9008': SEREBII_ICON_BASE + '447-holiday.png',          # 利歐路（佳節）
     # 地區形態 (7xxx)
     '7006': SEREBII_ICON_BASE + '037-alolanvulpix.png',     # 六尾（阿羅拉）
     '7007': SEREBII_ICON_BASE + '038-alolanninetales.png',  # 九尾（阿羅拉）
