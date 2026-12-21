@@ -222,7 +222,7 @@
         });
 
         if (filtered.length === 0) {
-          return `<div style="padding:30px;text-align:center;color:var(--text-muted);font-size:13px;">${window.I18N?.t?.('lab.t_picker_no_recipe') ?? 'lab.t_picker_no_recipe'}</div>`;
+          return `<div class="lab-picker-empty">${window.I18N?.t?.('lab.t_picker_no_recipe') ?? 'lab.t_picker_no_recipe'}</div>`;
         }
 
         return filtered.map(r => {
@@ -284,12 +284,12 @@
       };
       const allText = window.I18N?.t?.('lab.t_all') ?? 'lab.t_all';
       const categoryFilterHtml = lockedCategory
-        ? `<button type="button" class="box-btn box-btn-secondary active" data-filter="${lockedCategory}" style="padding:3px 10px;font-size:11px;cursor:default;">${categoryLabelMap[lockedCategory]} (${scopedRecipesList.length})</button>`
+        ? `<button type="button" class="box-btn box-btn-secondary active lab-picker-chip-btn is-recipe is-locked" data-filter="${lockedCategory}">${categoryLabelMap[lockedCategory]} (${scopedRecipesList.length})</button>`
         : `
-          <button type="button" class="box-btn box-btn-secondary active" data-filter="all" style="padding:3px 10px;font-size:11px;">${allText} (${allRecipesList.length})</button>
-          <button type="button" class="box-btn box-btn-secondary" data-filter="curry" style="padding:3px 10px;font-size:11px;">${categoryLabelMap.curry}</button>
-          <button type="button" class="box-btn box-btn-secondary" data-filter="salad" style="padding:3px 10px;font-size:11px;">${categoryLabelMap.salad}</button>
-          <button type="button" class="box-btn box-btn-secondary" data-filter="dessert" style="padding:3px 10px;font-size:11px;">${categoryLabelMap.dessert}</button>
+          <button type="button" class="box-btn box-btn-secondary active lab-picker-chip-btn is-recipe" data-filter="all">${allText} (${allRecipesList.length})</button>
+          <button type="button" class="box-btn box-btn-secondary lab-picker-chip-btn is-recipe" data-filter="curry">${categoryLabelMap.curry}</button>
+          <button type="button" class="box-btn box-btn-secondary lab-picker-chip-btn is-recipe" data-filter="salad">${categoryLabelMap.salad}</button>
+          <button type="button" class="box-btn box-btn-secondary lab-picker-chip-btn is-recipe" data-filter="dessert">${categoryLabelMap.dessert}</button>
         `;
 
       const recipeIngChipsHtml = [
@@ -308,9 +308,9 @@
       modal.innerHTML = `
         <div class="lab-picker-container lab-recipe-picker-container">
           <div class="lab-picker-header">
-            <div style="font-size:15px;font-weight:700;color:var(--text-primary);display:flex;align-items:center;gap:6px;">
+            <div class="lab-picker-header-title">
               <span>${window.I18N?.t?.('lab.t_picker_recipe_title') ?? 'lab.t_picker_recipe_title'}</span>
-              <span style="font-size:11px;color:var(--text-secondary);background:var(--bg-card-inner);border:1px solid var(--border-color);padding:1px 7px;border-radius:999px;">${scopedRecipesList.length} ${window.I18N?.t?.('lab.t_dishes_unit') ?? 'lab.t_dishes_unit'}</span>
+              <span class="lab-picker-count-pill">${scopedRecipesList.length} ${window.I18N?.t?.('lab.t_dishes_unit') ?? 'lab.t_dishes_unit'}</span>
             </div>
             <button type="button" class="appraisal-close-btn" onclick="window.AppraisalLab.closePicker()" aria-label="${window.I18N?.t?.('lab.t_close') ?? 'lab.t_close'}">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -322,14 +322,14 @@
 
           <div class="lab-picker-controls-section">
             <div class="lab-picker-search-bar">
-              <input type="text" id="lab-picker-recipe-search" class="box-form-input" placeholder="${window.I18N?.t?.('lab.t_picker_recipe_search_ph') ?? 'lab.t_picker_recipe_search_ph'}" style="flex:1;min-width:160px;height:34px;font-size:12px;">
-              <div class="lab-picker-filter-chips" style="display:flex;gap:6px;flex-wrap:wrap;">
+              <input type="text" id="lab-picker-recipe-search" class="box-form-input lab-picker-search-input" placeholder="${window.I18N?.t?.('lab.t_picker_recipe_search_ph') ?? 'lab.t_picker_recipe_search_ph'}">
+              <div class="lab-picker-filter-chips is-recipe">
                 ${categoryFilterHtml}
               </div>
             </div>
 
-            <div class="lab-picker-secondary-filters" style="margin-top:4px;">
-              <div class="lab-picker-ing-filter-group" style="width:100%;">
+            <div class="lab-picker-secondary-filters lab-picker-secondary-mt">
+              <div class="lab-picker-ing-filter-group lab-picker-filter-group-full">
                 <span class="lab-picker-filter-label">${window.I18N?.t?.('lab.t_ingr_colon') ?? 'lab.t_ingr_colon'}</span>
                 <div class="lab-picker-ing-chips-scroll" id="lab-recipe-picker-ing-scroll">
                   ${recipeIngChipsHtml}
@@ -462,7 +462,7 @@
       });
 
       if (filtered.length === 0) {
-        return `<div style="padding:30px;text-align:center;color:var(--text-muted);font-size:13px;grid-column:1/-1;">${window.I18N?.t?.('lab.t_picker_no_pkm') ?? 'lab.t_picker_no_pkm'}</div>`;
+        return `<div class="lab-picker-empty">${window.I18N?.t?.('lab.t_picker_no_pkm') ?? 'lab.t_picker_no_pkm'}</div>`;
       }
 
       // Check occupied in comparison
@@ -516,7 +516,7 @@
           const icon = window.I18N && typeof window.I18N.getIngredientIcon === 'function' ? window.I18N.getIngredientIcon(iName) : '';
           return `
             <span class="lab-picker-ing-chip ${!s.unlocked ? 'is-locked' : ''}" title="Lv.${s.req}: ${escapeHtml(iDisp)}${!s.unlocked ? (window.I18N?.t?.('lab.t_locked_paren') ?? 'lab.t_locked_paren') : ''}">
-              ${icon ? `<img src="${icon}" class="lab-picker-ing-icon" alt="${escapeHtml(iDisp)}" width="20" height="20" loading="lazy" decoding="async">` : `<span style="font-size:9px;color:var(--text-muted);">-</span>`}
+              ${icon ? `<img src="${icon}" class="lab-picker-ing-icon" alt="${escapeHtml(iDisp)}" width="20" height="20" loading="lazy" decoding="async">` : `<span class="lab-picker-ing-dash">-</span>`}
             </span>
           `;
         }).join('');
@@ -583,7 +583,7 @@
     modal.innerHTML = `
       <div class="lab-picker-container">
         <div class="lab-picker-header">
-          <div style="font-size:15px;font-weight:700;color:var(--text-primary);">${title}</div>
+          <div class="lab-picker-header-title">${title}</div>
           <button type="button" class="appraisal-close-btn" onclick="window.AppraisalLab.closePicker()" aria-label="${window.I18N?.t?.('lab.t_close') ?? 'lab.t_close'}">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
               <line x1="18" y1="6" x2="6" y2="18"></line>
@@ -594,24 +594,24 @@
 
         <div class="lab-picker-controls-section">
           <div class="lab-picker-search-bar">
-            <input type="text" id="lab-picker-search-input" class="box-form-input" placeholder="${window.I18N?.t?.('lab.t_picker_pkm_search_ph') ?? 'lab.t_picker_pkm_search_ph'}" style="flex:1;min-width:180px;height:34px;font-size:12px;">
-            <div class="lab-picker-filter-chips" style="display:flex;gap:5px;flex-wrap:wrap;">
-              <button type="button" class="box-btn box-btn-secondary active" data-filter="all" style="padding:3px 8px;font-size:11px;">${allLabel} (${userBox.length})</button>
-              <button type="button" class="box-btn box-btn-secondary" data-filter="fav" style="padding:3px 8px;font-size:11px;">${window.I18N?.t?.('lab.t_filter_fav') ?? 'lab.t_filter_fav'}</button>
-              <button type="button" class="box-btn box-btn-secondary" data-filter="berry" style="padding:3px 8px;font-size:11px;">${window.I18N?.t?.('lab.t_filter_berries') ?? 'lab.t_filter_berries'}</button>
-              <button type="button" class="box-btn box-btn-secondary" data-filter="ingredient" style="padding:3px 8px;font-size:11px;">${window.I18N?.t?.('lab.t_filter_ings') ?? 'lab.t_filter_ings'}</button>
-              <button type="button" class="box-btn box-btn-secondary" data-filter="skill" style="padding:3px 8px;font-size:11px;">${window.I18N?.t?.('lab.t_filter_skills') ?? 'lab.t_filter_skills'}</button>
+            <input type="text" id="lab-picker-search-input" class="box-form-input lab-picker-search-input is-wide" placeholder="${window.I18N?.t?.('lab.t_picker_pkm_search_ph') ?? 'lab.t_picker_pkm_search_ph'}">
+            <div class="lab-picker-filter-chips">
+              <button type="button" class="box-btn box-btn-secondary active lab-picker-chip-btn" data-filter="all">${allLabel} (${userBox.length})</button>
+              <button type="button" class="box-btn box-btn-secondary lab-picker-chip-btn" data-filter="fav">${window.I18N?.t?.('lab.t_filter_fav') ?? 'lab.t_filter_fav'}</button>
+              <button type="button" class="box-btn box-btn-secondary lab-picker-chip-btn" data-filter="berry">${window.I18N?.t?.('lab.t_filter_berries') ?? 'lab.t_filter_berries'}</button>
+              <button type="button" class="box-btn box-btn-secondary lab-picker-chip-btn" data-filter="ingredient">${window.I18N?.t?.('lab.t_filter_ings') ?? 'lab.t_filter_ings'}</button>
+              <button type="button" class="box-btn box-btn-secondary lab-picker-chip-btn" data-filter="skill">${window.I18N?.t?.('lab.t_filter_skills') ?? 'lab.t_filter_skills'}</button>
             </div>
           </div>
 
           <div class="lab-picker-secondary-filters">
-            <div class="lab-picker-berry-filter-group" style="width:100%;">
+            <div class="lab-picker-berry-filter-group lab-picker-filter-group-full">
               <span class="lab-picker-filter-label">${window.I18N?.t?.('lab.t_berry_colon') ?? 'lab.t_berry_colon'}</span>
               <div class="lab-picker-berry-chips-scroll" id="lab-picker-berry-scroll">
                 ${berryChipsHtml}
               </div>
             </div>
-            <div class="lab-picker-ing-filter-group" style="width:100%;">
+            <div class="lab-picker-ing-filter-group lab-picker-filter-group-full">
               <span class="lab-picker-filter-label">${window.I18N?.t?.('lab.t_ingr_colon') ?? 'lab.t_ingr_colon'}</span>
               <div class="lab-picker-ing-chips-scroll" id="lab-picker-ing-scroll">
                 ${ingChipsHtml}

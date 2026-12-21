@@ -1710,7 +1710,7 @@
     const lockClass = !isUnlocked ? ' ing-locked' : '';
 
     if (!ingName || ingName === '--') {
-      return `<td><span class="text-muted${lockClass}" style="font-size:11px;">--</span></td>`;
+      return `<td><span class="text-muted box-table-ing-empty${lockClass}">--</span></td>`;
     }
     const displayName = (typeof window !== 'undefined' ? window.I18N?.getIngredientName?.(ingName) : undefined) ?? ingName;
     const iconUrl = (window.I18N && typeof window.I18N.getIngredientIcon === 'function') 
@@ -1787,7 +1787,7 @@
                 </div>
                 <div class="box-card-info">
                   <div class="box-card-name-row">
-                    ${boxShowNo ? `<span class="box-card-dex-no" style="font-size:11px;color:var(--text-muted);font-weight:600;margin-right:2px;">No.${base ? (base.formatted_no || base.id) : (p.pokemonId || '')}</span>` : ''}
+                    ${boxShowNo ? `<span class="box-card-dex-no">No.${base ? (base.formatted_no || base.id) : (p.pokemonId || '')}</span>` : ''}
                     <span class="box-card-name">${escapeHtml(pkmDisplayName)}</span>
                     <span class="box-card-level">Lv.${p.level || 1}</span>
                     <span class="box-pr-badge ${prInfo.tierBadgeClass || 'pr-tier-b'}" title="${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_pr_score_title', { score: prInfo.pr || prInfo.score }) : undefined) ?? ('PR 潛力評分: ' + (prInfo.pr || prInfo.score) + '%')}">PR ${prInfo.pr || prInfo.score}</span>
@@ -1821,7 +1821,7 @@
                       ` : ''}
                       ${berry && berry.icon ? `
                       <span class="pkm-berry-icon-wrapper" title="${berryName}">
-                        <img src="${berry.icon}" width="18" height="18" alt="${berryName}" loading="lazy" decoding="async" style="width:18px;height:18px;object-fit:contain;vertical-align:middle;">
+                        <img src="${berry.icon}" width="18" height="18" alt="${berryName}" class="box-card-berry-icon" loading="lazy" decoding="async">
                       </span>` : ''}
                       ${(window.I18N && window.I18N.getSpecialtyIconHtml) ? window.I18N.getSpecialtyIconHtml(base ? base.specialty : p.specialty, 18) : `<span class="box-spec-tag ${specClass}">${specName}</span>`}
                       ${p.ribbon ? `
@@ -1904,12 +1904,12 @@
             <tr>
               ${boxSortableTh('id', '', 'th-icon')}
               ${boxSortableTh('level', (typeof window !== 'undefined' ? window.I18N?.t?.('th.level') : undefined) ?? '等級')}
-              <th style="text-align:center;">${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_th_name_nickname') : undefined) ?? '寶可夢 / 暱稱'}</th>
-              <th style="text-align:center;">${(typeof window !== 'undefined' ? window.I18N?.t?.('th.berry') : undefined) ?? '樹果'}</th>
-              <th style="text-align:center;">${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_th_ing1') : undefined) ?? '食1'}</th>
-              <th style="text-align:center;">${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_th_ing2') : undefined) ?? '食2'}</th>
-              <th style="text-align:center;">${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_th_ing3') : undefined) ?? '食3'}</th>
-              <th style="text-align:center;">${(typeof window !== 'undefined' ? window.I18N?.t?.('th.actions') : undefined) ?? '操作'}</th>
+              <th class="box-th-center">${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_th_name_nickname') : undefined) ?? '寶可夢 / 暱稱'}</th>
+              <th class="box-th-center">${(typeof window !== 'undefined' ? window.I18N?.t?.('th.berry') : undefined) ?? '樹果'}</th>
+              <th class="box-th-center">${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_th_ing1') : undefined) ?? '食1'}</th>
+              <th class="box-th-center">${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_th_ing2') : undefined) ?? '食2'}</th>
+              <th class="box-th-center">${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_th_ing3') : undefined) ?? '食3'}</th>
+              <th class="box-th-center">${(typeof window !== 'undefined' ? window.I18N?.t?.('th.actions') : undefined) ?? '操作'}</th>
             </tr>
           </thead>
           <tbody>
@@ -1926,32 +1926,32 @@
 
               return `
                 <tr data-uid="${p.uid}" title="${escapeHtml(stripHtml(prInfo.summaryNote || ''))}">
-                  <td class="td-icon" style="text-align:center;">
-                    <div class="table-icon-wrapper" style="margin:0 auto;width:34px;height:34px;">
+                  <td class="td-icon">
+                    <div class="table-icon-wrapper box-table-icon-wrap">
                       ${iconUrl ? `<img src="${iconUrl}" width="34" height="34" alt="${pkmDisplayName}" class="table-icon" loading="lazy" decoding="async" onerror="if(typeof handlePokemonIconError==='function'){handlePokemonIconError(this)}">` : ''}
                     </div>
                   </td>
-                  <td style="text-align:center;">
-                    <div style="display:flex;align-items:center;justify-content:center;gap:1px;flex-direction:column;line-height:1.1;">
-                      <span class="box-table-lvl" style="font-weight:700;font-size:12px;">Lv.${p.level || 1}</span>
-                      <span class="box-pr-badge ${prInfo.tierBadgeClass || 'pr-tier-b'}" style="font-size:9.5px;padding:0 4px;line-height:1.2;">PR ${prInfo.pr || prInfo.score}</span>
+                  <td class="box-td-center">
+                    <div class="box-table-lvl-stack">
+                      <span class="box-table-lvl">Lv.${p.level || 1}</span>
+                      <span class="box-pr-badge box-table-pr-badge ${prInfo.tierBadgeClass || 'pr-tier-b'}">PR ${prInfo.pr || prInfo.score}</span>
                     </div>
                   </td>
-                  <td style="text-align:center;">
-                    <div class="table-name-cn" style="display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;text-align:center;">
-                      ${boxShowNo ? `<span class="box-card-dex-no" style="font-size:11px;color:var(--text-muted);font-weight:600;">No.${base ? (base.formatted_no || base.id) : (p.pokemonId || '')}</span>` : ''}
-                      <span style="font-weight:600;">${escapeHtml(pkmDisplayName)}</span>
+                  <td class="box-td-center">
+                    <div class="table-name-cn box-table-name-row">
+                      ${boxShowNo ? `<span class="box-card-dex-no">No.${base ? (base.formatted_no || base.id) : (p.pokemonId || '')}</span>` : ''}
+                      <span class="box-table-pkm-name">${escapeHtml(pkmDisplayName)}</span>
                     </div>
-                    ${p.nickname ? `<div style="font-size:11px;color:var(--accent-color);text-align:center;">${escapeHtml(p.nickname)}</div>` : ''}
+                    ${p.nickname ? `<div class="box-table-nickname">${escapeHtml(p.nickname)}</div>` : ''}
                   </td>
-                  <td style="text-align:center;">
+                  <td class="box-td-center">
                     ${berry && berry.icon ? `<img src="${berry.icon}" width="22" height="22" class="table-berry-icon" alt="${berryName}" title="${berryName}" loading="lazy" decoding="async">` : `<span class="berry-name-text">${berryName || '--'}</span>`}
                   </td>
                   ${renderBoxTableIngCell(p.ing1, base, 0, p.level || 1)}
                   ${renderBoxTableIngCell(p.ing2, base, 1, p.level || 1)}
                   ${renderBoxTableIngCell(p.ing3, base, 2, p.level || 1)}
-                  <td style="text-align:center;">
-                    <div style="display:flex;gap:6px;justify-content:center;align-items:center;">
+                  <td class="box-td-center">
+                    <div class="box-table-actions">
                       ${!isMobileH5 ? `
                         <button type="button" class="box-action-btn btn-appraise" data-uid="${p.uid}" title="${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_appraisal_report') : undefined) ?? '深度診斷報告'}">
                           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1996,7 +1996,7 @@
       ? (base ? window.I18N.getPokemonName(base) : (item.name ? window.I18N.getPokemonName(item.name) : unknownLabel))
       : (item.name || (base ? (base.name_cn || base.name_en) : unknownLabel));
     const displayName = item.nickname ? `${pkmName} (${item.nickname})` : pkmName;
-    const iconUrl = resolveBoxPokemonIcon(base, p);
+    const iconUrl = resolveBoxPokemonIcon(base, item);
 
     let modal = document.getElementById('box-delete-confirm-modal');
     if (!modal) {
@@ -2008,8 +2008,8 @@
     }
 
     modal.innerHTML = `
-      <div class="box-modal-dialog" style="max-width:360px;width:90%;border-radius:16px;padding:22px 20px;text-align:center;box-sizing:border-box;margin:auto;background:var(--bg-card-solid);border:1px solid var(--border-color);box-shadow:var(--shadow-lg);">
-        <div style="width:48px;height:48px;border-radius:50%;background:rgba(239, 68, 68, 0.15);border:1.5px solid rgba(239, 68, 68, 0.35);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;color:#ef4444;">
+      <div class="box-modal-dialog box-delete-dialog">
+        <div class="box-delete-icon-ring">
           <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M3 6h18"></path>
             <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
@@ -2017,24 +2017,24 @@
             <line x1="14" y1="11" x2="14" y2="17"></line>
           </svg>
         </div>
-        <div style="font-size:16px;font-weight:700;color:var(--text-primary);margin-bottom:8px;">
+        <div class="box-delete-title">
           ${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_delete_modal_title') : undefined) ?? '確認刪除寶可夢？'}
         </div>
-        <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 12px;padding:2px 0;background:transparent;border:none;">
-          ${iconUrl ? `<img src="${iconUrl}" width="40" height="40" loading="lazy" decoding="async" style="object-fit:contain;" alt="">` : ''}
-          <div style="text-align:left;">
-            <div style="font-size:13px;font-weight:700;color:var(--text-primary);">${escapeHtml(displayName)}</div>
-            <div style="font-size:11px;color:var(--text-muted);font-weight:600;">Lv.${item.level || 1}</div>
+        <div class="box-delete-target">
+          ${iconUrl ? `<img src="${iconUrl}" width="40" height="40" class="box-delete-target-icon" loading="lazy" decoding="async" alt="">` : ''}
+          <div class="box-delete-target-info">
+            <div class="box-delete-target-name">${escapeHtml(displayName)}</div>
+            <div class="box-delete-target-lvl">Lv.${item.level || 1}</div>
           </div>
         </div>
-        <p style="font-size:12.5px;color:var(--text-secondary);line-height:1.5;margin:0 0 20px;">
+        <p class="box-delete-desc">
           ${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_delete_modal_desc') : undefined) ?? '確定要將此隻寶可夢從倉庫中永久刪除嗎？刪除後將無法還原。'}
         </p>
-        <div style="display:flex;gap:10px;justify-content:center;">
-          <button type="button" id="box-delete-cancel-btn" style="flex:1;padding:10px 14px;border-radius:8px;font-size:13px;font-weight:600;background:var(--bg-card);border:1px solid var(--border-color);color:var(--text-secondary);cursor:pointer;">
+        <div class="box-delete-actions">
+          <button type="button" id="box-delete-cancel-btn" class="box-delete-btn box-delete-cancel-btn">
             ${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_cancel') : undefined) ?? '取消'}
           </button>
-          <button type="button" id="box-delete-confirm-btn" style="flex:1;padding:10px 14px;border-radius:8px;font-size:13px;font-weight:700;background:#ef4444;border:none;color:#ffffff;cursor:pointer;">
+          <button type="button" id="box-delete-confirm-btn" class="box-delete-btn box-delete-confirm-btn">
             ${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_confirm_delete_btn') : undefined) ?? '確認刪除'}
           </button>
         </div>

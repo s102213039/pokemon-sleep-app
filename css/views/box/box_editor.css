@@ -11,25 +11,51 @@
 }
 
 .subskill-gold {
-  background: rgba(234, 179, 8, 0.18);
-  color: #ca8a04;
-  border: 1px solid rgba(234, 179, 8, 0.45);
+  background: var(--semantic-warning-bg, rgba(234, 179, 8, 0.18));
+  color: var(--semantic-warning-text, #92400e);
+  border: 1px solid var(--semantic-warning-border, rgba(234, 179, 8, 0.45));
 }
 
-[data-theme="midnight"] .subskill-gold,
-[data-theme="onyx"] .subskill-gold {
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .subskill-gold,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .subskill-gold,
+[data-theme="midnight"][data-theme-inverted="true"] .subskill-gold,
+[data-theme="onyx"][data-theme-inverted="true"] .subskill-gold {
+  background: var(--semantic-warning-bg, #fffbeb);
+  color: var(--semantic-warning-text, #92400e);
+  border-color: var(--semantic-warning-border, #fcd34d);
+}
+
+[data-theme="midnight"]:not([data-theme-inverted="true"]) .subskill-gold,
+[data-theme="onyx"]:not([data-theme-inverted="true"]) .subskill-gold,
+[data-theme="dawn"][data-theme-inverted="true"] .subskill-gold,
+[data-theme="emerald"][data-theme-inverted="true"] .subskill-gold {
+  background: var(--semantic-warning-bg, rgba(234, 179, 8, 0.18));
   color: #fef08a;
+  border-color: var(--semantic-warning-border, rgba(234, 179, 8, 0.45));
 }
 
 .subskill-blue {
-  background: rgba(56, 189, 248, 0.16);
-  color: #0284c7;
-  border: 1px solid rgba(56, 189, 248, 0.4);
+  background: var(--semantic-info-bg, rgba(56, 189, 248, 0.16));
+  color: var(--semantic-info-text, #075985);
+  border: 1px solid var(--semantic-info-border, rgba(56, 189, 248, 0.4));
 }
 
-[data-theme="midnight"] .subskill-blue,
-[data-theme="onyx"] .subskill-blue {
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .subskill-blue,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .subskill-blue,
+[data-theme="midnight"][data-theme-inverted="true"] .subskill-blue,
+[data-theme="onyx"][data-theme-inverted="true"] .subskill-blue {
+  background: var(--semantic-info-bg, #f0f9ff);
+  color: var(--semantic-info-text, #075985);
+  border-color: var(--semantic-info-border, #7dd3fc);
+}
+
+[data-theme="midnight"]:not([data-theme-inverted="true"]) .subskill-blue,
+[data-theme="onyx"]:not([data-theme-inverted="true"]) .subskill-blue,
+[data-theme="dawn"][data-theme-inverted="true"] .subskill-blue,
+[data-theme="emerald"][data-theme-inverted="true"] .subskill-blue {
+  background: var(--semantic-info-bg, rgba(56, 189, 248, 0.16));
   color: #bae6fd;
+  border-color: var(--semantic-info-border, rgba(56, 189, 248, 0.4));
 }
 
 .subskill-white {
@@ -179,6 +205,20 @@
   color: #3b82f6;
   font-size: 11.5px;
   font-weight: 600;
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .nature-buff,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .nature-buff,
+[data-theme="midnight"][data-theme-inverted="true"] .nature-buff,
+[data-theme="onyx"][data-theme-inverted="true"] .nature-buff {
+  color: var(--semantic-danger-text, #991b1b);
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .nature-debuff,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .nature-debuff,
+[data-theme="midnight"][data-theme-inverted="true"] .nature-debuff,
+[data-theme="onyx"][data-theme-inverted="true"] .nature-debuff {
+  color: #1d4ed8;
 }
 
 /* 倉庫空狀態 */

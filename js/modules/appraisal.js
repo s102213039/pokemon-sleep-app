@@ -2331,53 +2331,53 @@ const TARGET_TOP_RECIPES = [
             <!-- 雙軌綜合評級徽章 (居中置於標題原位) -->
             <div class="appraisal-dual-verdict-column">
               <div class="pokedex-header-verdict-badge current-track" style="border-color: ${(evaluation.current || evaluation).gradeColor};">
-                <span class="pokedex-verdict-track-lbl" style="font-size:9.5px;color:#94a3b8;line-height:1;">${window.I18N?.t?.('lab.t_track_current') ?? 'lab.t_track_current'}</span>
-                <span class="verdict-grade pokedex-header-grade-text" style="color: ${(evaluation.current || evaluation).gradeColor};font-size:13px;font-weight:900;line-height:1;">${(evaluation.current || evaluation).grade}</span>
-                <span class="pokedex-header-score-text" style="font-size:10px;"><span class="verdict-num font-bold">${(evaluation.current || evaluation).compositeScore}</span>/100</span>
+                <span class="pokedex-verdict-track-lbl appraisal-verdict-lbl-cur-m">${window.I18N?.t?.('lab.t_track_current') ?? 'lab.t_track_current'}</span>
+                <span class="verdict-grade pokedex-header-grade-text appraisal-verdict-grade-cur-m" style="color: ${(evaluation.current || evaluation).gradeColor};">${(evaluation.current || evaluation).grade}</span>
+                <span class="pokedex-header-score-text appraisal-verdict-score-cur-m"><span class="verdict-num font-bold">${(evaluation.current || evaluation).compositeScore}</span>/100</span>
               </div>
               <div class="pokedex-header-verdict-badge potential-track">
-                <span class="pokedex-verdict-track-lbl" style="font-size:8.5px;color:#64748b;line-height:1;">${window.I18N?.t?.('lab.t_track_max_lv') ?? 'lab.t_track_max_lv'}</span>
-                <span class="verdict-potential-grade pokedex-header-grade-text" style="color:#94a3b8;font-size:11px;font-weight:700;line-height:1;">${(evaluation.potential || evaluation).grade}</span>
-                <span class="pokedex-header-score-text" style="font-size:9.5px;color:#94a3b8;"><span class="verdict-potential-num" style="font-weight:600;">${(evaluation.potential || evaluation).compositeScore}</span>/100</span>
+                <span class="pokedex-verdict-track-lbl appraisal-verdict-lbl-pot-m">${window.I18N?.t?.('lab.t_track_max_lv') ?? 'lab.t_track_max_lv'}</span>
+                <span class="verdict-potential-grade pokedex-header-grade-text appraisal-verdict-grade-pot">${(evaluation.potential || evaluation).grade}</span>
+                <span class="pokedex-header-score-text appraisal-verdict-score-pot-m"><span class="verdict-potential-num appraisal-verdict-num-pot">${(evaluation.potential || evaluation).compositeScore}</span>/100</span>
               </div>
             </div>
             ${pkmOrBoxItem && (pkmOrBoxItem.rawItem || pkmOrBoxItem.uid) ? `
               <button type="button" class="box-modal-header-confirm" onclick="window.AppraisalLab.openCurrentEditModal()">${window.I18N?.t?.('lab.t_edit') ?? 'lab.t_edit'}</button>
-            ` : `<span style="width:36px;"></span>`}
+            ` : `<span class="appraisal-header-spacer"></span>`}
           </div>
 
           <div class="box-modal-body appraisal-modal-sheet-body">
             <!-- 寶可夢核心建構資訊 (純淨無外框容器，依據 Single Frame 原則) -->
             <div class="appraisal-h5-header-summary">
-              <div class="appraisal-h5-profile-row" style="display:flex;align-items:center;gap:10px;">
+              <div class="appraisal-h5-profile-row">
                 <div class="appraisal-h5-avatar-wrap">
                   <img src="${pkmData.icon_url}" class="appraisal-avatar-img" width="88" height="88" decoding="async" alt="${displayName}">
                   <span class="appraisal-level-badge">Lv. ${currentLv}</span>
                 </div>
                 <div class="appraisal-h5-info-col">
                   <!-- Row 1: 寶可夢名稱 + 稱號 + 樹果 + 專長 + 睡飽飽獎章 -->
-                  <div class="appraisal-h5-name-row" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <div class="appraisal-h5-name-row">
                     <span class="appraisal-h5-pkm-name font-bold">${displayName}</span>
                     ${nickname ? `<span class="appraisal-h5-nick">(${escapeHtml(nickname)})</span>` : ''}
-                    <span class="appraisal-berry-tag" style="display:inline-flex;align-items:center;background:transparent;border:none;padding:0;" title="${escapeHtml(berryName)}">
-                      ${berry.icon ? `<img src="${berry.icon}" width="18" height="18" decoding="async" style="width:18px;height:18px;object-fit:contain;vertical-align:middle;" alt="${escapeHtml(berryName)}">` : ''}
+                    <span class="appraisal-berry-tag" title="${escapeHtml(berryName)}">
+                      ${berry.icon ? `<img src="${berry.icon}" class="appraisal-berry-icon-sm" width="18" height="18" decoding="async" alt="${escapeHtml(berryName)}">` : ''}
                     </span>
                     ${(window.I18N && window.I18N.getSpecialtyIconHtml) ? window.I18N.getSpecialtyIconHtml(pkmData.specialty, 18, 'appraisal-spec-icon-wrap') : `<span class="appraisal-spec-tag ${specClass}">${specTypeLabel}</span>`}
                     ${ribbonLevel > 0 ? `
-                      <div class="appraisal-ribbon-badge" style="display:inline-flex;align-items:center;gap:4px;padding:2px 6px;border-radius:6px;background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.25);color:#38bdf8;font-size:10.5px;font-weight:700;">
-                        <img src="${(typeof window !== 'undefined' && window.__DATA_BASE_PATH__ ? window.__DATA_BASE_PATH__ : '')}assets/ribbons/ribbon_lv${ribbonLevel}.png" width="14" height="14" decoding="async" style="width:14px;height:14px;object-fit:contain;" alt="Ribbon" />
+                      <div class="appraisal-ribbon-badge is-compact">
+                        <img src="${(typeof window !== 'undefined' && window.__DATA_BASE_PATH__ ? window.__DATA_BASE_PATH__ : '')}assets/ribbons/ribbon_lv${ribbonLevel}.png" class="appraisal-ribbon-icon" width="14" height="14" decoding="async" alt="Ribbon" />
                         <span>+${evaluation.ribbonBonus.carry} ${window.I18N?.t?.('lab.t_carry') ?? 'lab.t_carry'}${evaluation.ribbonBonus.speedDiscount > 0 ? ` · ${window.I18N?.t?.('lab.t_ribbon_spd', { pct: Math.round(evaluation.ribbonBonus.speedDiscount * 100) }) ?? 'lab.t_ribbon_spd'}` : ''}</span>
                       </div>
                     ` : ''}
                   </div>
                   <!-- Row 2: 主技能與三階段食材插槽整合成同一行 (位於頭像旁第二行) -->
-                  <div class="appraisal-h5-subinfo-row" style="display:flex;align-items:center;gap:8px;margin-top:3px;flex-wrap:wrap;">
-                    <div class="appraisal-mainskill-row" style="display:inline-flex;align-items:center;gap:4px;padding:0;margin:0;">
-                      <span class="appraisal-mainskill-name" style="font-size:12px;font-weight:700;color:var(--text-primary);">${escapeHtml(mainSkillName)}</span>
-                      <span class="appraisal-mainskill-level" style="font-size:11px;font-weight:700;color:var(--accent-blue, #38bdf8);background:rgba(56,189,248,0.12);padding:1px 5px;border-radius:4px;border:1px solid rgba(56,189,248,0.25);">Lv.${skillLvl}</span>
+                  <div class="appraisal-h5-subinfo-row">
+                    <div class="appraisal-mainskill-row appraisal-h5-mainskill">
+                      <span class="appraisal-mainskill-name">${escapeHtml(mainSkillName)}</span>
+                      <span class="appraisal-mainskill-level">Lv.${skillLvl}</span>
                     </div>
-                    <div class="appraisal-ing-parallel-row" style="display:inline-flex;align-items:center;gap:4px;padding:0;margin:0;">
-                      <div class="appraisal-ing-chips-grid" style="display:inline-flex;gap:4px;align-items:center;">
+                    <div class="appraisal-ing-parallel-row appraisal-h5-ing-row">
+                      <div class="appraisal-ing-chips-grid appraisal-h5-ing-grid">
                         ${ingChipsHtml}
                       </div>
                     </div>
@@ -2386,7 +2386,7 @@ const TARGET_TOP_RECIPES = [
               </div>
 
               <!-- 性格展示 (遊戲同款卡片) -->
-              <div class="appraisal-config-section" style="margin-top:2px;display:flex;justify-content:center;width:100%;">
+              <div class="appraisal-config-section appraisal-mt-2 appraisal-config-center appraisal-w-full">
                 <div class="appraisal-nature-game-card">
                   <div class="nature-pill-capsule">
                     <span class="nature-capsule-tag">${window.I18N?.t?.('lab.t_nature') ?? 'lab.t_nature'}</span>
@@ -2397,7 +2397,7 @@ const TARGET_TOP_RECIPES = [
               </div>
 
               <!-- 基礎數值雙欄縱向列 (幫忙間隔/持有/食材率/技能率，佔位寬度契合副技能網格) -->
-              <div class="appraisal-config-section appraisal-stats-section" style="margin-top:4px;width:100%;">
+              <div class="appraisal-config-section appraisal-stats-section appraisal-mt-4 appraisal-w-full">
                 <div class="pokedex-header-stats-row pokedex-header-stats-dual appraisal-header-stats-dual">
                   <div class="pokedex-header-stat-col">
                     <div class="pokedex-header-stat-item">
@@ -2423,7 +2423,7 @@ const TARGET_TOP_RECIPES = [
               </div>
 
               <!-- 副技能清單 (2+2+1 排列) -->
-              <div class="appraisal-config-section" style="margin-top:6px;width:100%;">
+              <div class="appraisal-config-section appraisal-mt-6 appraisal-w-full">
                 <div class="appraisal-subskills-grid">
                   ${[10, 25, 50, 70, 80].map(function(lv, idx) {
                     const rawName = subskills && subskills[idx] ? (typeof subskills[idx] === 'string' ? subskills[idx] : subskills[idx].name) : '';
@@ -2446,7 +2446,7 @@ const TARGET_TOP_RECIPES = [
 
             <!-- 食材與技能產能算法精算拆解 (純展示無調整組件) -->
             ${(formulaData && window.PokemonApp && typeof window.PokemonApp.renderPokedexFormulaBreakdownHTML === 'function') ? `
-              <div class="appraisal-calc-mobile-wrap" style="margin-top:8px;width:100%;">
+              <div class="appraisal-calc-mobile-wrap appraisal-mt-8 appraisal-w-full">
                 <div class="pokedex-calc-formula-card">
                   ${window.PokemonApp.renderPokedexFormulaBreakdownHTML(formulaData, pkmData)}
                 </div>
@@ -2454,14 +2454,14 @@ const TARGET_TOP_RECIPES = [
             ` : ''}
 
             <!-- 雷達圖與六維能量條 -->
-            <div class="appraisal-chart-flex" style="margin-top:4px;">
-              <div class="appraisal-radar-wrapper" style="width:100%;max-width:340px;height:255px;margin:0 auto;">
+            <div class="appraisal-chart-flex appraisal-mt-4">
+              <div class="appraisal-radar-wrapper appraisal-radar-h5">
                 ${renderRadarChartSVG(evaluation.scores, 340, 255)}
               </div>
             </div>
 
             <!-- 專長深度點評與優缺點 -->
-            <div class="appraisal-analysis-card" style="margin-top:6px;">
+            <div class="appraisal-analysis-card appraisal-mt-6">
               <h4 class="appraisal-section-heading">${window.I18N?.t?.('lab.t_synergy_heading_mobile') ?? 'lab.t_synergy_heading_mobile'}</h4>
               <div class="appraisal-pros-list">
                 ${evaluation.pros.map(function(p) { return `<div class="appraisal-pro-item">${p}</div>`; }).join('')}
@@ -2492,7 +2492,7 @@ const TARGET_TOP_RECIPES = [
             <div class="appraisal-header-title-group">
               <span class="appraisal-modal-badge">${window.I18N?.t?.('lab.t_modal_badge') ?? 'lab.t_modal_badge'}</span>
               <h2 class="appraisal-pokemon-title">
-                ${nickname ? `<span class="appraisal-pokemon-nickname">${escapeHtml(nickname)}</span> <span class="appraisal-pokemon-base-name" style="font-size:0.85em;color:var(--text-secondary);font-weight:normal;">(${displayName})</span>` : displayName}
+                ${nickname ? `<span class="appraisal-pokemon-nickname">${escapeHtml(nickname)}</span> <span class="appraisal-pokemon-base-name">(${displayName})</span>` : displayName}
               </h2>
             </div>
 
@@ -2501,22 +2501,22 @@ const TARGET_TOP_RECIPES = [
               <div class="appraisal-dual-verdict-column">
                 <!-- 當前實力 (Current Level Rating) -->
                 <div class="pokedex-header-verdict-badge current-track" style="border-color: ${(evaluation.current || evaluation).gradeColor};" title="${window.I18N?.t?.('lab.t_current_rating_title', { lv: currentLv }) ?? 'lab.t_current_rating_title'}">
-                  <span class="pokedex-verdict-track-lbl" style="font-size:10px;color:#94a3b8;line-height:1;">${window.I18N?.t?.('lab.t_track_current') ?? 'lab.t_track_current'}</span>
-                  <span class="verdict-grade pokedex-header-grade-text" style="color: ${(evaluation.current || evaluation).gradeColor};font-size:14px;font-weight:900;line-height:1;">${(evaluation.current || evaluation).grade}</span>
-                  <span class="pokedex-header-score-text" style="font-size:11px;"><span class="verdict-num font-bold">${(evaluation.current || evaluation).compositeScore}</span>/100</span>
+                  <span class="pokedex-verdict-track-lbl appraisal-verdict-lbl-cur">${window.I18N?.t?.('lab.t_track_current') ?? 'lab.t_track_current'}</span>
+                  <span class="verdict-grade pokedex-header-grade-text appraisal-verdict-grade-cur" style="color: ${(evaluation.current || evaluation).gradeColor};">${(evaluation.current || evaluation).grade}</span>
+                  <span class="pokedex-header-score-text appraisal-verdict-score-cur"><span class="verdict-num font-bold">${(evaluation.current || evaluation).compositeScore}</span>/100</span>
                 </div>
                 <!-- 滿級潛力 (Max Potential Rating) -->
                 <div class="pokedex-header-verdict-badge potential-track" title="${window.I18N?.t?.('lab.t_max_rating_title') ?? 'lab.t_max_rating_title'}">
-                  <span class="pokedex-verdict-track-lbl" style="font-size:9px;color:#64748b;line-height:1;">${window.I18N?.t?.('lab.t_track_max_lv') ?? 'lab.t_track_max_lv'}</span>
-                  <span class="verdict-potential-grade pokedex-header-grade-text" style="color:#94a3b8;font-size:11px;font-weight:700;line-height:1;">${(evaluation.potential || evaluation).grade}</span>
-                  <span class="pokedex-header-score-text" style="font-size:10px;color:#94a3b8;"><span class="verdict-potential-num" style="font-weight:600;">${(evaluation.potential || evaluation).compositeScore}</span>/100</span>
+                  <span class="pokedex-verdict-track-lbl appraisal-verdict-lbl-pot">${window.I18N?.t?.('lab.t_track_max_lv') ?? 'lab.t_track_max_lv'}</span>
+                  <span class="verdict-potential-grade pokedex-header-grade-text appraisal-verdict-grade-pot">${(evaluation.potential || evaluation).grade}</span>
+                  <span class="pokedex-header-score-text appraisal-verdict-score-pot"><span class="verdict-potential-num appraisal-verdict-num-pot">${(evaluation.potential || evaluation).compositeScore}</span>/100</span>
                 </div>
               </div>
 
               <!-- 編輯按鈕 (若來自倉庫) -->
               ${pkmOrBoxItem && (pkmOrBoxItem.rawItem || pkmOrBoxItem.uid) ? `
                 <button type="button" class="appraisal-edit-btn" onclick="window.AppraisalLab.openCurrentEditModal()" title="${window.I18N?.t?.('lab.t_edit_stats_title') ?? 'lab.t_edit_stats_title'}">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                  <svg class="appraisal-edit-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
                   <span>${window.I18N?.t?.('lab.t_edit_stats') ?? 'lab.t_edit_stats'}</span>
                 </button>
               ` : ''}
@@ -2542,14 +2542,14 @@ const TARGET_TOP_RECIPES = [
                 </div>
                 
                 <!-- 樹果與專長 + 睡飽飽獎章 (與 H5 版本同排並行) -->
-                <div class="appraisal-specialty-row" style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:6px;flex-wrap:wrap;">
-                  <span class="appraisal-berry-tag" style="display:inline-flex;align-items:center;background:transparent;border:none;padding:0;" title="${escapeHtml(berryName)}">
-                    ${berry.icon ? `<img src="${berry.icon}" width="22" height="22" decoding="async" style="width:22px;height:22px;object-fit:contain;vertical-align:middle;" alt="${escapeHtml(berryName)}">` : ''}
+                <div class="appraisal-specialty-row is-wrap">
+                  <span class="appraisal-berry-tag" title="${escapeHtml(berryName)}">
+                    ${berry.icon ? `<img src="${berry.icon}" class="appraisal-berry-icon-md" width="22" height="22" decoding="async" alt="${escapeHtml(berryName)}">` : ''}
                   </span>
                   ${(window.I18N && window.I18N.getSpecialtyIconHtml) ? window.I18N.getSpecialtyIconHtml(pkmData.specialty, 22, 'appraisal-spec-icon-wrap') : `<span class="appraisal-spec-tag ${specClass}">${specTypeLabel}</span>`}
                   ${ribbonLevel > 0 ? `
-                    <div class="appraisal-ribbon-badge" style="display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:6px;background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.25);color:#38bdf8;font-size:11.5px;font-weight:700;">
-                      <img src="${(typeof window !== 'undefined' && window.__DATA_BASE_PATH__ ? window.__DATA_BASE_PATH__ : '')}assets/ribbons/ribbon_lv${ribbonLevel}.png" width="16" height="16" decoding="async" style="width:16px;height:16px;object-fit:contain;" alt="Ribbon" />
+                    <div class="appraisal-ribbon-badge">
+                      <img src="${(typeof window !== 'undefined' && window.__DATA_BASE_PATH__ ? window.__DATA_BASE_PATH__ : '')}assets/ribbons/ribbon_lv${ribbonLevel}.png" class="appraisal-ribbon-icon" width="16" height="16" decoding="async" alt="Ribbon" />
                       <span>+${evaluation.ribbonBonus.carry} ${window.I18N?.t?.('lab.t_carry') ?? 'lab.t_carry'}${evaluation.ribbonBonus.speedDiscount > 0 ? ` · ${window.I18N?.t?.('lab.t_ribbon_spd', { pct: Math.round(evaluation.ribbonBonus.speedDiscount * 100) }) ?? 'lab.t_ribbon_spd'}` : ''}</span>
                     </div>
                   ` : ''}
@@ -2571,7 +2571,7 @@ const TARGET_TOP_RECIPES = [
                 </div>
 
                 <!-- 遊戲同款性格展示 (膠囊外框 + 性格標籤 + 右側上下條目，純淨無外框容器) -->
-                <div class="appraisal-config-section" style="margin-top:12px;display:flex;justify-content:center;">
+                <div class="appraisal-config-section appraisal-mt-12 appraisal-config-center">
                   <div class="appraisal-nature-game-card">
                     <div class="nature-pill-capsule">
                       <span class="nature-capsule-tag">${window.I18N?.t?.('lab.t_nature') ?? 'lab.t_nature'}</span>
@@ -2582,7 +2582,7 @@ const TARGET_TOP_RECIPES = [
                 </div>
 
                 <!-- 副技能清單 (2+2+1 遊戲同款外框顏色與排列，無多餘標題) -->
-                <div class="appraisal-config-section" style="margin-top:10px;">
+                <div class="appraisal-config-section appraisal-mt-10">
                   <div class="appraisal-subskills-grid">
                     ${[10, 25, 50, 70, 80].map(function(lv, idx) {
                       const rawName = subskills && subskills[idx] ? (typeof subskills[idx] === 'string' ? subskills[idx] : subskills[idx].name) : '';
@@ -2603,7 +2603,7 @@ const TARGET_TOP_RECIPES = [
                 </div>
 
                 <!-- 基礎數值雙欄縱向列 (移動至副技能網格下方，緊湊整潔無溢出) -->
-                <div class="appraisal-config-section appraisal-stats-section" style="margin-top:12px;width:100%;">
+                <div class="appraisal-config-section appraisal-stats-section appraisal-mt-12 appraisal-w-full">
                   <div class="pokedex-header-stats-row pokedex-header-stats-dual appraisal-header-stats-dual">
                     <div class="pokedex-header-stat-col">
                       <div class="pokedex-header-stat-item">
@@ -4618,7 +4618,7 @@ const TARGET_TOP_RECIPES = [
         });
 
         if (filtered.length === 0) {
-          return `<div style="padding:30px;text-align:center;color:var(--text-muted);font-size:13px;">${window.I18N?.t?.('lab.t_picker_no_recipe') ?? 'lab.t_picker_no_recipe'}</div>`;
+          return `<div class="lab-picker-empty">${window.I18N?.t?.('lab.t_picker_no_recipe') ?? 'lab.t_picker_no_recipe'}</div>`;
         }
 
         return filtered.map(r => {
@@ -4680,12 +4680,12 @@ const TARGET_TOP_RECIPES = [
       };
       const allText = window.I18N?.t?.('lab.t_all') ?? 'lab.t_all';
       const categoryFilterHtml = lockedCategory
-        ? `<button type="button" class="box-btn box-btn-secondary active" data-filter="${lockedCategory}" style="padding:3px 10px;font-size:11px;cursor:default;">${categoryLabelMap[lockedCategory]} (${scopedRecipesList.length})</button>`
+        ? `<button type="button" class="box-btn box-btn-secondary active lab-picker-chip-btn is-recipe is-locked" data-filter="${lockedCategory}">${categoryLabelMap[lockedCategory]} (${scopedRecipesList.length})</button>`
         : `
-          <button type="button" class="box-btn box-btn-secondary active" data-filter="all" style="padding:3px 10px;font-size:11px;">${allText} (${allRecipesList.length})</button>
-          <button type="button" class="box-btn box-btn-secondary" data-filter="curry" style="padding:3px 10px;font-size:11px;">${categoryLabelMap.curry}</button>
-          <button type="button" class="box-btn box-btn-secondary" data-filter="salad" style="padding:3px 10px;font-size:11px;">${categoryLabelMap.salad}</button>
-          <button type="button" class="box-btn box-btn-secondary" data-filter="dessert" style="padding:3px 10px;font-size:11px;">${categoryLabelMap.dessert}</button>
+          <button type="button" class="box-btn box-btn-secondary active lab-picker-chip-btn is-recipe" data-filter="all">${allText} (${allRecipesList.length})</button>
+          <button type="button" class="box-btn box-btn-secondary lab-picker-chip-btn is-recipe" data-filter="curry">${categoryLabelMap.curry}</button>
+          <button type="button" class="box-btn box-btn-secondary lab-picker-chip-btn is-recipe" data-filter="salad">${categoryLabelMap.salad}</button>
+          <button type="button" class="box-btn box-btn-secondary lab-picker-chip-btn is-recipe" data-filter="dessert">${categoryLabelMap.dessert}</button>
         `;
 
       const recipeIngChipsHtml = [
@@ -4704,9 +4704,9 @@ const TARGET_TOP_RECIPES = [
       modal.innerHTML = `
         <div class="lab-picker-container lab-recipe-picker-container">
           <div class="lab-picker-header">
-            <div style="font-size:15px;font-weight:700;color:var(--text-primary);display:flex;align-items:center;gap:6px;">
+            <div class="lab-picker-header-title">
               <span>${window.I18N?.t?.('lab.t_picker_recipe_title') ?? 'lab.t_picker_recipe_title'}</span>
-              <span style="font-size:11px;color:var(--text-secondary);background:var(--bg-card-inner);border:1px solid var(--border-color);padding:1px 7px;border-radius:999px;">${scopedRecipesList.length} ${window.I18N?.t?.('lab.t_dishes_unit') ?? 'lab.t_dishes_unit'}</span>
+              <span class="lab-picker-count-pill">${scopedRecipesList.length} ${window.I18N?.t?.('lab.t_dishes_unit') ?? 'lab.t_dishes_unit'}</span>
             </div>
             <button type="button" class="appraisal-close-btn" onclick="window.AppraisalLab.closePicker()" aria-label="${window.I18N?.t?.('lab.t_close') ?? 'lab.t_close'}">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -4718,14 +4718,14 @@ const TARGET_TOP_RECIPES = [
 
           <div class="lab-picker-controls-section">
             <div class="lab-picker-search-bar">
-              <input type="text" id="lab-picker-recipe-search" class="box-form-input" placeholder="${window.I18N?.t?.('lab.t_picker_recipe_search_ph') ?? 'lab.t_picker_recipe_search_ph'}" style="flex:1;min-width:160px;height:34px;font-size:12px;">
-              <div class="lab-picker-filter-chips" style="display:flex;gap:6px;flex-wrap:wrap;">
+              <input type="text" id="lab-picker-recipe-search" class="box-form-input lab-picker-search-input" placeholder="${window.I18N?.t?.('lab.t_picker_recipe_search_ph') ?? 'lab.t_picker_recipe_search_ph'}">
+              <div class="lab-picker-filter-chips is-recipe">
                 ${categoryFilterHtml}
               </div>
             </div>
 
-            <div class="lab-picker-secondary-filters" style="margin-top:4px;">
-              <div class="lab-picker-ing-filter-group" style="width:100%;">
+            <div class="lab-picker-secondary-filters lab-picker-secondary-mt">
+              <div class="lab-picker-ing-filter-group lab-picker-filter-group-full">
                 <span class="lab-picker-filter-label">${window.I18N?.t?.('lab.t_ingr_colon') ?? 'lab.t_ingr_colon'}</span>
                 <div class="lab-picker-ing-chips-scroll" id="lab-recipe-picker-ing-scroll">
                   ${recipeIngChipsHtml}
@@ -4858,7 +4858,7 @@ const TARGET_TOP_RECIPES = [
       });
 
       if (filtered.length === 0) {
-        return `<div style="padding:30px;text-align:center;color:var(--text-muted);font-size:13px;grid-column:1/-1;">${window.I18N?.t?.('lab.t_picker_no_pkm') ?? 'lab.t_picker_no_pkm'}</div>`;
+        return `<div class="lab-picker-empty">${window.I18N?.t?.('lab.t_picker_no_pkm') ?? 'lab.t_picker_no_pkm'}</div>`;
       }
 
       // Check occupied in comparison
@@ -4912,7 +4912,7 @@ const TARGET_TOP_RECIPES = [
           const icon = window.I18N && typeof window.I18N.getIngredientIcon === 'function' ? window.I18N.getIngredientIcon(iName) : '';
           return `
             <span class="lab-picker-ing-chip ${!s.unlocked ? 'is-locked' : ''}" title="Lv.${s.req}: ${escapeHtml(iDisp)}${!s.unlocked ? (window.I18N?.t?.('lab.t_locked_paren') ?? 'lab.t_locked_paren') : ''}">
-              ${icon ? `<img src="${icon}" class="lab-picker-ing-icon" alt="${escapeHtml(iDisp)}" width="20" height="20" loading="lazy" decoding="async">` : `<span style="font-size:9px;color:var(--text-muted);">-</span>`}
+              ${icon ? `<img src="${icon}" class="lab-picker-ing-icon" alt="${escapeHtml(iDisp)}" width="20" height="20" loading="lazy" decoding="async">` : `<span class="lab-picker-ing-dash">-</span>`}
             </span>
           `;
         }).join('');
@@ -4979,7 +4979,7 @@ const TARGET_TOP_RECIPES = [
     modal.innerHTML = `
       <div class="lab-picker-container">
         <div class="lab-picker-header">
-          <div style="font-size:15px;font-weight:700;color:var(--text-primary);">${title}</div>
+          <div class="lab-picker-header-title">${title}</div>
           <button type="button" class="appraisal-close-btn" onclick="window.AppraisalLab.closePicker()" aria-label="${window.I18N?.t?.('lab.t_close') ?? 'lab.t_close'}">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
               <line x1="18" y1="6" x2="6" y2="18"></line>
@@ -4990,24 +4990,24 @@ const TARGET_TOP_RECIPES = [
 
         <div class="lab-picker-controls-section">
           <div class="lab-picker-search-bar">
-            <input type="text" id="lab-picker-search-input" class="box-form-input" placeholder="${window.I18N?.t?.('lab.t_picker_pkm_search_ph') ?? 'lab.t_picker_pkm_search_ph'}" style="flex:1;min-width:180px;height:34px;font-size:12px;">
-            <div class="lab-picker-filter-chips" style="display:flex;gap:5px;flex-wrap:wrap;">
-              <button type="button" class="box-btn box-btn-secondary active" data-filter="all" style="padding:3px 8px;font-size:11px;">${allLabel} (${userBox.length})</button>
-              <button type="button" class="box-btn box-btn-secondary" data-filter="fav" style="padding:3px 8px;font-size:11px;">${window.I18N?.t?.('lab.t_filter_fav') ?? 'lab.t_filter_fav'}</button>
-              <button type="button" class="box-btn box-btn-secondary" data-filter="berry" style="padding:3px 8px;font-size:11px;">${window.I18N?.t?.('lab.t_filter_berries') ?? 'lab.t_filter_berries'}</button>
-              <button type="button" class="box-btn box-btn-secondary" data-filter="ingredient" style="padding:3px 8px;font-size:11px;">${window.I18N?.t?.('lab.t_filter_ings') ?? 'lab.t_filter_ings'}</button>
-              <button type="button" class="box-btn box-btn-secondary" data-filter="skill" style="padding:3px 8px;font-size:11px;">${window.I18N?.t?.('lab.t_filter_skills') ?? 'lab.t_filter_skills'}</button>
+            <input type="text" id="lab-picker-search-input" class="box-form-input lab-picker-search-input is-wide" placeholder="${window.I18N?.t?.('lab.t_picker_pkm_search_ph') ?? 'lab.t_picker_pkm_search_ph'}">
+            <div class="lab-picker-filter-chips">
+              <button type="button" class="box-btn box-btn-secondary active lab-picker-chip-btn" data-filter="all">${allLabel} (${userBox.length})</button>
+              <button type="button" class="box-btn box-btn-secondary lab-picker-chip-btn" data-filter="fav">${window.I18N?.t?.('lab.t_filter_fav') ?? 'lab.t_filter_fav'}</button>
+              <button type="button" class="box-btn box-btn-secondary lab-picker-chip-btn" data-filter="berry">${window.I18N?.t?.('lab.t_filter_berries') ?? 'lab.t_filter_berries'}</button>
+              <button type="button" class="box-btn box-btn-secondary lab-picker-chip-btn" data-filter="ingredient">${window.I18N?.t?.('lab.t_filter_ings') ?? 'lab.t_filter_ings'}</button>
+              <button type="button" class="box-btn box-btn-secondary lab-picker-chip-btn" data-filter="skill">${window.I18N?.t?.('lab.t_filter_skills') ?? 'lab.t_filter_skills'}</button>
             </div>
           </div>
 
           <div class="lab-picker-secondary-filters">
-            <div class="lab-picker-berry-filter-group" style="width:100%;">
+            <div class="lab-picker-berry-filter-group lab-picker-filter-group-full">
               <span class="lab-picker-filter-label">${window.I18N?.t?.('lab.t_berry_colon') ?? 'lab.t_berry_colon'}</span>
               <div class="lab-picker-berry-chips-scroll" id="lab-picker-berry-scroll">
                 ${berryChipsHtml}
               </div>
             </div>
-            <div class="lab-picker-ing-filter-group" style="width:100%;">
+            <div class="lab-picker-ing-filter-group lab-picker-filter-group-full">
               <span class="lab-picker-filter-label">${window.I18N?.t?.('lab.t_ingr_colon') ?? 'lab.t_ingr_colon'}</span>
               <div class="lab-picker-ing-chips-scroll" id="lab-picker-ing-scroll">
                 ${ingChipsHtml}
@@ -5243,16 +5243,16 @@ const TARGET_TOP_RECIPES = [
     const greengrassConfigHtml = isGreengrass ? `
       <div class="lab-greengrass-berries-config">
         <div class="lab-greengrass-berries-head">
-          <div style="display:flex;flex-direction:column;gap:1px;">
-            <span style="font-size:11.5px;font-weight:700;color:#22c55e;">${window.I18N?.t?.('lab.t_gg_berries_title') ?? 'lab.t_gg_berries_title'}</span>
-            <span style="font-size:10.5px;color:var(--text-muted);">${window.I18N?.t?.('lab.t_gg_berries_sub') ?? 'lab.t_gg_berries_sub'}</span>
+          <div class="lab-gg-head-text">
+            <span class="lab-gg-title">${window.I18N?.t?.('lab.t_gg_berries_title') ?? 'lab.t_gg_berries_title'}</span>
+            <span class="lab-gg-sub">${window.I18N?.t?.('lab.t_gg_berries_sub') ?? 'lab.t_gg_berries_sub'}</span>
           </div>
-          <div class="lab-greengrass-actions" style="display:flex;gap:5px;align-items:center;">
-            <button type="button" class="box-btn box-btn-secondary" onclick="window.AppraisalLab.rerollGreengrassBerries(false)" style="font-size:10.5px;padding:3px 7px;display:inline-flex;align-items:center;gap:3px;" title="${window.I18N?.t?.('lab.t_reroll_title') ?? 'lab.t_reroll_title'}">
+          <div class="lab-greengrass-actions">
+            <button type="button" class="box-btn box-btn-secondary lab-gg-action-btn" onclick="window.AppraisalLab.rerollGreengrassBerries(false)" title="${window.I18N?.t?.('lab.t_reroll_title') ?? 'lab.t_reroll_title'}">
               <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
               <span>${window.I18N?.t?.('lab.t_reroll_btn') ?? 'lab.t_reroll_btn'}</span>
             </button>
-            <button type="button" class="box-btn box-btn-primary" onclick="window.AppraisalLab.rerollGreengrassBerries(true)" style="font-size:10.5px;padding:3px 7px;display:inline-flex;align-items:center;gap:3px;" title="${window.I18N?.t?.('lab.t_roll_build_title') ?? 'lab.t_roll_build_title'}">
+            <button type="button" class="box-btn box-btn-primary lab-gg-action-btn" onclick="window.AppraisalLab.rerollGreengrassBerries(true)" title="${window.I18N?.t?.('lab.t_roll_build_title') ?? 'lab.t_roll_build_title'}">
               <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
               <span>${window.I18N?.t?.('lab.t_roll_build_btn') ?? 'lab.t_roll_build_btn'}</span>
             </button>
@@ -5402,7 +5402,7 @@ const TARGET_TOP_RECIPES = [
         return `
           <div class="lab-team-slot-card lab-team-slot-empty" onclick="window.AppraisalLab.openPicker({ type: 'team', slotIndex: ${idx} })" title="${window.I18N?.t?.('lab.t_slot_empty_title') ?? 'lab.t_slot_empty_title'}">
             <div class="lab-slot-empty-row">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color:var(--text-muted);"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+              <svg class="lab-slot-empty-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
               <span class="lab-slot-empty-text">${window.I18N?.t?.('lab.t_slot_empty_text') ?? 'lab.t_slot_empty_text'}</span>
             </div>
           </div>
@@ -5441,7 +5441,7 @@ const TARGET_TOP_RECIPES = [
             const icon = window.I18N && typeof window.I18N.getIngredientIcon === 'function' ? window.I18N.getIngredientIcon(iName) : '';
             return `
               <div class="lab-slot-ing-chip ${!s.unlocked ? 'is-locked' : ''}" title="Lv.${s.req}: ${escapeHtml(iDisp)}${!s.unlocked ? (window.I18N?.t?.('lab.t_locked_paren') ?? 'lab.t_locked_paren') : ''}">
-                ${icon ? `<img src="${icon}" class="lab-slot-ing-icon" width="20" height="20" loading="lazy" decoding="async" alt="${escapeHtml(iDisp)}">` : `<span style="font-size:9px;color:var(--text-muted);">-</span>`}
+                ${icon ? `<img src="${icon}" class="lab-slot-ing-icon" width="20" height="20" loading="lazy" decoding="async" alt="${escapeHtml(iDisp)}">` : `<span class="lab-slot-ing-dash">-</span>`}
               </div>
             `;
           }).join('')}
@@ -5548,7 +5548,7 @@ const TARGET_TOP_RECIPES = [
               ${aurasHtml}
             </div>
             <div class="lab-slot-bottom-right">
-              ${simSlot ? `<span class="lab-slot-berry-pts" title="${window.I18N?.t?.('lab.t_daily_berry_energy_title') ?? 'lab.t_daily_berry_energy_title'}">${simSlot.dailyBerryEnergy.toLocaleString()} <span style="font-size:9px;color:var(--text-muted);">${window.I18N?.t?.('lab.t_energy_pts') ?? 'lab.t_energy_pts'}</span></span>` : ''}
+              ${simSlot ? `<span class="lab-slot-berry-pts" title="${window.I18N?.t?.('lab.t_daily_berry_energy_title') ?? 'lab.t_daily_berry_energy_title'}">${simSlot.dailyBerryEnergy.toLocaleString()} <span class="lab-slot-energy-unit">${window.I18N?.t?.('lab.t_energy_pts') ?? 'lab.t_energy_pts'}</span></span>` : ''}
             </div>
           </div>
         </div>
@@ -5577,7 +5577,7 @@ const TARGET_TOP_RECIPES = [
 
       return `
         <div class="${chipClass}" title="${escapeHtml(iDisplayName)}${isSurplusDaily ? (window.I18N?.t?.('lab.t_ing_surplus_paren') ?? 'lab.t_ing_surplus_paren') : (isCookMatch ? (window.I18N?.t?.('lab.t_ing_synergy_paren') ?? 'lab.t_ing_synergy_paren') : '')}">
-          ${iconUrl ? `<img src="${iconUrl}" width="16" height="16" loading="lazy" decoding="async" style="width:16px;height:16px;object-fit:contain;vertical-align:middle;" alt="${escapeHtml(iDisplayName)}">` : ''}
+          ${iconUrl ? `<img src="${iconUrl}" class="lab-top-ing-icon" width="16" height="16" loading="lazy" decoding="async" alt="${escapeHtml(iDisplayName)}">` : ''}
           <span class="lab-top-ing-count">x${count}</span>
         </div>
       `;
@@ -5595,7 +5595,7 @@ const TARGET_TOP_RECIPES = [
           : `${item.diff} ${window.I18N?.t?.('lab.t_supply_deficit') ?? 'lab.t_supply_deficit'}`;
         const diffClass = isSurplus ? 'lab-supply-surplus' : 'lab-supply-deficit';
         const barPct = Math.min(100, Math.max(0, item.fulfillmentPct));
-        const barColor = item.fulfillmentPct >= 100 ? '#16a34a' : (item.fulfillmentPct >= 60 ? '#0284c7' : '#d97706');
+        const fillToneClass = item.fulfillmentPct >= 100 ? 'is-full' : (item.fulfillmentPct >= 60 ? 'is-mid' : 'is-low');
 
         return `
           <div class="lab-supply-row">
@@ -5617,9 +5617,9 @@ const TARGET_TOP_RECIPES = [
             </div>
             <div class="lab-supply-col-progress">
               <div class="lab-supply-progress-bar-bg">
-                <div class="lab-supply-progress-bar-fill" style="width:${barPct}%;background:${barColor};"></div>
+                <div class="lab-supply-progress-bar-fill ${fillToneClass}" style="width:${barPct}%;"></div>
               </div>
-              <span class="lab-supply-progress-pct" style="color:${barColor};">${item.fulfillmentPct}%</span>
+              <span class="lab-supply-progress-pct ${fillToneClass}">${item.fulfillmentPct}%</span>
             </div>
           </div>
         `;
@@ -5635,20 +5635,20 @@ const TARGET_TOP_RECIPES = [
             <div class="lab-supply-board-title-group">
               ${targetRecipe.icon ? `<img src="${targetRecipe.icon}" class="lab-supply-dish-icon" width="44" height="44" loading="lazy" decoding="async" alt="${escapeHtml(targetRecipeDisplayName)}" title="${escapeHtml(targetRecipeDisplayName)}">` : ''}
               <div>
-                <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+                <div class="lab-supply-dish-title-row">
                   <span class="sr-only">${escapeHtml(targetRecipeDisplayName)}</span>
                   <span class="lab-supply-dish-badge">${escapeHtml(targetRecipeCategory)}</span>
                   ${targetRecipe.pot_size ? `<span class="lab-supply-dish-meta">${targetRecipe.pot_size} ${window.I18N?.t?.('lab.t_supply_pots_meta') ?? 'lab.t_supply_pots_meta'}</span>` : ''}
                   ${targetRecipe.base_energy ? `<span class="lab-supply-dish-meta">${targetRecipe.base_energy.toLocaleString()} ${window.I18N?.t?.('lab.t_supply_base_energy_meta') ?? 'lab.t_supply_base_energy_meta'}</span>` : ''}
                 </div>
-                <div style="font-size:10px;color:var(--text-muted);margin-top:2px;">
+                <div class="lab-supply-dish-sub">
                   ${window.I18N?.t?.('lab.t_supply_board_sub') ?? 'lab.t_supply_board_sub'}
                 </div>
               </div>
             </div>
             <div class="lab-supply-board-actions">
               ${overallStatusBadge}
-              <button type="button" class="box-btn box-btn-secondary" onclick="window.AppraisalLab.openPicker({ type: 'recipe' })" style="font-size:10.5px;padding:3px 8px;display:inline-flex;align-items:center;gap:3px;">
+              <button type="button" class="box-btn box-btn-secondary lab-supply-change-btn" onclick="window.AppraisalLab.openPicker({ type: 'recipe' })">
                 <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
                 <span>${window.I18N?.t?.('lab.t_change_recipe_btn') ?? 'lab.t_change_recipe_btn'}</span>
               </button>
@@ -5706,13 +5706,13 @@ const TARGET_TOP_RECIPES = [
 
         <div class="lab-team-metrics-grid">
           <div class="lab-metric-card lab-metric-headline-card">
-            <div class="lab-metric-headline-top" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:4px;">
-              <span class="lab-metric-title" style="font-size:11.5px;font-weight:700;color:var(--text-muted);">${window.I18N?.t?.('lab.t_est_daily_total') ?? 'lab.t_est_daily_total'}</span>
+            <div class="lab-metric-headline-top">
+              <span class="lab-metric-title">${window.I18N?.t?.('lab.t_est_daily_total') ?? 'lab.t_est_daily_total'}</span>
               <span class="lab-projected-rank-badge" title="${window.I18N?.t?.('lab.t_projected_rank_title') ?? 'lab.t_projected_rank_title'}">
                 ${window.I18N?.t?.('lab.t_projected_rank_lbl') ?? 'lab.t_projected_rank_lbl'}<strong>${simulation.projectedSundayRank}</strong>
               </span>
             </div>
-            <div class="lab-metric-value">${simulation.totalDailyEnergy.toLocaleString()} <span style="font-size:12px;font-weight:600;color:var(--text-muted);">${window.I18N?.t?.('lab.t_pts_per_day') ?? 'lab.t_pts_per_day'}</span></div>
+            <div class="lab-metric-value">${simulation.totalDailyEnergy.toLocaleString()} <span class="lab-metric-unit">${window.I18N?.t?.('lab.t_pts_per_day') ?? 'lab.t_pts_per_day'}</span></div>
             <div class="lab-metric-breakdown-chips">
               <span class="breakdown-chip chip-berry">${window.I18N?.t?.('lab.t_chip_berry') ?? 'lab.t_chip_berry'}${simulation.totalDailyBerryEnergy.toLocaleString()}</span>
               <span class="breakdown-chip chip-cooking">${window.I18N?.t?.('lab.t_chip_cooking') ?? 'lab.t_chip_cooking'}${simulation.dailyCookingEnergy.toLocaleString()}</span>
@@ -5724,10 +5724,10 @@ const TARGET_TOP_RECIPES = [
           </div>
 
           <div class="lab-metric-card lab-metric-ings-card">
-            <div style="font-size:11.5px;font-weight:700;color:var(--text-muted);">${window.I18N?.t?.('lab.t_est_daily_ings') ?? 'lab.t_est_daily_ings'}</div>
-            <div class="lab-metric-value" style="color:#22c55e;">${simulation.totalDailyIngredientsCount} <span style="font-size:12px;font-weight:600;color:var(--text-muted);">${window.I18N?.t?.('lab.t_items_per_day') ?? 'lab.t_items_per_day'}</span></div>
-            <div style="display:flex;gap:3px;flex-wrap:wrap;margin-top:2px;">
-              ${topIngsHtml || `<span style="font-size:10.5px;color:var(--text-muted);">${window.I18N?.t?.('lab.t_no_ings_yet') ?? 'lab.t_no_ings_yet'}</span>`}
+            <div class="lab-metric-title">${window.I18N?.t?.('lab.t_est_daily_ings') ?? 'lab.t_est_daily_ings'}</div>
+            <div class="lab-metric-value lab-metric-value-ings">${simulation.totalDailyIngredientsCount} <span class="lab-metric-unit">${window.I18N?.t?.('lab.t_items_per_day') ?? 'lab.t_items_per_day'}</span></div>
+            <div class="lab-top-ings-row">
+              ${topIngsHtml || `<span class="lab-no-ings-hint">${window.I18N?.t?.('lab.t_no_ings_yet') ?? 'lab.t_no_ings_yet'}</span>`}
             </div>
           </div>
         </div>
@@ -5939,13 +5939,12 @@ const TARGET_TOP_RECIPES = [
   }
 
   /* ─── 寶可夢對比 HTML 產生器 (最多 3 位選手並排比較) ──────── */
-  const COMPARE_COLORS = ['#38bdf8', '#c084fc', '#f59e0b'];
   const COMPARE_LETTERS = ['A', 'B', 'C'];
   const COMPARE_MAX = 3;
 
   function renderComparisonView(userBox, pokemons, _unused, isMobileH5) {
     if (userBox.length === 0) {
-      return `<div style="padding:40px;text-align:center;color:var(--text-muted);">${window.I18N?.t?.('lab.c_cmp_register_first') ?? 'lab.c_cmp_register_first'}</div>`;
+      return `<div class="lab-compare-empty-box">${window.I18N?.t?.('lab.c_cmp_register_first') ?? 'lab.c_cmp_register_first'}</div>`;
     }
 
     if (!Array.isArray(labState.compareSlots)) {
@@ -5976,7 +5975,7 @@ const TARGET_TOP_RECIPES = [
       activePlayers.push({
         slotIndex: i,
         letter: COMPARE_LETTERS[i],
-        color: COMPARE_COLORS[i],
+        slotKey: COMPARE_LETTERS[i].toLowerCase(),
         item,
         base,
         perf,
@@ -5993,15 +5992,15 @@ const TARGET_TOP_RECIPES = [
     // ── 頂部：3 個選手槽位 (單行並排展示 + 簡化卡片) ──
     const slotCardHtml = i => {
       const letter = COMPARE_LETTERS[i];
-      const color = COMPARE_COLORS[i];
+      const slotKey = letter.toLowerCase();
       const uid = labState.compareSlots[i];
       const item = uid ? userBox.find(p => p.uid === uid) : null;
 
       if (!item) {
         return `
-          <button type="button" class="lab-compare-vs-player lab-compare-empty-slot slot-${letter.toLowerCase()}" style="border-top-color:${color};" onclick="window.AppraisalLab.openPicker({ type: 'compare', compareSlot: ${i} })">
+          <button type="button" class="lab-compare-vs-player lab-compare-empty-slot slot-${slotKey}" onclick="window.AppraisalLab.openPicker({ type: 'compare', compareSlot: ${i} })">
             <div class="lab-compare-vs-header-top">
-              <span class="lab-compare-slot-letter" style="background:${color};">${letter}</span>
+              <span class="lab-compare-slot-letter is-slot-${slotKey}">${letter}</span>
             </div>
             <div class="lab-compare-empty-content">
               <span class="lab-compare-empty-plus">+</span>
@@ -6025,9 +6024,9 @@ const TARGET_TOP_RECIPES = [
       const removeLabel = window.I18N?.t?.('lab.c_cmp_remove') ?? 'Remove';
 
       return `
-        <div class="lab-compare-vs-player slot-${letter.toLowerCase()}" style="border-top-color:${color}; cursor:pointer;" onclick="window.AppraisalLab.openPicker({ type: 'compare', compareSlot: ${i} })">
+        <div class="lab-compare-vs-player slot-${slotKey}" onclick="window.AppraisalLab.openPicker({ type: 'compare', compareSlot: ${i} })">
           <div class="lab-compare-vs-header-top">
-            <span class="lab-compare-slot-letter" style="background:${color};">${letter}</span>
+            <span class="lab-compare-slot-letter is-slot-${slotKey}">${letter}</span>
             <button type="button" class="lab-compare-remove-btn" aria-label="${removeLabel}" title="${removeLabel}" onclick="event.stopPropagation(); window.AppraisalLab.clearCompareSlot(${i});">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
             </button>
@@ -6058,9 +6057,9 @@ const TARGET_TOP_RECIPES = [
         </div>
         ${slotCardHtml(2)}
       </div>
-      <div class="lab-compare-pick-hint" style="margin-bottom:8px;font-size:11.5px;color:var(--text-muted);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+      <div class="lab-compare-pick-hint">
         <span>${window.I18N?.t?.('lab.c_cmp_selected_hint', { n: N, max: COMPARE_MAX }) ?? 'lab.c_cmp_selected_hint'}</span>
-        ${N > 0 ? `<button type="button" class="box-btn box-btn-secondary" style="font-size:11px;padding:2px 8px;" onclick="[0,1,2].forEach(i=>window.AppraisalLab.clearCompareSlot(i));">${window.I18N?.t?.('lab.c_cmp_clear_all') ?? 'Clear All'}</button>` : ''}
+        ${N > 0 ? `<button type="button" class="box-btn box-btn-secondary lab-compare-clear-btn" onclick="[0,1,2].forEach(i=>window.AppraisalLab.clearCompareSlot(i));">${window.I18N?.t?.('lab.c_cmp_clear_all') ?? 'Clear All'}</button>` : ''}
       </div>
     `;
 
@@ -6159,7 +6158,7 @@ const TARGET_TOP_RECIPES = [
       return vals.map((v, i) => (v === target ? i : -1)).filter(i => i >= 0);
     };
 
-    const letterChip = p => `<span class="lab-compare-slot-letter small" style="background:${p.color};">${p.letter}</span>`;
+    const letterChip = p => `<span class="lab-compare-slot-letter small is-slot-${p.slotKey}">${p.letter}</span>`;
 
     const barRowsHtml = (vals, texts) => {
       const max = Math.max.apply(null, vals.concat([0.0001]));
@@ -6168,8 +6167,8 @@ const TARGET_TOP_RECIPES = [
         return `
           <div class="lab-cmp-bar-row">
             ${letterChip(p)}
-            <div class="lab-cmp-bar-track"><div class="lab-cmp-bar-fill" style="width:${pct}%;background:${p.color};"></div></div>
-            <span class="lab-cmp-bar-val" style="color:${p.color};">${texts[i]}</span>
+            <div class="lab-cmp-bar-track"><div class="lab-cmp-bar-fill is-slot-${p.slotKey}" style="width:${pct}%;"></div></div>
+            <span class="lab-cmp-bar-val is-slot-${p.slotKey}">${texts[i]}</span>
           </div>`;
       }).join('');
     };
@@ -6180,7 +6179,7 @@ const TARGET_TOP_RECIPES = [
       if (diff <= 0) return `<span class="lab-compare-kpi-badge tie">${window.I18N?.t?.('lab.c_cmp_tie') ?? 'Tie'}</span>`;
       const lead = activePlayers[sorted[0].i];
       const pct = sorted[1].v > 0 ? ((diff / sorted[1].v) * 100).toFixed(1) : null;
-      return `<span class="lab-compare-kpi-badge" style="background:${lead.color}2e;color:${lead.color};border:1px solid ${lead.color}59;">${lead.letter} ${window.I18N?.t?.('lab.c_cmp_leads') ?? 'Leads'} +${formatDiff(diff)}${pct ? ` (${pct}%)` : ''}</span>`;
+      return `<span class="lab-compare-kpi-badge is-lead is-slot-${lead.slotKey}">${lead.letter} ${window.I18N?.t?.('lab.c_cmp_leads') ?? 'Leads'} +${formatDiff(diff)}${pct ? ` (${pct}%)` : ''}</span>`;
     };
 
     const tableHtml = rows => `
@@ -6188,7 +6187,7 @@ const TARGET_TOP_RECIPES = [
         <div class="lab-cmp-row lab-cmp-head"><span></span>${activePlayers.map(p => `<span class="lab-cmp-val">${letterChip(p)}</span>`).join('')}</div>
         ${rows.map(r => {
           const bests = bestIdxOf(r.vals, r.higher);
-          return `<div class="lab-cmp-row"><span class="lab-cmp-label">${r.label}</span>${activePlayers.map((p, i) => `<span class="lab-cmp-val${bests.includes(i) ? ' best' : ''}" style="--pc:${p.color};">${r.texts[i]}</span>`).join('')}</div>`;
+          return `<div class="lab-cmp-row"><span class="lab-cmp-label">${r.label}</span>${activePlayers.map((p, i) => `<span class="lab-cmp-val${bests.includes(i) ? ` best is-slot-${p.slotKey}` : ''}">${r.texts[i]}</span>`).join('')}</div>`;
         }).join('')}
       </div>`;
 
@@ -6213,7 +6212,8 @@ const TARGET_TOP_RECIPES = [
           if (!ev) return '--';
           const grade = ev.grade || 'B';
           const score = ev.compositeScore || 70;
-          return `<div style="display:flex;align-items:center;justify-content:center;gap:4px;"><span class="lab-grade-badge" style="background:${ev.gradeColor || '#38bdf8'}26;color:${ev.gradeColor || '#38bdf8'};border:1px solid ${ev.gradeColor || '#38bdf8'}59;padding:1px 6px;border-radius:4px;font-size:11px;font-weight:800;">${grade}</span><span style="font-size:11px;color:var(--text-secondary);font-weight:700;">${score}${window.I18N?.t?.('lab.c_cmp_pts_unit') ?? ' pts'}</span></div>`;
+          const gradeKey = String(grade).trim().toLowerCase().replace(/[^a-z]/g, '') || 'b';
+          return `<div class="lab-cmp-grade-cell"><span class="lab-grade-badge is-grade-${gradeKey}">${grade}</span><span class="lab-cmp-grade-pts">${score}${window.I18N?.t?.('lab.c_cmp_pts_unit') ?? ' pts'}</span></div>`;
         })
       }
     ];
@@ -6259,22 +6259,16 @@ const TARGET_TOP_RECIPES = [
           const sName = (p.item.subskills && p.item.subskills[slotIdx]) || '--';
           const locName = sName !== '--' ? (window.I18N?.getSubSkillName?.(sName) ?? (window.I18N?.text?.(sName) ?? sName)) : '--';
           const tierColor = (sName !== '--' && typeof getSkillTier === 'function') ? getSkillTier(sName) : null;
-          let badgeStyle = '';
+          let tierClass = 'is-empty';
           if (tierColor === 'gold' || tierColor === 'gold-tier') {
-            badgeStyle = 'background:rgba(245,158,11,0.15);color:#f59e0b;border:1px solid rgba(245,158,11,0.4);';
+            tierClass = 'is-tier-gold';
           } else if (tierColor === 'blue' || tierColor === 'blue-tier') {
-            badgeStyle = 'background:rgba(56,189,248,0.15);color:#38bdf8;border:1px solid rgba(56,189,248,0.4);';
+            tierClass = 'is-tier-blue';
           } else if (sName !== '--') {
-            badgeStyle = 'background:rgba(148,163,184,0.12);color:#cbd5e1;border:1px solid rgba(148,163,184,0.3);';
-          } else {
-            badgeStyle = 'color:var(--text-muted);';
+            tierClass = 'is-tier-gray';
           }
 
-          if (!isUnlocked && sName !== '--') {
-            badgeStyle += 'opacity:0.42;filter:grayscale(60%);';
-          }
-
-          return `<span class="lab-subskill-pill${isUnlocked ? '' : ' locked'}" style="${badgeStyle}" title="${isUnlocked ? '' : (window.I18N?.t?.('lab.c_cmp_subskill_locked_title') ?? 'Locked at this level')}">${escapeHtml(locName)}${!isUnlocked && sName !== '--' ? (window.I18N?.t?.('lab.c_cmp_subskill_locked_tag') ?? ' [Locked]') : ''}</span>`;
+          return `<span class="lab-subskill-pill ${tierClass}${isUnlocked ? '' : ' locked'}" title="${isUnlocked ? '' : (window.I18N?.t?.('lab.c_cmp_subskill_locked_title') ?? 'Locked at this level')}">${escapeHtml(locName)}${!isUnlocked && sName !== '--' ? (window.I18N?.t?.('lab.c_cmp_subskill_locked_tag') ?? ' [Locked]') : ''}</span>`;
         })
       };
     });
@@ -6289,13 +6283,13 @@ const TARGET_TOP_RECIPES = [
         const nat = isMint ? null : NATURE_DATA.find(n => n.name === p.item.nature || n.name_en === p.item.nature);
         let extra = '';
         if (isMint) {
-          extra = `<span style="font-size:10px;color:var(--accent-color,#38bdf8);">${window.I18N?.t?.('lab.c_cmp_minted') ?? '(Minted)'}</span>`;
+          extra = `<span class="lab-cmp-mint-tag">${window.I18N?.t?.('lab.c_cmp_minted') ?? '(Minted)'}</span>`;
         } else if (nat && nat.buff && nat.buff !== '無增減') {
           const buffText = window.I18N?.field?.(nat, 'buff') || nat.buff || '';
           const debuffText = window.I18N?.field?.(nat, 'debuff') || nat.debuff || '';
-          extra = `<span style="font-size:9.5px;color:#10b981;">${escapeHtml(buffText)}</span> <span style="font-size:9.5px;color:#f43f5e;">${escapeHtml(debuffText)}</span>`;
+          extra = `<span class="lab-cmp-nat-buff">${escapeHtml(buffText)}</span> <span class="lab-cmp-nat-debuff">${escapeHtml(debuffText)}</span>`;
         }
-        return `<div style="display:flex;flex-direction:column;align-items:center;gap:2px;"><span style="font-weight:700;">${escapeHtml(nName)}</span>${extra}</div>`;
+        return `<div class="lab-cmp-nat-cell"><span class="lab-cmp-nat-name">${escapeHtml(nName)}</span>${extra}</div>`;
       })
     };
 
@@ -6324,7 +6318,7 @@ const TARGET_TOP_RECIPES = [
 
     let distinctIngRowsHtml;
     if (names.length === 0) {
-      distinctIngRowsHtml = `<div style="text-align:center;color:var(--text-muted);padding:14px;font-size:12px;">${window.I18N?.t?.('lab.c_cmp_no_ing_unlocked') ?? 'No ingredients unlocked yet'}</div>`;
+      distinctIngRowsHtml = `<div class="lab-compare-no-ing">${window.I18N?.t?.('lab.c_cmp_no_ing_unlocked') ?? 'No ingredients unlocked yet'}</div>`;
     } else {
       distinctIngRowsHtml = names.map(n => {
         const vals = aggs.map(a => Math.round((a[n] || 0) * 10) / 10);
@@ -6336,10 +6330,10 @@ const TARGET_TOP_RECIPES = [
         const topIdx = vals.map((v, i) => (v === top ? i : -1)).filter(i => i >= 0);
         if (holders === 1) {
           const p = activePlayers[vals.findIndex(v => v > 0)];
-          badge = `<span class="lab-compare-kpi-badge" style="background:${p.color}2e;color:${p.color};border:1px solid ${p.color}59;">${p.letter} ${window.I18N?.t?.('lab.c_cmp_exclusive') ?? 'Exclusive'}</span>`;
+          badge = `<span class="lab-compare-kpi-badge is-lead is-slot-${p.slotKey}">${p.letter} ${window.I18N?.t?.('lab.c_cmp_exclusive') ?? 'Exclusive'}</span>`;
         } else if (topIdx.length === 1) {
           const p = activePlayers[topIdx[0]];
-          badge = `<span class="lab-compare-kpi-badge" style="background:${p.color}2e;color:${p.color};border:1px solid ${p.color}59;">${p.letter} ${window.I18N?.t?.('lab.c_cmp_leads') ?? 'Leads'}</span>`;
+          badge = `<span class="lab-compare-kpi-badge is-lead is-slot-${p.slotKey}">${p.letter} ${window.I18N?.t?.('lab.c_cmp_leads') ?? 'Leads'}</span>`;
         } else {
           badge = `<span class="lab-compare-kpi-badge tie">${window.I18N?.t?.('lab.c_cmp_tie') ?? 'Tie'}</span>`;
         }
@@ -6365,8 +6359,8 @@ const TARGET_TOP_RECIPES = [
           ${leadBadge(ingVals, d => `${Math.round(d * 10) / 10} ${unitIng}`)}
         </div>
         ${barRowsHtml(ingVals, ingVals.map(v => `${v} ${unitIng}`))}
-        <div class="lab-compare-distinct-list" style="margin-top:6px;">
-          <div class="lab-compare-distinct-caption" style="font-size:11px;color:var(--text-muted);margin-bottom:6px;">${window.I18N?.t?.('lab.c_cmp_per_ing_caption') ?? 'lab.c_cmp_per_ing_caption'}</div>
+        <div class="lab-compare-distinct-list">
+          <div class="lab-compare-distinct-caption">${window.I18N?.t?.('lab.c_cmp_per_ing_caption') ?? 'lab.c_cmp_per_ing_caption'}</div>
           ${distinctIngRowsHtml}
         </div>
       </div>`;
@@ -6432,11 +6426,11 @@ const TARGET_TOP_RECIPES = [
         ${buildHtml}
         ${ingredientsHtml}
         ${specHtml}
-        <div class="lab-compare-verdict-card" style="background:rgba(56,189,248,0.06);border:1px solid rgba(56,189,248,0.25);border-radius:10px;padding:14px;">
-          <div style="font-size:12.5px;font-weight:800;color:var(--accent-color,#38bdf8);margin-bottom:6px;">
+        <div class="lab-compare-verdict-card">
+          <div class="lab-compare-verdict-title">
             ${window.I18N?.t?.('lab.c_cmp_verdict_title') ?? 'Research Lab Comparative Verdict & Advice'}
           </div>
-          <div style="font-size:12px;color:#e2e8f0;line-height:1.6;">${verdictSummary}</div>
+          <div class="lab-compare-verdict-body">${verdictSummary}</div>
         </div>
       </div>
     `;
@@ -6853,10 +6847,10 @@ const TARGET_TOP_RECIPES = [
         <!-- 主面板網格 (2 欄並列) -->
         <div class="lab-growth-grid">
           <!-- 左欄：培育等級與資源消耗精算 -->
-          <div class="lab-growth-card">
+          <div class="lab-growth-card is-cost">
             <div class="lab-growth-card-title">
               <span>${window.I18N?.t?.('lab.c_growth_calc_title') ?? 'Level & Resource Calculator'}</span>
-              <span style="font-size:12px;color:var(--text-secondary);font-weight:normal;">${curveLabel}</span>
+              <span class="lab-growth-card-subtitle">${curveLabel}</span>
             </div>
 
             <!-- 等級滑桿與區間控制 (min="2" max="100") -->
@@ -6867,7 +6861,7 @@ const TARGET_TOP_RECIPES = [
               </div>
               <input type="range" class="lab-growth-slider" min="1" max="${maxLv - 1}" value="${growthState.fromLevel}" oninput="window.AppraisalLab.setGrowthFromLevel(this.value)">
 
-              <div class="lab-growth-range-display" style="margin-top:10px;">
+              <div class="lab-growth-range-display is-spaced">
                 <span class="lab-growth-range-label">${window.I18N?.t?.('lab.c_growth_target_level') ?? 'Target Level'}</span>
                 <span class="lab-growth-range-val">Lv.${growthState.targetLevel}</span>
               </div>
@@ -6885,13 +6879,13 @@ const TARGET_TOP_RECIPES = [
             <div class="lab-growth-cost-board">
               <div class="lab-growth-cost-cell">
                 <div class="lab-growth-cost-label">${window.I18N?.t?.('lab.c_growth_req_candies') ?? 'Required Candies'}</div>
-                <div class="lab-growth-cost-val lab-growth-cost-candies">${cost.candiesNeeded.toLocaleString()} <span style="font-size:12px;color:var(--text-secondary);font-weight:normal;">${window.I18N?.t?.('lab.c_growth_exp_per_candy', { exp: cost.expPerCandy }) ?? `(${cost.expPerCandy} EXP/ea)`}</span></div>
+                <div class="lab-growth-cost-val lab-growth-cost-candies">${cost.candiesNeeded.toLocaleString()} <span class="lab-growth-exp-per-candy">${window.I18N?.t?.('lab.c_growth_exp_per_candy', { exp: cost.expPerCandy }) ?? `(${cost.expPerCandy} EXP/ea)`}</span></div>
               </div>
               <div class="lab-growth-cost-cell">
                 <div class="lab-growth-cost-label">${window.I18N?.t?.('lab.c_growth_req_shards') ?? 'Required Dream Shards'}</div>
                 <div class="lab-growth-cost-val lab-growth-cost-shards">${cost.shardsNeeded.toLocaleString()}</div>
               </div>
-              <div class="lab-growth-cost-cell" style="grid-column: 1 / -1;">
+              <div class="lab-growth-cost-cell is-wide">
                 <div class="lab-growth-cost-label">${window.I18N?.t?.('lab.c_growth_req_exp') ?? 'Cumulative Experience'}</div>
                 <div class="lab-growth-cost-val lab-growth-cost-exp">${cost.expNeeded.toLocaleString()} EXP</div>
               </div>
@@ -6915,7 +6909,7 @@ const TARGET_TOP_RECIPES = [
           </div>
 
           <!-- 右欄：技能種子效益精算 -->
-          <div class="lab-growth-card">
+          <div class="lab-growth-card is-seeds">
             <div class="lab-growth-card-title">
               <span>${window.I18N?.t?.('lab.c_growth_seed_roi_title') ?? 'Skill Seeds ROI & Upgrade Analysis'}</span>
             </div>
@@ -6923,7 +6917,7 @@ const TARGET_TOP_RECIPES = [
             <!-- 1. 銀色技能種子區塊 -->
             <div class="lab-growth-seed-section">
               <div class="lab-growth-seed-title-row">
-                <span style="font-size:13px;font-weight:600;color:var(--text-primary);">${window.I18N?.t?.('lab.c_growth_sub_seed') ?? 'Sub Skill Seed'}</span>
+                <span class="lab-growth-seed-heading">${window.I18N?.t?.('lab.c_growth_sub_seed') ?? 'Sub Skill Seed'}</span>
                 <span class="lab-growth-seed-badge lab-growth-seed-badge-silver">${window.I18N?.t?.('lab.c_growth_sub_seed_badge') ?? 'Sub-Skills'}</span>
               </div>
               ${subskillUpgrades.length === 0 ? `
@@ -6949,9 +6943,9 @@ const TARGET_TOP_RECIPES = [
             </div>
 
             <!-- 2. 金色技能種子區塊 -->
-            <div class="lab-growth-seed-section" style="margin-bottom:0;">
+            <div class="lab-growth-seed-section is-last">
               <div class="lab-growth-seed-title-row">
-                <span style="font-size:13px;font-weight:600;color:var(--text-primary);">${window.I18N?.t?.('lab.c_growth_main_seed') ?? 'Main Skill Seed'}</span>
+                <span class="lab-growth-seed-heading">${window.I18N?.t?.('lab.c_growth_main_seed') ?? 'Main Skill Seed'}</span>
                 <span class="lab-growth-seed-badge lab-growth-seed-badge-gold">${window.I18N?.t?.('lab.c_growth_main_seed_badge') ?? 'Main Skill'}</span>
               </div>
               <div class="lab-growth-mainskill-box">
@@ -6967,7 +6961,7 @@ const TARGET_TOP_RECIPES = [
                   <span>${window.I18N?.t?.('lab.c_growth_seeds_needed') ?? 'Seeds Needed to Max'}</span>
                   <span class="lab-growth-mainskill-val">${window.I18N?.t?.('lab.c_growth_seeds_unit', { count: mainskillROI.seedsNeeded }) ?? `${mainskillROI.seedsNeeded} Seeds`}</span>
                 </div>
-                <div style="font-size:12px;color:var(--text-secondary);line-height:1.5;background:rgba(15,23,42,0.3);padding:8px 10px;border-radius:6px;">
+                <div class="lab-growth-recommendation-box">
                   ${escapeHtml(mainskillROI.recommendation)}
                 </div>
               </div>

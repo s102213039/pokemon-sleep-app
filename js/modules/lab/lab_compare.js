@@ -202,13 +202,12 @@
   }
 
   /* ─── 寶可夢對比 HTML 產生器 (最多 3 位選手並排比較) ──────── */
-  const COMPARE_COLORS = ['#38bdf8', '#c084fc', '#f59e0b'];
   const COMPARE_LETTERS = ['A', 'B', 'C'];
   const COMPARE_MAX = 3;
 
   function renderComparisonView(userBox, pokemons, _unused, isMobileH5) {
     if (userBox.length === 0) {
-      return `<div style="padding:40px;text-align:center;color:var(--text-muted);">${window.I18N?.t?.('lab.c_cmp_register_first') ?? 'lab.c_cmp_register_first'}</div>`;
+      return `<div class="lab-compare-empty-box">${window.I18N?.t?.('lab.c_cmp_register_first') ?? 'lab.c_cmp_register_first'}</div>`;
     }
 
     if (!Array.isArray(labState.compareSlots)) {
@@ -239,7 +238,7 @@
       activePlayers.push({
         slotIndex: i,
         letter: COMPARE_LETTERS[i],
-        color: COMPARE_COLORS[i],
+        slotKey: COMPARE_LETTERS[i].toLowerCase(),
         item,
         base,
         perf,
@@ -256,15 +255,15 @@
     // ── 頂部：3 個選手槽位 (單行並排展示 + 簡化卡片) ──
     const slotCardHtml = i => {
       const letter = COMPARE_LETTERS[i];
-      const color = COMPARE_COLORS[i];
+      const slotKey = letter.toLowerCase();
       const uid = labState.compareSlots[i];
       const item = uid ? userBox.find(p => p.uid === uid) : null;
 
       if (!item) {
         return `
-          <button type="button" class="lab-compare-vs-player lab-compare-empty-slot slot-${letter.toLowerCase()}" style="border-top-color:${color};" onclick="window.AppraisalLab.openPicker({ type: 'compare', compareSlot: ${i} })">
+          <button type="button" class="lab-compare-vs-player lab-compare-empty-slot slot-${slotKey}" onclick="window.AppraisalLab.openPicker({ type: 'compare', compareSlot: ${i} })">
             <div class="lab-compare-vs-header-top">
-              <span class="lab-compare-slot-letter" style="background:${color};">${letter}</span>
+              <span class="lab-compare-slot-letter is-slot-${slotKey}">${letter}</span>
             </div>
             <div class="lab-compare-empty-content">
               <span class="lab-compare-empty-plus">+</span>
@@ -288,9 +287,9 @@
       const removeLabel = window.I18N?.t?.('lab.c_cmp_remove') ?? 'Remove';
 
       return `
-        <div class="lab-compare-vs-player slot-${letter.toLowerCase()}" style="border-top-color:${color}; cursor:pointer;" onclick="window.AppraisalLab.openPicker({ type: 'compare', compareSlot: ${i} })">
+        <div class="lab-compare-vs-player slot-${slotKey}" onclick="window.AppraisalLab.openPicker({ type: 'compare', compareSlot: ${i} })">
           <div class="lab-compare-vs-header-top">
-            <span class="lab-compare-slot-letter" style="background:${color};">${letter}</span>
+            <span class="lab-compare-slot-letter is-slot-${slotKey}">${letter}</span>
             <button type="button" class="lab-compare-remove-btn" aria-label="${removeLabel}" title="${removeLabel}" onclick="event.stopPropagation(); window.AppraisalLab.clearCompareSlot(${i});">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
             </button>
@@ -321,9 +320,9 @@
         </div>
         ${slotCardHtml(2)}
       </div>
-      <div class="lab-compare-pick-hint" style="margin-bottom:8px;font-size:11.5px;color:var(--text-muted);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+      <div class="lab-compare-pick-hint">
         <span>${window.I18N?.t?.('lab.c_cmp_selected_hint', { n: N, max: COMPARE_MAX }) ?? 'lab.c_cmp_selected_hint'}</span>
-        ${N > 0 ? `<button type="button" class="box-btn box-btn-secondary" style="font-size:11px;padding:2px 8px;" onclick="[0,1,2].forEach(i=>window.AppraisalLab.clearCompareSlot(i));">${window.I18N?.t?.('lab.c_cmp_clear_all') ?? 'Clear All'}</button>` : ''}
+        ${N > 0 ? `<button type="button" class="box-btn box-btn-secondary lab-compare-clear-btn" onclick="[0,1,2].forEach(i=>window.AppraisalLab.clearCompareSlot(i));">${window.I18N?.t?.('lab.c_cmp_clear_all') ?? 'Clear All'}</button>` : ''}
       </div>
     `;
 
@@ -422,7 +421,7 @@
       return vals.map((v, i) => (v === target ? i : -1)).filter(i => i >= 0);
     };
 
-    const letterChip = p => `<span class="lab-compare-slot-letter small" style="background:${p.color};">${p.letter}</span>`;
+    const letterChip = p => `<span class="lab-compare-slot-letter small is-slot-${p.slotKey}">${p.letter}</span>`;
 
     const barRowsHtml = (vals, texts) => {
       const max = Math.max.apply(null, vals.concat([0.0001]));
@@ -431,8 +430,8 @@
         return `
           <div class="lab-cmp-bar-row">
             ${letterChip(p)}
-            <div class="lab-cmp-bar-track"><div class="lab-cmp-bar-fill" style="width:${pct}%;background:${p.color};"></div></div>
-            <span class="lab-cmp-bar-val" style="color:${p.color};">${texts[i]}</span>
+            <div class="lab-cmp-bar-track"><div class="lab-cmp-bar-fill is-slot-${p.slotKey}" style="width:${pct}%;"></div></div>
+            <span class="lab-cmp-bar-val is-slot-${p.slotKey}">${texts[i]}</span>
           </div>`;
       }).join('');
     };
@@ -443,7 +442,7 @@
       if (diff <= 0) return `<span class="lab-compare-kpi-badge tie">${window.I18N?.t?.('lab.c_cmp_tie') ?? 'Tie'}</span>`;
       const lead = activePlayers[sorted[0].i];
       const pct = sorted[1].v > 0 ? ((diff / sorted[1].v) * 100).toFixed(1) : null;
-      return `<span class="lab-compare-kpi-badge" style="background:${lead.color}2e;color:${lead.color};border:1px solid ${lead.color}59;">${lead.letter} ${window.I18N?.t?.('lab.c_cmp_leads') ?? 'Leads'} +${formatDiff(diff)}${pct ? ` (${pct}%)` : ''}</span>`;
+      return `<span class="lab-compare-kpi-badge is-lead is-slot-${lead.slotKey}">${lead.letter} ${window.I18N?.t?.('lab.c_cmp_leads') ?? 'Leads'} +${formatDiff(diff)}${pct ? ` (${pct}%)` : ''}</span>`;
     };
 
     const tableHtml = rows => `
@@ -451,7 +450,7 @@
         <div class="lab-cmp-row lab-cmp-head"><span></span>${activePlayers.map(p => `<span class="lab-cmp-val">${letterChip(p)}</span>`).join('')}</div>
         ${rows.map(r => {
           const bests = bestIdxOf(r.vals, r.higher);
-          return `<div class="lab-cmp-row"><span class="lab-cmp-label">${r.label}</span>${activePlayers.map((p, i) => `<span class="lab-cmp-val${bests.includes(i) ? ' best' : ''}" style="--pc:${p.color};">${r.texts[i]}</span>`).join('')}</div>`;
+          return `<div class="lab-cmp-row"><span class="lab-cmp-label">${r.label}</span>${activePlayers.map((p, i) => `<span class="lab-cmp-val${bests.includes(i) ? ` best is-slot-${p.slotKey}` : ''}">${r.texts[i]}</span>`).join('')}</div>`;
         }).join('')}
       </div>`;
 
@@ -476,7 +475,8 @@
           if (!ev) return '--';
           const grade = ev.grade || 'B';
           const score = ev.compositeScore || 70;
-          return `<div style="display:flex;align-items:center;justify-content:center;gap:4px;"><span class="lab-grade-badge" style="background:${ev.gradeColor || '#38bdf8'}26;color:${ev.gradeColor || '#38bdf8'};border:1px solid ${ev.gradeColor || '#38bdf8'}59;padding:1px 6px;border-radius:4px;font-size:11px;font-weight:800;">${grade}</span><span style="font-size:11px;color:var(--text-secondary);font-weight:700;">${score}${window.I18N?.t?.('lab.c_cmp_pts_unit') ?? ' pts'}</span></div>`;
+          const gradeKey = String(grade).trim().toLowerCase().replace(/[^a-z]/g, '') || 'b';
+          return `<div class="lab-cmp-grade-cell"><span class="lab-grade-badge is-grade-${gradeKey}">${grade}</span><span class="lab-cmp-grade-pts">${score}${window.I18N?.t?.('lab.c_cmp_pts_unit') ?? ' pts'}</span></div>`;
         })
       }
     ];
@@ -522,22 +522,16 @@
           const sName = (p.item.subskills && p.item.subskills[slotIdx]) || '--';
           const locName = sName !== '--' ? (window.I18N?.getSubSkillName?.(sName) ?? (window.I18N?.text?.(sName) ?? sName)) : '--';
           const tierColor = (sName !== '--' && typeof getSkillTier === 'function') ? getSkillTier(sName) : null;
-          let badgeStyle = '';
+          let tierClass = 'is-empty';
           if (tierColor === 'gold' || tierColor === 'gold-tier') {
-            badgeStyle = 'background:rgba(245,158,11,0.15);color:#f59e0b;border:1px solid rgba(245,158,11,0.4);';
+            tierClass = 'is-tier-gold';
           } else if (tierColor === 'blue' || tierColor === 'blue-tier') {
-            badgeStyle = 'background:rgba(56,189,248,0.15);color:#38bdf8;border:1px solid rgba(56,189,248,0.4);';
+            tierClass = 'is-tier-blue';
           } else if (sName !== '--') {
-            badgeStyle = 'background:rgba(148,163,184,0.12);color:#cbd5e1;border:1px solid rgba(148,163,184,0.3);';
-          } else {
-            badgeStyle = 'color:var(--text-muted);';
+            tierClass = 'is-tier-gray';
           }
 
-          if (!isUnlocked && sName !== '--') {
-            badgeStyle += 'opacity:0.42;filter:grayscale(60%);';
-          }
-
-          return `<span class="lab-subskill-pill${isUnlocked ? '' : ' locked'}" style="${badgeStyle}" title="${isUnlocked ? '' : (window.I18N?.t?.('lab.c_cmp_subskill_locked_title') ?? 'Locked at this level')}">${escapeHtml(locName)}${!isUnlocked && sName !== '--' ? (window.I18N?.t?.('lab.c_cmp_subskill_locked_tag') ?? ' [Locked]') : ''}</span>`;
+          return `<span class="lab-subskill-pill ${tierClass}${isUnlocked ? '' : ' locked'}" title="${isUnlocked ? '' : (window.I18N?.t?.('lab.c_cmp_subskill_locked_title') ?? 'Locked at this level')}">${escapeHtml(locName)}${!isUnlocked && sName !== '--' ? (window.I18N?.t?.('lab.c_cmp_subskill_locked_tag') ?? ' [Locked]') : ''}</span>`;
         })
       };
     });
@@ -552,13 +546,13 @@
         const nat = isMint ? null : NATURE_DATA.find(n => n.name === p.item.nature || n.name_en === p.item.nature);
         let extra = '';
         if (isMint) {
-          extra = `<span style="font-size:10px;color:var(--accent-color,#38bdf8);">${window.I18N?.t?.('lab.c_cmp_minted') ?? '(Minted)'}</span>`;
+          extra = `<span class="lab-cmp-mint-tag">${window.I18N?.t?.('lab.c_cmp_minted') ?? '(Minted)'}</span>`;
         } else if (nat && nat.buff && nat.buff !== '無增減') {
           const buffText = window.I18N?.field?.(nat, 'buff') || nat.buff || '';
           const debuffText = window.I18N?.field?.(nat, 'debuff') || nat.debuff || '';
-          extra = `<span style="font-size:9.5px;color:#10b981;">${escapeHtml(buffText)}</span> <span style="font-size:9.5px;color:#f43f5e;">${escapeHtml(debuffText)}</span>`;
+          extra = `<span class="lab-cmp-nat-buff">${escapeHtml(buffText)}</span> <span class="lab-cmp-nat-debuff">${escapeHtml(debuffText)}</span>`;
         }
-        return `<div style="display:flex;flex-direction:column;align-items:center;gap:2px;"><span style="font-weight:700;">${escapeHtml(nName)}</span>${extra}</div>`;
+        return `<div class="lab-cmp-nat-cell"><span class="lab-cmp-nat-name">${escapeHtml(nName)}</span>${extra}</div>`;
       })
     };
 
@@ -587,7 +581,7 @@
 
     let distinctIngRowsHtml;
     if (names.length === 0) {
-      distinctIngRowsHtml = `<div style="text-align:center;color:var(--text-muted);padding:14px;font-size:12px;">${window.I18N?.t?.('lab.c_cmp_no_ing_unlocked') ?? 'No ingredients unlocked yet'}</div>`;
+      distinctIngRowsHtml = `<div class="lab-compare-no-ing">${window.I18N?.t?.('lab.c_cmp_no_ing_unlocked') ?? 'No ingredients unlocked yet'}</div>`;
     } else {
       distinctIngRowsHtml = names.map(n => {
         const vals = aggs.map(a => Math.round((a[n] || 0) * 10) / 10);
@@ -599,10 +593,10 @@
         const topIdx = vals.map((v, i) => (v === top ? i : -1)).filter(i => i >= 0);
         if (holders === 1) {
           const p = activePlayers[vals.findIndex(v => v > 0)];
-          badge = `<span class="lab-compare-kpi-badge" style="background:${p.color}2e;color:${p.color};border:1px solid ${p.color}59;">${p.letter} ${window.I18N?.t?.('lab.c_cmp_exclusive') ?? 'Exclusive'}</span>`;
+          badge = `<span class="lab-compare-kpi-badge is-lead is-slot-${p.slotKey}">${p.letter} ${window.I18N?.t?.('lab.c_cmp_exclusive') ?? 'Exclusive'}</span>`;
         } else if (topIdx.length === 1) {
           const p = activePlayers[topIdx[0]];
-          badge = `<span class="lab-compare-kpi-badge" style="background:${p.color}2e;color:${p.color};border:1px solid ${p.color}59;">${p.letter} ${window.I18N?.t?.('lab.c_cmp_leads') ?? 'Leads'}</span>`;
+          badge = `<span class="lab-compare-kpi-badge is-lead is-slot-${p.slotKey}">${p.letter} ${window.I18N?.t?.('lab.c_cmp_leads') ?? 'Leads'}</span>`;
         } else {
           badge = `<span class="lab-compare-kpi-badge tie">${window.I18N?.t?.('lab.c_cmp_tie') ?? 'Tie'}</span>`;
         }
@@ -628,8 +622,8 @@
           ${leadBadge(ingVals, d => `${Math.round(d * 10) / 10} ${unitIng}`)}
         </div>
         ${barRowsHtml(ingVals, ingVals.map(v => `${v} ${unitIng}`))}
-        <div class="lab-compare-distinct-list" style="margin-top:6px;">
-          <div class="lab-compare-distinct-caption" style="font-size:11px;color:var(--text-muted);margin-bottom:6px;">${window.I18N?.t?.('lab.c_cmp_per_ing_caption') ?? 'lab.c_cmp_per_ing_caption'}</div>
+        <div class="lab-compare-distinct-list">
+          <div class="lab-compare-distinct-caption">${window.I18N?.t?.('lab.c_cmp_per_ing_caption') ?? 'lab.c_cmp_per_ing_caption'}</div>
           ${distinctIngRowsHtml}
         </div>
       </div>`;
@@ -695,11 +689,11 @@
         ${buildHtml}
         ${ingredientsHtml}
         ${specHtml}
-        <div class="lab-compare-verdict-card" style="background:rgba(56,189,248,0.06);border:1px solid rgba(56,189,248,0.25);border-radius:10px;padding:14px;">
-          <div style="font-size:12.5px;font-weight:800;color:var(--accent-color,#38bdf8);margin-bottom:6px;">
+        <div class="lab-compare-verdict-card">
+          <div class="lab-compare-verdict-title">
             ${window.I18N?.t?.('lab.c_cmp_verdict_title') ?? 'Research Lab Comparative Verdict & Advice'}
           </div>
-          <div style="font-size:12px;color:#e2e8f0;line-height:1.6;">${verdictSummary}</div>
+          <div class="lab-compare-verdict-body">${verdictSummary}</div>
         </div>
       </div>
     `;

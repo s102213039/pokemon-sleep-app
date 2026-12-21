@@ -811,8 +811,10 @@ function registerTier4Part3() {
     );
 
     // Name and Nickname horizontally centered
-    assert(boxJs.includes('justify-content:center;gap:4px;flex-wrap:wrap;text-align:center;'), 'table-name-cn must be centered');
-    assert(boxJs.includes('text-align:center;">${escapeHtml(p.nickname)}</div>'), 'nickname must be centered');
+    assert(boxJs.includes('box-table-name-row'), 'table-name-cn must use centered box-table-name-row class');
+    assert(boxJs.includes('class="box-table-nickname">${escapeHtml(p.nickname)}</div>'), 'nickname must use centered box-table-nickname class');
+    assert(/\.box-table-name-row\s*\{[^}]*justify-content:\s*center[^}]*flex-wrap:\s*wrap[^}]*text-align:\s*center/.test(stylesCss), 'css must center and wrap .box-table-name-row');
+    assert(/\.box-table-nickname\s*\{[^}]*text-align:\s*center/.test(stylesCss), 'css must center .box-table-nickname');
 
     // PR score, Subskills, Nature removed from list table
     const renderTableCode = boxJs.substring(boxJs.indexOf('function renderBoxTable(list'), boxJs.indexOf('function bindCardActions'));
@@ -843,7 +845,15 @@ function registerTier4Part3() {
     // 7. Unified Specialty Background Colors
     assert(appJs.includes('<span class="box-spec-tag ${specClass}">${specName}</span>'), 'Pokédex table and cards must use unified box-spec-tag with specClass');
     assert(stylesCss.includes('.box-spec-tag.spec-berry') && stylesCss.includes('.box-spec-tag.spec-ingredient') && stylesCss.includes('.box-spec-tag.spec-skill'), 'styles.css must style all three specialty classes');
-    assert(stylesCss.includes('[data-theme="light"] .appraisal-spec-tag.spec-berry') && stylesCss.includes('[data-theme="light"] .box-spec-tag.spec-berry'), 'styles.css must support light theme for spec tags');
+    assert(
+      [
+        '[data-theme="dawn"]:not([data-theme-inverted="true"])',
+        '[data-theme="emerald"]:not([data-theme-inverted="true"])',
+        '[data-theme="midnight"][data-theme-inverted="true"]',
+        '[data-theme="onyx"][data-theme-inverted="true"]'
+      ].every(sel => stylesCss.includes(`${sel} .appraisal-spec-tag.spec-berry`) && stylesCss.includes(`${sel} .box-spec-tag.spec-berry`)),
+      'styles.css must support all 4 light themes for spec tags'
+    );
 
     // 8. i18n Dictionary
     assert(i18nJs.includes("'th.ribbon': '獎章'"), 'i18n must have ribbon key');

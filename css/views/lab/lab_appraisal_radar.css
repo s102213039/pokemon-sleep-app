@@ -112,11 +112,11 @@
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .nature-arrows-up,
 [data-theme="emerald"]:not([data-theme-inverted="true"]) .nature-arrows-up,
 [data-theme="midnight"][data-theme-inverted="true"] .nature-arrows-up,
-[data-theme="onyx"][data-theme-inverted="true"] .nature-arrows-up { color: #ea580c; }
+[data-theme="onyx"][data-theme-inverted="true"] .nature-arrows-up { color: #c2410c; }
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .nature-arrows-down,
 [data-theme="emerald"]:not([data-theme-inverted="true"]) .nature-arrows-down,
 [data-theme="midnight"][data-theme-inverted="true"] .nature-arrows-down,
-[data-theme="onyx"][data-theme-inverted="true"] .nature-arrows-down { color: #0284c7; }
+[data-theme="onyx"][data-theme-inverted="true"] .nature-arrows-down { color: #0369a1; }
 
 .appraisal-subskills-grid {
   display: grid;
@@ -272,19 +272,19 @@ body:not(.mobile-h5-app) .appraisal-radar-block {
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .radar-svg-chart .radar-data-poly,
 [data-theme="emerald"]:not([data-theme-inverted="true"]) .radar-svg-chart .radar-data-poly,
 [data-theme="midnight"][data-theme-inverted="true"] .radar-svg-chart .radar-data-poly,
-[data-theme="onyx"][data-theme-inverted="true"] .radar-svg-chart .radar-data-poly { stroke: #0284c7; }
+[data-theme="onyx"][data-theme-inverted="true"] .radar-svg-chart .radar-data-poly { stroke: #0369a1; }
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .radar-svg-chart .radar-data-poly-b,
 [data-theme="emerald"]:not([data-theme-inverted="true"]) .radar-svg-chart .radar-data-poly-b,
 [data-theme="midnight"][data-theme-inverted="true"] .radar-svg-chart .radar-data-poly-b,
-[data-theme="onyx"][data-theme-inverted="true"] .radar-svg-chart .radar-data-poly-b { stroke: #7c3aed; }
+[data-theme="onyx"][data-theme-inverted="true"] .radar-svg-chart .radar-data-poly-b { stroke: #6d28d9; }
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .radar-svg-chart .radar-data-dot,
 [data-theme="emerald"]:not([data-theme-inverted="true"]) .radar-svg-chart .radar-data-dot,
 [data-theme="midnight"][data-theme-inverted="true"] .radar-svg-chart .radar-data-dot,
-[data-theme="onyx"][data-theme-inverted="true"] .radar-svg-chart .radar-data-dot { fill: #0284c7; stroke: #ffffff; }
+[data-theme="onyx"][data-theme-inverted="true"] .radar-svg-chart .radar-data-dot { fill: #0369a1; stroke: #ffffff; }
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .radar-svg-chart .radar-dot-b,
 [data-theme="emerald"]:not([data-theme-inverted="true"]) .radar-svg-chart .radar-dot-b,
 [data-theme="midnight"][data-theme-inverted="true"] .radar-svg-chart .radar-dot-b,
-[data-theme="onyx"][data-theme-inverted="true"] .radar-svg-chart .radar-dot-b { fill: #7c3aed; stroke: #ffffff; }
+[data-theme="onyx"][data-theme-inverted="true"] .radar-svg-chart .radar-dot-b { fill: #6d28d9; stroke: #ffffff; }
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .radar-svg-chart .radar-label-text,
 [data-theme="emerald"]:not([data-theme-inverted="true"]) .radar-svg-chart .radar-label-text,
 [data-theme="midnight"][data-theme-inverted="true"] .radar-svg-chart .radar-label-text,
@@ -354,8 +354,8 @@ body:not(.mobile-h5-app) .appraisal-radar-block {
   position: relative;
   margin-top: 14px;
   margin-bottom: 4px;
-  background: rgba(56, 189, 248, 0.06);
-  border: 1px solid rgba(56, 189, 248, 0.35);
+  background: var(--semantic-info-bg);
+  border: 1px solid var(--semantic-info-border);
   border-radius: 8px;
   padding: 10px 14px 9px 14px;
   box-sizing: border-box;
@@ -367,14 +367,14 @@ body:not(.mobile-h5-app) .appraisal-radar-block {
   position: absolute;
   top: -8.5px;
   left: 12px;
-  background: #0284c7;
+  background: #0369a1;
   color: #ffffff;
   font-size: 10.5px;
   font-weight: 800;
   line-height: 1.2;
   padding: 1px 8px;
   border-radius: 9999px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
   letter-spacing: 0.5px;
   white-space: nowrap;
 }
@@ -448,8 +448,8 @@ body:not(.mobile-h5-app) .appraisal-radar-block {
 .appraisal-pro-item {
   font-size: 12px;
   color: var(--text-primary);
-  background: rgba(16, 185, 129, 0.08);
-  border: 1px solid rgba(16, 185, 129, 0.22);
+  background: var(--semantic-success-bg);
+  border: 1px solid var(--semantic-success-border);
   padding: 7px 12px;
   border-radius: 8px;
   line-height: 1.45;
@@ -459,19 +459,14 @@ body:not(.mobile-h5-app) .appraisal-radar-block {
 
 .appraisal-con-item {
   font-size: 12px;
-  color: #ef4444;
-  background: rgba(239, 68, 68, 0.08);
-  border: 1px solid rgba(239, 68, 68, 0.22);
+  color: var(--semantic-danger-text);
+  background: var(--semantic-danger-bg);
+  border: 1px solid var(--semantic-danger-border);
   padding: 7px 12px;
   border-radius: 8px;
   line-height: 1.45;
   box-sizing: border-box;
   width: 100%;
-}
-
-[data-theme="midnight"] .appraisal-con-item,
-[data-theme="onyx"] .appraisal-con-item {
-  color: #fca5a5;
 }
 
 /* ═══════════════════════════════════════════════════════════════
@@ -596,3 +591,99 @@ body:not(.mobile-h5-app) .appraisal-radar-block {
   object-fit: contain;
   border-radius: 50%;
 }
+
+/* Extracted semantic helpers for appraisal modal (lab_modal_render.js) */
+.appraisal-header-spacer { width: 36px; }
+.appraisal-verdict-lbl-cur { font-size: 10px; color: var(--text-muted); line-height: 1; }
+.appraisal-verdict-lbl-cur-m { font-size: 9.5px; color: var(--text-muted); line-height: 1; }
+.appraisal-verdict-lbl-pot { font-size: 9px; color: var(--text-muted); line-height: 1; }
+.appraisal-verdict-lbl-pot-m { font-size: 8.5px; color: var(--text-muted); line-height: 1; }
+.appraisal-verdict-grade-cur { font-size: 14px; font-weight: 900; line-height: 1; }
+.appraisal-verdict-grade-cur-m { font-size: 13px; font-weight: 900; line-height: 1; }
+.appraisal-verdict-grade-pot { color: var(--text-secondary); font-size: 11px; font-weight: 700; line-height: 1; }
+.appraisal-verdict-score-cur { font-size: 11px; }
+.appraisal-verdict-score-cur-m { font-size: 10px; }
+.appraisal-verdict-score-pot { font-size: 10px; color: var(--text-muted); }
+.appraisal-verdict-score-pot-m { font-size: 9.5px; color: var(--text-muted); }
+.appraisal-verdict-num-pot { font-weight: 600; }
+.appraisal-pokemon-base-name { font-size: 0.85em; color: var(--text-secondary); font-weight: normal; }
+.appraisal-edit-icon { vertical-align: middle; }
+.appraisal-h5-profile-row { display: flex; align-items: center; gap: 10px; }
+.appraisal-h5-name-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.appraisal-h5-subinfo-row { display: flex; align-items: center; gap: 8px; margin-top: 3px; flex-wrap: wrap; }
+.appraisal-h5-mainskill { display: inline-flex; align-items: center; gap: 4px; padding: 0; margin: 0; }
+.appraisal-h5-ing-row { display: inline-flex; align-items: center; gap: 4px; padding: 0; margin: 0; }
+.appraisal-h5-ing-grid { display: inline-flex; gap: 4px; align-items: center; }
+.appraisal-berry-icon-sm { width: 18px; height: 18px; object-fit: contain; vertical-align: middle; }
+.appraisal-berry-icon-md { width: 22px; height: 22px; object-fit: contain; vertical-align: middle; }
+.appraisal-ribbon-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--semantic-info-bg);
+  border: 1px solid var(--semantic-info-border);
+  color: var(--semantic-info-text);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.appraisal-ribbon-badge.is-compact { padding: 2px 6px; font-size: 10.5px; }
+.appraisal-ribbon-icon { width: 16px; height: 16px; object-fit: contain; }
+.appraisal-ribbon-badge.is-compact .appraisal-ribbon-icon { width: 14px; height: 14px; }
+.appraisal-h5-mainskill .appraisal-mainskill-level {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--semantic-info-text);
+  background: var(--semantic-info-bg);
+  border: 1px solid var(--semantic-info-border);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+.appraisal-specialty-row.is-wrap { flex-wrap: wrap; }
+.appraisal-config-center { display: flex; justify-content: center; }
+.appraisal-mt-2 { margin-top: 2px; }
+.appraisal-mt-4 { margin-top: 4px; }
+.appraisal-mt-6 { margin-top: 6px; }
+.appraisal-mt-8 { margin-top: 8px; }
+.appraisal-mt-10 { margin-top: 10px; }
+.appraisal-mt-12 { margin-top: 12px; }
+.appraisal-w-full { width: 100%; }
+.appraisal-radar-h5 { width: 100%; max-width: 340px; height: 255px; margin: 0 auto; }
+
+/* Extracted semantic helpers for team picker & UI (lab_team_picker.js, lab_team_ui.js) */
+.lab-picker-empty { padding: 30px; text-align: center; color: var(--text-muted); font-size: 13px; grid-column: 1 / -1; }
+.lab-picker-header-title { font-size: 15px; font-weight: 700; color: var(--text-primary); display: flex; align-items: center; gap: 6px; }
+.lab-picker-count-pill { font-size: 11px; color: var(--text-secondary); background: var(--bg-card-inner); border: 1px solid var(--border-color); padding: 1px 7px; border-radius: 999px; }
+.lab-picker-search-input { flex: 1; min-width: 160px; height: 34px; font-size: 12px; }
+.lab-picker-search-input.is-wide { min-width: 180px; }
+.lab-picker-filter-chips { display: flex; gap: 5px; flex-wrap: wrap; }
+.lab-picker-filter-chips.is-recipe { gap: 6px; }
+.lab-picker-chip-btn { padding: 3px 8px; font-size: 11px; }
+.lab-picker-chip-btn.is-recipe { padding: 3px 10px; }
+.lab-picker-chip-btn.is-locked { cursor: default; }
+.lab-picker-secondary-mt { margin-top: 4px; }
+.lab-picker-filter-group-full { width: 100%; }
+.lab-picker-ing-dash, .lab-slot-ing-dash { font-size: 9px; color: var(--text-muted); }
+.lab-gg-head-text { display: flex; flex-direction: column; gap: 1px; }
+.lab-gg-title { font-size: 11.5px; font-weight: 700; color: var(--accent-berry-color); }
+.lab-gg-sub { font-size: 10.5px; color: var(--text-muted); }
+.lab-gg-action-btn { font-size: 10.5px; padding: 3px 7px; display: inline-flex; align-items: center; gap: 3px; }
+.lab-slot-empty-icon { color: var(--text-muted); }
+.lab-slot-energy-unit { font-size: 9px; color: var(--text-muted); }
+.lab-top-ing-icon { width: 16px; height: 16px; object-fit: contain; vertical-align: middle; }
+.lab-supply-dish-title-row { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.lab-supply-dish-sub { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
+.lab-supply-change-btn { font-size: 10.5px; padding: 3px 8px; display: inline-flex; align-items: center; gap: 3px; }
+.lab-supply-progress-bar-fill.is-full { background: var(--semantic-success-text); }
+.lab-supply-progress-bar-fill.is-mid { background: var(--semantic-info-text); }
+.lab-supply-progress-bar-fill.is-low { background: var(--semantic-warning-text); }
+.lab-supply-progress-pct.is-full { color: var(--semantic-success-text); }
+.lab-supply-progress-pct.is-mid { color: var(--semantic-info-text); }
+.lab-supply-progress-pct.is-low { color: var(--semantic-warning-text); }
+.lab-metric-headline-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
+.lab-metric-title { font-size: 11.5px; font-weight: 700; color: var(--text-muted); }
+.lab-metric-unit { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+.lab-metric-card .lab-metric-value-ings { color: var(--semantic-success-text); }
+.lab-top-ings-row { display: flex; gap: 3px; flex-wrap: wrap; margin-top: 2px; }
+.lab-no-ings-hint { font-size: 10.5px; color: var(--text-muted); }

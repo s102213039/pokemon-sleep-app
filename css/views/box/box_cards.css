@@ -126,8 +126,8 @@
 }
 
 .box-dropzone-title kbd {
-  background: rgba(255, 255, 255, 0.15);
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: var(--bg-card-hover);
+  border: 1px solid var(--border-color);
   border-radius: 4px;
   padding: 1px 6px;
   font-size: 11px;
@@ -208,7 +208,7 @@ body:not(.mobile-h5-app) .box-content-container .pokemon-table-container {
   display: flex;
   align-items: center;
   gap: 12px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid var(--border-color-subtle, rgba(255, 255, 255, 0.08));
   padding-bottom: 12px;
 }
 
@@ -216,12 +216,20 @@ body:not(.mobile-h5-app) .box-content-container .pokemon-table-container {
   width: 48px;
   height: 48px;
   border-radius: 12px;
-  background: rgba(0, 0, 0, 0.35);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--avatar-slot-bg, rgba(15, 23, 42, 0.72));
+  border: 1px solid var(--avatar-slot-border, rgba(255, 255, 255, 0.12));
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .box-card-img-wrap,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .box-card-img-wrap,
+[data-theme="midnight"][data-theme-inverted="true"] .box-card-img-wrap,
+[data-theme="onyx"][data-theme-inverted="true"] .box-card-img-wrap {
+  background: var(--avatar-slot-bg, #f1f5f9);
+  border-color: var(--avatar-slot-border, #e2e8f0);
 }
 
 .box-card-icon {
@@ -255,11 +263,11 @@ body:not(.mobile-h5-app) .box-content-container .pokemon-table-container {
 .box-card-level {
   font-size: 12px;
   font-weight: 800;
-  color: #38bdf8;
-  background: rgba(56, 189, 248, 0.15);
+  color: var(--lvl-badge-text, #7dd3fc);
+  background: var(--lvl-badge-bg, rgba(15, 23, 42, 0.85));
   padding: 2px 7px;
   border-radius: 6px;
-  border: 1px solid rgba(56, 189, 248, 0.25);
+  border: 1px solid var(--lvl-badge-border, rgba(56, 189, 248, 0.4));
   flex-shrink: 0;
 }
 
@@ -652,3 +660,79 @@ body:not(.mobile-h5-app) .box-content-container .pokemon-table-container {
   font-weight: 700;
   line-height: 1.25;
 }
+
+/* 倉庫卡片／表格／刪除彈窗語意樣式 (由 box_render.js 抽離) */
+.box-card-dex-no { font-size: 11px; color: var(--text-muted); font-weight: 600; margin-right: 2px; }
+.box-card-berry-icon { width: 18px; height: 18px; object-fit: contain; vertical-align: middle; }
+.box-th-center, .box-td-center, .pokemon-table.box-table .td-icon { text-align: center; }
+.box-table-ing-empty { font-size: 11px; }
+.box-table-icon-wrap { margin: 0 auto; width: 34px; height: 34px; }
+.box-table-lvl-stack { display: flex; align-items: center; justify-content: center; gap: 1px; flex-direction: column; line-height: 1.1; }
+.box-table-lvl {
+  font-weight: 700;
+  font-size: 12px;
+  color: var(--lvl-badge-text, #7dd3fc);
+  background: var(--lvl-badge-bg, rgba(15, 23, 42, 0.85));
+  border: 1px solid var(--lvl-badge-border, rgba(56, 189, 248, 0.4));
+  border-radius: 5px;
+  padding: 1px 6px;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.box-table-pr-badge { font-size: 9.5px; padding: 0 4px; line-height: 1.2; }
+.box-table-name-row { display: flex; align-items: center; justify-content: center; gap: 4px; flex-wrap: wrap; text-align: center; }
+.box-table-name-row .box-card-dex-no { margin-right: 0; }
+.box-table-pkm-name { font-weight: 600; }
+.box-table-nickname { font-size: 11px; color: var(--accent-color); text-align: center; }
+.box-table-actions { display: flex; gap: 6px; justify-content: center; align-items: center; }
+
+.box-delete-dialog {
+  max-width: 360px;
+  width: 90%;
+  border-radius: 16px;
+  padding: 22px 20px;
+  text-align: center;
+  box-sizing: border-box;
+  margin: auto;
+  background: var(--bg-card-solid);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-lg);
+}
+.box-delete-icon-ring {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--semantic-danger-bg, rgba(239, 68, 68, 0.15));
+  border: 1.5px solid var(--semantic-danger-border, rgba(239, 68, 68, 0.35));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 12px;
+  color: var(--semantic-danger-text, #ef4444);
+}
+.box-delete-title { font-size: 16px; font-weight: 700; color: var(--text-primary); margin-bottom: 8px; }
+.box-delete-target { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 6px 0 12px; padding: 2px 0; background: transparent; border: none; }
+.box-delete-target-icon { object-fit: contain; }
+.box-delete-target-info { text-align: left; }
+.box-delete-target-name { font-size: 13px; font-weight: 700; color: var(--text-primary); }
+.box-delete-target-lvl { font-size: 11px; color: var(--text-muted); font-weight: 600; }
+.box-delete-desc { font-size: 12.5px; color: var(--text-secondary); line-height: 1.5; margin: 0 0 20px; }
+.box-delete-actions { display: flex; gap: 10px; justify-content: center; }
+.box-delete-btn { flex: 1; padding: 10px 14px; border-radius: 8px; font-size: 13px; cursor: pointer; }
+.box-delete-cancel-btn { font-weight: 600; background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-secondary); }
+.box-delete-confirm-btn { font-weight: 700; background: #dc2626; border: none; color: #ffffff; }
+.box-delete-confirm-btn:hover { background: #b91c1c; }
+
+/* 4 套淺色主題：操作鈕與專長標籤高對比適配 */
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .box-action-btn.btn-appraise,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .box-action-btn.btn-appraise,
+[data-theme="midnight"][data-theme-inverted="true"] .box-action-btn.btn-appraise,
+[data-theme="onyx"][data-theme-inverted="true"] .box-action-btn.btn-appraise { color: #0369a1; }
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .box-action-btn.btn-edit,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .box-action-btn.btn-edit,
+[data-theme="midnight"][data-theme-inverted="true"] .box-action-btn.btn-edit,
+[data-theme="onyx"][data-theme-inverted="true"] .box-action-btn.btn-edit { color: #b45309; }
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .box-action-btn.btn-delete,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .box-action-btn.btn-delete,
+[data-theme="midnight"][data-theme-inverted="true"] .box-action-btn.btn-delete,
+[data-theme="onyx"][data-theme-inverted="true"] .box-action-btn.btn-delete { color: #b91c1c; }

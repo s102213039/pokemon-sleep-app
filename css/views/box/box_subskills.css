@@ -43,8 +43,8 @@
   min-width: 36px;
   min-height: 36px;
   border-radius: 50%;
-  background: transparent;
-  border: none;
+  background: var(--avatar-slot-bg, rgba(15, 23, 42, 0.72));
+  border: 1px solid var(--avatar-slot-border, rgba(255, 255, 255, 0.12));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -54,10 +54,12 @@
   padding: 0;
 }
 
-[data-theme="dawn"] .box-pkm-avatar-slot,
-[data-theme="emerald"] .box-pkm-avatar-slot {
-  background: transparent;
-  border: none;
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .box-pkm-avatar-slot,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .box-pkm-avatar-slot,
+[data-theme="midnight"][data-theme-inverted="true"] .box-pkm-avatar-slot,
+[data-theme="onyx"][data-theme-inverted="true"] .box-pkm-avatar-slot {
+  background: var(--avatar-slot-bg, #f1f5f9);
+  border: 1px solid var(--avatar-slot-border, #e2e8f0);
 }
 
 .box-pkm-selected-avatar {
@@ -184,9 +186,9 @@
 .box-ing-lvl-tag {
   font-size: 11px;
   font-weight: 700;
-  color: var(--accent-blue);
-  background: rgba(56, 189, 248, 0.12);
-  border: 1px solid rgba(56, 189, 248, 0.25);
+  color: var(--lvl-badge-text, var(--accent-blue));
+  background: var(--lvl-badge-bg, rgba(56, 189, 248, 0.12));
+  border: 1px solid var(--lvl-badge-border, rgba(56, 189, 248, 0.25));
   border-radius: 4px;
   padding: 1px 6px;
   white-space: nowrap;
@@ -347,14 +349,38 @@ body:not(.mobile-h5-app) .box-subskill-slots-row .box-subskill-slot-btn.slot-unr
 }
 
 [data-theme="dawn"]:not([data-theme-inverted="true"]) body:not(.mobile-h5-app) .box-subskill-slots-row .box-subskill-slot-btn,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) body:not(.mobile-h5-app) .box-subskill-slots-row .box-subskill-slot-btn {
-  background: rgba(0, 0, 0, 0.04) !important;
+[data-theme="emerald"]:not([data-theme-inverted="true"]) body:not(.mobile-h5-app) .box-subskill-slots-row .box-subskill-slot-btn,
+[data-theme="midnight"][data-theme-inverted="true"] body:not(.mobile-h5-app) .box-subskill-slots-row .box-subskill-slot-btn,
+[data-theme="onyx"][data-theme-inverted="true"] body:not(.mobile-h5-app) .box-subskill-slots-row .box-subskill-slot-btn,
+[data-theme="dawn"]:not([data-theme-inverted="true"]) body:not(.mobile-h5-app) #box-edit-modal .box-subskill-slots-row .box-subskill-slot-btn,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) body:not(.mobile-h5-app) #box-edit-modal .box-subskill-slots-row .box-subskill-slot-btn,
+[data-theme="midnight"][data-theme-inverted="true"] body:not(.mobile-h5-app) #box-edit-modal .box-subskill-slots-row .box-subskill-slot-btn,
+[data-theme="onyx"][data-theme-inverted="true"] body:not(.mobile-h5-app) #box-edit-modal .box-subskill-slots-row .box-subskill-slot-btn {
+  background: rgba(15, 23, 42, 0.04) !important;
   border: none !important;
 }
 
 [data-theme="dawn"]:not([data-theme-inverted="true"]) body:not(.mobile-h5-app) .box-subskill-slots-row .box-subskill-slot-btn.active,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) body:not(.mobile-h5-app) .box-subskill-slots-row .box-subskill-slot-btn.active {
+[data-theme="emerald"]:not([data-theme-inverted="true"]) body:not(.mobile-h5-app) .box-subskill-slots-row .box-subskill-slot-btn.active,
+[data-theme="midnight"][data-theme-inverted="true"] body:not(.mobile-h5-app) .box-subskill-slots-row .box-subskill-slot-btn.active,
+[data-theme="onyx"][data-theme-inverted="true"] body:not(.mobile-h5-app) .box-subskill-slots-row .box-subskill-slot-btn.active,
+[data-theme="dawn"]:not([data-theme-inverted="true"]) body:not(.mobile-h5-app) #box-edit-modal .box-subskill-slots-row .box-subskill-slot-btn.active,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) body:not(.mobile-h5-app) #box-edit-modal .box-subskill-slots-row .box-subskill-slot-btn.active,
+[data-theme="midnight"][data-theme-inverted="true"] body:not(.mobile-h5-app) #box-edit-modal .box-subskill-slots-row .box-subskill-slot-btn.active,
+[data-theme="onyx"][data-theme-inverted="true"] body:not(.mobile-h5-app) #box-edit-modal .box-subskill-slots-row .box-subskill-slot-btn.active {
   background: rgba(245, 158, 11, 0.15) !important;
+  border: none !important;
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) body:not(.mobile-h5-app) .box-subskill-slots-row .box-subskill-slot-btn.slot-unreleased,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) body:not(.mobile-h5-app) .box-subskill-slots-row .box-subskill-slot-btn.slot-unreleased,
+[data-theme="midnight"][data-theme-inverted="true"] body:not(.mobile-h5-app) .box-subskill-slots-row .box-subskill-slot-btn.slot-unreleased,
+[data-theme="onyx"][data-theme-inverted="true"] body:not(.mobile-h5-app) .box-subskill-slots-row .box-subskill-slot-btn.slot-unreleased,
+[data-theme="dawn"]:not([data-theme-inverted="true"]) body:not(.mobile-h5-app) #box-edit-modal .box-subskill-slots-row .box-subskill-slot-btn.slot-unreleased,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) body:not(.mobile-h5-app) #box-edit-modal .box-subskill-slots-row .box-subskill-slot-btn.slot-unreleased,
+[data-theme="midnight"][data-theme-inverted="true"] body:not(.mobile-h5-app) #box-edit-modal .box-subskill-slots-row .box-subskill-slot-btn.slot-unreleased,
+[data-theme="onyx"][data-theme-inverted="true"] body:not(.mobile-h5-app) #box-edit-modal .box-subskill-slots-row .box-subskill-slot-btn.slot-unreleased {
+  background: rgba(15, 23, 42, 0.02) !important;
   border: none !important;
 }
 
@@ -409,18 +435,22 @@ body:not(.mobile-h5-app) .box-subskill-slots-row .box-subskill-slot-btn.slot-unr
 }
 
 .subskill-tier-label.gold-label {
-  color: #ca8a04;
+  color: var(--semantic-warning-text, #92400e);
 }
-[data-theme="midnight"] .subskill-tier-label.gold-label,
-[data-theme="onyx"] .subskill-tier-label.gold-label {
+[data-theme="midnight"]:not([data-theme-inverted="true"]) .subskill-tier-label.gold-label,
+[data-theme="onyx"]:not([data-theme-inverted="true"]) .subskill-tier-label.gold-label,
+[data-theme="dawn"][data-theme-inverted="true"] .subskill-tier-label.gold-label,
+[data-theme="emerald"][data-theme-inverted="true"] .subskill-tier-label.gold-label {
   color: #fef08a;
 }
 
 .subskill-tier-label.blue-label {
-  color: #0284c7;
+  color: #0369a1;
 }
-[data-theme="midnight"] .subskill-tier-label.blue-label,
-[data-theme="onyx"] .subskill-tier-label.blue-label {
+[data-theme="midnight"]:not([data-theme-inverted="true"]) .subskill-tier-label.blue-label,
+[data-theme="onyx"]:not([data-theme-inverted="true"]) .subskill-tier-label.blue-label,
+[data-theme="dawn"][data-theme-inverted="true"] .subskill-tier-label.blue-label,
+[data-theme="emerald"][data-theme-inverted="true"] .subskill-tier-label.blue-label {
   color: #bae6fd;
 }
 

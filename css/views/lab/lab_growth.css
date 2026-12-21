@@ -70,9 +70,9 @@
   font-size: 11px;
   padding: 2px 7px;
   border-radius: 4px;
-  background: rgba(56, 189, 248, 0.15);
-  color: #38bdf8;
-  border: 1px solid rgba(56, 189, 248, 0.3);
+  background: var(--semantic-info-bg);
+  color: var(--semantic-info-text);
+  border: 1px solid var(--semantic-info-border);
   font-weight: 600;
 }
 
@@ -125,6 +125,14 @@
   box-sizing: border-box;
 }
 
+.lab-growth-card.is-cost {
+  border-top: 3px solid var(--color-accent-blue, #38bdf8);
+}
+
+.lab-growth-card.is-seeds {
+  border-top: 3px solid var(--color-accent-gold, #fbbf24);
+}
+
 .lab-growth-card-title {
   font-size: 15px;
   font-weight: 700;
@@ -135,6 +143,13 @@
   justify-content: space-between;
   border-bottom: 1px solid var(--border-color);
   padding-bottom: 8px;
+  gap: 8px;
+}
+
+.lab-growth-card-subtitle {
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-weight: 500;
 }
 
 /* 等級滑桿與區間控制 */
@@ -153,6 +168,10 @@
   margin-bottom: 8px;
 }
 
+.lab-growth-range-display.is-spaced {
+  margin-top: 10px;
+}
+
 .lab-growth-range-label {
   font-size: 13px;
   color: var(--text-secondary);
@@ -162,6 +181,7 @@
   font-size: 15px;
   font-weight: 700;
   color: var(--accent-color, #38bdf8);
+  font-variant-numeric: tabular-nums;
 }
 
 .lab-growth-slider {
@@ -236,6 +256,16 @@
   padding: 10px 12px;
 }
 
+.lab-growth-cost-cell.is-wide {
+  grid-column: 1 / -1;
+}
+
+.lab-growth-exp-per-candy {
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-weight: 400;
+}
+
 .lab-growth-cost-label {
   font-size: 11px;
   color: var(--text-secondary);
@@ -246,6 +276,7 @@
   font-size: 18px;
   font-weight: 700;
   color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
 }
 
 .lab-growth-cost-candies {
@@ -287,11 +318,22 @@
   font-size: 14px;
   font-weight: 700;
   color: #f59e0b;
+  font-variant-numeric: tabular-nums;
 }
 
 /* 種子效益區塊 */
 .lab-growth-seed-section {
   margin-bottom: 16px;
+}
+
+.lab-growth-seed-section.is-last {
+  margin-bottom: 0;
+}
+
+.lab-growth-seed-heading {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
 }
 
 .lab-growth-seed-title-row {
@@ -438,6 +480,17 @@
 .lab-growth-mainskill-val {
   color: #fbbf24;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.lab-growth-recommendation-box {
+  font-size: 12px;
+  line-height: 1.55;
+  padding: 9px 11px;
+  border-radius: 8px;
+  background: var(--tip-box-bg);
+  color: var(--tip-box-text);
+  border: 1px solid var(--tip-box-border);
 }
 
 /* 4 款淺色主題培育精算專屬高對比配色 (WCAG 2.1 AA) */
@@ -559,4 +612,18 @@
   background: #f1f5f9;
   border-color: #94a3b8;
   color: #475569;
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .lab-growth-card.is-cost,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .lab-growth-card.is-cost,
+[data-theme="midnight"][data-theme-inverted="true"] .lab-growth-card.is-cost,
+[data-theme="onyx"][data-theme-inverted="true"] .lab-growth-card.is-cost {
+  border-top: 3px solid var(--color-accent-blue, #0284c7);
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .lab-growth-card.is-seeds,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .lab-growth-card.is-seeds,
+[data-theme="midnight"][data-theme-inverted="true"] .lab-growth-card.is-seeds,
+[data-theme="onyx"][data-theme-inverted="true"] .lab-growth-card.is-seeds {
+  border-top: 3px solid var(--color-accent-gold, #b45309);
 }

@@ -409,10 +409,10 @@
         <!-- 主面板網格 (2 欄並列) -->
         <div class="lab-growth-grid">
           <!-- 左欄：培育等級與資源消耗精算 -->
-          <div class="lab-growth-card">
+          <div class="lab-growth-card is-cost">
             <div class="lab-growth-card-title">
               <span>${window.I18N?.t?.('lab.c_growth_calc_title') ?? 'Level & Resource Calculator'}</span>
-              <span style="font-size:12px;color:var(--text-secondary);font-weight:normal;">${curveLabel}</span>
+              <span class="lab-growth-card-subtitle">${curveLabel}</span>
             </div>
 
             <!-- 等級滑桿與區間控制 (min="2" max="100") -->
@@ -423,7 +423,7 @@
               </div>
               <input type="range" class="lab-growth-slider" min="1" max="${maxLv - 1}" value="${growthState.fromLevel}" oninput="window.AppraisalLab.setGrowthFromLevel(this.value)">
 
-              <div class="lab-growth-range-display" style="margin-top:10px;">
+              <div class="lab-growth-range-display is-spaced">
                 <span class="lab-growth-range-label">${window.I18N?.t?.('lab.c_growth_target_level') ?? 'Target Level'}</span>
                 <span class="lab-growth-range-val">Lv.${growthState.targetLevel}</span>
               </div>
@@ -441,13 +441,13 @@
             <div class="lab-growth-cost-board">
               <div class="lab-growth-cost-cell">
                 <div class="lab-growth-cost-label">${window.I18N?.t?.('lab.c_growth_req_candies') ?? 'Required Candies'}</div>
-                <div class="lab-growth-cost-val lab-growth-cost-candies">${cost.candiesNeeded.toLocaleString()} <span style="font-size:12px;color:var(--text-secondary);font-weight:normal;">${window.I18N?.t?.('lab.c_growth_exp_per_candy', { exp: cost.expPerCandy }) ?? `(${cost.expPerCandy} EXP/ea)`}</span></div>
+                <div class="lab-growth-cost-val lab-growth-cost-candies">${cost.candiesNeeded.toLocaleString()} <span class="lab-growth-exp-per-candy">${window.I18N?.t?.('lab.c_growth_exp_per_candy', { exp: cost.expPerCandy }) ?? `(${cost.expPerCandy} EXP/ea)`}</span></div>
               </div>
               <div class="lab-growth-cost-cell">
                 <div class="lab-growth-cost-label">${window.I18N?.t?.('lab.c_growth_req_shards') ?? 'Required Dream Shards'}</div>
                 <div class="lab-growth-cost-val lab-growth-cost-shards">${cost.shardsNeeded.toLocaleString()}</div>
               </div>
-              <div class="lab-growth-cost-cell" style="grid-column: 1 / -1;">
+              <div class="lab-growth-cost-cell is-wide">
                 <div class="lab-growth-cost-label">${window.I18N?.t?.('lab.c_growth_req_exp') ?? 'Cumulative Experience'}</div>
                 <div class="lab-growth-cost-val lab-growth-cost-exp">${cost.expNeeded.toLocaleString()} EXP</div>
               </div>
@@ -471,7 +471,7 @@
           </div>
 
           <!-- 右欄：技能種子效益精算 -->
-          <div class="lab-growth-card">
+          <div class="lab-growth-card is-seeds">
             <div class="lab-growth-card-title">
               <span>${window.I18N?.t?.('lab.c_growth_seed_roi_title') ?? 'Skill Seeds ROI & Upgrade Analysis'}</span>
             </div>
@@ -479,7 +479,7 @@
             <!-- 1. 銀色技能種子區塊 -->
             <div class="lab-growth-seed-section">
               <div class="lab-growth-seed-title-row">
-                <span style="font-size:13px;font-weight:600;color:var(--text-primary);">${window.I18N?.t?.('lab.c_growth_sub_seed') ?? 'Sub Skill Seed'}</span>
+                <span class="lab-growth-seed-heading">${window.I18N?.t?.('lab.c_growth_sub_seed') ?? 'Sub Skill Seed'}</span>
                 <span class="lab-growth-seed-badge lab-growth-seed-badge-silver">${window.I18N?.t?.('lab.c_growth_sub_seed_badge') ?? 'Sub-Skills'}</span>
               </div>
               ${subskillUpgrades.length === 0 ? `
@@ -505,9 +505,9 @@
             </div>
 
             <!-- 2. 金色技能種子區塊 -->
-            <div class="lab-growth-seed-section" style="margin-bottom:0;">
+            <div class="lab-growth-seed-section is-last">
               <div class="lab-growth-seed-title-row">
-                <span style="font-size:13px;font-weight:600;color:var(--text-primary);">${window.I18N?.t?.('lab.c_growth_main_seed') ?? 'Main Skill Seed'}</span>
+                <span class="lab-growth-seed-heading">${window.I18N?.t?.('lab.c_growth_main_seed') ?? 'Main Skill Seed'}</span>
                 <span class="lab-growth-seed-badge lab-growth-seed-badge-gold">${window.I18N?.t?.('lab.c_growth_main_seed_badge') ?? 'Main Skill'}</span>
               </div>
               <div class="lab-growth-mainskill-box">
@@ -523,7 +523,7 @@
                   <span>${window.I18N?.t?.('lab.c_growth_seeds_needed') ?? 'Seeds Needed to Max'}</span>
                   <span class="lab-growth-mainskill-val">${window.I18N?.t?.('lab.c_growth_seeds_unit', { count: mainskillROI.seedsNeeded }) ?? `${mainskillROI.seedsNeeded} Seeds`}</span>
                 </div>
-                <div style="font-size:12px;color:var(--text-secondary);line-height:1.5;background:rgba(15,23,42,0.3);padding:8px 10px;border-radius:6px;">
+                <div class="lab-growth-recommendation-box">
                   ${escapeHtml(mainskillROI.recommendation)}
                 </div>
               </div>

@@ -564,8 +564,9 @@ body.box-lab-active #box-subpanel-lab {
 .mobile-h5-app .box-card-level {
   font-size: 11px !important;
   font-weight: 800 !important;
-  color: var(--color-primary, #818cf8) !important;
-  background: rgba(99, 102, 241, 0.15) !important;
+  color: var(--lvl-badge-text, #7dd3fc) !important;
+  background: var(--lvl-badge-bg, rgba(15, 23, 42, 0.85)) !important;
+  border: 1px solid var(--lvl-badge-border, rgba(56, 189, 248, 0.4)) !important;
   padding: 1px 5px !important;
   border-radius: 4px !important;
   flex-shrink: 0 !important;

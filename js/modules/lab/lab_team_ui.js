@@ -130,16 +130,16 @@
     const greengrassConfigHtml = isGreengrass ? `
       <div class="lab-greengrass-berries-config">
         <div class="lab-greengrass-berries-head">
-          <div style="display:flex;flex-direction:column;gap:1px;">
-            <span style="font-size:11.5px;font-weight:700;color:#22c55e;">${window.I18N?.t?.('lab.t_gg_berries_title') ?? 'lab.t_gg_berries_title'}</span>
-            <span style="font-size:10.5px;color:var(--text-muted);">${window.I18N?.t?.('lab.t_gg_berries_sub') ?? 'lab.t_gg_berries_sub'}</span>
+          <div class="lab-gg-head-text">
+            <span class="lab-gg-title">${window.I18N?.t?.('lab.t_gg_berries_title') ?? 'lab.t_gg_berries_title'}</span>
+            <span class="lab-gg-sub">${window.I18N?.t?.('lab.t_gg_berries_sub') ?? 'lab.t_gg_berries_sub'}</span>
           </div>
-          <div class="lab-greengrass-actions" style="display:flex;gap:5px;align-items:center;">
-            <button type="button" class="box-btn box-btn-secondary" onclick="window.AppraisalLab.rerollGreengrassBerries(false)" style="font-size:10.5px;padding:3px 7px;display:inline-flex;align-items:center;gap:3px;" title="${window.I18N?.t?.('lab.t_reroll_title') ?? 'lab.t_reroll_title'}">
+          <div class="lab-greengrass-actions">
+            <button type="button" class="box-btn box-btn-secondary lab-gg-action-btn" onclick="window.AppraisalLab.rerollGreengrassBerries(false)" title="${window.I18N?.t?.('lab.t_reroll_title') ?? 'lab.t_reroll_title'}">
               <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
               <span>${window.I18N?.t?.('lab.t_reroll_btn') ?? 'lab.t_reroll_btn'}</span>
             </button>
-            <button type="button" class="box-btn box-btn-primary" onclick="window.AppraisalLab.rerollGreengrassBerries(true)" style="font-size:10.5px;padding:3px 7px;display:inline-flex;align-items:center;gap:3px;" title="${window.I18N?.t?.('lab.t_roll_build_title') ?? 'lab.t_roll_build_title'}">
+            <button type="button" class="box-btn box-btn-primary lab-gg-action-btn" onclick="window.AppraisalLab.rerollGreengrassBerries(true)" title="${window.I18N?.t?.('lab.t_roll_build_title') ?? 'lab.t_roll_build_title'}">
               <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
               <span>${window.I18N?.t?.('lab.t_roll_build_btn') ?? 'lab.t_roll_build_btn'}</span>
             </button>
@@ -289,7 +289,7 @@
         return `
           <div class="lab-team-slot-card lab-team-slot-empty" onclick="window.AppraisalLab.openPicker({ type: 'team', slotIndex: ${idx} })" title="${window.I18N?.t?.('lab.t_slot_empty_title') ?? 'lab.t_slot_empty_title'}">
             <div class="lab-slot-empty-row">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color:var(--text-muted);"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+              <svg class="lab-slot-empty-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
               <span class="lab-slot-empty-text">${window.I18N?.t?.('lab.t_slot_empty_text') ?? 'lab.t_slot_empty_text'}</span>
             </div>
           </div>
@@ -328,7 +328,7 @@
             const icon = window.I18N && typeof window.I18N.getIngredientIcon === 'function' ? window.I18N.getIngredientIcon(iName) : '';
             return `
               <div class="lab-slot-ing-chip ${!s.unlocked ? 'is-locked' : ''}" title="Lv.${s.req}: ${escapeHtml(iDisp)}${!s.unlocked ? (window.I18N?.t?.('lab.t_locked_paren') ?? 'lab.t_locked_paren') : ''}">
-                ${icon ? `<img src="${icon}" class="lab-slot-ing-icon" width="20" height="20" loading="lazy" decoding="async" alt="${escapeHtml(iDisp)}">` : `<span style="font-size:9px;color:var(--text-muted);">-</span>`}
+                ${icon ? `<img src="${icon}" class="lab-slot-ing-icon" width="20" height="20" loading="lazy" decoding="async" alt="${escapeHtml(iDisp)}">` : `<span class="lab-slot-ing-dash">-</span>`}
               </div>
             `;
           }).join('')}
@@ -435,7 +435,7 @@
               ${aurasHtml}
             </div>
             <div class="lab-slot-bottom-right">
-              ${simSlot ? `<span class="lab-slot-berry-pts" title="${window.I18N?.t?.('lab.t_daily_berry_energy_title') ?? 'lab.t_daily_berry_energy_title'}">${simSlot.dailyBerryEnergy.toLocaleString()} <span style="font-size:9px;color:var(--text-muted);">${window.I18N?.t?.('lab.t_energy_pts') ?? 'lab.t_energy_pts'}</span></span>` : ''}
+              ${simSlot ? `<span class="lab-slot-berry-pts" title="${window.I18N?.t?.('lab.t_daily_berry_energy_title') ?? 'lab.t_daily_berry_energy_title'}">${simSlot.dailyBerryEnergy.toLocaleString()} <span class="lab-slot-energy-unit">${window.I18N?.t?.('lab.t_energy_pts') ?? 'lab.t_energy_pts'}</span></span>` : ''}
             </div>
           </div>
         </div>
@@ -464,7 +464,7 @@
 
       return `
         <div class="${chipClass}" title="${escapeHtml(iDisplayName)}${isSurplusDaily ? (window.I18N?.t?.('lab.t_ing_surplus_paren') ?? 'lab.t_ing_surplus_paren') : (isCookMatch ? (window.I18N?.t?.('lab.t_ing_synergy_paren') ?? 'lab.t_ing_synergy_paren') : '')}">
-          ${iconUrl ? `<img src="${iconUrl}" width="16" height="16" loading="lazy" decoding="async" style="width:16px;height:16px;object-fit:contain;vertical-align:middle;" alt="${escapeHtml(iDisplayName)}">` : ''}
+          ${iconUrl ? `<img src="${iconUrl}" class="lab-top-ing-icon" width="16" height="16" loading="lazy" decoding="async" alt="${escapeHtml(iDisplayName)}">` : ''}
           <span class="lab-top-ing-count">x${count}</span>
         </div>
       `;
@@ -482,7 +482,7 @@
           : `${item.diff} ${window.I18N?.t?.('lab.t_supply_deficit') ?? 'lab.t_supply_deficit'}`;
         const diffClass = isSurplus ? 'lab-supply-surplus' : 'lab-supply-deficit';
         const barPct = Math.min(100, Math.max(0, item.fulfillmentPct));
-        const barColor = item.fulfillmentPct >= 100 ? '#16a34a' : (item.fulfillmentPct >= 60 ? '#0284c7' : '#d97706');
+        const fillToneClass = item.fulfillmentPct >= 100 ? 'is-full' : (item.fulfillmentPct >= 60 ? 'is-mid' : 'is-low');
 
         return `
           <div class="lab-supply-row">
@@ -504,9 +504,9 @@
             </div>
             <div class="lab-supply-col-progress">
               <div class="lab-supply-progress-bar-bg">
-                <div class="lab-supply-progress-bar-fill" style="width:${barPct}%;background:${barColor};"></div>
+                <div class="lab-supply-progress-bar-fill ${fillToneClass}" style="width:${barPct}%;"></div>
               </div>
-              <span class="lab-supply-progress-pct" style="color:${barColor};">${item.fulfillmentPct}%</span>
+              <span class="lab-supply-progress-pct ${fillToneClass}">${item.fulfillmentPct}%</span>
             </div>
           </div>
         `;
@@ -522,20 +522,20 @@
             <div class="lab-supply-board-title-group">
               ${targetRecipe.icon ? `<img src="${targetRecipe.icon}" class="lab-supply-dish-icon" width="44" height="44" loading="lazy" decoding="async" alt="${escapeHtml(targetRecipeDisplayName)}" title="${escapeHtml(targetRecipeDisplayName)}">` : ''}
               <div>
-                <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+                <div class="lab-supply-dish-title-row">
                   <span class="sr-only">${escapeHtml(targetRecipeDisplayName)}</span>
                   <span class="lab-supply-dish-badge">${escapeHtml(targetRecipeCategory)}</span>
                   ${targetRecipe.pot_size ? `<span class="lab-supply-dish-meta">${targetRecipe.pot_size} ${window.I18N?.t?.('lab.t_supply_pots_meta') ?? 'lab.t_supply_pots_meta'}</span>` : ''}
                   ${targetRecipe.base_energy ? `<span class="lab-supply-dish-meta">${targetRecipe.base_energy.toLocaleString()} ${window.I18N?.t?.('lab.t_supply_base_energy_meta') ?? 'lab.t_supply_base_energy_meta'}</span>` : ''}
                 </div>
-                <div style="font-size:10px;color:var(--text-muted);margin-top:2px;">
+                <div class="lab-supply-dish-sub">
                   ${window.I18N?.t?.('lab.t_supply_board_sub') ?? 'lab.t_supply_board_sub'}
                 </div>
               </div>
             </div>
             <div class="lab-supply-board-actions">
               ${overallStatusBadge}
-              <button type="button" class="box-btn box-btn-secondary" onclick="window.AppraisalLab.openPicker({ type: 'recipe' })" style="font-size:10.5px;padding:3px 8px;display:inline-flex;align-items:center;gap:3px;">
+              <button type="button" class="box-btn box-btn-secondary lab-supply-change-btn" onclick="window.AppraisalLab.openPicker({ type: 'recipe' })">
                 <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
                 <span>${window.I18N?.t?.('lab.t_change_recipe_btn') ?? 'lab.t_change_recipe_btn'}</span>
               </button>
@@ -593,13 +593,13 @@
 
         <div class="lab-team-metrics-grid">
           <div class="lab-metric-card lab-metric-headline-card">
-            <div class="lab-metric-headline-top" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:4px;">
-              <span class="lab-metric-title" style="font-size:11.5px;font-weight:700;color:var(--text-muted);">${window.I18N?.t?.('lab.t_est_daily_total') ?? 'lab.t_est_daily_total'}</span>
+            <div class="lab-metric-headline-top">
+              <span class="lab-metric-title">${window.I18N?.t?.('lab.t_est_daily_total') ?? 'lab.t_est_daily_total'}</span>
               <span class="lab-projected-rank-badge" title="${window.I18N?.t?.('lab.t_projected_rank_title') ?? 'lab.t_projected_rank_title'}">
                 ${window.I18N?.t?.('lab.t_projected_rank_lbl') ?? 'lab.t_projected_rank_lbl'}<strong>${simulation.projectedSundayRank}</strong>
               </span>
             </div>
-            <div class="lab-metric-value">${simulation.totalDailyEnergy.toLocaleString()} <span style="font-size:12px;font-weight:600;color:var(--text-muted);">${window.I18N?.t?.('lab.t_pts_per_day') ?? 'lab.t_pts_per_day'}</span></div>
+            <div class="lab-metric-value">${simulation.totalDailyEnergy.toLocaleString()} <span class="lab-metric-unit">${window.I18N?.t?.('lab.t_pts_per_day') ?? 'lab.t_pts_per_day'}</span></div>
             <div class="lab-metric-breakdown-chips">
               <span class="breakdown-chip chip-berry">${window.I18N?.t?.('lab.t_chip_berry') ?? 'lab.t_chip_berry'}${simulation.totalDailyBerryEnergy.toLocaleString()}</span>
               <span class="breakdown-chip chip-cooking">${window.I18N?.t?.('lab.t_chip_cooking') ?? 'lab.t_chip_cooking'}${simulation.dailyCookingEnergy.toLocaleString()}</span>
@@ -611,10 +611,10 @@
           </div>
 
           <div class="lab-metric-card lab-metric-ings-card">
-            <div style="font-size:11.5px;font-weight:700;color:var(--text-muted);">${window.I18N?.t?.('lab.t_est_daily_ings') ?? 'lab.t_est_daily_ings'}</div>
-            <div class="lab-metric-value" style="color:#22c55e;">${simulation.totalDailyIngredientsCount} <span style="font-size:12px;font-weight:600;color:var(--text-muted);">${window.I18N?.t?.('lab.t_items_per_day') ?? 'lab.t_items_per_day'}</span></div>
-            <div style="display:flex;gap:3px;flex-wrap:wrap;margin-top:2px;">
-              ${topIngsHtml || `<span style="font-size:10.5px;color:var(--text-muted);">${window.I18N?.t?.('lab.t_no_ings_yet') ?? 'lab.t_no_ings_yet'}</span>`}
+            <div class="lab-metric-title">${window.I18N?.t?.('lab.t_est_daily_ings') ?? 'lab.t_est_daily_ings'}</div>
+            <div class="lab-metric-value lab-metric-value-ings">${simulation.totalDailyIngredientsCount} <span class="lab-metric-unit">${window.I18N?.t?.('lab.t_items_per_day') ?? 'lab.t_items_per_day'}</span></div>
+            <div class="lab-top-ings-row">
+              ${topIngsHtml || `<span class="lab-no-ings-hint">${window.I18N?.t?.('lab.t_no_ings_yet') ?? 'lab.t_no_ings_yet'}</span>`}
             </div>
           </div>
         </div>
