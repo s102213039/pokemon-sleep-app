@@ -77,7 +77,7 @@
 .island-nav-divider {
   width: 1px;
   height: 32px;
-  background: rgba(255, 255, 255, 0.15);
+  background: var(--border-color, rgba(255, 255, 255, 0.15));
   margin: 0 6px;
   flex-shrink: 0;
   align-self: center;
@@ -582,17 +582,17 @@ body:not(.mobile-h5-app) #wiki-subpanel-islands .island-sleep-filters {
   gap: 6px;
   padding: 4px 10px;
   border-radius: 999px;
-  background: rgba(56, 189, 248, 0.12);
-  border: 1px solid rgba(56, 189, 248, 0.3);
-  color: var(--accent, #38bdf8);
+  background: var(--semantic-info-bg, rgba(56, 189, 248, 0.12));
+  border: 1px solid var(--semantic-info-border, rgba(56, 189, 248, 0.3));
+  color: var(--semantic-info-text, var(--accent-blue, #38bdf8));
   font-size: 11.5px;
   cursor: pointer;
   transition: background 0.15s ease, border-color 0.15s ease;
 }
 
 .island-sleep-rec-pill:hover {
-  background: rgba(56, 189, 248, 0.2);
-  border-color: rgba(56, 189, 248, 0.55);
+  background: var(--bg-card-hover, rgba(56, 189, 248, 0.2));
+  border-color: var(--accent-blue, rgba(56, 189, 248, 0.55));
 }
 
 .island-sleep-cell-wrap {
@@ -620,10 +620,78 @@ body:not(.mobile-h5-app) #wiki-subpanel-islands .island-sleep-filters {
 }
 
 .island-style-check-btn:hover {
-  color: var(--accent, #38bdf8);
+  color: var(--accent-blue, #38bdf8);
   transform: scale(1.08);
 }
 
 .island-style-check-btn.is-checked {
-  color: #10b981;
+  color: var(--semantic-success-text, #10b981);
+}
+
+/* 4 套淺色主題：島嶼標題、喜好樹果標籤與 EX 專家切換器高對比適配 */
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .island-hero-title,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .island-hero-title,
+[data-theme="midnight"][data-theme-inverted="true"] .island-hero-title,
+[data-theme="onyx"][data-theme-inverted="true"] .island-hero-title {
+  color: var(--text-title, #0f172a);
+  text-shadow: 0 1px 6px rgba(255, 255, 255, 0.92), 0 0 14px rgba(255, 255, 255, 0.78);
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .island-title-en,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .island-title-en,
+[data-theme="midnight"][data-theme-inverted="true"] .island-title-en,
+[data-theme="onyx"][data-theme-inverted="true"] .island-title-en {
+  color: var(--text-secondary, #475569);
+  text-shadow: 0 1px 4px rgba(255, 255, 255, 0.9);
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .island-hero-banner .island-berries-label,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .island-hero-banner .island-berries-label,
+[data-theme="midnight"][data-theme-inverted="true"] .island-hero-banner .island-berries-label,
+[data-theme="onyx"][data-theme-inverted="true"] .island-hero-banner .island-berries-label {
+  color: var(--text-primary) !important;
+  text-shadow: 0 1px 4px rgba(255, 255, 255, 0.92);
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .island-tab-btn,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .island-tab-btn,
+[data-theme="midnight"][data-theme-inverted="true"] .island-tab-btn,
+[data-theme="onyx"][data-theme-inverted="true"] .island-tab-btn {
+  background: var(--avatar-slot-bg, #f1f5f9);
+  border-color: var(--avatar-slot-border, #e2e8f0);
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .island-tab-btn.active,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .island-tab-btn.active,
+[data-theme="midnight"][data-theme-inverted="true"] .island-tab-btn.active,
+[data-theme="onyx"][data-theme-inverted="true"] .island-tab-btn.active {
+  background: var(--semantic-info-bg, #f0f9ff);
+  border-color: var(--accent-blue, #0284c7);
+  box-shadow: 0 0 0 1px var(--accent-blue, #0284c7), 0 4px 12px rgba(15, 23, 42, 0.1);
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .island-tab-ex-item.active,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .island-tab-ex-item.active,
+[data-theme="midnight"][data-theme-inverted="true"] .island-tab-ex-item.active,
+[data-theme="onyx"][data-theme-inverted="true"] .island-tab-ex-item.active {
+  background: var(--semantic-warning-bg, #fffbeb);
+  border-color: #d97706;
+  box-shadow: 0 0 0 1px #d97706, 0 4px 12px rgba(217, 119, 6, 0.18);
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .island-btn-ex-toggle,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .island-btn-ex-toggle,
+[data-theme="midnight"][data-theme-inverted="true"] .island-btn-ex-toggle,
+[data-theme="onyx"][data-theme-inverted="true"] .island-btn-ex-toggle {
+  background: var(--semantic-warning-bg, #fffbeb);
+  border-color: var(--semantic-warning-border, #fcd34d);
+  color: var(--semantic-warning-text, #92400e);
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .island-ex-tab-badge,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .island-ex-tab-badge,
+[data-theme="midnight"][data-theme-inverted="true"] .island-ex-tab-badge,
+[data-theme="onyx"][data-theme-inverted="true"] .island-ex-tab-badge {
+  color: var(--semantic-warning-text, #92400e);
+  text-shadow: none;
 }

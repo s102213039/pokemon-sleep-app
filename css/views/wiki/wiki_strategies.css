@@ -1,4 +1,7 @@
 .wiki-data-table th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
   background: var(--bg-table-th);
   color: var(--text-th);
   font-weight: 700;
@@ -11,6 +14,10 @@
   padding: 11px 14px;
   border-bottom: 1px solid var(--border-color-subtle);
   color: var(--text-primary);
+}
+
+.wiki-data-table tbody tr:nth-child(even) {
+  background: var(--bg-table-row-even);
 }
 
 .wiki-data-table tr:last-child td {
@@ -35,31 +42,31 @@
   transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
-/* 各階級色彩 (深淺主題自適應) */
+/* 各階級色彩 (8主題高對比自適應) */
 .wiki-tier-badge.tier-sss,
 .wiki-tier-badge.tier-ss,
 .wiki-tier-badge.tier-s {
   background: rgba(236, 72, 153, 0.18);
   border: 1px solid rgba(236, 72, 153, 0.45);
-  color: #ec4899;
+  color: #f472b6;
 }
 
 .wiki-tier-badge.tier-a {
-  background: rgba(59, 130, 246, 0.18);
-  border: 1px solid rgba(59, 130, 246, 0.45);
-  color: #3b82f6;
+  background: var(--semantic-info-bg);
+  border: 1px solid var(--semantic-info-border);
+  color: var(--semantic-info-text);
 }
 
 .wiki-tier-badge.tier-b {
-  background: rgba(16, 185, 129, 0.18);
-  border: 1px solid rgba(16, 185, 129, 0.45);
-  color: #10b981;
+  background: var(--semantic-success-bg);
+  border: 1px solid var(--semantic-success-border);
+  color: var(--semantic-success-text);
 }
 
 .wiki-tier-badge.tier-c {
-  background: rgba(245, 158, 11, 0.18);
-  border: 1px solid rgba(245, 158, 11, 0.45);
-  color: #f59e0b;
+  background: var(--semantic-warning-bg);
+  border: 1px solid var(--semantic-warning-border);
+  color: var(--semantic-warning-text);
 }
 
 .wiki-tier-badge.tier-baseline,
@@ -73,64 +80,44 @@
 .wiki-tier-badge.tier-d,
 .wiki-tier-badge.tier-e,
 .wiki-tier-badge.tier-f {
-  background: rgba(239, 68, 68, 0.18);
-  border: 1px solid rgba(239, 68, 68, 0.45);
-  color: #ef4444;
+  background: var(--semantic-danger-bg);
+  border: 1px solid var(--semantic-danger-border);
+  color: var(--semantic-danger-text);
 }
 
-/* 亮色主題強化文字對比度 */
-[data-theme="dawn"] .wiki-tier-badge.tier-sss,
-[data-theme="dawn"] .wiki-tier-badge.tier-ss,
-[data-theme="dawn"] .wiki-tier-badge.tier-s,
-[data-theme="emerald"] .wiki-tier-badge.tier-sss,
-[data-theme="emerald"] .wiki-tier-badge.tier-ss,
-[data-theme="emerald"] .wiki-tier-badge.tier-s {
-  background: rgba(236, 72, 153, 0.12);
-  border-color: rgba(236, 72, 153, 0.4);
-  color: #be185d;
+/* 4套淺色主題強化文字對比度 */
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .wiki-tier-badge.tier-sss,
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .wiki-tier-badge.tier-ss,
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .wiki-tier-badge.tier-s,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .wiki-tier-badge.tier-sss,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .wiki-tier-badge.tier-ss,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .wiki-tier-badge.tier-s,
+[data-theme="midnight"][data-theme-inverted="true"] .wiki-tier-badge.tier-sss,
+[data-theme="midnight"][data-theme-inverted="true"] .wiki-tier-badge.tier-ss,
+[data-theme="midnight"][data-theme-inverted="true"] .wiki-tier-badge.tier-s,
+[data-theme="onyx"][data-theme-inverted="true"] .wiki-tier-badge.tier-sss,
+[data-theme="onyx"][data-theme-inverted="true"] .wiki-tier-badge.tier-ss,
+[data-theme="onyx"][data-theme-inverted="true"] .wiki-tier-badge.tier-s {
+  background: #fce7f3;
+  border-color: #f472b6;
+  color: #9d174d;
 }
 
-[data-theme="dawn"] .wiki-tier-badge.tier-a,
-[data-theme="emerald"] .wiki-tier-badge.tier-a {
-  background: rgba(59, 130, 246, 0.12);
-  border-color: rgba(59, 130, 246, 0.4);
-  color: #1d4ed8;
-}
-
-[data-theme="dawn"] .wiki-tier-badge.tier-b,
-[data-theme="emerald"] .wiki-tier-badge.tier-b {
-  background: rgba(16, 185, 129, 0.12);
-  border-color: rgba(16, 185, 129, 0.4);
-  color: #047857;
-}
-
-[data-theme="dawn"] .wiki-tier-badge.tier-c,
-[data-theme="emerald"] .wiki-tier-badge.tier-c {
-  background: rgba(245, 158, 11, 0.12);
-  border-color: rgba(245, 158, 11, 0.4);
-  color: #b45309;
-}
-
-[data-theme="dawn"] .wiki-tier-badge.tier-baseline,
-[data-theme="dawn"] .wiki-tier-badge.tier-base,
-[data-theme="dawn"] .wiki-tier-badge.tier-基,
-[data-theme="emerald"] .wiki-tier-badge.tier-baseline,
-[data-theme="emerald"] .wiki-tier-badge.tier-base,
-[data-theme="emerald"] .wiki-tier-badge.tier-基 {
-  background: rgba(100, 116, 139, 0.1);
-  border-color: rgba(100, 116, 139, 0.3);
-  color: #475569;
-}
-
-[data-theme="dawn"] .wiki-tier-badge.tier-d,
-[data-theme="dawn"] .wiki-tier-badge.tier-e,
-[data-theme="dawn"] .wiki-tier-badge.tier-f,
-[data-theme="emerald"] .wiki-tier-badge.tier-d,
-[data-theme="emerald"] .wiki-tier-badge.tier-e,
-[data-theme="emerald"] .wiki-tier-badge.tier-f {
-  background: rgba(239, 68, 68, 0.12);
-  border-color: rgba(239, 68, 68, 0.4);
-  color: #b91c1c;
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .wiki-tier-badge.tier-baseline,
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .wiki-tier-badge.tier-base,
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .wiki-tier-badge.tier-基,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .wiki-tier-badge.tier-baseline,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .wiki-tier-badge.tier-base,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .wiki-tier-badge.tier-基,
+[data-theme="midnight"][data-theme-inverted="true"] .wiki-tier-badge.tier-baseline,
+[data-theme="midnight"][data-theme-inverted="true"] .wiki-tier-badge.tier-base,
+[data-theme="midnight"][data-theme-inverted="true"] .wiki-tier-badge.tier-基,
+[data-theme="onyx"][data-theme-inverted="true"] .wiki-tier-badge.tier-baseline,
+[data-theme="onyx"][data-theme-inverted="true"] .wiki-tier-badge.tier-base,
+[data-theme="onyx"][data-theme-inverted="true"] .wiki-tier-badge.tier-基 {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #334155;
 }
 
 .wiki-skill-badge {
@@ -150,30 +137,20 @@
 }
 
 .wiki-skill-badge.skill-badge-blue {
-  background: rgba(56, 189, 248, 0.15);
-  border: 1px solid rgba(56, 189, 248, 0.4);
-  color: #0284c7;
-}
-
-[data-theme="midnight"] .wiki-skill-badge.skill-badge-blue,
-[data-theme="onyx"] .wiki-skill-badge.skill-badge-blue {
-  color: #7dd3fc;
+  background: var(--semantic-info-bg);
+  border: 1px solid var(--semantic-info-border);
+  color: var(--semantic-info-text);
 }
 
 .wiki-skill-badge.skill-badge-gold {
-  background: rgba(245, 158, 11, 0.18);
-  border: 1px solid rgba(245, 158, 11, 0.5);
-  color: #d97706;
-}
-
-[data-theme="midnight"] .wiki-skill-badge.skill-badge-gold,
-[data-theme="onyx"] .wiki-skill-badge.skill-badge-gold {
-  color: #fde047;
+  background: var(--semantic-warning-bg);
+  border: 1px solid var(--semantic-warning-border);
+  color: var(--semantic-warning-text);
 }
 
 .badge-unreleased {
   font-size: 10px;
-  color: #ef4444;
+  color: var(--semantic-danger-text);
 }
 
 .skill-badge-val {
@@ -227,27 +204,27 @@
 }
 
 .strategy-badge.badge-early {
-  color: #10b981;
-  background: rgba(16, 185, 129, 0.12);
-  border: 1px solid rgba(16, 185, 129, 0.3);
+  color: var(--semantic-success-text);
+  background: var(--semantic-success-bg);
+  border: 1px solid var(--semantic-success-border);
 }
 
 .strategy-badge.badge-late {
-  color: #c084fc;
-  background: rgba(168, 85, 247, 0.12);
-  border: 1px solid rgba(168, 85, 247, 0.3);
+  color: var(--accent-skill-color);
+  background: var(--accent-skill-soft);
+  border: 1px solid color-mix(in srgb, var(--accent-skill-color) 40%, transparent);
 }
 
 .strategy-badge.badge-energy {
-  color: #fb7185;
-  background: rgba(244, 63, 94, 0.12);
-  border: 1px solid rgba(244, 63, 94, 0.3);
+  color: var(--semantic-danger-text);
+  background: var(--semantic-danger-bg);
+  border: 1px solid var(--semantic-danger-border);
 }
 
 .strategy-badge.badge-seeds {
-  color: #fbbf24;
-  background: rgba(245, 158, 11, 0.12);
-  border: 1px solid rgba(245, 158, 11, 0.3);
+  color: var(--semantic-warning-text);
+  background: var(--semantic-warning-bg);
+  border: 1px solid var(--semantic-warning-border);
 }
 
 .strategy-title {
@@ -269,6 +246,7 @@
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
+  margin: 0;
 }
 
 .rating-specialty-desc {
@@ -288,33 +266,33 @@
 }
 
 .specialty-berry {
-  background: rgba(245, 158, 11, 0.15);
-  border: 1px solid rgba(245, 158, 11, 0.4);
-  color: #f59e0b;
+  background: var(--accent-berry-soft);
+  border: 1px solid color-mix(in srgb, var(--accent-berry-color) 42%, transparent);
+  color: var(--accent-berry-color);
 }
 
 .specialty-ingredient {
-  background: rgba(6, 182, 212, 0.15);
-  border: 1px solid rgba(6, 182, 212, 0.4);
-  color: #06b6d4;
+  background: var(--accent-ing-soft);
+  border: 1px solid color-mix(in srgb, var(--accent-ing-color) 42%, transparent);
+  color: var(--accent-ing-color);
 }
 
 .specialty-skill {
-  background: rgba(168, 85, 247, 0.15);
-  border: 1px solid rgba(168, 85, 247, 0.4);
-  color: #a855f7;
+  background: var(--accent-skill-soft);
+  border: 1px solid color-mix(in srgb, var(--accent-skill-color) 42%, transparent);
+  color: var(--accent-skill-color);
 }
 
 .rating-card-berry {
-  border-top: 3px solid #f59e0b !important;
+  border-top: 3px solid var(--accent-berry-color) !important;
 }
 
 .rating-card-ingredient {
-  border-top: 3px solid #06b6d4 !important;
+  border-top: 3px solid var(--accent-ing-color) !important;
 }
 
 .rating-card-skill {
-  border-top: 3px solid #a855f7 !important;
+  border-top: 3px solid var(--accent-skill-color) !important;
 }
 
 .wiki-ratings-container {
@@ -375,6 +353,12 @@
   color: var(--accent-blue);
   margin: 4px 0 2px;
 }
+
+.rating-col-title.rating-col-berry { color: var(--accent-berry-color); }
+.rating-col-title.rating-col-ingredient { color: var(--accent-ing-color); }
+.rating-col-title.rating-col-skill { color: var(--accent-skill-color); }
+.wiki-rating-plus { font-size: 11px; }
+.wiki-rating-arrow { font-size: 13px; margin: 0 1px; }
 
 .rating-list {
   display: flex;
@@ -456,33 +440,42 @@
 }
 
 .milestone-cyan {
-  background: rgba(6, 182, 212, 0.15);
-  border: 1px solid rgba(6, 182, 212, 0.4);
-  color: #06b6d4;
+  background: var(--semantic-info-bg);
+  border: 1px solid var(--semantic-info-border);
+  color: var(--semantic-info-text);
 }
 
 .milestone-purple {
-  background: rgba(168, 85, 247, 0.15);
-  border: 1px solid rgba(168, 85, 247, 0.4);
-  color: #a855f7;
+  background: var(--accent-skill-soft);
+  border: 1px solid color-mix(in srgb, var(--accent-skill-color) 42%, transparent);
+  color: var(--accent-skill-color);
 }
 
 .milestone-green {
-  background: rgba(16, 185, 129, 0.15);
-  border: 1px solid rgba(16, 185, 129, 0.4);
-  color: #10b981;
+  background: var(--semantic-success-bg);
+  border: 1px solid var(--semantic-success-border);
+  color: var(--semantic-success-text);
 }
 
 .milestone-amber {
-  background: rgba(245, 158, 11, 0.15);
-  border: 1px solid rgba(245, 158, 11, 0.4);
-  color: #f59e0b;
+  background: var(--semantic-warning-bg);
+  border: 1px solid var(--semantic-warning-border);
+  color: var(--semantic-warning-text);
 }
 
 .milestone-pink {
-  background: rgba(236, 72, 153, 0.15);
-  border: 1px solid rgba(236, 72, 153, 0.4);
-  color: #ec4899;
+  background: rgba(236, 72, 153, 0.18);
+  border: 1px solid rgba(236, 72, 153, 0.45);
+  color: #f472b6;
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .milestone-pink,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .milestone-pink,
+[data-theme="midnight"][data-theme-inverted="true"] .milestone-pink,
+[data-theme="onyx"][data-theme-inverted="true"] .milestone-pink {
+  background: #fce7f3;
+  border-color: #f472b6;
+  color: #9d174d;
 }
 
 .wiki-calc-card {
@@ -506,6 +499,7 @@
 .milestone-table td {
   font-size: 12px;
   padding: 8px 6px;
+  vertical-align: middle;
 }
 
 .milestone-table th.col-milestone-lv,

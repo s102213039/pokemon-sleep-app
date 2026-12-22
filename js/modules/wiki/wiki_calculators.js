@@ -1,3 +1,5 @@
+  let _activeIngRankEscHandler = null;
+
   function openIngredientRankingModal(ingId) {
     const mult = getLadderMultiplier();
     const activeData = (typeof getActiveCoordinateLadderData === 'function')
@@ -11,6 +13,28 @@
     if (activeRecipes.length) {
       const isRecipeIng = activeRecipes.some(rec => rec.ingredients && rec.ingredients.some(i => i.name === ingData.name || (i.name === '美味尾巴' && ingId === 'tail') || (i.name === 'Slowpoke Tail' && ingId === 'tail')));
       if (!isRecipeIng) return;
+    }
+
+    if (typeof window !== 'undefined' && window.PopoverCoordinator && typeof window.PopoverCoordinator.dismissAll === 'function') {
+      try { window.PopoverCoordinator.dismissAll(); } catch (e) {}
+    }
+    if (typeof document !== 'undefined') {
+      if (typeof document.querySelectorAll === 'function') {
+        document.querySelectorAll('.ladder-track-row.has-active-tooltip, .ladder-tail-track-row.has-active-tooltip')
+          .forEach(el => el.classList.remove('has-active-tooltip'));
+        document.querySelectorAll('.ladder-node.tooltip-active')
+          .forEach(el => el.classList.remove('tooltip-active'));
+        document.querySelectorAll('[data-pkm-group].group-hover-active')
+          .forEach(el => el.classList.remove('group-hover-active'));
+        document.querySelectorAll('.group-selected')
+          .forEach(el => el.classList.remove('group-selected'));
+      }
+      if (document.activeElement && typeof document.activeElement.blur === 'function') {
+        try { document.activeElement.blur(); } catch (e) {}
+      }
+      if (document.body && document.body.classList && typeof document.body.classList.add === 'function') {
+        document.body.classList.add('ing-rank-modal-open');
+      }
     }
 
     const ingName = window.I18N?.getIngredientName?.(ingData.name) || (window.I18N?.text?.(ingData.name) ?? ingData.name);
@@ -181,16 +205,29 @@
     modal.style.display = 'flex';
     modal.onclick = closeIngredientRankingModal;
 
-    const handleEsc = (e) => {
-      if (e.key === 'Escape') {
-        closeIngredientRankingModal();
-        document.removeEventListener('keydown', handleEsc);
+    if (typeof document.addEventListener === 'function') {
+      if (_activeIngRankEscHandler && typeof document.removeEventListener === 'function') {
+        document.removeEventListener('keydown', _activeIngRankEscHandler);
       }
-    };
-    document.addEventListener('keydown', handleEsc);
+      _activeIngRankEscHandler = (e) => {
+        if (e.key === 'Escape') {
+          closeIngredientRankingModal();
+        }
+      };
+      document.addEventListener('keydown', _activeIngRankEscHandler);
+    }
   }
 
   function closeIngredientRankingModal() {
+    if (typeof document !== 'undefined') {
+      if (_activeIngRankEscHandler && typeof document.removeEventListener === 'function') {
+        document.removeEventListener('keydown', _activeIngRankEscHandler);
+        _activeIngRankEscHandler = null;
+      }
+      if (document.body && document.body.classList && typeof document.body.classList.remove === 'function') {
+        document.body.classList.remove('ing-rank-modal-open');
+      }
+    }
     const modal = document.getElementById('wiki-ingredient-ranking-modal');
     if (!modal) return;
     const wipe = () => { modal.innerHTML = ''; };

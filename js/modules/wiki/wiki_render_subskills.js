@@ -31,15 +31,15 @@
           </div>
 
           <!-- 速查對照表 -->
-          <div class="wiki-table-wrapper" style="margin-top: 10px;">
+          <div class="wiki-table-wrapper wiki-mt-10">
             <table class="wiki-data-table">
               <thead>
                 <tr>
-                  <th style="text-align: center;">${window.I18N?.t?.('wiki.ui_subskills_col') ?? '副技能組合'}</th>
-                  <th style="text-align: center;">${window.I18N?.t?.('wiki.ui_nature_col') ?? '性格'}</th>
-                  <th class="col-hide-mobile" style="text-align: center;">${window.I18N?.t?.('wiki.ui_formula_mult_col') ?? '乘算計算式'}</th>
-                  <th style="text-align: center;">${window.I18N?.t?.('wiki.ui_multiplier_col') ?? '總倍率'}</th>
-                  <th class="col-hide-mobile" style="text-align: center;">${window.I18N?.t?.('wiki.ui_trigger_tier_col') ?? '發動強度評級'}</th>
+                  <th class="wiki-th-center">${window.I18N?.t?.('wiki.ui_subskills_col') ?? '副技能組合'}</th>
+                  <th class="wiki-th-center">${window.I18N?.t?.('wiki.ui_nature_col') ?? '性格'}</th>
+                  <th class="col-hide-mobile wiki-th-center">${window.I18N?.t?.('wiki.ui_formula_mult_col') ?? '乘算計算式'}</th>
+                  <th class="wiki-th-center">${window.I18N?.t?.('wiki.ui_multiplier_col') ?? '總倍率'}</th>
+                  <th class="col-hide-mobile wiki-th-center">${window.I18N?.t?.('wiki.ui_trigger_tier_col') ?? '發動強度評級'}</th>
                 </tr>
               </thead>
               <tbody>
@@ -56,29 +56,29 @@
                     : 'tier-baseline';
                   return `
                   <tr>
-                    <td style="vertical-align: middle; text-align: center; white-space: nowrap;">
-                      <div style="display: inline-flex; align-items: center; justify-content: center; gap: 3px; flex-wrap: nowrap; white-space: nowrap;">
+                    <td class="wiki-td-center-nowrap">
+                      <div class="wiki-matrix-subskills-nowrap">
                         ${row.subskills && row.subskills.length > 0 
                           ? row.subskills.map(s => {
                               const isM = s.name.includes('M');
                               const sName = window.I18N?.t?.(isM ? 'wiki.ui_trigger_m_short' : 'wiki.ui_trigger_s_short') ?? (isM ? '機率提升M' : '機率提升S');
-                              return `<span class="wiki-skill-badge skill-badge-${s.color}" style="white-space: nowrap;">${sName}</span>`;
+                              return `<span class="wiki-skill-badge skill-badge-${s.color} wiki-nowrap">${sName}</span>`;
                             }).join('') 
-                          : `<span class="text-muted font-bold" style="font-size: 13px;">-</span>`}
+                          : `<span class="text-muted font-bold wiki-fs-13">-</span>`}
                       </div>
                     </td>
-                    <td style="vertical-align: middle; text-align: center; white-space: nowrap;">
+                    <td class="wiki-td-center-nowrap">
                       ${row.natureBadge === 'up' 
                         ? `<span class="matrix-rate-up">${window.I18N?.t?.('wiki.ui_nature_up') ?? '▲ 上升'}</span>` 
                         : (row.natureBadge === 'down' 
                           ? `<span class="matrix-rate-down">${window.I18N?.t?.('wiki.ui_nature_down') ?? '▼ 下降'}</span>` 
-                          : `<span class="text-muted font-bold" style="font-size: 13px;" data-symbol="-">-</span>`)}
+                          : `<span class="text-muted font-bold wiki-fs-13" data-symbol="-">-</span>`)}
                     </td>
-                    <td class="col-hide-mobile" style="vertical-align: middle; text-align: center;"><code class="matrix-calc-code">${row.calc}</code></td>
-                    <td style="vertical-align: middle; text-align: center; white-space: nowrap;">
-                      <span class="text-accent font-bold" style="font-size: 13px;">x${row.multiplier.toFixed(3)}</span>
+                    <td class="col-hide-mobile wiki-td-center"><code class="matrix-calc-code">${row.calc}</code></td>
+                    <td class="wiki-td-center-nowrap">
+                      <span class="text-accent font-bold wiki-fs-13">x${row.multiplier.toFixed(3)}</span>
                     </td>
-                    <td class="col-hide-mobile" style="vertical-align: middle; text-align: center;"><span class="wiki-tier-badge ${tierClass}">${window.I18N?.field?.(row, 'grade') ?? row.grade}</span></td>
+                    <td class="col-hide-mobile wiki-td-center"><span class="wiki-tier-badge ${tierClass}">${window.I18N?.field?.(row, 'grade') ?? row.grade}</span></td>
                   </tr>
                 `;}).join('')}
               </tbody>
@@ -87,7 +87,7 @@
         </div>
 
         <!-- 幫忙速度極限與計算機制指南 (Helping Speed Limits & Mechanics) -->
-        <div class="wiki-card wiki-card-speed-guide" style="margin-top: 20px;">
+        <div class="wiki-card wiki-card-speed-guide wiki-mt-20">
           <div class="wiki-card-header">
             <h3 class="wiki-card-title">${window.I18N?.t?.('wiki.ui_speed_guide_title') ?? '幫忙速度極限與計算機制指南'}</h3>
           </div>
@@ -112,16 +112,16 @@
           </div>
 
           <!-- 速查對照表 (Quick-Lookup Table) -->
-          <div class="wiki-table-wrapper" style="margin-top: 10px;">
+          <div class="wiki-table-wrapper wiki-mt-10">
             <table class="wiki-data-table">
               <thead>
                 <tr>
-                  <th style="text-align: center;">${window.I18N?.t?.('wiki.ui_subskills_col') ?? '副技能組合'}</th>
-                  <th style="text-align: center;">${window.I18N?.t?.('wiki.ui_nature_col') ?? '性格'}</th>
-                  <th class="col-hide-mobile" style="text-align: center;">${window.I18N?.t?.('wiki.ui_formula_col') ?? '計算式'}</th>
-                  <th style="text-align: center;">${window.I18N?.t?.('wiki.ui_interval_col') ?? '幫忙間隔'}</th>
-                  <th style="text-align: center;">${window.I18N?.t?.('wiki.ui_boost_col') ?? '產能提升'}</th>
-                  <th class="col-hide-mobile" style="text-align: center;">${window.I18N?.t?.('wiki.ui_speed_tier_col') ?? '強度評級'}</th>
+                  <th class="wiki-th-center">${window.I18N?.t?.('wiki.ui_subskills_col') ?? '副技能組合'}</th>
+                  <th class="wiki-th-center">${window.I18N?.t?.('wiki.ui_nature_col') ?? '性格'}</th>
+                  <th class="col-hide-mobile wiki-th-center">${window.I18N?.t?.('wiki.ui_formula_col') ?? '計算式'}</th>
+                  <th class="wiki-th-center">${window.I18N?.t?.('wiki.ui_interval_col') ?? '幫忙間隔'}</th>
+                  <th class="wiki-th-center">${window.I18N?.t?.('wiki.ui_boost_col') ?? '產能提升'}</th>
+                  <th class="col-hide-mobile wiki-th-center">${window.I18N?.t?.('wiki.ui_speed_tier_col') ?? '強度評級'}</th>
                 </tr>
               </thead>
               <tbody>
@@ -138,31 +138,31 @@
                   const isBoostPositive = row.outputMultiplier >= 1.0;
                   return `
                   <tr>
-                    <td style="vertical-align: middle; text-align: center;">
-                      <div style="display: inline-flex; align-items: center; justify-content: center; gap: 3px; flex-wrap: wrap;">
+                    <td class="wiki-td-center">
+                      <div class="wiki-matrix-subskills-wrap">
                         ${row.subskills && row.subskills.length > 0 
                           ? row.subskills.map(s => {
                               const sName = window.I18N?.field?.(s, 'name') ?? s.name;
-                              return `<span class="wiki-skill-badge skill-badge-${s.color}" style="white-space: nowrap;">${sName}</span>`;
+                              return `<span class="wiki-skill-badge skill-badge-${s.color} wiki-nowrap">${sName}</span>`;
                             }).join('') 
-                          : `<span class="text-muted font-bold" style="font-size: 13px;">-</span>`}
+                          : `<span class="text-muted font-bold wiki-fs-13">-</span>`}
                       </div>
                     </td>
-                    <td style="vertical-align: middle; text-align: center; white-space: nowrap;">
+                    <td class="wiki-td-center-nowrap">
                       ${row.natureBadge === 'up' 
                         ? `<span class="matrix-rate-up">${window.I18N?.t?.('wiki.ui_nature_up') ?? '▲ 上升'}</span>` 
                         : (row.natureBadge === 'down' 
                           ? `<span class="matrix-rate-down">${window.I18N?.t?.('wiki.ui_nature_down') ?? '▼ 下降'}</span>` 
-                          : `<span class="text-muted font-bold" style="font-size: 13px;" data-symbol="-">-</span>`)}
+                          : `<span class="text-muted font-bold wiki-fs-13" data-symbol="-">-</span>`)}
                     </td>
-                    <td class="col-hide-mobile" style="vertical-align: middle; text-align: center;"><code class="matrix-calc-code">${row.calc}</code></td>
-                    <td style="vertical-align: middle; text-align: center; white-space: nowrap;">
-                      <span class="font-bold text-accent" style="font-size: 13.5px;">${row.intervalRatio}x</span>
+                    <td class="col-hide-mobile wiki-td-center"><code class="matrix-calc-code">${row.calc}</code></td>
+                    <td class="wiki-td-center-nowrap">
+                      <span class="font-bold text-accent wiki-fs-135">${row.intervalRatio}x</span>
                     </td>
-                    <td style="vertical-align: middle; text-align: center; white-space: nowrap;">
-                      <span class="${isBoostPositive ? 'matrix-pct-up' : 'matrix-pct-down'} font-bold" style="font-size: 13px;">${row.outputBoostDisplay}</span>
+                    <td class="wiki-td-center-nowrap">
+                      <span class="${isBoostPositive ? 'matrix-pct-up' : 'matrix-pct-down'} font-bold wiki-fs-13">${row.outputBoostDisplay}</span>
                     </td>
-                    <td class="col-hide-mobile" style="vertical-align: middle; text-align: center;"><span class="wiki-tier-badge ${tierClass}">${window.I18N?.field?.(row, 'grade') ?? row.grade}</span></td>
+                    <td class="col-hide-mobile wiki-td-center"><span class="wiki-tier-badge ${tierClass}">${window.I18N?.field?.(row, 'grade') ?? row.grade}</span></td>
                   </tr>
                 `;}).join('')}
               </tbody>
@@ -171,36 +171,36 @@
         </div>
 
         <!-- 睡飽飽獎章加成指南 (Good-Night Ribbon Quick Guide) -->
-        <div class="wiki-card wiki-card-ribbon-guide" style="margin-top: 16px;">
-          <div class="wiki-card-header" style="margin-bottom: 8px;">
+        <div class="wiki-card wiki-card-ribbon-guide wiki-mt-16">
+          <div class="wiki-card-header wiki-mb-8">
             <h3 class="wiki-card-title">${window.I18N?.t?.('wiki.ui_ribbon_guide_title') ?? '睡飽飽獎章加成指南'}</h3>
           </div>
 
           <div class="ribbon-compact-tiers">
             <div class="ribbon-compact-chip chip-bronze">
-              <span class="chip-tier-tag" style="display:flex;align-items:center;gap:4px;">
-                <img src="${base}assets/ribbons/ribbon_lv1.png" width="18" height="18" loading="lazy" decoding="async" style="width:18px;height:18px;object-fit:contain;" alt="" />
+              <span class="chip-tier-tag ribbon-tier-tag-flex">
+                <img src="${base}assets/ribbons/ribbon_lv1.png" class="ribbon-tier-icon" width="18" height="18" loading="lazy" decoding="async" alt="" />
                 200h
               </span>
               <span class="chip-effect-text">${window.I18N?.t?.('wiki.ui_ribbon_200h') ?? '+1 持有上限'}</span>
             </div>
             <div class="ribbon-compact-chip chip-silver">
-              <span class="chip-tier-tag" style="display:flex;align-items:center;gap:4px;">
-                <img src="${base}assets/ribbons/ribbon_lv2.png" width="18" height="18" loading="lazy" decoding="async" style="width:18px;height:18px;object-fit:contain;" alt="" />
+              <span class="chip-tier-tag ribbon-tier-tag-flex">
+                <img src="${base}assets/ribbons/ribbon_lv2.png" class="ribbon-tier-icon" width="18" height="18" loading="lazy" decoding="async" alt="" />
                 500h
               </span>
               <span class="chip-effect-text">${window.I18N?.t?.('wiki.ui_ribbon_500h') ?? '+2 持有, 幫速 -5% / -11%'}</span>
             </div>
             <div class="ribbon-compact-chip chip-gold">
-              <span class="chip-tier-tag" style="display:flex;align-items:center;gap:4px;">
-                <img src="${base}assets/ribbons/ribbon_lv3.png" width="18" height="18" loading="lazy" decoding="async" style="width:18px;height:18px;object-fit:contain;" alt="" />
+              <span class="chip-tier-tag ribbon-tier-tag-flex">
+                <img src="${base}assets/ribbons/ribbon_lv3.png" class="ribbon-tier-icon" width="18" height="18" loading="lazy" decoding="async" alt="" />
                 1,000h
               </span>
               <span class="chip-effect-text">${window.I18N?.t?.('wiki.ui_ribbon_1000h') ?? '+3 持有上限'}</span>
             </div>
             <div class="ribbon-compact-chip chip-platinum">
-              <span class="chip-tier-tag" style="display:flex;align-items:center;gap:4px;">
-                <img src="${base}assets/ribbons/ribbon_lv4.png" width="18" height="18" loading="lazy" decoding="async" style="width:18px;height:18px;object-fit:contain;" alt="" />
+              <span class="chip-tier-tag ribbon-tier-tag-flex">
+                <img src="${base}assets/ribbons/ribbon_lv4.png" class="ribbon-tier-icon" width="18" height="18" loading="lazy" decoding="async" alt="" />
                 2,000h
               </span>
               <span class="chip-effect-text">${window.I18N?.t?.('wiki.ui_ribbon_2000h') ?? '+2 持有, 幫速 -12% / -25%'}</span>
@@ -220,27 +220,27 @@
         </div>
 
         <!-- 副技能完整階級與數值說明表格 -->
-        <div class="wiki-card wiki-card-subskills-overview" style="margin-top: 20px;">
+        <div class="wiki-card wiki-card-subskills-overview wiki-mt-20">
           <div class="wiki-card-header">
             <h3 class="wiki-card-title">${window.I18N?.t?.('wiki.ui_subskills_overview') ?? '副技能階級與數值總覽'}</h3>
           </div>
-          <div class="wiki-table-wrapper" style="margin-top: 10px;">
+          <div class="wiki-table-wrapper wiki-mt-10">
             <table class="wiki-data-table wiki-subskills-table">
               <thead>
                 <tr>
-                  <th class="col-subskills-tags" style="text-align: center;">${window.I18N?.t?.('wiki.ui_skills_col') ?? '技能標籤'}</th>
+                  <th class="col-subskills-tags wiki-th-center">${window.I18N?.t?.('wiki.ui_skills_col') ?? '技能標籤'}</th>
                   <th class="col-subskills-effect">${window.I18N?.t?.('wiki.ui_effect_col') ?? '詳細效果說明'}</th>
                 </tr>
               </thead>
               <tbody>
                 ${SUB_SKILLS_DATA.map(row => `
                   <tr>
-                    <td class="col-subskills-tags" style="vertical-align: middle; text-align: center;">
+                    <td class="col-subskills-tags wiki-td-center">
                       <div class="wiki-subskill-tags-col">
                         ${row.skills.map(s => renderSkillBadge(s)).join('')}
                       </div>
                     </td>
-                    <td class="col-subskills-effect text-secondary" style="vertical-align: middle;">${window.I18N?.field?.(row, 'desc') ?? row.desc}</td>
+                    <td class="col-subskills-effect text-secondary wiki-td-mid">${window.I18N?.field?.(row, 'desc') ?? row.desc}</td>
                   </tr>
                 `).join('')}
               </tbody>
@@ -249,25 +249,25 @@
         </div>
 
         <!-- 性格五維加成倍率表 -->
-        <div class="wiki-card wiki-card-natures-table" style="margin-top: 20px;">
+        <div class="wiki-card wiki-card-natures-table wiki-mt-20">
           <div class="wiki-card-header">
             <h3 class="wiki-card-title">${window.I18N?.t?.('wiki.ui_nature_modifiers') ?? '性格五維屬性倍率表'}</h3>
           </div>
-          <div class="wiki-table-wrapper" style="margin-top: 10px;">
+          <div class="wiki-table-wrapper wiki-mt-10">
             <table class="wiki-data-table">
               <thead>
                 <tr>
-                  <th style="text-align: center;">${window.I18N?.t?.('wiki.ui_stat_col') ?? '屬性項目'}</th>
-                  <th style="text-align: center;">${window.I18N?.t?.('wiki.ui_nat_up_col') ?? '▲ 性格'}</th>
-                  <th style="text-align: center;">${window.I18N?.t?.('wiki.ui_nat_down_col') ?? '▼ 性格'}</th>
+                  <th class="wiki-th-center">${window.I18N?.t?.('wiki.ui_stat_col') ?? '屬性項目'}</th>
+                  <th class="wiki-th-center">${window.I18N?.t?.('wiki.ui_nat_up_col') ?? '▲ 性格'}</th>
+                  <th class="wiki-th-center">${window.I18N?.t?.('wiki.ui_nat_down_col') ?? '▼ 性格'}</th>
                 </tr>
               </thead>
               <tbody>
                 ${NATURES_EFFECT_DATA.map(row => `
                   <tr>
-                    <td class="font-bold text-accent" style="vertical-align: middle; text-align: center; white-space: nowrap;">${window.I18N?.field?.(row, 'stat') ?? row.stat}</td>
-                    <td class="text-success font-bold" style="vertical-align: middle; text-align: center; white-space: nowrap;">${window.I18N?.field?.(row, 'up') ?? row.up}</td>
-                    <td class="text-danger font-bold" style="vertical-align: middle; text-align: center; white-space: nowrap;">${window.I18N?.field?.(row, 'down') ?? row.down}</td>
+                    <td class="font-bold text-accent wiki-td-center-nowrap">${window.I18N?.field?.(row, 'stat') ?? row.stat}</td>
+                    <td class="text-success font-bold wiki-td-center-nowrap">${window.I18N?.field?.(row, 'up') ?? row.up}</td>
+                    <td class="text-danger font-bold wiki-td-center-nowrap">${window.I18N?.field?.(row, 'down') ?? row.down}</td>
                   </tr>
                 `).join('')}
               </tbody>

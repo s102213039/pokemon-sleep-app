@@ -482,7 +482,7 @@
         </div>
 
         <div id="wiki-items-empty-state" class="wiki-items-empty-state" style="display:${emptyDisplay};">
-          <p class="wiki-empty-text font-bold" style="margin-bottom: 8px;">${window.I18N?.t?.('wiki.ui_items_empty') ?? '未找到符合條件的道具。'}</p>
+          <p class="wiki-empty-text font-bold">${window.I18N?.t?.('wiki.ui_items_empty') ?? '未找到符合條件的道具。'}</p>
           <button type="button" class="sidebar-reset-btn" onclick="window.WikiDB.resetItemsFilters()">${window.I18N?.t?.('wiki.ui_reset') ?? '重設'}</button>
         </div>
       </div>

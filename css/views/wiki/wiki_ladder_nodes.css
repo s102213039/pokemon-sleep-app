@@ -391,15 +391,32 @@
 
 .node-count-badge {
   font-size: 8.5px;
-  font-weight: 700;
+  font-weight: 800;
   color: var(--text-primary);
-  background: var(--bg-card-inner);
-  padding: 0 2px;
-  border-radius: 2px;
-  margin-top: -3px;
-  border: 1px solid var(--border-color);
+  background: transparent;
+  padding: 0;
+  border-radius: 0;
+  margin-top: -2px;
+  border: none;
+  box-shadow: none;
   font-feature-settings: 'tnum';
-  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.05;
+  text-shadow: 0 1px 2px rgba(2, 6, 23, 0.92), 0 0 4px rgba(2, 6, 23, 0.8);
+}
+
+.node-count-badge.node-count-hover-only {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.14s ease, visibility 0.14s ease;
+}
+
+.ladder-node:hover .node-count-badge.node-count-hover-only,
+.ladder-node:focus-within .node-count-badge.node-count-hover-only,
+.ladder-node.tooltip-active .node-count-badge.node-count-hover-only {
+  opacity: 1;
+  visibility: visible;
 }
 
 /* 網頁桌面版放大食材天梯數值徽章，利用寬裕空間提升可讀性 */
@@ -407,23 +424,25 @@
   body:not(.mobile-h5-app) .wiki-coordinate-ladder:not(.wiki-skill-coordinate-ladder) .node-count-badge {
     font-size: 11px;
     font-weight: 800;
-    padding: 1px 4px;
-    border-radius: 4px;
-    margin-top: -2px;
-    line-height: 1.15;
+    padding: 0;
+    border-radius: 0;
+    margin-top: -1px;
+    line-height: 1.1;
     position: relative;
     z-index: 3;
   }
 
   body:not(.mobile-h5-app) .wiki-coordinate-ladder:not(.wiki-skill-coordinate-ladder) .ladder-tail-track-row .node-count-badge {
     font-size: 10px;
-    padding: 0.5px 3px;
+    padding: 0;
   }
 }
 
 .ladder-node.node-top1 .node-count-badge {
   color: var(--color-accent-gold);
-  border-color: rgba(234, 179, 8, 0.4);
+  background: transparent;
+  border: none;
+  box-shadow: none;
 }
 
 /* 食材精選類技能徽章與節點視覺樣式 (專屬等寬斜體字型 + 紫色光暈識別，與冠軍金色區隔) */
@@ -445,18 +464,18 @@
   font-style: italic;
   font-weight: 800;
   letter-spacing: 0.2px;
-  color: #c084fc;
-  background: rgba(168, 85, 247, 0.16);
-  border: 1px solid rgba(168, 85, 247, 0.65);
-  box-shadow: 0 0 6px rgba(168, 85, 247, 0.45);
+  color: #d8b4fe;
+  background: transparent;
+  border: none;
+  box-shadow: none;
 }
 
 .ladder-node.node-top1 .node-count-badge.badge-skill-draw,
 .ladder-node.node-top1 .node-count-badge.badge-ing-select {
-  color: #c084fc;
-  background: rgba(168, 85, 247, 0.22);
-  border: 1.5px solid #a855f7;
-  box-shadow: 0 0 8px rgba(168, 85, 247, 0.55);
+  color: #d8b4fe;
+  background: transparent;
+  border: none;
+  box-shadow: none;
 }
 
 /* 2000h 睡飽飽獎章反超特例節點光環與徽章 (玫瑰紅光暈 + 右上角獎章圖示，與冠軍金色及食材精選紫色明確區隔) */
@@ -486,16 +505,16 @@
   font-style: normal;
   font-weight: 800;
   color: #fda4af;
-  background: rgba(244, 63, 94, 0.2);
-  border: 1px solid rgba(251, 113, 133, 0.7);
-  box-shadow: 0 0 4px rgba(244, 63, 94, 0.35);
+  background: transparent;
+  border: none;
+  box-shadow: none;
 }
 
 .ladder-node.node-top1 .node-count-badge.badge-ribbon-2000h {
   color: #fecdd3;
-  background: rgba(244, 63, 94, 0.26);
-  border: 1px solid #fb7185;
-  box-shadow: 0 0 5px rgba(244, 63, 94, 0.45);
+  background: transparent;
+  border: none;
+  box-shadow: none;
 }
 
 .tooltip-ribbon-banner {

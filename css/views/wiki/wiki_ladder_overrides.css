@@ -72,6 +72,20 @@ body:not(.mobile-h5-app) .values-compact-grid.values-ing-grid::-webkit-scrollbar
   box-shadow: 0 0 0 1.5px rgba(126, 34, 206, 0.7);
 }
 
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .node-count-badge,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .node-count-badge,
+[data-theme="midnight"][data-theme-inverted="true"] .node-count-badge,
+[data-theme="onyx"][data-theme-inverted="true"] .node-count-badge,
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .wiki-skill-coordinate-ladder .node-count-badge,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .wiki-skill-coordinate-ladder .node-count-badge,
+[data-theme="midnight"][data-theme-inverted="true"] .wiki-skill-coordinate-ladder .node-count-badge,
+[data-theme="onyx"][data-theme-inverted="true"] .wiki-skill-coordinate-ladder .node-count-badge {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.96), 0 0 3px rgba(255, 255, 255, 0.95);
+}
+
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .node-count-badge.badge-skill-draw,
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .node-count-badge.badge-ing-select,
 [data-theme="emerald"]:not([data-theme-inverted="true"]) .node-count-badge.badge-skill-draw,
@@ -84,6 +98,8 @@ body:not(.mobile-h5-app) .values-compact-grid.values-ing-grid::-webkit-scrollbar
 [data-theme="emerald"]:not([data-theme-inverted="true"]) .node-count-badge.badge-ribbon-2000h,
 [data-theme="midnight"][data-theme-inverted="true"] .node-count-badge.badge-ribbon-2000h,
 [data-theme="onyx"][data-theme-inverted="true"] .node-count-badge.badge-ribbon-2000h {
+  background: transparent;
+  border: none;
   box-shadow: none;
 }
 

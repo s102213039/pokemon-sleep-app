@@ -451,12 +451,13 @@ addTest('E2E-R2-R3-01', 'Desktop & Mobile H5 Ingredient Ladder keeps all nodes c
           const isTop3 = count > 0 && count >= top3Threshold;
           const hasIngSkill = window.WikiDB.hasPokemonIngSelectSkill(pkm);
           const isRibbon2k = n.hasAttribute('data-ribbon-2000h');
-          const badge = n.querySelector('.node-count-badge');
+          const badge = n.querySelector('.node-count-badge:not(.node-count-hover-only)');
+          const hoverBadge = n.querySelector('.node-count-badge.node-count-hover-only');
           const expected = isTop3 || hasIngSkill || isRibbon2k;
-          if (Boolean(badge) !== expected) {
-            badgeMismatches.push({ ingId, pkm, count, top3Threshold, hasIngSkill, isRibbon2k, hasBadge: Boolean(badge) });
+          if (Boolean(badge) !== expected || (!expected && !hoverBadge)) {
+            badgeMismatches.push({ ingId, pkm, count, top3Threshold, hasIngSkill, isRibbon2k, hasBadge: Boolean(badge), hasHoverBadge: Boolean(hoverBadge) });
           }
-          if (!badge && count > 0) hiddenTooltipCount++;
+          if (hoverBadge && count > 0) hiddenTooltipCount++;
           if (badge && hasIngSkill && !ingSelectSampleStyle) {
             const cs = window.getComputedStyle(badge);
             ingSelectSampleStyle = {
@@ -513,7 +514,7 @@ addTest('E2E-R2-R3-01', 'Desktop & Mobile H5 Ingredient Ladder keeps all nodes c
       for (const row of rows) {
         const ingId = row.getAttribute('data-ladder-ing');
         const minExpectedGap = ingId === 'tail' ? tailExpectedGap : mainExpectedGap;
-        const priorityNodes = Array.from(row.querySelectorAll('.ladder-node')).filter(n => n.querySelector('.node-count-badge'));
+        const priorityNodes = Array.from(row.querySelectorAll('.ladder-node')).filter(n => n.querySelector('.node-count-badge:not(.node-count-hover-only)'));
         const centers = priorityNodes.map(n => {
           const av = n.querySelector('.node-avatar-wrapper') || n;
           const r = av.getBoundingClientRect();
@@ -533,7 +534,7 @@ addTest('E2E-R2-R3-01', 'Desktop & Mobile H5 Ingredient Ladder keeps all nodes c
         sausageRow.scrollIntoView({ block: 'center', inline: 'nearest' });
         await sleepMs(60);
         for (const name of ['穿著熊', '噴火龍', '波士可多拉']) {
-          const node = Array.from(sausageRow.querySelectorAll('.ladder-node')).find(n => n.getAttribute('data-pkm') === name && n.querySelector('.node-count-badge'));
+          const node = Array.from(sausageRow.querySelectorAll('.ladder-node')).find(n => n.getAttribute('data-pkm') === name && n.querySelector('.node-count-badge:not(.node-count-hover-only)'));
           if (!node) {
             sausageChecks[name] = { found: false };
           } else {
@@ -550,7 +551,7 @@ addTest('E2E-R2-R3-01', 'Desktop & Mobile H5 Ingredient Ladder keeps all nodes c
           }
         }
       }
-      const ingBadge = document.querySelector('#wiki-subpanel-ingredients .ladder-track-row .node-count-badge');
+      const ingBadge = document.querySelector('#wiki-subpanel-ingredients .ladder-track-row .node-count-badge:not(.node-count-hover-only)');
       const ingBadgeFontPx = ingBadge ? parseFloat(window.getComputedStyle(ingBadge).fontSize) : 0;
       if (window.WikiDB && window.WikiDB.switchWikiSubTab) window.WikiDB.switchWikiSubTab('skills_ladder');
       await sleepMs(150);

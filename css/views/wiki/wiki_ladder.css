@@ -26,6 +26,8 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  position: relative;
+  isolation: isolate;
 }
 
 .ladder-ruler-header {
@@ -116,7 +118,40 @@
 .ladder-tail-track-row:has(.ladder-node.tooltip-active),
 .ladder-tail-track-row.has-active-tooltip {
   background: var(--table-row-hover, rgba(99, 102, 241, 0.08));
-  z-index: 100000 !important;
+  z-index: 50 !important;
+}
+
+body.ing-rank-modal-open .ladder-track-row,
+body.ing-rank-modal-open .ladder-track-row:hover,
+body.ing-rank-modal-open .ladder-track-row:has(.ladder-node:hover),
+body.ing-rank-modal-open .ladder-track-row:has(.ladder-node.tooltip-active),
+body.ing-rank-modal-open .ladder-track-row.has-active-tooltip,
+body.ing-rank-modal-open .ladder-tail-track-row,
+body.ing-rank-modal-open .ladder-tail-track-row:hover,
+body.ing-rank-modal-open .ladder-tail-track-row:has(.ladder-node:hover),
+body.ing-rank-modal-open .ladder-tail-track-row:has(.ladder-node.tooltip-active),
+body.ing-rank-modal-open .ladder-tail-track-row.has-active-tooltip,
+body.skill-ranking-modal-open .ladder-track-row,
+body.skill-ranking-modal-open .ladder-track-row:hover,
+body.skill-ranking-modal-open .ladder-track-row.has-active-tooltip {
+  background: transparent !important;
+  z-index: 1 !important;
+  pointer-events: none !important;
+}
+
+body.ing-rank-modal-open .ladder-node.tooltip-active,
+body.ing-rank-modal-open .ladder-node:hover,
+body.skill-ranking-modal-open .ladder-node.tooltip-active,
+body.skill-ranking-modal-open .ladder-node:hover {
+  z-index: 1 !important;
+  transform: translate(-50%, -50%) !important;
+}
+
+body.ing-rank-modal-open .ladder-node-tooltip,
+body.skill-ranking-modal-open .ladder-node-tooltip {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
 }
 
 .ladder-track-header {
@@ -253,6 +288,8 @@
   max-width: 100%;
   box-shadow: var(--shadow-sm, 0 1px 4px rgba(0, 0, 0, 0.08));
   margin-left: 0;
+  position: relative;
+  isolation: isolate;
 }
 
 .ladder-tail-ruler {
@@ -510,7 +547,7 @@
 .ladder-node.group-hover-active,
 .ladder-node.group-selected {
   transform: translate(-50%, -55%) scale(1.22);
-  z-index: 10000 !important;
+  z-index: 60 !important;
 }
 
 .ladder-node.node-in-cluster .node-avatar-img {
@@ -540,7 +577,7 @@
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8) !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
-  z-index: 999999;
+  z-index: 200;
   display: flex;
   flex-direction: column;
   gap: 2.5px;
@@ -615,7 +652,7 @@
 }
 
 .ladder-node.tooltip-active {
-  z-index: 100000 !important;
+  z-index: 80 !important;
   transform: translate(-50%, -55%) scale(1.22);
 }
 

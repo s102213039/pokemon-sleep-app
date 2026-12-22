@@ -3896,6 +3896,8 @@
 
   // 3.2 點選食材圖示開啟單一食材產量排名浮窗 (Ingredient Output Ranking Modal)
 
+  let _activeIngRankEscHandler = null;
+
   function openIngredientRankingModal(ingId) {
     const mult = getLadderMultiplier();
     const activeData = (typeof getActiveCoordinateLadderData === 'function')
@@ -3909,6 +3911,28 @@
     if (activeRecipes.length) {
       const isRecipeIng = activeRecipes.some(rec => rec.ingredients && rec.ingredients.some(i => i.name === ingData.name || (i.name === '美味尾巴' && ingId === 'tail') || (i.name === 'Slowpoke Tail' && ingId === 'tail')));
       if (!isRecipeIng) return;
+    }
+
+    if (typeof window !== 'undefined' && window.PopoverCoordinator && typeof window.PopoverCoordinator.dismissAll === 'function') {
+      try { window.PopoverCoordinator.dismissAll(); } catch (e) {}
+    }
+    if (typeof document !== 'undefined') {
+      if (typeof document.querySelectorAll === 'function') {
+        document.querySelectorAll('.ladder-track-row.has-active-tooltip, .ladder-tail-track-row.has-active-tooltip')
+          .forEach(el => el.classList.remove('has-active-tooltip'));
+        document.querySelectorAll('.ladder-node.tooltip-active')
+          .forEach(el => el.classList.remove('tooltip-active'));
+        document.querySelectorAll('[data-pkm-group].group-hover-active')
+          .forEach(el => el.classList.remove('group-hover-active'));
+        document.querySelectorAll('.group-selected')
+          .forEach(el => el.classList.remove('group-selected'));
+      }
+      if (document.activeElement && typeof document.activeElement.blur === 'function') {
+        try { document.activeElement.blur(); } catch (e) {}
+      }
+      if (document.body && document.body.classList && typeof document.body.classList.add === 'function') {
+        document.body.classList.add('ing-rank-modal-open');
+      }
     }
 
     const ingName = window.I18N?.getIngredientName?.(ingData.name) || (window.I18N?.text?.(ingData.name) ?? ingData.name);
@@ -4079,16 +4103,29 @@
     modal.style.display = 'flex';
     modal.onclick = closeIngredientRankingModal;
 
-    const handleEsc = (e) => {
-      if (e.key === 'Escape') {
-        closeIngredientRankingModal();
-        document.removeEventListener('keydown', handleEsc);
+    if (typeof document.addEventListener === 'function') {
+      if (_activeIngRankEscHandler && typeof document.removeEventListener === 'function') {
+        document.removeEventListener('keydown', _activeIngRankEscHandler);
       }
-    };
-    document.addEventListener('keydown', handleEsc);
+      _activeIngRankEscHandler = (e) => {
+        if (e.key === 'Escape') {
+          closeIngredientRankingModal();
+        }
+      };
+      document.addEventListener('keydown', _activeIngRankEscHandler);
+    }
   }
 
   function closeIngredientRankingModal() {
+    if (typeof document !== 'undefined') {
+      if (_activeIngRankEscHandler && typeof document.removeEventListener === 'function') {
+        document.removeEventListener('keydown', _activeIngRankEscHandler);
+        _activeIngRankEscHandler = null;
+      }
+      if (document.body && document.body.classList && typeof document.body.classList.remove === 'function') {
+        document.body.classList.remove('ing-rank-modal-open');
+      }
+    }
     const modal = document.getElementById('wiki-ingredient-ranking-modal');
     if (!modal) return;
     const wipe = () => { modal.innerHTML = ''; };
@@ -6707,8 +6744,8 @@
 
     const energyRows = activeEnergyTiers.map(t => `
       <tr>
-        <td class="font-bold" style="vertical-align:middle;">${formatSnorlaxRankBadge(t.rank)}</td>
-        <td class="font-bold text-accent" style="vertical-align:middle;">${t.energy.toLocaleString()}</td>
+        <td class="font-bold island-td-mid">${formatSnorlaxRankBadge(t.rank)}</td>
+        <td class="font-bold text-accent island-td-mid">${t.energy.toLocaleString()}</td>
       </tr>
     `).join('');
 
@@ -6794,12 +6831,12 @@
       const energyText = formatEnergyK(match.energy);
       return `
         <tr>
-          <td class="font-bold text-success" style="vertical-align:middle;">${d.count} ${window.I18N?.t?.('wiki.ui_pkm_count_unit') ?? '隻'}</td>
-          <td class="font-bold" style="vertical-align:middle;">${d.power}</td>
-          <td style="vertical-align:middle; text-align:center; padding:5px 4px;">
-            <div style="display:inline-flex; flex-direction:column; align-items:center; gap:2px;">
+          <td class="font-bold text-success island-td-mid">${d.count} ${window.I18N?.t?.('wiki.ui_pkm_count_unit') ?? '隻'}</td>
+          <td class="font-bold island-td-mid">${d.power}</td>
+          <td class="island-drowsy-rank-td">
+            <div class="island-drowsy-rank-stack">
               ${formatSnorlaxRankBadge(match.rank)}
-              <span style="font-size:10px; color:var(--text-secondary); line-height:1; font-weight:600;">${energyText}</span>
+              <span class="island-drowsy-energy-sub">${energyText}</span>
             </div>
           </td>
         </tr>
@@ -6895,7 +6932,7 @@
         : (window.I18N?.t?.('wiki.ui_island_empty') ?? '目前無符合條件之寶可夢');
       spawnsRows = `
         <tr>
-          <td colspan="5" style="vertical-align:middle; text-align:center; padding:24px 12px; color:var(--text-secondary); font-size:13px;">
+          <td colspan="5" class="island-spawns-empty-td">
             ${emptyMsg}
           </td>
         </tr>
@@ -6911,15 +6948,15 @@
         const tooltipText = `${dexPrefix}${pName}${sleepTypeName ? ' (' + sleepTypeName + ')' : ''}`;
         return `
           <tr data-sleep-type="${p.sleepType || ''}">
-            <td style="vertical-align:middle; text-align:center; padding:3px 4px;">
+            <td class="island-spawn-td">
               <div class="island-pkm-item island-pkm-icon-only" title="${tooltipText}">
                 <img src="${pkmAvatar}" class="island-pkm-avatar" alt="${pName}" title="${tooltipText}" width="32" height="32" loading="lazy" decoding="async" onerror="if(typeof handlePokemonIconError==='function'){handlePokemonIconError(this);}else{this.style.opacity='0.5';}">
               </div>
             </td>
-            <td style="vertical-align:middle; text-align:center; padding:3px 4px;">${renderIslandSleepCell(p, 1, p.s1)}</td>
-            <td style="vertical-align:middle; text-align:center; padding:3px 4px;">${renderIslandSleepCell(p, 2, p.s2)}</td>
-            <td style="vertical-align:middle; text-align:center; padding:3px 4px;">${renderIslandSleepCell(p, 3, p.s3)}</td>
-            <td style="vertical-align:middle; text-align:center; padding:3px 4px;">${renderIslandSleepCell(p, 4, p.s4)}</td>
+            <td class="island-spawn-td">${renderIslandSleepCell(p, 1, p.s1)}</td>
+            <td class="island-spawn-td">${renderIslandSleepCell(p, 2, p.s2)}</td>
+            <td class="island-spawn-td">${renderIslandSleepCell(p, 3, p.s3)}</td>
+            <td class="island-spawn-td">${renderIslandSleepCell(p, 4, p.s4)}</td>
           </tr>
         `;
       }).join('');
@@ -6933,8 +6970,9 @@
     const basePath = (typeof window !== 'undefined' && window.__DATA_BASE_PATH__) || '';
     const starImgSrc = `${basePath}assets/star.png`;
 
-    function renderIslandSortTh(colKey, labelHtml, titleText, styleStr) {
+    function renderIslandSortTh(colKey, labelHtml, titleText, extraClass) {
       const isSorted = islandSpawnsSortCol === colKey;
+      const thClass = `island-sort-th ${extraClass || 'island-th-center'} ${isSorted ? 'active-sort' : ''}`.trim();
       let arrowSvg = '';
       if (isSorted) {
         if (islandSpawnsSortDir === 'desc') {
@@ -6947,11 +6985,11 @@
       }
 
       if (colKey === 'pokemon') {
-        return `<th class="island-sort-th ${isSorted ? 'active-sort' : ''}" style="${styleStr || 'text-align:center;'}" onclick="window.WikiDB.sortIslandSpawns('${colKey}')" title="${titleText}" data-col="${colKey}"><span class="island-sort-arrow-wrap" style="margin-right:2px; vertical-align:middle;">${arrowSvg}</span>${window.I18N?.t?.('wiki.ui_pkm_col') ?? '寶可夢'}</th>`;
+        return `<th class="${thClass}" onclick="window.WikiDB.sortIslandSpawns('${colKey}')" title="${titleText}" data-col="${colKey}"><span class="island-sort-arrow-wrap island-sort-arrow-inline">${arrowSvg}</span>${window.I18N?.t?.('wiki.ui_pkm_col') ?? '寶可夢'}</th>`;
       }
 
       return `
-        <th class="island-sort-th ${isSorted ? 'active-sort' : ''}" style="${styleStr || 'text-align:center;'}" onclick="window.WikiDB.sortIslandSpawns('${colKey}')" title="${titleText}" data-col="${colKey}">
+        <th class="${thClass}" onclick="window.WikiDB.sortIslandSpawns('${colKey}')" title="${titleText}" data-col="${colKey}">
           <div class="island-th-content">
             ${labelHtml}
             <span class="island-sort-arrow-wrap">${arrowSvg}</span>
@@ -6998,12 +7036,12 @@
           <div class="wiki-card-header">
             <h3 class="wiki-card-title">${window.I18N?.t?.('wiki.ui_island_rank_energy') ?? '評級所需能量'}</h3>
           </div>
-          <div class="wiki-table-wrapper" style="margin-top:8px;">
+          <div class="wiki-table-wrapper">
             <table class="wiki-data-table">
               <thead>
                 <tr>
-                  <th style="width:45%;">${window.I18N?.t?.('wiki.ui_island_rank_col') ?? '評級'}</th>
-                  <th style="width:55%;">${window.I18N?.t?.('wiki.ui_island_energy_col') ?? '所需能量'}</th>
+                  <th class="island-col-rank">${window.I18N?.t?.('wiki.ui_island_rank_col') ?? '評級'}</th>
+                  <th class="island-col-energy">${window.I18N?.t?.('wiki.ui_island_energy_col') ?? '所需能量'}</th>
                 </tr>
               </thead>
               <tbody>
@@ -7017,13 +7055,13 @@
           <div class="wiki-card-header">
             <h3 class="wiki-card-title">${window.I18N?.t?.('wiki.ui_island_spawn_thresholds') ?? '出現數門檻'}</h3>
           </div>
-          <div class="wiki-table-wrapper" style="margin-top:8px;">
+          <div class="wiki-table-wrapper">
             <table class="wiki-data-table">
               <thead>
                 <tr>
-                  <th style="width:28%;">${window.I18N?.t?.('wiki.ui_island_spawns_col') ?? '出現數'}</th>
-                  <th style="width:40%;">${window.I18N?.t?.('wiki.ui_island_min_power') ?? '最低門檻'}</th>
-                  <th style="width:32%; text-align:center;">${window.I18N?.t?.('wiki.ui_island_100pt_rank') ?? '分數100分'}</th>
+                  <th class="island-col-spawns">${window.I18N?.t?.('wiki.ui_island_spawns_col') ?? '出現數'}</th>
+                  <th class="island-col-power">${window.I18N?.t?.('wiki.ui_island_min_power') ?? '最低門檻'}</th>
+                  <th class="island-col-100pt">${window.I18N?.t?.('wiki.ui_island_100pt_rank') ?? '分數100分'}</th>
                 </tr>
               </thead>
               <tbody>
@@ -7039,9 +7077,9 @@
 
       <div class="island-spawns-coordinator">
       <div class="island-spawns-card">
-        <div class="wiki-card-header" style="flex-wrap:wrap; gap:10px 14px; justify-content:space-between; align-items:center;">
-          <div class="island-spawns-title-wrap" style="display:inline-flex; align-items:center; gap:10px; flex-wrap:wrap;">
-            <h3 class="wiki-card-title" style="margin:0;">${window.I18N?.t?.('wiki.ui_island_habitats_title') ?? '棲息寶可夢與各星級睡姿解鎖門檻'}</h3>
+        <div class="wiki-card-header island-spawns-header">
+          <div class="island-spawns-title-wrap">
+            <h3 class="wiki-card-title island-spawns-title">${window.I18N?.t?.('wiki.ui_island_habitats_title') ?? '棲息寶可夢與各星級睡姿解鎖門檻'}</h3>
             <label class="island-legendary-switch-label" title="${window.I18N?.t?.('wiki.ui_island_leg_title') ?? '僅展示神獸寶可夢'}">
               <input type="checkbox" id="island-legendary-switch" class="ladder-switch-input" ${isIslandLegendaryOnly ? 'checked' : ''} onchange="window.WikiDB.toggleIslandLegendaryOnly(this.checked)">
               <span class="ladder-switch-slider"></span>
@@ -7089,12 +7127,12 @@
             </div>
           `;
         })()}
-        <div class="wiki-table-wrapper" style="margin-top:8px;">
+        <div class="wiki-table-wrapper">
           <table class="wiki-data-table island-spawns-compact-table">
             <thead>
               <tr>
-                ${renderIslandSortTh('pokemon', `<span>${window.I18N?.t?.('wiki.ui_pkm_col') ?? '寶可夢'}</span>`, window.I18N?.t?.('wiki.ui_island_sort_pkm_title') ?? '點選依寶可夢編號排序 (降冪 -> 升冪 -> 回復預設)', 'width:70px; text-align:center;')}
-                ${[1, 2, 3, 4].map(star => renderIslandSortTh(`s${star}`, `<span class="sleep-star-label">${star}<img src="${starImgSrc}" class="sleep-style-star-icon" alt="Star" width="14" height="14" decoding="async" onerror="if(!this.dataset.fallback){this.dataset.fallback='1';this.src='https://www.serebii.net/pokemonsleep/star.png';}"></span>`, window.I18N?.t?.('wiki.ui_island_sort_star_title', { star }) ?? `點選依 ${star} 星睡姿門檻排序 (降冪 -> 升冪 -> 回復預設)`, 'text-align:center;')).join('')}
+                ${renderIslandSortTh('pokemon', `<span>${window.I18N?.t?.('wiki.ui_pkm_col') ?? '寶可夢'}</span>`, window.I18N?.t?.('wiki.ui_island_sort_pkm_title') ?? '點選依寶可夢編號排序 (降冪 -> 升冪 -> 回復預設)', 'island-th-pkm')}
+                ${[1, 2, 3, 4].map(star => renderIslandSortTh(`s${star}`, `<span class="sleep-star-label">${star}<img src="${starImgSrc}" class="sleep-style-star-icon" alt="Star" width="14" height="14" decoding="async" onerror="if(!this.dataset.fallback){this.dataset.fallback='1';this.src='https://www.serebii.net/pokemonsleep/star.png';}"></span>`, window.I18N?.t?.('wiki.ui_island_sort_star_title', { star }) ?? `點選依 ${star} 星睡姿門檻排序 (降冪 -> 升冪 -> 回復預設)`, 'island-th-center')).join('')}
               </tr>
             </thead>
             <tbody>
@@ -7244,7 +7282,7 @@
       return parts.map(part => {
         const color = getSubSkillBadgeColor(part);
         return `<span class="wiki-skill-badge skill-badge-${color}">${part}</span>`;
-      }).join(' <span class="text-secondary font-bold" style="font-size: 11px;">+</span> ');
+      }).join(' <span class="text-secondary font-bold wiki-rating-plus">+</span> ');
     }
     const color = getSubSkillBadgeColor(text);
     return `<span class="wiki-skill-badge skill-badge-${color}">${text}</span>`;
@@ -7254,9 +7292,9 @@
   function renderRatingNatureBadge(natureName) {
     if (!natureName) return '';
     let html = natureName;
-    html = html.replace(/▲/g, '<span class="matrix-rate-up font-bold" style="font-size: 13px; margin: 0 1px;">▲</span>');
-    html = html.replace(/▼/g, '<span class="matrix-rate-down font-bold" style="font-size: 13px; margin: 0 1px;">▼</span>');
-    return `<span class="rating-nature-title font-bold text-white">${html}</span>`;
+    html = html.replace(/▲/g, '<span class="matrix-rate-up font-bold wiki-rating-arrow">▲</span>');
+    html = html.replace(/▼/g, '<span class="matrix-rate-down font-bold wiki-rating-arrow">▼</span>');
+    return `<span class="rating-nature-title font-bold">${html}</span>`;
   }
 
   // 培育指南詳細說明文字色彩強化
@@ -7282,21 +7320,20 @@
     const specText = window.I18N?.field?.(data, 'spec') ?? (data.spec || '');
     const desc = window.I18N?.field?.(data, 'desc') ?? (data.desc || '');
     const type = data.type || 'berry';
-    const themeColor = type === 'berry' ? '#f59e0b' : (type === 'ingredient' ? '#06b6d4' : '#a855f7');
 
     return `
       <div class="wiki-card wiki-rating-card rating-card-${type}">
         <div class="wiki-card-header">
-          <h3 class="wiki-card-title rating-card-header-title" style="margin: 0;">
+          <h3 class="wiki-card-title rating-card-header-title">
             <span class="rating-specialty-badge specialty-${type}">${badgeText}</span>
             <span class="rating-specialty-desc">${specText}</span>
           </h3>
         </div>
-        <p class="wiki-card-desc" style="margin-top: 6px;">${desc}</p>
+        <p class="wiki-card-desc wiki-mt-6">${desc}</p>
         
         <div class="rating-subsections">
           <div class="rating-col">
-            <h4 class="rating-col-title" style="color: ${themeColor};">${window.I18N?.t?.('wiki.ui_rating_subskill_priority') ?? '副技能推薦梯度'}</h4>
+            <h4 class="rating-col-title rating-col-${type}">${window.I18N?.t?.('wiki.ui_rating_subskill_priority') ?? '副技能推薦梯度'}</h4>
             <div class="rating-list">
               ${data.subskills.map(s => {
                 const sDetail = window.I18N?.field?.(s, 'detail') ?? (s.detail || '');
@@ -7309,7 +7346,7 @@
           </div>
 
           <div class="rating-col">
-            <h4 class="rating-col-title" style="color: ${themeColor};">${window.I18N?.t?.('wiki.ui_rating_nature_priority') ?? '性格推薦梯度'}</h4>
+            <h4 class="rating-col-title rating-col-${type}">${window.I18N?.t?.('wiki.ui_rating_nature_priority') ?? '性格推薦梯度'}</h4>
             <div class="rating-list">
               ${data.natures.map(n => {
                 const nName = window.I18N?.field?.(n, 'name') || window.I18N?.getNatureName?.(n.name) || n.name || '';
@@ -7437,7 +7474,7 @@
           </div>
 
           <!-- 區塊 2: 三大專長畢業評級榜 -->
-          <div class="wiki-section-heading" style="margin-top: 24px;">
+          <div class="wiki-section-heading wiki-mt-24">
             <h3 class="wiki-section-title">${window.I18N?.t?.('wiki.ui_grad_title') ?? '三大專長畢業評級指南'}</h3>
             <p class="wiki-section-subtitle">${window.I18N?.t?.('wiki.ui_grad_sub') ?? '樹果,食材,技能三大專長的頂級副技能與黃金性格搭配方向.'}</p>
           </div>
@@ -7448,7 +7485,7 @@
           </div>
 
           <!-- 區塊 3: 睡眠天數升級試算器 -->
-          <div class="wiki-section-heading" style="margin-top: 24px;">
+          <div class="wiki-section-heading wiki-mt-24">
             <h3 class="wiki-section-title">${window.I18N?.t?.('wiki.ui_sleep_calc_title') ?? '寶可夢睡眠升級天數計算器'}</h3>
             <p class="wiki-section-subtitle">${window.I18N?.t?.('wiki.ui_sleep_calc_sub') ?? '依據每日睡滿100分(100 EXP基礎),計算從目前等級升至目標等級所需睡眠天數與經驗值.'}</p>
           </div>
@@ -7506,7 +7543,7 @@
             </div>
 
             <!-- 基準天數對照表 -->
-            <div class="wiki-table-wrapper" style="margin-top: 14px;">
+            <div class="wiki-table-wrapper wiki-mt-14">
               <table class="wiki-data-table milestone-table">
                 <thead>
                   <tr>
@@ -7530,10 +7567,10 @@
                       .replace(/(第[一二三四五12345][個个]?副技能|第[一二三123][種种]?食材|1st Sub-skill|2nd Sub-skill|3rd Sub-skill|4th Sub-skill|5th Sub-skill|2nd Ing\.|3rd Ing\.)/g, '<span class="text-accent font-bold">$1</span>');
                     return `
                     <tr>
-                      <td class="col-milestone-lv" style="vertical-align: middle;"><span class="milestone-badge ${milestoneColor}">Lv.${row.level}</span></td>
-                      <td class="col-milestone-exp font-bold" style="vertical-align: middle;">${row.totalExp.toLocaleString()}</td>
-                      <td class="col-milestone-days text-success font-bold" style="vertical-align: middle;">${row.days} ${window.I18N?.t?.('wiki.ui_days_unit') ?? '天'}</td>
-                      <td class="col-milestone-note text-secondary" style="vertical-align: middle;">${formattedNote}</td>
+                      <td class="col-milestone-lv"><span class="milestone-badge ${milestoneColor}">Lv.${row.level}</span></td>
+                      <td class="col-milestone-exp font-bold">${row.totalExp.toLocaleString()}</td>
+                      <td class="col-milestone-days text-success font-bold">${row.days} ${window.I18N?.t?.('wiki.ui_days_unit') ?? '天'}</td>
+                      <td class="col-milestone-note text-secondary">${formattedNote}</td>
                     </tr>
                   `;}).join('')}
                 </tbody>
@@ -7759,9 +7796,7 @@
                                   <img src="${node.p.icon}" class="node-avatar-img" alt="${node.pkmDisplayName}" width="22" height="22" loading="lazy" decoding="async">
                                   ${isRibbon2000h ? `<img src="${ribbonLv4Icon}" class="node-ribbon-corner-icon" alt="" width="11" height="11" loading="lazy" decoding="async" aria-hidden="true">` : ''}
                                 </div>
-                                ${showCountBadge ? `
-                                  <div class="node-count-badge ${hasIngSelectSkill ? 'badge-ing-select' : ''} ${isRibbon2000h ? 'badge-ribbon-2000h' : ''}" ${tailBadgeTitleAttr}>${node.scaledCount}</div>
-                                ` : ''}
+                                <div class="node-count-badge${showCountBadge ? '' : ' node-count-hover-only'}${hasIngSelectSkill ? ' badge-ing-select' : ''}${isRibbon2000h ? ' badge-ribbon-2000h' : ''}"${tailBadgeTitleAttr ? ` ${tailBadgeTitleAttr}` : ''}>${node.scaledCount}</div>
                                 <div class="ladder-node-tooltip">
                                   <div class="tooltip-title">${node.isTopNode ? (window.I18N?.t?.('wiki.ldr_top1_yield') ?? '產量 TOP 1 ') : ''}${node.pkmDisplayName} <span class="node-recipe-tag-inline recipe-tag-${node.v.recipe.toLowerCase()}">${node.v.recipe}</span></div>
                                   <div class="tooltip-detail">${window.I18N?.t?.('wiki.ldr_est_daily_output') ?? '預估日產：'}<span class="text-success font-bold">${node.scaledCount} ${window.I18N?.t?.('wiki.ldr_per_day') ?? '顆/天'}</span></div>
@@ -8438,11 +8473,9 @@
                             <img src="${node.p.icon}" class="node-avatar-img" alt="${node.pkmDisplayName}" width="22" height="22" loading="lazy" decoding="async">
                             ${isRibbon2000h ? `<img src="${ribbonLv4Icon}" class="node-ribbon-corner-icon" alt="" width="11" height="11" loading="lazy" decoding="async" aria-hidden="true">` : ''}
                           </div>
-                          ${showCountBadge ? `
-                            <div class="node-count-badge ${hasIngSelectSkill ? 'badge-ing-select' : ''} ${hasSkillDraw ? 'badge-skill-draw' : ''} ${isRibbon2000h ? 'badge-ribbon-2000h' : ''}" ${badgeTitleAttr}>
-                              ${node.scaledCount}
-                            </div>
-                          ` : ''}
+                          <div class="node-count-badge${showCountBadge ? '' : ' node-count-hover-only'}${hasIngSelectSkill ? ' badge-ing-select' : ''}${hasSkillDraw ? ' badge-skill-draw' : ''}${isRibbon2000h ? ' badge-ribbon-2000h' : ''}"${badgeTitleAttr ? ` ${badgeTitleAttr}` : ''}>
+                            ${node.scaledCount}
+                          </div>
                           
                           <div class="ladder-node-tooltip">
                             <div class="tooltip-title">${node.isTopNode ? (window.I18N?.t?.('wiki.ldr_top1_yield') ?? '產量 TOP 1 ') : ''}${node.pkmDisplayName} <span class="node-recipe-tag-inline recipe-tag-${node.v.recipe.toLowerCase()}">${node.v.recipe}</span></div>
@@ -9734,14 +9767,21 @@
     if (popover) popover.style.display = 'none';
   }
 
+  let _activeSkillRankEscHandler = null;
+
   function openSkillRankingModal(trackId, subFilter) {
     if (!trackId) return;
+
+    const trackDef = (typeof SKILL_TRACK_DEFINITIONS !== 'undefined' && Array.isArray(SKILL_TRACK_DEFINITIONS))
+      ? SKILL_TRACK_DEFINITIONS.find(t => t.id === trackId)
+      : null;
+    if (!trackDef) return;
 
     if (typeof window !== 'undefined' && window.PopoverCoordinator && typeof window.PopoverCoordinator.dismissAll === 'function') {
       try { window.PopoverCoordinator.dismissAll(); } catch (e) {}
     }
     if (typeof document !== 'undefined') {
-      const activeRows = document.querySelectorAll('.ladder-track-row.has-active-tooltip');
+      const activeRows = document.querySelectorAll('.ladder-track-row.has-active-tooltip, .ladder-tail-track-row.has-active-tooltip');
       activeRows.forEach(el => el.classList.remove('has-active-tooltip'));
       const activeNodes = document.querySelectorAll('.ladder-node.tooltip-active');
       activeNodes.forEach(el => el.classList.remove('tooltip-active'));
@@ -9754,13 +9794,9 @@
       }
       if (document.body && document.body.classList && typeof document.body.classList.add === 'function') {
         document.body.classList.add('skill-ranking-modal-open');
+        document.body.classList.add('ing-rank-modal-open');
       }
     }
-
-    const trackDef = (typeof SKILL_TRACK_DEFINITIONS !== 'undefined' && Array.isArray(SKILL_TRACK_DEFINITIONS))
-      ? SKILL_TRACK_DEFINITIONS.find(t => t.id === trackId)
-      : null;
-    if (!trackDef) return;
 
     const trackName = window.I18N?.t?.(trackDef.nameKey) ?? (window.I18N?.field?.(trackDef, 'name') ?? (trackDef.name_cn || trackDef.name || ''));
     const trackDesc = window.I18N?.t?.(trackDef.descKey) ?? (window.I18N?.field?.(trackDef, 'desc') ?? (trackDef.desc_cn || trackDef.desc || ''));
@@ -9957,23 +9993,28 @@
     modal.onclick = closeSkillRankingModal;
 
     if (typeof document.addEventListener === 'function') {
-      const handleEsc = (e) => {
+      if (_activeSkillRankEscHandler && typeof document.removeEventListener === 'function') {
+        document.removeEventListener('keydown', _activeSkillRankEscHandler);
+      }
+      _activeSkillRankEscHandler = (e) => {
         if (e.key === 'Escape') {
           closeSkillRankingModal();
-          if (typeof document.removeEventListener === 'function') {
-            document.removeEventListener('keydown', handleEsc);
-          }
         }
       };
-      document.addEventListener('keydown', handleEsc);
+      document.addEventListener('keydown', _activeSkillRankEscHandler);
     }
     return rankedList;
   }
 
   function closeSkillRankingModal() {
     if (typeof document !== 'undefined') {
+      if (_activeSkillRankEscHandler && typeof document.removeEventListener === 'function') {
+        document.removeEventListener('keydown', _activeSkillRankEscHandler);
+        _activeSkillRankEscHandler = null;
+      }
       if (document.body && document.body.classList && typeof document.body.classList.remove === 'function') {
         document.body.classList.remove('skill-ranking-modal-open');
+        document.body.classList.remove('ing-rank-modal-open');
       }
       if (typeof document.getElementById === 'function') {
         const modal = document.getElementById('wiki-skill-ranking-modal');
@@ -10529,7 +10570,7 @@
         </div>
 
         <!-- 區塊 2：食材基礎庫 (90 ~ 342) -->
-        <div class="values-horizontal-section" style="margin-top: 8px;">
+        <div class="values-horizontal-section wiki-mt-8">
           <div class="values-section-header">
             <div class="values-section-title-group">
               <span class="values-section-badge ing-badge">${window.I18N?.t?.('wiki.ui_ing_base_values') ?? '食材基礎庫'}</span>
@@ -10637,13 +10678,13 @@
             ${renderSkillHeroAndStepper(skill.id, sampleStrings, unitLabel, 7)}
 
             <!-- 展開完整對照表按鈕 -->
-            <div style="margin-top: 8px;">
+            <div class="wiki-mt-8">
               <button type="button" class="wiki-toggle-detail-btn" data-toggle-target="charge-matrix-table" onclick="window.WikiDB.toggleDetail('charge-matrix-table')">
                 ${window.I18N?.t?.('wiki.ui_toggle_stack_matrix') ?? '展開 / 收合完整 0~10 次蓄力數值表'}
               </button>
             </div>
 
-            <div id="charge-matrix-table" class="wiki-table-wrapper" style="display: none; margin-top: 6px;">
+            <div id="charge-matrix-table" class="wiki-table-wrapper wiki-mt-6" style="display: none;">
               <table class="wiki-mini-table">
                 <thead>
                   <tr>
@@ -10679,13 +10720,13 @@
             ${renderSkillHeroAndStepper(skill.id, sampleStrings, unitLabel, 6)}
 
             <!-- 展開完整對照表按鈕 -->
-            <div style="margin-top: 8px;">
+            <div class="wiki-mt-8">
               <button type="button" class="wiki-toggle-detail-btn" data-toggle-target="helper-boost-table" onclick="window.WikiDB.toggleDetail('helper-boost-table')">
                 ${window.I18N?.t?.('wiki.ui_toggle_boost_matrix') ?? '展開 / 收合完整 0~5 種類對照表'}
               </button>
             </div>
 
-            <div id="helper-boost-table" class="wiki-table-wrapper" style="display: none; margin-top: 8px;">
+            <div id="helper-boost-table" class="wiki-table-wrapper wiki-mt-8" style="display: none;">
               <table class="wiki-mini-table">
                 <thead>
                   <tr>
@@ -10720,25 +10761,25 @@
           ${renderSkillHeroAndStepper(skill.id, lpStrings, unitLabel, 6)}
 
           <!-- 展開完整 1~5 種類隊友樹果對照表按鈕 -->
-          <div style="margin-top: 6px;">
+          <div class="wiki-mt-6">
             <button type="button" class="wiki-toggle-detail-btn" data-toggle-target="lunar-prayer-table" onclick="window.WikiDB.toggleDetail('lunar-prayer-table')">
               ${window.I18N?.t?.('wiki.ui_toggle_lunar_table') ?? '展開 / 收合 1~5 種類隊友樹果表'}
             </button>
           </div>
 
-          <div id="lunar-prayer-table" class="wiki-table-wrapper" style="display: none; margin-top: 6px;">
+          <div id="lunar-prayer-table" class="wiki-table-wrapper wiki-mt-6" style="display: none;">
             <table class="wiki-mini-table">
               <thead>
                 <tr>
-                  <th style="white-space: nowrap;">${window.I18N?.t?.('wiki.ui_species_th') ?? '種類'}</th>
+                  <th class="wiki-nowrap">${window.I18N?.t?.('wiki.ui_species_th') ?? '種類'}</th>
                   ${[1, 2, 3, 4, 5, 6].map(lv => `<th>Lv.${lv}</th>`).join('')}
                 </tr>
               </thead>
               <tbody>
                 ${skill.berryMatrix.map((m, idx) => `
                   <tr class="${idx === 4 ? 'row-highlight' : ''}">
-                    <td class="font-bold text-accent" style="white-space: nowrap;">${window.I18N?.field?.(m, 'kinds') ?? m.kinds}</td>
-                    ${m.vals.map(v => `<td style="font-size: 10.5px; white-space: nowrap;">${v}</td>`).join('')}
+                    <td class="font-bold text-accent wiki-nowrap">${window.I18N?.field?.(m, 'kinds') ?? m.kinds}</td>
+                    ${m.vals.map(v => `<td class="wiki-mini-td-compact">${v}</td>`).join('')}
                   </tr>
                 `).join('')}
               </tbody>
@@ -10751,19 +10792,19 @@
           ${renderSkillHeroAndStepper(skill.id, ingStrings, unitLabel, skill.maxLevel || 7)}
 
           <!-- 展開各寶可夢專屬食材池對照表按鈕 -->
-          <div style="margin-top: 6px;">
+          <div class="wiki-mt-6">
             <button type="button" class="wiki-toggle-detail-btn" data-toggle-target="ing-draw-matrix-table" onclick="window.WikiDB.toggleDetail('ing-draw-matrix-table')">
               ${window.I18N?.t?.('wiki.ui_toggle_ing_draw') ?? '展開 / 收合 各寶可夢「專屬食材池」對照表'}
             </button>
           </div>
 
-          <div id="ing-draw-matrix-table" class="wiki-table-wrapper" style="display: none; margin-top: 6px;">
+          <div id="ing-draw-matrix-table" class="wiki-table-wrapper wiki-mt-6" style="display: none;">
             <table class="wiki-mini-table">
               <thead>
                 <tr>
-                  <th style="width: 44px; text-align: center;">${window.I18N?.t?.('wiki.ui_pkm_proper') ?? '寶可夢'}</th>
+                  <th class="wiki-th-pkm-icon">${window.I18N?.t?.('wiki.ui_pkm_proper') ?? '寶可夢'}</th>
                   <th>${window.I18N?.t?.('wiki.ui_skill_variant_th') ?? '主技能型態'}</th>
-                  <th style="text-align: center;">${window.I18N?.t?.('wiki.ui_candidate_ings_th') ?? '專屬食材候選池 (3~4種)'}</th>
+                  <th class="wiki-th-center">${window.I18N?.t?.('wiki.ui_candidate_ings_th') ?? '專屬食材候選池 (3~4種)'}</th>
                 </tr>
               </thead>
               <tbody>
@@ -10776,20 +10817,20 @@
                   const pExtra = (p.id === 430 || p.id === 303) ? (window.I18N?.field?.(p, 'extraEffect') ?? p.extraEffect) : '';
                   return `
                   <tr>
-                    <td style="text-align: center; padding: 5px 4px;">
-                      <img src="${p.icon}" width="34" height="34" loading="lazy" decoding="async" style="object-fit: contain; vertical-align: middle;" alt="${pName}" title="${pTitle}">
+                    <td class="wiki-td-draw-cell">
+                      <img src="${p.icon}" class="wiki-draw-pkm-img" width="34" height="34" loading="lazy" decoding="async" alt="${pName}" title="${pTitle}">
                     </td>
-                    <td style="text-align: center; padding: 5px 6px;">
+                    <td class="wiki-td-draw-skill">
                       <span class="wiki-skill-badge skill-badge-blue">${pSkill}</span>
-                      ${pExtra ? `<div style="font-size: 9.5px; color: var(--color-note-highlight, #d97706); margin-top: 3px; line-height: 1.2;">${pExtra}</div>` : ''}
+                      ${pExtra ? `<div class="wiki-draw-extra-note">${pExtra}</div>` : ''}
                     </td>
-                    <td style="text-align: center; padding: 5px 4px;">
-                      <div style="display: inline-flex; align-items: center; gap: 4px; justify-content: center; flex-direction: row; flex-wrap: nowrap;">
+                    <td class="wiki-td-draw-cell">
+                      <div class="wiki-draw-ings-row">
                         ${p.ingredients.map(ig => {
                           const igName = window.I18N?.getIngredientName?.(ig.name) || (window.I18N?.field?.(ig, 'name') ?? ig.name);
                           return `
-                          <div class="wiki-ing-badge" title="${igName}" style="display: inline-flex; align-items: center; justify-content: center; background: transparent; border: none; padding: 0; cursor: help;">
-                            <img src="${ig.icon}" width="24" height="24" loading="lazy" decoding="async" alt="${igName}" style="object-fit: contain; vertical-align: middle;">
+                          <div class="wiki-ing-badge wiki-draw-ing-badge" title="${igName}">
+                            <img src="${ig.icon}" class="wiki-draw-ing-img" width="24" height="24" loading="lazy" decoding="async" alt="${igName}">
                           </div>
                         `;}).join('')}
                       </div>
@@ -11329,7 +11370,7 @@
         </div>
 
         <div id="wiki-items-empty-state" class="wiki-items-empty-state" style="display:${emptyDisplay};">
-          <p class="wiki-empty-text font-bold" style="margin-bottom: 8px;">${window.I18N?.t?.('wiki.ui_items_empty') ?? '未找到符合條件的道具。'}</p>
+          <p class="wiki-empty-text font-bold">${window.I18N?.t?.('wiki.ui_items_empty') ?? '未找到符合條件的道具。'}</p>
           <button type="button" class="sidebar-reset-btn" onclick="window.WikiDB.resetItemsFilters()">${window.I18N?.t?.('wiki.ui_reset') ?? '重設'}</button>
         </div>
       </div>
@@ -11369,15 +11410,15 @@
           </div>
 
           <!-- 速查對照表 -->
-          <div class="wiki-table-wrapper" style="margin-top: 10px;">
+          <div class="wiki-table-wrapper wiki-mt-10">
             <table class="wiki-data-table">
               <thead>
                 <tr>
-                  <th style="text-align: center;">${window.I18N?.t?.('wiki.ui_subskills_col') ?? '副技能組合'}</th>
-                  <th style="text-align: center;">${window.I18N?.t?.('wiki.ui_nature_col') ?? '性格'}</th>
-                  <th class="col-hide-mobile" style="text-align: center;">${window.I18N?.t?.('wiki.ui_formula_mult_col') ?? '乘算計算式'}</th>
-                  <th style="text-align: center;">${window.I18N?.t?.('wiki.ui_multiplier_col') ?? '總倍率'}</th>
-                  <th class="col-hide-mobile" style="text-align: center;">${window.I18N?.t?.('wiki.ui_trigger_tier_col') ?? '發動強度評級'}</th>
+                  <th class="wiki-th-center">${window.I18N?.t?.('wiki.ui_subskills_col') ?? '副技能組合'}</th>
+                  <th class="wiki-th-center">${window.I18N?.t?.('wiki.ui_nature_col') ?? '性格'}</th>
+                  <th class="col-hide-mobile wiki-th-center">${window.I18N?.t?.('wiki.ui_formula_mult_col') ?? '乘算計算式'}</th>
+                  <th class="wiki-th-center">${window.I18N?.t?.('wiki.ui_multiplier_col') ?? '總倍率'}</th>
+                  <th class="col-hide-mobile wiki-th-center">${window.I18N?.t?.('wiki.ui_trigger_tier_col') ?? '發動強度評級'}</th>
                 </tr>
               </thead>
               <tbody>
@@ -11394,29 +11435,29 @@
                     : 'tier-baseline';
                   return `
                   <tr>
-                    <td style="vertical-align: middle; text-align: center; white-space: nowrap;">
-                      <div style="display: inline-flex; align-items: center; justify-content: center; gap: 3px; flex-wrap: nowrap; white-space: nowrap;">
+                    <td class="wiki-td-center-nowrap">
+                      <div class="wiki-matrix-subskills-nowrap">
                         ${row.subskills && row.subskills.length > 0 
                           ? row.subskills.map(s => {
                               const isM = s.name.includes('M');
                               const sName = window.I18N?.t?.(isM ? 'wiki.ui_trigger_m_short' : 'wiki.ui_trigger_s_short') ?? (isM ? '機率提升M' : '機率提升S');
-                              return `<span class="wiki-skill-badge skill-badge-${s.color}" style="white-space: nowrap;">${sName}</span>`;
+                              return `<span class="wiki-skill-badge skill-badge-${s.color} wiki-nowrap">${sName}</span>`;
                             }).join('') 
-                          : `<span class="text-muted font-bold" style="font-size: 13px;">-</span>`}
+                          : `<span class="text-muted font-bold wiki-fs-13">-</span>`}
                       </div>
                     </td>
-                    <td style="vertical-align: middle; text-align: center; white-space: nowrap;">
+                    <td class="wiki-td-center-nowrap">
                       ${row.natureBadge === 'up' 
                         ? `<span class="matrix-rate-up">${window.I18N?.t?.('wiki.ui_nature_up') ?? '▲ 上升'}</span>` 
                         : (row.natureBadge === 'down' 
                           ? `<span class="matrix-rate-down">${window.I18N?.t?.('wiki.ui_nature_down') ?? '▼ 下降'}</span>` 
-                          : `<span class="text-muted font-bold" style="font-size: 13px;" data-symbol="-">-</span>`)}
+                          : `<span class="text-muted font-bold wiki-fs-13" data-symbol="-">-</span>`)}
                     </td>
-                    <td class="col-hide-mobile" style="vertical-align: middle; text-align: center;"><code class="matrix-calc-code">${row.calc}</code></td>
-                    <td style="vertical-align: middle; text-align: center; white-space: nowrap;">
-                      <span class="text-accent font-bold" style="font-size: 13px;">x${row.multiplier.toFixed(3)}</span>
+                    <td class="col-hide-mobile wiki-td-center"><code class="matrix-calc-code">${row.calc}</code></td>
+                    <td class="wiki-td-center-nowrap">
+                      <span class="text-accent font-bold wiki-fs-13">x${row.multiplier.toFixed(3)}</span>
                     </td>
-                    <td class="col-hide-mobile" style="vertical-align: middle; text-align: center;"><span class="wiki-tier-badge ${tierClass}">${window.I18N?.field?.(row, 'grade') ?? row.grade}</span></td>
+                    <td class="col-hide-mobile wiki-td-center"><span class="wiki-tier-badge ${tierClass}">${window.I18N?.field?.(row, 'grade') ?? row.grade}</span></td>
                   </tr>
                 `;}).join('')}
               </tbody>
@@ -11425,7 +11466,7 @@
         </div>
 
         <!-- 幫忙速度極限與計算機制指南 (Helping Speed Limits & Mechanics) -->
-        <div class="wiki-card wiki-card-speed-guide" style="margin-top: 20px;">
+        <div class="wiki-card wiki-card-speed-guide wiki-mt-20">
           <div class="wiki-card-header">
             <h3 class="wiki-card-title">${window.I18N?.t?.('wiki.ui_speed_guide_title') ?? '幫忙速度極限與計算機制指南'}</h3>
           </div>
@@ -11450,16 +11491,16 @@
           </div>
 
           <!-- 速查對照表 (Quick-Lookup Table) -->
-          <div class="wiki-table-wrapper" style="margin-top: 10px;">
+          <div class="wiki-table-wrapper wiki-mt-10">
             <table class="wiki-data-table">
               <thead>
                 <tr>
-                  <th style="text-align: center;">${window.I18N?.t?.('wiki.ui_subskills_col') ?? '副技能組合'}</th>
-                  <th style="text-align: center;">${window.I18N?.t?.('wiki.ui_nature_col') ?? '性格'}</th>
-                  <th class="col-hide-mobile" style="text-align: center;">${window.I18N?.t?.('wiki.ui_formula_col') ?? '計算式'}</th>
-                  <th style="text-align: center;">${window.I18N?.t?.('wiki.ui_interval_col') ?? '幫忙間隔'}</th>
-                  <th style="text-align: center;">${window.I18N?.t?.('wiki.ui_boost_col') ?? '產能提升'}</th>
-                  <th class="col-hide-mobile" style="text-align: center;">${window.I18N?.t?.('wiki.ui_speed_tier_col') ?? '強度評級'}</th>
+                  <th class="wiki-th-center">${window.I18N?.t?.('wiki.ui_subskills_col') ?? '副技能組合'}</th>
+                  <th class="wiki-th-center">${window.I18N?.t?.('wiki.ui_nature_col') ?? '性格'}</th>
+                  <th class="col-hide-mobile wiki-th-center">${window.I18N?.t?.('wiki.ui_formula_col') ?? '計算式'}</th>
+                  <th class="wiki-th-center">${window.I18N?.t?.('wiki.ui_interval_col') ?? '幫忙間隔'}</th>
+                  <th class="wiki-th-center">${window.I18N?.t?.('wiki.ui_boost_col') ?? '產能提升'}</th>
+                  <th class="col-hide-mobile wiki-th-center">${window.I18N?.t?.('wiki.ui_speed_tier_col') ?? '強度評級'}</th>
                 </tr>
               </thead>
               <tbody>
@@ -11476,31 +11517,31 @@
                   const isBoostPositive = row.outputMultiplier >= 1.0;
                   return `
                   <tr>
-                    <td style="vertical-align: middle; text-align: center;">
-                      <div style="display: inline-flex; align-items: center; justify-content: center; gap: 3px; flex-wrap: wrap;">
+                    <td class="wiki-td-center">
+                      <div class="wiki-matrix-subskills-wrap">
                         ${row.subskills && row.subskills.length > 0 
                           ? row.subskills.map(s => {
                               const sName = window.I18N?.field?.(s, 'name') ?? s.name;
-                              return `<span class="wiki-skill-badge skill-badge-${s.color}" style="white-space: nowrap;">${sName}</span>`;
+                              return `<span class="wiki-skill-badge skill-badge-${s.color} wiki-nowrap">${sName}</span>`;
                             }).join('') 
-                          : `<span class="text-muted font-bold" style="font-size: 13px;">-</span>`}
+                          : `<span class="text-muted font-bold wiki-fs-13">-</span>`}
                       </div>
                     </td>
-                    <td style="vertical-align: middle; text-align: center; white-space: nowrap;">
+                    <td class="wiki-td-center-nowrap">
                       ${row.natureBadge === 'up' 
                         ? `<span class="matrix-rate-up">${window.I18N?.t?.('wiki.ui_nature_up') ?? '▲ 上升'}</span>` 
                         : (row.natureBadge === 'down' 
                           ? `<span class="matrix-rate-down">${window.I18N?.t?.('wiki.ui_nature_down') ?? '▼ 下降'}</span>` 
-                          : `<span class="text-muted font-bold" style="font-size: 13px;" data-symbol="-">-</span>`)}
+                          : `<span class="text-muted font-bold wiki-fs-13" data-symbol="-">-</span>`)}
                     </td>
-                    <td class="col-hide-mobile" style="vertical-align: middle; text-align: center;"><code class="matrix-calc-code">${row.calc}</code></td>
-                    <td style="vertical-align: middle; text-align: center; white-space: nowrap;">
-                      <span class="font-bold text-accent" style="font-size: 13.5px;">${row.intervalRatio}x</span>
+                    <td class="col-hide-mobile wiki-td-center"><code class="matrix-calc-code">${row.calc}</code></td>
+                    <td class="wiki-td-center-nowrap">
+                      <span class="font-bold text-accent wiki-fs-135">${row.intervalRatio}x</span>
                     </td>
-                    <td style="vertical-align: middle; text-align: center; white-space: nowrap;">
-                      <span class="${isBoostPositive ? 'matrix-pct-up' : 'matrix-pct-down'} font-bold" style="font-size: 13px;">${row.outputBoostDisplay}</span>
+                    <td class="wiki-td-center-nowrap">
+                      <span class="${isBoostPositive ? 'matrix-pct-up' : 'matrix-pct-down'} font-bold wiki-fs-13">${row.outputBoostDisplay}</span>
                     </td>
-                    <td class="col-hide-mobile" style="vertical-align: middle; text-align: center;"><span class="wiki-tier-badge ${tierClass}">${window.I18N?.field?.(row, 'grade') ?? row.grade}</span></td>
+                    <td class="col-hide-mobile wiki-td-center"><span class="wiki-tier-badge ${tierClass}">${window.I18N?.field?.(row, 'grade') ?? row.grade}</span></td>
                   </tr>
                 `;}).join('')}
               </tbody>
@@ -11509,36 +11550,36 @@
         </div>
 
         <!-- 睡飽飽獎章加成指南 (Good-Night Ribbon Quick Guide) -->
-        <div class="wiki-card wiki-card-ribbon-guide" style="margin-top: 16px;">
-          <div class="wiki-card-header" style="margin-bottom: 8px;">
+        <div class="wiki-card wiki-card-ribbon-guide wiki-mt-16">
+          <div class="wiki-card-header wiki-mb-8">
             <h3 class="wiki-card-title">${window.I18N?.t?.('wiki.ui_ribbon_guide_title') ?? '睡飽飽獎章加成指南'}</h3>
           </div>
 
           <div class="ribbon-compact-tiers">
             <div class="ribbon-compact-chip chip-bronze">
-              <span class="chip-tier-tag" style="display:flex;align-items:center;gap:4px;">
-                <img src="${base}assets/ribbons/ribbon_lv1.png" width="18" height="18" loading="lazy" decoding="async" style="width:18px;height:18px;object-fit:contain;" alt="" />
+              <span class="chip-tier-tag ribbon-tier-tag-flex">
+                <img src="${base}assets/ribbons/ribbon_lv1.png" class="ribbon-tier-icon" width="18" height="18" loading="lazy" decoding="async" alt="" />
                 200h
               </span>
               <span class="chip-effect-text">${window.I18N?.t?.('wiki.ui_ribbon_200h') ?? '+1 持有上限'}</span>
             </div>
             <div class="ribbon-compact-chip chip-silver">
-              <span class="chip-tier-tag" style="display:flex;align-items:center;gap:4px;">
-                <img src="${base}assets/ribbons/ribbon_lv2.png" width="18" height="18" loading="lazy" decoding="async" style="width:18px;height:18px;object-fit:contain;" alt="" />
+              <span class="chip-tier-tag ribbon-tier-tag-flex">
+                <img src="${base}assets/ribbons/ribbon_lv2.png" class="ribbon-tier-icon" width="18" height="18" loading="lazy" decoding="async" alt="" />
                 500h
               </span>
               <span class="chip-effect-text">${window.I18N?.t?.('wiki.ui_ribbon_500h') ?? '+2 持有, 幫速 -5% / -11%'}</span>
             </div>
             <div class="ribbon-compact-chip chip-gold">
-              <span class="chip-tier-tag" style="display:flex;align-items:center;gap:4px;">
-                <img src="${base}assets/ribbons/ribbon_lv3.png" width="18" height="18" loading="lazy" decoding="async" style="width:18px;height:18px;object-fit:contain;" alt="" />
+              <span class="chip-tier-tag ribbon-tier-tag-flex">
+                <img src="${base}assets/ribbons/ribbon_lv3.png" class="ribbon-tier-icon" width="18" height="18" loading="lazy" decoding="async" alt="" />
                 1,000h
               </span>
               <span class="chip-effect-text">${window.I18N?.t?.('wiki.ui_ribbon_1000h') ?? '+3 持有上限'}</span>
             </div>
             <div class="ribbon-compact-chip chip-platinum">
-              <span class="chip-tier-tag" style="display:flex;align-items:center;gap:4px;">
-                <img src="${base}assets/ribbons/ribbon_lv4.png" width="18" height="18" loading="lazy" decoding="async" style="width:18px;height:18px;object-fit:contain;" alt="" />
+              <span class="chip-tier-tag ribbon-tier-tag-flex">
+                <img src="${base}assets/ribbons/ribbon_lv4.png" class="ribbon-tier-icon" width="18" height="18" loading="lazy" decoding="async" alt="" />
                 2,000h
               </span>
               <span class="chip-effect-text">${window.I18N?.t?.('wiki.ui_ribbon_2000h') ?? '+2 持有, 幫速 -12% / -25%'}</span>
@@ -11558,27 +11599,27 @@
         </div>
 
         <!-- 副技能完整階級與數值說明表格 -->
-        <div class="wiki-card wiki-card-subskills-overview" style="margin-top: 20px;">
+        <div class="wiki-card wiki-card-subskills-overview wiki-mt-20">
           <div class="wiki-card-header">
             <h3 class="wiki-card-title">${window.I18N?.t?.('wiki.ui_subskills_overview') ?? '副技能階級與數值總覽'}</h3>
           </div>
-          <div class="wiki-table-wrapper" style="margin-top: 10px;">
+          <div class="wiki-table-wrapper wiki-mt-10">
             <table class="wiki-data-table wiki-subskills-table">
               <thead>
                 <tr>
-                  <th class="col-subskills-tags" style="text-align: center;">${window.I18N?.t?.('wiki.ui_skills_col') ?? '技能標籤'}</th>
+                  <th class="col-subskills-tags wiki-th-center">${window.I18N?.t?.('wiki.ui_skills_col') ?? '技能標籤'}</th>
                   <th class="col-subskills-effect">${window.I18N?.t?.('wiki.ui_effect_col') ?? '詳細效果說明'}</th>
                 </tr>
               </thead>
               <tbody>
                 ${SUB_SKILLS_DATA.map(row => `
                   <tr>
-                    <td class="col-subskills-tags" style="vertical-align: middle; text-align: center;">
+                    <td class="col-subskills-tags wiki-td-center">
                       <div class="wiki-subskill-tags-col">
                         ${row.skills.map(s => renderSkillBadge(s)).join('')}
                       </div>
                     </td>
-                    <td class="col-subskills-effect text-secondary" style="vertical-align: middle;">${window.I18N?.field?.(row, 'desc') ?? row.desc}</td>
+                    <td class="col-subskills-effect text-secondary wiki-td-mid">${window.I18N?.field?.(row, 'desc') ?? row.desc}</td>
                   </tr>
                 `).join('')}
               </tbody>
@@ -11587,25 +11628,25 @@
         </div>
 
         <!-- 性格五維加成倍率表 -->
-        <div class="wiki-card wiki-card-natures-table" style="margin-top: 20px;">
+        <div class="wiki-card wiki-card-natures-table wiki-mt-20">
           <div class="wiki-card-header">
             <h3 class="wiki-card-title">${window.I18N?.t?.('wiki.ui_nature_modifiers') ?? '性格五維屬性倍率表'}</h3>
           </div>
-          <div class="wiki-table-wrapper" style="margin-top: 10px;">
+          <div class="wiki-table-wrapper wiki-mt-10">
             <table class="wiki-data-table">
               <thead>
                 <tr>
-                  <th style="text-align: center;">${window.I18N?.t?.('wiki.ui_stat_col') ?? '屬性項目'}</th>
-                  <th style="text-align: center;">${window.I18N?.t?.('wiki.ui_nat_up_col') ?? '▲ 性格'}</th>
-                  <th style="text-align: center;">${window.I18N?.t?.('wiki.ui_nat_down_col') ?? '▼ 性格'}</th>
+                  <th class="wiki-th-center">${window.I18N?.t?.('wiki.ui_stat_col') ?? '屬性項目'}</th>
+                  <th class="wiki-th-center">${window.I18N?.t?.('wiki.ui_nat_up_col') ?? '▲ 性格'}</th>
+                  <th class="wiki-th-center">${window.I18N?.t?.('wiki.ui_nat_down_col') ?? '▼ 性格'}</th>
                 </tr>
               </thead>
               <tbody>
                 ${NATURES_EFFECT_DATA.map(row => `
                   <tr>
-                    <td class="font-bold text-accent" style="vertical-align: middle; text-align: center; white-space: nowrap;">${window.I18N?.field?.(row, 'stat') ?? row.stat}</td>
-                    <td class="text-success font-bold" style="vertical-align: middle; text-align: center; white-space: nowrap;">${window.I18N?.field?.(row, 'up') ?? row.up}</td>
-                    <td class="text-danger font-bold" style="vertical-align: middle; text-align: center; white-space: nowrap;">${window.I18N?.field?.(row, 'down') ?? row.down}</td>
+                    <td class="font-bold text-accent wiki-td-center-nowrap">${window.I18N?.field?.(row, 'stat') ?? row.stat}</td>
+                    <td class="text-success font-bold wiki-td-center-nowrap">${window.I18N?.field?.(row, 'up') ?? row.up}</td>
+                    <td class="text-danger font-bold wiki-td-center-nowrap">${window.I18N?.field?.(row, 'down') ?? row.down}</td>
                   </tr>
                 `).join('')}
               </tbody>
@@ -11723,7 +11764,7 @@
 
         <div class="sidebar-header">
           <button type="button" id="ladder-sidebar-close-btn" class="sidebar-close-btn" onclick="window.WikiDB.toggleLadderSidebar(false)" title="${window.I18N?.t?.('wiki.ui_collapse_sidebar') ?? '收合側邊欄'}" aria-label="${window.I18N?.t?.('wiki.ui_collapse_sidebar') ?? '收合側邊欄'}">◀</button>
-          <div class="sidebar-title-group" style="display:flex;align-items:center;gap:6px;">
+          <div class="sidebar-title-group wiki-sidebar-title-group">
             <span class="sidebar-title">${window.I18N?.t?.('wiki.ui_filter_label') ?? '篩選器'}</span>
             <button type="button" class="pokedex-formula-help-btn ladder-formula-help-btn" onclick="window.WikiDB.toggleLadderEnergyHelp(event)" title="${window.I18N?.t?.('wiki.ui_ladder_baseline_title') ?? '基準：Lv.60 滿活力 (0.45x)'}" aria-label="Ladder Energy Info">?</button>
           </div>
@@ -11748,7 +11789,7 @@
               <span class="sidebar-section-title">${window.I18N?.t?.('wiki.ui_search_pkm') ?? '搜尋寶可夢'}</span>
               <button type="button" id="ladder-search-clear-btn" class="sidebar-section-clear-btn" style="${ladderSearchQuery ? 'display:inline-block;' : 'display:none;'}" onclick="window.WikiDB.clearLadderSearch()">${window.I18N?.t?.('wiki.ui_clear') ?? '清空'}</button>
             </div>
-            <div class="sidebar-search-box" style="margin-top: 4px;">
+            <div class="sidebar-search-box wiki-mt-4">
               <span class="sidebar-search-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                   <circle cx="11" cy="11" r="7"></circle>

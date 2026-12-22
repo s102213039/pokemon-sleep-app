@@ -16,6 +16,13 @@
   display: flex;
   flex-direction: column;
   min-height: 0;
+  position: relative;
+  isolation: isolate;
+}
+
+.wiki-skill-coordinate-ladder {
+  position: relative;
+  isolation: isolate;
 }
 
 
@@ -102,9 +109,29 @@
 
 body.skill-ranking-modal-open .wiki-skill-coordinate-ladder .ladder-track-row,
 body.skill-ranking-modal-open .wiki-skill-coordinate-ladder .ladder-track-row:hover,
-body.skill-ranking-modal-open .wiki-skill-coordinate-ladder .ladder-track-row.has-active-tooltip {
+body.skill-ranking-modal-open .wiki-skill-coordinate-ladder .ladder-track-row:has(.ladder-node:hover),
+body.skill-ranking-modal-open .wiki-skill-coordinate-ladder .ladder-track-row.has-active-tooltip,
+body.ing-rank-modal-open .wiki-skill-coordinate-ladder .ladder-track-row,
+body.ing-rank-modal-open .wiki-skill-coordinate-ladder .ladder-track-row:hover,
+body.ing-rank-modal-open .wiki-skill-coordinate-ladder .ladder-track-row:has(.ladder-node:hover),
+body.ing-rank-modal-open .wiki-skill-coordinate-ladder .ladder-track-row.has-active-tooltip {
   background: transparent !important;
   z-index: 1 !important;
+  pointer-events: none !important;
+}
+
+body.skill-ranking-modal-open .wiki-skill-coordinate-ladder .ladder-node:hover,
+body.skill-ranking-modal-open .wiki-skill-coordinate-ladder .ladder-node.tooltip-active,
+body.ing-rank-modal-open .wiki-skill-coordinate-ladder .ladder-node:hover,
+body.ing-rank-modal-open .wiki-skill-coordinate-ladder .ladder-node.tooltip-active {
+  z-index: 1 !important;
+  transform: translate(-50%, -50%) !important;
+}
+
+body.skill-ranking-modal-open .wiki-skill-coordinate-ladder .ladder-node-tooltip,
+body.ing-rank-modal-open .wiki-skill-coordinate-ladder .ladder-node-tooltip {
+  opacity: 0 !important;
+  visibility: hidden !important;
   pointer-events: none !important;
 }
 
@@ -270,19 +297,22 @@ body.skill-ranking-modal-open .wiki-skill-coordinate-ladder .ladder-track-row.ha
   color: #cbd5e1 !important;
 }
 
-/* Refined Count Badge for 30px Avatar */
+/* Refined Frameless Count Badge for 30px Avatar */
 .wiki-skill-coordinate-ladder .node-count-badge {
   font-size: 8.5px;
-  font-weight: 700;
+  font-weight: 800;
   color: var(--text-primary);
-  background: var(--bg-card-inner);
-  padding: 0.5px 3px;
-  border-radius: 3px;
-  margin-top: -4px;
-  border: 1px solid var(--border-color);
+  background: transparent;
+  padding: 0;
+  border-radius: 0;
+  margin-top: -2px;
+  border: none;
+  box-shadow: none;
   font-feature-settings: 'tnum';
+  font-variant-numeric: tabular-nums;
   line-height: 1.05;
   z-index: 2;
+  text-shadow: 0 1px 2px rgba(2, 6, 23, 0.92), 0 0 4px rgba(2, 6, 23, 0.8);
 }
 
 /* 網頁桌面版放大主技能天梯數值徽章，提升大螢幕辨識度 */
@@ -290,10 +320,10 @@ body.skill-ranking-modal-open .wiki-skill-coordinate-ladder .ladder-track-row.ha
   body:not(.mobile-h5-app) .wiki-skill-coordinate-ladder .node-count-badge {
     font-size: 12px;
     font-weight: 800;
-    padding: 1.5px 5px;
-    border-radius: 5px;
-    margin-top: -2px;
-    line-height: 1.15;
+    padding: 0;
+    border-radius: 0;
+    margin-top: -1px;
+    line-height: 1.1;
   }
 }
 
@@ -327,8 +357,8 @@ body.skill-ranking-modal-open .wiki-skill-coordinate-ladder .ladder-track-row.ha
 
   .wiki-skill-coordinate-ladder .node-count-badge {
     font-size: 8px;
-    padding: 0 2.5px;
-    margin-top: -3px;
+    padding: 0;
+    margin-top: -2px;
   }
 
   #wiki-skill-ranking-modal .ing-rank-num {

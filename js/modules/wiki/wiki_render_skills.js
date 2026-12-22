@@ -64,7 +64,7 @@
         </div>
 
         <!-- 區塊 2：食材基礎庫 (90 ~ 342) -->
-        <div class="values-horizontal-section" style="margin-top: 8px;">
+        <div class="values-horizontal-section wiki-mt-8">
           <div class="values-section-header">
             <div class="values-section-title-group">
               <span class="values-section-badge ing-badge">${window.I18N?.t?.('wiki.ui_ing_base_values') ?? '食材基礎庫'}</span>
@@ -172,13 +172,13 @@
             ${renderSkillHeroAndStepper(skill.id, sampleStrings, unitLabel, 7)}
 
             <!-- 展開完整對照表按鈕 -->
-            <div style="margin-top: 8px;">
+            <div class="wiki-mt-8">
               <button type="button" class="wiki-toggle-detail-btn" data-toggle-target="charge-matrix-table" onclick="window.WikiDB.toggleDetail('charge-matrix-table')">
                 ${window.I18N?.t?.('wiki.ui_toggle_stack_matrix') ?? '展開 / 收合完整 0~10 次蓄力數值表'}
               </button>
             </div>
 
-            <div id="charge-matrix-table" class="wiki-table-wrapper" style="display: none; margin-top: 6px;">
+            <div id="charge-matrix-table" class="wiki-table-wrapper wiki-mt-6" style="display: none;">
               <table class="wiki-mini-table">
                 <thead>
                   <tr>
@@ -214,13 +214,13 @@
             ${renderSkillHeroAndStepper(skill.id, sampleStrings, unitLabel, 6)}
 
             <!-- 展開完整對照表按鈕 -->
-            <div style="margin-top: 8px;">
+            <div class="wiki-mt-8">
               <button type="button" class="wiki-toggle-detail-btn" data-toggle-target="helper-boost-table" onclick="window.WikiDB.toggleDetail('helper-boost-table')">
                 ${window.I18N?.t?.('wiki.ui_toggle_boost_matrix') ?? '展開 / 收合完整 0~5 種類對照表'}
               </button>
             </div>
 
-            <div id="helper-boost-table" class="wiki-table-wrapper" style="display: none; margin-top: 8px;">
+            <div id="helper-boost-table" class="wiki-table-wrapper wiki-mt-8" style="display: none;">
               <table class="wiki-mini-table">
                 <thead>
                   <tr>
@@ -255,25 +255,25 @@
           ${renderSkillHeroAndStepper(skill.id, lpStrings, unitLabel, 6)}
 
           <!-- 展開完整 1~5 種類隊友樹果對照表按鈕 -->
-          <div style="margin-top: 6px;">
+          <div class="wiki-mt-6">
             <button type="button" class="wiki-toggle-detail-btn" data-toggle-target="lunar-prayer-table" onclick="window.WikiDB.toggleDetail('lunar-prayer-table')">
               ${window.I18N?.t?.('wiki.ui_toggle_lunar_table') ?? '展開 / 收合 1~5 種類隊友樹果表'}
             </button>
           </div>
 
-          <div id="lunar-prayer-table" class="wiki-table-wrapper" style="display: none; margin-top: 6px;">
+          <div id="lunar-prayer-table" class="wiki-table-wrapper wiki-mt-6" style="display: none;">
             <table class="wiki-mini-table">
               <thead>
                 <tr>
-                  <th style="white-space: nowrap;">${window.I18N?.t?.('wiki.ui_species_th') ?? '種類'}</th>
+                  <th class="wiki-nowrap">${window.I18N?.t?.('wiki.ui_species_th') ?? '種類'}</th>
                   ${[1, 2, 3, 4, 5, 6].map(lv => `<th>Lv.${lv}</th>`).join('')}
                 </tr>
               </thead>
               <tbody>
                 ${skill.berryMatrix.map((m, idx) => `
                   <tr class="${idx === 4 ? 'row-highlight' : ''}">
-                    <td class="font-bold text-accent" style="white-space: nowrap;">${window.I18N?.field?.(m, 'kinds') ?? m.kinds}</td>
-                    ${m.vals.map(v => `<td style="font-size: 10.5px; white-space: nowrap;">${v}</td>`).join('')}
+                    <td class="font-bold text-accent wiki-nowrap">${window.I18N?.field?.(m, 'kinds') ?? m.kinds}</td>
+                    ${m.vals.map(v => `<td class="wiki-mini-td-compact">${v}</td>`).join('')}
                   </tr>
                 `).join('')}
               </tbody>
@@ -286,19 +286,19 @@
           ${renderSkillHeroAndStepper(skill.id, ingStrings, unitLabel, skill.maxLevel || 7)}
 
           <!-- 展開各寶可夢專屬食材池對照表按鈕 -->
-          <div style="margin-top: 6px;">
+          <div class="wiki-mt-6">
             <button type="button" class="wiki-toggle-detail-btn" data-toggle-target="ing-draw-matrix-table" onclick="window.WikiDB.toggleDetail('ing-draw-matrix-table')">
               ${window.I18N?.t?.('wiki.ui_toggle_ing_draw') ?? '展開 / 收合 各寶可夢「專屬食材池」對照表'}
             </button>
           </div>
 
-          <div id="ing-draw-matrix-table" class="wiki-table-wrapper" style="display: none; margin-top: 6px;">
+          <div id="ing-draw-matrix-table" class="wiki-table-wrapper wiki-mt-6" style="display: none;">
             <table class="wiki-mini-table">
               <thead>
                 <tr>
-                  <th style="width: 44px; text-align: center;">${window.I18N?.t?.('wiki.ui_pkm_proper') ?? '寶可夢'}</th>
+                  <th class="wiki-th-pkm-icon">${window.I18N?.t?.('wiki.ui_pkm_proper') ?? '寶可夢'}</th>
                   <th>${window.I18N?.t?.('wiki.ui_skill_variant_th') ?? '主技能型態'}</th>
-                  <th style="text-align: center;">${window.I18N?.t?.('wiki.ui_candidate_ings_th') ?? '專屬食材候選池 (3~4種)'}</th>
+                  <th class="wiki-th-center">${window.I18N?.t?.('wiki.ui_candidate_ings_th') ?? '專屬食材候選池 (3~4種)'}</th>
                 </tr>
               </thead>
               <tbody>
@@ -311,20 +311,20 @@
                   const pExtra = (p.id === 430 || p.id === 303) ? (window.I18N?.field?.(p, 'extraEffect') ?? p.extraEffect) : '';
                   return `
                   <tr>
-                    <td style="text-align: center; padding: 5px 4px;">
-                      <img src="${p.icon}" width="34" height="34" loading="lazy" decoding="async" style="object-fit: contain; vertical-align: middle;" alt="${pName}" title="${pTitle}">
+                    <td class="wiki-td-draw-cell">
+                      <img src="${p.icon}" class="wiki-draw-pkm-img" width="34" height="34" loading="lazy" decoding="async" alt="${pName}" title="${pTitle}">
                     </td>
-                    <td style="text-align: center; padding: 5px 6px;">
+                    <td class="wiki-td-draw-skill">
                       <span class="wiki-skill-badge skill-badge-blue">${pSkill}</span>
-                      ${pExtra ? `<div style="font-size: 9.5px; color: var(--color-note-highlight, #d97706); margin-top: 3px; line-height: 1.2;">${pExtra}</div>` : ''}
+                      ${pExtra ? `<div class="wiki-draw-extra-note">${pExtra}</div>` : ''}
                     </td>
-                    <td style="text-align: center; padding: 5px 4px;">
-                      <div style="display: inline-flex; align-items: center; gap: 4px; justify-content: center; flex-direction: row; flex-wrap: nowrap;">
+                    <td class="wiki-td-draw-cell">
+                      <div class="wiki-draw-ings-row">
                         ${p.ingredients.map(ig => {
                           const igName = window.I18N?.getIngredientName?.(ig.name) || (window.I18N?.field?.(ig, 'name') ?? ig.name);
                           return `
-                          <div class="wiki-ing-badge" title="${igName}" style="display: inline-flex; align-items: center; justify-content: center; background: transparent; border: none; padding: 0; cursor: help;">
-                            <img src="${ig.icon}" width="24" height="24" loading="lazy" decoding="async" alt="${igName}" style="object-fit: contain; vertical-align: middle;">
+                          <div class="wiki-ing-badge wiki-draw-ing-badge" title="${igName}">
+                            <img src="${ig.icon}" class="wiki-draw-ing-img" width="24" height="24" loading="lazy" decoding="async" alt="${igName}">
                           </div>
                         `;}).join('')}
                       </div>

@@ -571,14 +571,21 @@
     if (popover) popover.style.display = 'none';
   }
 
+  let _activeSkillRankEscHandler = null;
+
   function openSkillRankingModal(trackId, subFilter) {
     if (!trackId) return;
+
+    const trackDef = (typeof SKILL_TRACK_DEFINITIONS !== 'undefined' && Array.isArray(SKILL_TRACK_DEFINITIONS))
+      ? SKILL_TRACK_DEFINITIONS.find(t => t.id === trackId)
+      : null;
+    if (!trackDef) return;
 
     if (typeof window !== 'undefined' && window.PopoverCoordinator && typeof window.PopoverCoordinator.dismissAll === 'function') {
       try { window.PopoverCoordinator.dismissAll(); } catch (e) {}
     }
     if (typeof document !== 'undefined') {
-      const activeRows = document.querySelectorAll('.ladder-track-row.has-active-tooltip');
+      const activeRows = document.querySelectorAll('.ladder-track-row.has-active-tooltip, .ladder-tail-track-row.has-active-tooltip');
       activeRows.forEach(el => el.classList.remove('has-active-tooltip'));
       const activeNodes = document.querySelectorAll('.ladder-node.tooltip-active');
       activeNodes.forEach(el => el.classList.remove('tooltip-active'));
@@ -591,13 +598,9 @@
       }
       if (document.body && document.body.classList && typeof document.body.classList.add === 'function') {
         document.body.classList.add('skill-ranking-modal-open');
+        document.body.classList.add('ing-rank-modal-open');
       }
     }
-
-    const trackDef = (typeof SKILL_TRACK_DEFINITIONS !== 'undefined' && Array.isArray(SKILL_TRACK_DEFINITIONS))
-      ? SKILL_TRACK_DEFINITIONS.find(t => t.id === trackId)
-      : null;
-    if (!trackDef) return;
 
     const trackName = window.I18N?.t?.(trackDef.nameKey) ?? (window.I18N?.field?.(trackDef, 'name') ?? (trackDef.name_cn || trackDef.name || ''));
     const trackDesc = window.I18N?.t?.(trackDef.descKey) ?? (window.I18N?.field?.(trackDef, 'desc') ?? (trackDef.desc_cn || trackDef.desc || ''));
@@ -794,23 +797,28 @@
     modal.onclick = closeSkillRankingModal;
 
     if (typeof document.addEventListener === 'function') {
-      const handleEsc = (e) => {
+      if (_activeSkillRankEscHandler && typeof document.removeEventListener === 'function') {
+        document.removeEventListener('keydown', _activeSkillRankEscHandler);
+      }
+      _activeSkillRankEscHandler = (e) => {
         if (e.key === 'Escape') {
           closeSkillRankingModal();
-          if (typeof document.removeEventListener === 'function') {
-            document.removeEventListener('keydown', handleEsc);
-          }
         }
       };
-      document.addEventListener('keydown', handleEsc);
+      document.addEventListener('keydown', _activeSkillRankEscHandler);
     }
     return rankedList;
   }
 
   function closeSkillRankingModal() {
     if (typeof document !== 'undefined') {
+      if (_activeSkillRankEscHandler && typeof document.removeEventListener === 'function') {
+        document.removeEventListener('keydown', _activeSkillRankEscHandler);
+        _activeSkillRankEscHandler = null;
+      }
       if (document.body && document.body.classList && typeof document.body.classList.remove === 'function') {
         document.body.classList.remove('skill-ranking-modal-open');
+        document.body.classList.remove('ing-rank-modal-open');
       }
       if (typeof document.getElementById === 'function') {
         const modal = document.getElementById('wiki-skill-ranking-modal');

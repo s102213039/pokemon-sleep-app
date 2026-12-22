@@ -122,7 +122,7 @@
       return parts.map(part => {
         const color = getSubSkillBadgeColor(part);
         return `<span class="wiki-skill-badge skill-badge-${color}">${part}</span>`;
-      }).join(' <span class="text-secondary font-bold" style="font-size: 11px;">+</span> ');
+      }).join(' <span class="text-secondary font-bold wiki-rating-plus">+</span> ');
     }
     const color = getSubSkillBadgeColor(text);
     return `<span class="wiki-skill-badge skill-badge-${color}">${text}</span>`;
@@ -132,9 +132,9 @@
   function renderRatingNatureBadge(natureName) {
     if (!natureName) return '';
     let html = natureName;
-    html = html.replace(/▲/g, '<span class="matrix-rate-up font-bold" style="font-size: 13px; margin: 0 1px;">▲</span>');
-    html = html.replace(/▼/g, '<span class="matrix-rate-down font-bold" style="font-size: 13px; margin: 0 1px;">▼</span>');
-    return `<span class="rating-nature-title font-bold text-white">${html}</span>`;
+    html = html.replace(/▲/g, '<span class="matrix-rate-up font-bold wiki-rating-arrow">▲</span>');
+    html = html.replace(/▼/g, '<span class="matrix-rate-down font-bold wiki-rating-arrow">▼</span>');
+    return `<span class="rating-nature-title font-bold">${html}</span>`;
   }
 
   // 培育指南詳細說明文字色彩強化
@@ -160,21 +160,20 @@
     const specText = window.I18N?.field?.(data, 'spec') ?? (data.spec || '');
     const desc = window.I18N?.field?.(data, 'desc') ?? (data.desc || '');
     const type = data.type || 'berry';
-    const themeColor = type === 'berry' ? '#f59e0b' : (type === 'ingredient' ? '#06b6d4' : '#a855f7');
 
     return `
       <div class="wiki-card wiki-rating-card rating-card-${type}">
         <div class="wiki-card-header">
-          <h3 class="wiki-card-title rating-card-header-title" style="margin: 0;">
+          <h3 class="wiki-card-title rating-card-header-title">
             <span class="rating-specialty-badge specialty-${type}">${badgeText}</span>
             <span class="rating-specialty-desc">${specText}</span>
           </h3>
         </div>
-        <p class="wiki-card-desc" style="margin-top: 6px;">${desc}</p>
+        <p class="wiki-card-desc wiki-mt-6">${desc}</p>
         
         <div class="rating-subsections">
           <div class="rating-col">
-            <h4 class="rating-col-title" style="color: ${themeColor};">${window.I18N?.t?.('wiki.ui_rating_subskill_priority') ?? '副技能推薦梯度'}</h4>
+            <h4 class="rating-col-title rating-col-${type}">${window.I18N?.t?.('wiki.ui_rating_subskill_priority') ?? '副技能推薦梯度'}</h4>
             <div class="rating-list">
               ${data.subskills.map(s => {
                 const sDetail = window.I18N?.field?.(s, 'detail') ?? (s.detail || '');
@@ -187,7 +186,7 @@
           </div>
 
           <div class="rating-col">
-            <h4 class="rating-col-title" style="color: ${themeColor};">${window.I18N?.t?.('wiki.ui_rating_nature_priority') ?? '性格推薦梯度'}</h4>
+            <h4 class="rating-col-title rating-col-${type}">${window.I18N?.t?.('wiki.ui_rating_nature_priority') ?? '性格推薦梯度'}</h4>
             <div class="rating-list">
               ${data.natures.map(n => {
                 const nName = window.I18N?.field?.(n, 'name') || window.I18N?.getNatureName?.(n.name) || n.name || '';
@@ -315,7 +314,7 @@
           </div>
 
           <!-- 區塊 2: 三大專長畢業評級榜 -->
-          <div class="wiki-section-heading" style="margin-top: 24px;">
+          <div class="wiki-section-heading wiki-mt-24">
             <h3 class="wiki-section-title">${window.I18N?.t?.('wiki.ui_grad_title') ?? '三大專長畢業評級指南'}</h3>
             <p class="wiki-section-subtitle">${window.I18N?.t?.('wiki.ui_grad_sub') ?? '樹果,食材,技能三大專長的頂級副技能與黃金性格搭配方向.'}</p>
           </div>
@@ -326,7 +325,7 @@
           </div>
 
           <!-- 區塊 3: 睡眠天數升級試算器 -->
-          <div class="wiki-section-heading" style="margin-top: 24px;">
+          <div class="wiki-section-heading wiki-mt-24">
             <h3 class="wiki-section-title">${window.I18N?.t?.('wiki.ui_sleep_calc_title') ?? '寶可夢睡眠升級天數計算器'}</h3>
             <p class="wiki-section-subtitle">${window.I18N?.t?.('wiki.ui_sleep_calc_sub') ?? '依據每日睡滿100分(100 EXP基礎),計算從目前等級升至目標等級所需睡眠天數與經驗值.'}</p>
           </div>
@@ -384,7 +383,7 @@
             </div>
 
             <!-- 基準天數對照表 -->
-            <div class="wiki-table-wrapper" style="margin-top: 14px;">
+            <div class="wiki-table-wrapper wiki-mt-14">
               <table class="wiki-data-table milestone-table">
                 <thead>
                   <tr>
@@ -408,10 +407,10 @@
                       .replace(/(第[一二三四五12345][個个]?副技能|第[一二三123][種种]?食材|1st Sub-skill|2nd Sub-skill|3rd Sub-skill|4th Sub-skill|5th Sub-skill|2nd Ing\.|3rd Ing\.)/g, '<span class="text-accent font-bold">$1</span>');
                     return `
                     <tr>
-                      <td class="col-milestone-lv" style="vertical-align: middle;"><span class="milestone-badge ${milestoneColor}">Lv.${row.level}</span></td>
-                      <td class="col-milestone-exp font-bold" style="vertical-align: middle;">${row.totalExp.toLocaleString()}</td>
-                      <td class="col-milestone-days text-success font-bold" style="vertical-align: middle;">${row.days} ${window.I18N?.t?.('wiki.ui_days_unit') ?? '天'}</td>
-                      <td class="col-milestone-note text-secondary" style="vertical-align: middle;">${formattedNote}</td>
+                      <td class="col-milestone-lv"><span class="milestone-badge ${milestoneColor}">Lv.${row.level}</span></td>
+                      <td class="col-milestone-exp font-bold">${row.totalExp.toLocaleString()}</td>
+                      <td class="col-milestone-days text-success font-bold">${row.days} ${window.I18N?.t?.('wiki.ui_days_unit') ?? '天'}</td>
+                      <td class="col-milestone-note text-secondary">${formattedNote}</td>
                     </tr>
                   `;}).join('')}
                 </tbody>

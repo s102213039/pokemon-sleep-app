@@ -9389,7 +9389,7 @@ body:not(.mobile-h5-app) .box-subskill-slots-row .box-subskill-slot-btn.slot-unr
 }
 
 .wiki-pill-btn.active {
-  background: #0284c7;
+  background: #0369a1;
   border-color: #38bdf8;
   color: #ffffff;
   font-weight: 700;
@@ -9450,39 +9450,31 @@ body:not(.mobile-h5-app) .box-subskill-slots-row .box-subskill-slot-btn.slot-unr
   white-space: nowrap;
 }
 
-.skill-cat-tag.cat-energy { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
-.skill-cat-tag.cat-energy_heal { background: rgba(236, 72, 153, 0.2); color: #f472b6; }
-.skill-cat-tag.cat-ingredient { background: rgba(16, 185, 129, 0.2); color: #34d399; }
-.skill-cat-tag.cat-special { background: rgba(139, 92, 246, 0.2); color: #a78bfa; }
-.skill-cat-tag.cat-shards { background: rgba(56, 189, 248, 0.2); color: #38bdf8; }
+.skill-cat-tag.cat-energy { background: var(--semantic-warning-bg); color: var(--semantic-warning-text); border: 1px solid var(--semantic-warning-border); }
+.skill-cat-tag.cat-energy_heal { background: rgba(236, 72, 153, 0.2); color: #f472b6; border: 1px solid rgba(236, 72, 153, 0.42); }
+.skill-cat-tag.cat-ingredient { background: var(--semantic-success-bg); color: var(--semantic-success-text); border: 1px solid var(--semantic-success-border); }
+.skill-cat-tag.cat-special { background: var(--accent-skill-soft); color: var(--accent-skill-color); border: 1px solid color-mix(in srgb, var(--accent-skill-color) 38%, transparent); }
+.skill-cat-tag.cat-shards { background: var(--semantic-info-bg); color: var(--semantic-info-text); border: 1px solid var(--semantic-info-border); }
 
-[data-theme="dawn"] .skill-cat-tag.cat-energy { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
-[data-theme="dawn"] .skill-cat-tag.cat-energy_heal { background: #fce7f3; color: #be185d; border: 1px solid #fbcfe8; }
-[data-theme="dawn"] .skill-cat-tag.cat-ingredient { background: #d1fae5; color: #047857; border: 1px solid #a7f3d0; }
-[data-theme="dawn"] .skill-cat-tag.cat-special { background: #ede9fe; color: #6d28d9; border: 1px solid #ddd6fe; }
-[data-theme="dawn"] .skill-cat-tag.cat-shards { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
-
-[data-theme="emerald"] .skill-cat-tag.cat-energy { background: #fef9c3; color: #854d0e; border: 1px solid #fde047; }
-[data-theme="emerald"] .skill-cat-tag.cat-energy_heal { background: #fce7f3; color: #9d174d; border: 1px solid #fbcfe8; }
-[data-theme="emerald"] .skill-cat-tag.cat-ingredient { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
-[data-theme="emerald"] .skill-cat-tag.cat-special { background: #ede9fe; color: #5b21b6; border: 1px solid #ddd6fe; }
-[data-theme="emerald"] .skill-cat-tag.cat-shards { background: #e0f2fe; color: #075985; border: 1px solid #bae6fd; }
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .skill-cat-tag.cat-energy_heal,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .skill-cat-tag.cat-energy_heal,
+[data-theme="midnight"][data-theme-inverted="true"] .skill-cat-tag.cat-energy_heal,
+[data-theme="onyx"][data-theme-inverted="true"] .skill-cat-tag.cat-energy_heal {
+  background: #fce7f3;
+  color: #9d174d;
+  border: 1px solid #f9a8d4;
+}
 
 .skill-max-lv-badge {
   font-size: 10.5px;
   font-weight: 700;
-  background: rgba(255, 255, 255, 0.08);
-  color: var(--text-secondary);
+  background: var(--lvl-badge-bg);
+  color: var(--lvl-badge-text);
+  border: 1px solid var(--lvl-badge-border);
   padding: 2px 7px;
   border-radius: 10px;
   white-space: nowrap;
   flex-shrink: 0;
-}
-
-[data-theme="dawn"] .skill-max-lv-badge,
-[data-theme="emerald"] .skill-max-lv-badge {
-  background: var(--bg-card-inner-subtle);
-  border: 1px solid var(--border-color-subtle);
 }
 
 .skill-desc-text {
@@ -9493,19 +9485,14 @@ body:not(.mobile-h5-app) .box-subskill-slots-row .box-subskill-slot-btn.slot-unr
 }
 
 .skill-note-inline {
-  color: #fbbf24;
+  color: var(--semantic-warning-text);
   font-weight: 600;
   display: inline;
   margin-left: 2px;
 }
 
-[data-theme="dawn"] .skill-note-inline,
-[data-theme="emerald"] .skill-note-inline {
-  color: #b45309;
-}
-
 .skill-penalty-inline {
-  color: #f87171;
+  color: var(--semantic-danger-text);
   font-weight: 600;
   display: inline;
   margin-left: 2px;
@@ -9558,7 +9545,7 @@ body:not(.mobile-h5-app) .box-subskill-slots-row .box-subskill-slot-btn.slot-unr
   font-feature-settings: 'tnum';
 }
 
-/*  方案 C: 主技能精華單行速查 (Lv.1 ➔ Lv.Max) */
+/* 方案 C: 主技能精華單行速查 (Lv.1 -> Lv.Max) */
 .wiki-skill-card.clickable-card {
   cursor: pointer;
   user-select: none;
@@ -9685,7 +9672,7 @@ body:not(.mobile-h5-app) .box-subskill-slots-row .box-subskill-slot-btn.slot-unr
 }
 
 .skill-step-item.item-max .step-tag-badge {
-  background: var(--color-accent-gold, #f59e0b);
+  background: #b45309;
   color: #ffffff;
 }
 
@@ -9749,7 +9736,7 @@ body:not(.mobile-h5-app) .box-subskill-slots-row .box-subskill-slot-btn.slot-unr
 }
 
 .stack-chip-btn.active {
-  background: #0284c7;
+  background: #0369a1;
   border-color: #38bdf8;
   color: #ffffff;
   font-weight: 700;
@@ -9757,38 +9744,28 @@ body:not(.mobile-h5-app) .box-subskill-slots-row .box-subskill-slot-btn.slot-unr
 }
 
 .skill-level-chip.highlight-gold {
-  background: rgba(245, 158, 11, 0.12);
-  border-color: rgba(245, 158, 11, 0.35);
+  background: var(--semantic-warning-bg);
+  border-color: var(--semantic-warning-border);
 }
 
 .skill-level-chip.highlight-gold .level-tag {
-  background: rgba(245, 158, 11, 0.25);
-  color: #d97706;
+  background: color-mix(in srgb, var(--semantic-warning-border) 35%, transparent);
+  color: var(--semantic-warning-text);
 }
 
 .skill-level-chip.highlight-gold .level-val {
-  color: #b45309;
+  color: var(--semantic-warning-text);
   font-weight: 700;
 }
 
-[data-theme="midnight"] .skill-level-chip.highlight-gold .level-tag,
-[data-theme="onyx"] .skill-level-chip.highlight-gold .level-tag {
-  color: #fde047;
-}
-
-[data-theme="midnight"] .skill-level-chip.highlight-gold .level-val,
-[data-theme="onyx"] .skill-level-chip.highlight-gold .level-val {
-  color: #fef08a;
-}
-
 .skill-level-chip.highlight-blue {
-  background: rgba(2, 132, 199, 0.15);
-  border-color: rgba(56, 189, 248, 0.35);
+  background: var(--semantic-info-bg);
+  border-color: var(--semantic-info-border);
 }
 
 .skill-level-chip.highlight-blue .level-tag {
-  background: rgba(56, 189, 248, 0.25);
-  color: var(--accent-blue);
+  background: color-mix(in srgb, var(--semantic-info-border) 35%, transparent);
+  color: var(--semantic-info-text);
 }
 
 .wiki-toggle-detail-btn {
@@ -9886,10 +9863,10 @@ body:not(.mobile-h5-app) .box-subskill-slots-row .box-subskill-slot-btn.slot-unr
 
 .skill-special-note {
   font-size: 11px;
-  color: var(--accent-color);
+  color: var(--tip-box-text);
   font-weight: 600;
-  background: rgba(245, 158, 11, 0.1);
-  border: 1px solid rgba(245, 158, 11, 0.25);
+  background: var(--tip-box-bg);
+  border: 1px solid var(--tip-box-border);
   border-radius: 6px;
   padding: 5px 9px;
   margin-top: 6px;
@@ -9953,31 +9930,52 @@ body:not(.mobile-h5-app) .box-subskill-slots-row .box-subskill-slot-btn.slot-unr
 }
 
 .wiki-rule-banner {
-  background: rgba(245, 158, 11, 0.12);
-  border: 1px solid rgba(245, 158, 11, 0.3);
+  background: var(--tip-box-bg);
+  border: 1px solid var(--tip-box-border);
   border-radius: 8px;
   padding: 10px 14px;
   font-size: 13px;
-  color: #d97706;
+  color: var(--tip-box-text);
   margin-bottom: 16px;
 }
-/* 技能矩陣性格修正與數值高對比度適配 (Matrix Table High-Contrast Styles) */
+
+/* Extracted semantic helpers for wiki_render_skills.js & wiki_render_layout.js */
+.wiki-mt-4 { margin-top: 4px; }
+.wiki-mt-6 { margin-top: 6px; }
+.wiki-mt-8 { margin-top: 8px; }
+.wiki-mt-10 { margin-top: 10px; }
+.wiki-mt-14 { margin-top: 14px; }
+.wiki-mt-16 { margin-top: 16px; }
+.wiki-mt-20 { margin-top: 20px; }
+.wiki-mt-24 { margin-top: 24px; }
+.wiki-mb-8 { margin-bottom: 8px; }
+.wiki-nowrap { white-space: nowrap; }
+.wiki-sidebar-title-group { display: flex; align-items: center; gap: 6px; }
+.wiki-mini-td-compact { font-size: 10.5px; white-space: nowrap; }
+.wiki-th-pkm-icon { width: 44px; text-align: center; }
+.wiki-td-draw-cell { text-align: center; padding: 5px 4px; }
+.wiki-td-draw-skill { text-align: center; padding: 5px 6px; }
+.wiki-draw-pkm-img, .wiki-draw-ing-img { object-fit: contain; vertical-align: middle; }
+.wiki-draw-extra-note { font-size: 9.5px; color: var(--semantic-warning-text); margin-top: 3px; line-height: 1.2; }
+.wiki-draw-ings-row { display: inline-flex; align-items: center; gap: 4px; justify-content: center; flex-direction: row; flex-wrap: nowrap; }
+.wiki-draw-ing-badge { display: inline-flex; align-items: center; justify-content: center; background: transparent; border: none; padding: 0; cursor: help; }
+/* 技能矩陣性格修正與數值高對比度適配 (8-Theme Semantic Tokens) */
 .matrix-rate-up {
-  color: #34d399;
+  color: var(--semantic-success-text);
   font-weight: 700;
   font-size: 12.5px;
 }
 
 .matrix-rate-down {
-  color: #f87171;
+  color: var(--semantic-danger-text);
   font-weight: 700;
   font-size: 12.5px;
 }
 
 .matrix-calc-code {
-  background: rgba(255, 255, 255, 0.08);
-  color: #93c5fd;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--semantic-info-bg);
+  color: var(--semantic-info-text);
+  border: 1px solid var(--semantic-info-border);
   padding: 2.5px 7px;
   border-radius: 4px;
   font-family: monospace;
@@ -9986,49 +9984,11 @@ body:not(.mobile-h5-app) .box-subskill-slots-row .box-subskill-slot-btn.slot-unr
 }
 
 .matrix-pct-up {
-  color: #34d399;
+  color: var(--semantic-success-text);
 }
 
 .matrix-pct-down {
-  color: #f87171;
-}
-
-/*  明亮主題高清晰深色化適配 (Light Themes Rich High-Contrast Overrides) */
-[data-theme="dawn"] .matrix-rate-up,
-[data-theme="emerald"] .matrix-rate-up {
-  color: #15803d; /* 深森林綠，在白底極清晰 */
-}
-
-[data-theme="dawn"] .matrix-rate-down,
-[data-theme="emerald"] .matrix-rate-down {
-  color: #b91c1c; /* 深磚紅，在白底極清晰 */
-}
-
-[data-theme="dawn"] .matrix-calc-code {
-  background: #e0f2fe;
-  color: #0369a1; /* 深天藍 */
-  border: 1px solid #bae6fd;
-}
-
-[data-theme="emerald"] .matrix-calc-code {
-  background: #ccfbf1;
-  color: #0f766e; /* 深松石綠 */
-  border: 1px solid #99f6e4;
-}
-
-[data-theme="dawn"] .matrix-pct-up,
-[data-theme="emerald"] .matrix-pct-up {
-  color: #15803d;
-}
-
-[data-theme="dawn"] .matrix-pct-down,
-[data-theme="emerald"] .matrix-pct-down {
-  color: #b91c1c;
-}
-
-[data-theme="midnight"] .wiki-rule-banner,
-[data-theme="onyx"] .wiki-rule-banner {
-  color: #fde68a;
+  color: var(--semantic-danger-text);
 }
 
 /* 幫忙速度極限與計算機制卡片樣式 (Helping Speed Metrics & Breakdown) */
@@ -10333,55 +10293,73 @@ body:not(.mobile-h5-app) .box-subskill-slots-row .box-subskill-slot-btn.slot-unr
   text-align: center;
 }
 
-/* 明亮主題自適應 */
-[data-theme="dawn"] .wiki-speed-metric-card,
-[data-theme="emerald"] .wiki-speed-metric-card {
+/* 4套明亮主題自適應 (All 4 Light Themes High-Contrast) */
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .wiki-speed-metric-card,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .wiki-speed-metric-card,
+[data-theme="midnight"][data-theme-inverted="true"] .wiki-speed-metric-card,
+[data-theme="onyx"][data-theme-inverted="true"] .wiki-speed-metric-card {
   background: #ffffff;
   border-color: #e2e8f0;
 }
 
-[data-theme="dawn"] .wiki-speed-metric-card.card-highlight-team,
-[data-theme="emerald"] .wiki-speed-metric-card.card-highlight-team {
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .wiki-speed-metric-card.card-highlight-team,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .wiki-speed-metric-card.card-highlight-team,
+[data-theme="midnight"][data-theme-inverted="true"] .wiki-speed-metric-card.card-highlight-team,
+[data-theme="onyx"][data-theme-inverted="true"] .wiki-speed-metric-card.card-highlight-team {
   background: #fdf2f8;
   border-color: #fbcfe8;
 }
 
-[data-theme="dawn"] .wiki-speed-metric-card.card-highlight-solo,
-[data-theme="emerald"] .wiki-speed-metric-card.card-highlight-solo {
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .wiki-speed-metric-card.card-highlight-solo,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .wiki-speed-metric-card.card-highlight-solo,
+[data-theme="midnight"][data-theme-inverted="true"] .wiki-speed-metric-card.card-highlight-solo,
+[data-theme="onyx"][data-theme-inverted="true"] .wiki-speed-metric-card.card-highlight-solo {
   background: #eff6ff;
   border-color: #bfdbfe;
 }
 
-[data-theme="dawn"] .wiki-speed-metric-card.card-highlight-dual,
-[data-theme="emerald"] .wiki-speed-metric-card.card-highlight-dual {
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .wiki-speed-metric-card.card-highlight-dual,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .wiki-speed-metric-card.card-highlight-dual,
+[data-theme="midnight"][data-theme-inverted="true"] .wiki-speed-metric-card.card-highlight-dual,
+[data-theme="onyx"][data-theme-inverted="true"] .wiki-speed-metric-card.card-highlight-dual {
   background: #f0fdf4;
   border-color: #bbf7d0;
 }
 
-[data-theme="dawn"] .card-highlight-team .speed-metric-primary-val,
-[data-theme="emerald"] .card-highlight-team .speed-metric-primary-val {
-  color: #db2777;
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .card-highlight-team .speed-metric-primary-val,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .card-highlight-team .speed-metric-primary-val,
+[data-theme="midnight"][data-theme-inverted="true"] .card-highlight-team .speed-metric-primary-val,
+[data-theme="onyx"][data-theme-inverted="true"] .card-highlight-team .speed-metric-primary-val {
+  color: #be185d;
 }
 
-[data-theme="dawn"] .card-highlight-solo .speed-metric-primary-val,
-[data-theme="emerald"] .card-highlight-solo .speed-metric-primary-val {
-  color: #2563eb;
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .card-highlight-solo .speed-metric-primary-val,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .card-highlight-solo .speed-metric-primary-val,
+[data-theme="midnight"][data-theme-inverted="true"] .card-highlight-solo .speed-metric-primary-val,
+[data-theme="onyx"][data-theme-inverted="true"] .card-highlight-solo .speed-metric-primary-val {
+  color: #1d4ed8;
 }
 
-[data-theme="dawn"] .card-highlight-dual .speed-metric-primary-val,
-[data-theme="emerald"] .card-highlight-dual .speed-metric-primary-val {
-  color: #059669;
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .card-highlight-dual .speed-metric-primary-val,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .card-highlight-dual .speed-metric-primary-val,
+[data-theme="midnight"][data-theme-inverted="true"] .card-highlight-dual .speed-metric-primary-val,
+[data-theme="onyx"][data-theme-inverted="true"] .card-highlight-dual .speed-metric-primary-val {
+  color: #047857;
 }
 
-[data-theme="dawn"] .speed-metric-calc,
-[data-theme="emerald"] .speed-metric-calc {
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .speed-metric-calc,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .speed-metric-calc,
+[data-theme="midnight"][data-theme-inverted="true"] .speed-metric-calc,
+[data-theme="onyx"][data-theme-inverted="true"] .speed-metric-calc {
   background: #f1f5f9;
   border-color: #cbd5e1;
-  color: #0284c7;
+  color: #0369a1;
 }
 
-[data-theme="dawn"] .wiki-speed-breakdown-card,
-[data-theme="emerald"] .wiki-speed-breakdown-card {
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .wiki-speed-breakdown-card,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .wiki-speed-breakdown-card,
+[data-theme="midnight"][data-theme-inverted="true"] .wiki-speed-breakdown-card,
+[data-theme="onyx"][data-theme-inverted="true"] .wiki-speed-breakdown-card {
   background: #f8fafc;
   border-color: #e2e8f0;
 }
@@ -10574,8 +10552,8 @@ body:not(.mobile-h5-app) .box-subskill-slots-row .box-subskill-slot-btn.slot-unr
 }
 
 .calc-result-box {
-  background: rgba(2, 132, 199, 0.15);
-  border: 1px solid rgba(56, 189, 248, 0.4);
+  background: var(--semantic-info-bg);
+  border: 1px solid var(--semantic-info-border);
   border-radius: 10px;
   padding: 12px 18px;
   display: flex;
@@ -10591,7 +10569,7 @@ body:not(.mobile-h5-app) .box-subskill-slots-row .box-subskill-slot-btn.slot-unr
 .calc-result-label {
   font-size: 11px;
   font-weight: 700;
-  color: #94a3b8;
+  color: var(--text-muted);
   text-transform: uppercase;
   letter-spacing: 0.5px;
   margin-bottom: 2px;
@@ -10600,7 +10578,7 @@ body:not(.mobile-h5-app) .box-subskill-slots-row .box-subskill-slot-btn.slot-unr
 .calc-result-val {
   font-size: 22px;
   font-weight: 800;
-  color: #38bdf8;
+  color: var(--semantic-info-text);
   letter-spacing: -0.5px;
 }
 
@@ -10615,14 +10593,9 @@ body:not(.mobile-h5-app) .box-subskill-slots-row .box-subskill-slot-btn.slot-unr
 .calc-result-candies {
   font-size: 11.5px;
   font-weight: 700;
-  color: #f59e0b;
+  color: var(--semantic-warning-text);
   margin-top: 5px;
   line-height: 1.3;
-}
-
-[data-theme="dawn"] .calc-result-candies,
-[data-theme="emerald"] .calc-result-candies {
-  color: #b45309;
 }
 
 .grade-sss { background: #ec4899; color: #ffffff; box-shadow: 0 0 10px rgba(236, 72, 153, 0.5); }
@@ -10634,11 +10607,12 @@ body:not(.mobile-h5-app) .box-subskill-slots-row .box-subskill-slot-btn.slot-unr
 .grade-d   { background: #ea580c; color: #ffffff; }
 .grade-e   { background: #dc2626; color: #ffffff; }
 
-/* 數據表格共通樣式 */
+/* 數據表格共通樣式 (Single Frame + Crisp 8-Theme Border) */
 .wiki-table-wrapper {
   overflow-x: auto;
   border-radius: var(--radius-lg, 16px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--border-color);
+  background: var(--bg-card);
 }
 
 .wiki-data-table {
@@ -10647,7 +10621,22 @@ body:not(.mobile-h5-app) .box-subskill-slots-row .box-subskill-slot-btn.slot-unr
   font-size: 13px;
   text-align: left;
 }
+
+/* Extracted semantic helpers for wiki_render_subskills.js */
+.wiki-th-center { text-align: center; }
+.wiki-td-mid { vertical-align: middle; }
+.wiki-td-center { vertical-align: middle; text-align: center; }
+.wiki-td-center-nowrap { vertical-align: middle; text-align: center; white-space: nowrap; }
+.wiki-matrix-subskills-nowrap { display: inline-flex; align-items: center; justify-content: center; gap: 3px; flex-wrap: nowrap; white-space: nowrap; }
+.wiki-matrix-subskills-wrap { display: inline-flex; align-items: center; justify-content: center; gap: 3px; flex-wrap: wrap; }
+.wiki-fs-13 { font-size: 13px; }
+.wiki-fs-135 { font-size: 13.5px; }
+.ribbon-tier-tag-flex { display: flex; align-items: center; gap: 4px; }
+.ribbon-tier-icon { width: 18px; height: 18px; object-fit: contain; }
 .wiki-data-table th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
   background: var(--bg-table-th);
   color: var(--text-th);
   font-weight: 700;
@@ -10660,6 +10649,10 @@ body:not(.mobile-h5-app) .box-subskill-slots-row .box-subskill-slot-btn.slot-unr
   padding: 11px 14px;
   border-bottom: 1px solid var(--border-color-subtle);
   color: var(--text-primary);
+}
+
+.wiki-data-table tbody tr:nth-child(even) {
+  background: var(--bg-table-row-even);
 }
 
 .wiki-data-table tr:last-child td {
@@ -10684,31 +10677,31 @@ body:not(.mobile-h5-app) .box-subskill-slots-row .box-subskill-slot-btn.slot-unr
   transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
-/* 各階級色彩 (深淺主題自適應) */
+/* 各階級色彩 (8主題高對比自適應) */
 .wiki-tier-badge.tier-sss,
 .wiki-tier-badge.tier-ss,
 .wiki-tier-badge.tier-s {
   background: rgba(236, 72, 153, 0.18);
   border: 1px solid rgba(236, 72, 153, 0.45);
-  color: #ec4899;
+  color: #f472b6;
 }
 
 .wiki-tier-badge.tier-a {
-  background: rgba(59, 130, 246, 0.18);
-  border: 1px solid rgba(59, 130, 246, 0.45);
-  color: #3b82f6;
+  background: var(--semantic-info-bg);
+  border: 1px solid var(--semantic-info-border);
+  color: var(--semantic-info-text);
 }
 
 .wiki-tier-badge.tier-b {
-  background: rgba(16, 185, 129, 0.18);
-  border: 1px solid rgba(16, 185, 129, 0.45);
-  color: #10b981;
+  background: var(--semantic-success-bg);
+  border: 1px solid var(--semantic-success-border);
+  color: var(--semantic-success-text);
 }
 
 .wiki-tier-badge.tier-c {
-  background: rgba(245, 158, 11, 0.18);
-  border: 1px solid rgba(245, 158, 11, 0.45);
-  color: #f59e0b;
+  background: var(--semantic-warning-bg);
+  border: 1px solid var(--semantic-warning-border);
+  color: var(--semantic-warning-text);
 }
 
 .wiki-tier-badge.tier-baseline,
@@ -10722,64 +10715,44 @@ body:not(.mobile-h5-app) .box-subskill-slots-row .box-subskill-slot-btn.slot-unr
 .wiki-tier-badge.tier-d,
 .wiki-tier-badge.tier-e,
 .wiki-tier-badge.tier-f {
-  background: rgba(239, 68, 68, 0.18);
-  border: 1px solid rgba(239, 68, 68, 0.45);
-  color: #ef4444;
+  background: var(--semantic-danger-bg);
+  border: 1px solid var(--semantic-danger-border);
+  color: var(--semantic-danger-text);
 }
 
-/* 亮色主題強化文字對比度 */
-[data-theme="dawn"] .wiki-tier-badge.tier-sss,
-[data-theme="dawn"] .wiki-tier-badge.tier-ss,
-[data-theme="dawn"] .wiki-tier-badge.tier-s,
-[data-theme="emerald"] .wiki-tier-badge.tier-sss,
-[data-theme="emerald"] .wiki-tier-badge.tier-ss,
-[data-theme="emerald"] .wiki-tier-badge.tier-s {
-  background: rgba(236, 72, 153, 0.12);
-  border-color: rgba(236, 72, 153, 0.4);
-  color: #be185d;
+/* 4套淺色主題強化文字對比度 */
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .wiki-tier-badge.tier-sss,
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .wiki-tier-badge.tier-ss,
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .wiki-tier-badge.tier-s,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .wiki-tier-badge.tier-sss,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .wiki-tier-badge.tier-ss,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .wiki-tier-badge.tier-s,
+[data-theme="midnight"][data-theme-inverted="true"] .wiki-tier-badge.tier-sss,
+[data-theme="midnight"][data-theme-inverted="true"] .wiki-tier-badge.tier-ss,
+[data-theme="midnight"][data-theme-inverted="true"] .wiki-tier-badge.tier-s,
+[data-theme="onyx"][data-theme-inverted="true"] .wiki-tier-badge.tier-sss,
+[data-theme="onyx"][data-theme-inverted="true"] .wiki-tier-badge.tier-ss,
+[data-theme="onyx"][data-theme-inverted="true"] .wiki-tier-badge.tier-s {
+  background: #fce7f3;
+  border-color: #f472b6;
+  color: #9d174d;
 }
 
-[data-theme="dawn"] .wiki-tier-badge.tier-a,
-[data-theme="emerald"] .wiki-tier-badge.tier-a {
-  background: rgba(59, 130, 246, 0.12);
-  border-color: rgba(59, 130, 246, 0.4);
-  color: #1d4ed8;
-}
-
-[data-theme="dawn"] .wiki-tier-badge.tier-b,
-[data-theme="emerald"] .wiki-tier-badge.tier-b {
-  background: rgba(16, 185, 129, 0.12);
-  border-color: rgba(16, 185, 129, 0.4);
-  color: #047857;
-}
-
-[data-theme="dawn"] .wiki-tier-badge.tier-c,
-[data-theme="emerald"] .wiki-tier-badge.tier-c {
-  background: rgba(245, 158, 11, 0.12);
-  border-color: rgba(245, 158, 11, 0.4);
-  color: #b45309;
-}
-
-[data-theme="dawn"] .wiki-tier-badge.tier-baseline,
-[data-theme="dawn"] .wiki-tier-badge.tier-base,
-[data-theme="dawn"] .wiki-tier-badge.tier-基,
-[data-theme="emerald"] .wiki-tier-badge.tier-baseline,
-[data-theme="emerald"] .wiki-tier-badge.tier-base,
-[data-theme="emerald"] .wiki-tier-badge.tier-基 {
-  background: rgba(100, 116, 139, 0.1);
-  border-color: rgba(100, 116, 139, 0.3);
-  color: #475569;
-}
-
-[data-theme="dawn"] .wiki-tier-badge.tier-d,
-[data-theme="dawn"] .wiki-tier-badge.tier-e,
-[data-theme="dawn"] .wiki-tier-badge.tier-f,
-[data-theme="emerald"] .wiki-tier-badge.tier-d,
-[data-theme="emerald"] .wiki-tier-badge.tier-e,
-[data-theme="emerald"] .wiki-tier-badge.tier-f {
-  background: rgba(239, 68, 68, 0.12);
-  border-color: rgba(239, 68, 68, 0.4);
-  color: #b91c1c;
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .wiki-tier-badge.tier-baseline,
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .wiki-tier-badge.tier-base,
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .wiki-tier-badge.tier-基,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .wiki-tier-badge.tier-baseline,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .wiki-tier-badge.tier-base,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .wiki-tier-badge.tier-基,
+[data-theme="midnight"][data-theme-inverted="true"] .wiki-tier-badge.tier-baseline,
+[data-theme="midnight"][data-theme-inverted="true"] .wiki-tier-badge.tier-base,
+[data-theme="midnight"][data-theme-inverted="true"] .wiki-tier-badge.tier-基,
+[data-theme="onyx"][data-theme-inverted="true"] .wiki-tier-badge.tier-baseline,
+[data-theme="onyx"][data-theme-inverted="true"] .wiki-tier-badge.tier-base,
+[data-theme="onyx"][data-theme-inverted="true"] .wiki-tier-badge.tier-基 {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #334155;
 }
 
 .wiki-skill-badge {
@@ -10799,30 +10772,20 @@ body:not(.mobile-h5-app) .box-subskill-slots-row .box-subskill-slot-btn.slot-unr
 }
 
 .wiki-skill-badge.skill-badge-blue {
-  background: rgba(56, 189, 248, 0.15);
-  border: 1px solid rgba(56, 189, 248, 0.4);
-  color: #0284c7;
-}
-
-[data-theme="midnight"] .wiki-skill-badge.skill-badge-blue,
-[data-theme="onyx"] .wiki-skill-badge.skill-badge-blue {
-  color: #7dd3fc;
+  background: var(--semantic-info-bg);
+  border: 1px solid var(--semantic-info-border);
+  color: var(--semantic-info-text);
 }
 
 .wiki-skill-badge.skill-badge-gold {
-  background: rgba(245, 158, 11, 0.18);
-  border: 1px solid rgba(245, 158, 11, 0.5);
-  color: #d97706;
-}
-
-[data-theme="midnight"] .wiki-skill-badge.skill-badge-gold,
-[data-theme="onyx"] .wiki-skill-badge.skill-badge-gold {
-  color: #fde047;
+  background: var(--semantic-warning-bg);
+  border: 1px solid var(--semantic-warning-border);
+  color: var(--semantic-warning-text);
 }
 
 .badge-unreleased {
   font-size: 10px;
-  color: #ef4444;
+  color: var(--semantic-danger-text);
 }
 
 .skill-badge-val {
@@ -10876,27 +10839,27 @@ body:not(.mobile-h5-app) .box-subskill-slots-row .box-subskill-slot-btn.slot-unr
 }
 
 .strategy-badge.badge-early {
-  color: #10b981;
-  background: rgba(16, 185, 129, 0.12);
-  border: 1px solid rgba(16, 185, 129, 0.3);
+  color: var(--semantic-success-text);
+  background: var(--semantic-success-bg);
+  border: 1px solid var(--semantic-success-border);
 }
 
 .strategy-badge.badge-late {
-  color: #c084fc;
-  background: rgba(168, 85, 247, 0.12);
-  border: 1px solid rgba(168, 85, 247, 0.3);
+  color: var(--accent-skill-color);
+  background: var(--accent-skill-soft);
+  border: 1px solid color-mix(in srgb, var(--accent-skill-color) 40%, transparent);
 }
 
 .strategy-badge.badge-energy {
-  color: #fb7185;
-  background: rgba(244, 63, 94, 0.12);
-  border: 1px solid rgba(244, 63, 94, 0.3);
+  color: var(--semantic-danger-text);
+  background: var(--semantic-danger-bg);
+  border: 1px solid var(--semantic-danger-border);
 }
 
 .strategy-badge.badge-seeds {
-  color: #fbbf24;
-  background: rgba(245, 158, 11, 0.12);
-  border: 1px solid rgba(245, 158, 11, 0.3);
+  color: var(--semantic-warning-text);
+  background: var(--semantic-warning-bg);
+  border: 1px solid var(--semantic-warning-border);
 }
 
 .strategy-title {
@@ -10918,6 +10881,7 @@ body:not(.mobile-h5-app) .box-subskill-slots-row .box-subskill-slot-btn.slot-unr
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
+  margin: 0;
 }
 
 .rating-specialty-desc {
@@ -10937,33 +10901,33 @@ body:not(.mobile-h5-app) .box-subskill-slots-row .box-subskill-slot-btn.slot-unr
 }
 
 .specialty-berry {
-  background: rgba(245, 158, 11, 0.15);
-  border: 1px solid rgba(245, 158, 11, 0.4);
-  color: #f59e0b;
+  background: var(--accent-berry-soft);
+  border: 1px solid color-mix(in srgb, var(--accent-berry-color) 42%, transparent);
+  color: var(--accent-berry-color);
 }
 
 .specialty-ingredient {
-  background: rgba(6, 182, 212, 0.15);
-  border: 1px solid rgba(6, 182, 212, 0.4);
-  color: #06b6d4;
+  background: var(--accent-ing-soft);
+  border: 1px solid color-mix(in srgb, var(--accent-ing-color) 42%, transparent);
+  color: var(--accent-ing-color);
 }
 
 .specialty-skill {
-  background: rgba(168, 85, 247, 0.15);
-  border: 1px solid rgba(168, 85, 247, 0.4);
-  color: #a855f7;
+  background: var(--accent-skill-soft);
+  border: 1px solid color-mix(in srgb, var(--accent-skill-color) 42%, transparent);
+  color: var(--accent-skill-color);
 }
 
 .rating-card-berry {
-  border-top: 3px solid #f59e0b !important;
+  border-top: 3px solid var(--accent-berry-color) !important;
 }
 
 .rating-card-ingredient {
-  border-top: 3px solid #06b6d4 !important;
+  border-top: 3px solid var(--accent-ing-color) !important;
 }
 
 .rating-card-skill {
-  border-top: 3px solid #a855f7 !important;
+  border-top: 3px solid var(--accent-skill-color) !important;
 }
 
 .wiki-ratings-container {
@@ -11024,6 +10988,12 @@ body:not(.mobile-h5-app) .box-subskill-slots-row .box-subskill-slot-btn.slot-unr
   color: var(--accent-blue);
   margin: 4px 0 2px;
 }
+
+.rating-col-title.rating-col-berry { color: var(--accent-berry-color); }
+.rating-col-title.rating-col-ingredient { color: var(--accent-ing-color); }
+.rating-col-title.rating-col-skill { color: var(--accent-skill-color); }
+.wiki-rating-plus { font-size: 11px; }
+.wiki-rating-arrow { font-size: 13px; margin: 0 1px; }
 
 .rating-list {
   display: flex;
@@ -11105,33 +11075,42 @@ body:not(.mobile-h5-app) .box-subskill-slots-row .box-subskill-slot-btn.slot-unr
 }
 
 .milestone-cyan {
-  background: rgba(6, 182, 212, 0.15);
-  border: 1px solid rgba(6, 182, 212, 0.4);
-  color: #06b6d4;
+  background: var(--semantic-info-bg);
+  border: 1px solid var(--semantic-info-border);
+  color: var(--semantic-info-text);
 }
 
 .milestone-purple {
-  background: rgba(168, 85, 247, 0.15);
-  border: 1px solid rgba(168, 85, 247, 0.4);
-  color: #a855f7;
+  background: var(--accent-skill-soft);
+  border: 1px solid color-mix(in srgb, var(--accent-skill-color) 42%, transparent);
+  color: var(--accent-skill-color);
 }
 
 .milestone-green {
-  background: rgba(16, 185, 129, 0.15);
-  border: 1px solid rgba(16, 185, 129, 0.4);
-  color: #10b981;
+  background: var(--semantic-success-bg);
+  border: 1px solid var(--semantic-success-border);
+  color: var(--semantic-success-text);
 }
 
 .milestone-amber {
-  background: rgba(245, 158, 11, 0.15);
-  border: 1px solid rgba(245, 158, 11, 0.4);
-  color: #f59e0b;
+  background: var(--semantic-warning-bg);
+  border: 1px solid var(--semantic-warning-border);
+  color: var(--semantic-warning-text);
 }
 
 .milestone-pink {
-  background: rgba(236, 72, 153, 0.15);
-  border: 1px solid rgba(236, 72, 153, 0.4);
-  color: #ec4899;
+  background: rgba(236, 72, 153, 0.18);
+  border: 1px solid rgba(236, 72, 153, 0.45);
+  color: #f472b6;
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .milestone-pink,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .milestone-pink,
+[data-theme="midnight"][data-theme-inverted="true"] .milestone-pink,
+[data-theme="onyx"][data-theme-inverted="true"] .milestone-pink {
+  background: #fce7f3;
+  border-color: #f472b6;
+  color: #9d174d;
 }
 
 .wiki-calc-card {
@@ -11155,6 +11134,7 @@ body:not(.mobile-h5-app) .box-subskill-slots-row .box-subskill-slot-btn.slot-unr
 .milestone-table td {
   font-size: 12px;
   padding: 8px 6px;
+  vertical-align: middle;
 }
 
 .milestone-table th.col-milestone-lv,
@@ -11320,6 +11300,8 @@ body:not(.mobile-h5-app) .box-subskill-slots-row .box-subskill-slot-btn.slot-unr
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  position: relative;
+  isolation: isolate;
 }
 
 .ladder-ruler-header {
@@ -11410,7 +11392,40 @@ body:not(.mobile-h5-app) .box-subskill-slots-row .box-subskill-slot-btn.slot-unr
 .ladder-tail-track-row:has(.ladder-node.tooltip-active),
 .ladder-tail-track-row.has-active-tooltip {
   background: var(--table-row-hover, rgba(99, 102, 241, 0.08));
-  z-index: 100000 !important;
+  z-index: 50 !important;
+}
+
+body.ing-rank-modal-open .ladder-track-row,
+body.ing-rank-modal-open .ladder-track-row:hover,
+body.ing-rank-modal-open .ladder-track-row:has(.ladder-node:hover),
+body.ing-rank-modal-open .ladder-track-row:has(.ladder-node.tooltip-active),
+body.ing-rank-modal-open .ladder-track-row.has-active-tooltip,
+body.ing-rank-modal-open .ladder-tail-track-row,
+body.ing-rank-modal-open .ladder-tail-track-row:hover,
+body.ing-rank-modal-open .ladder-tail-track-row:has(.ladder-node:hover),
+body.ing-rank-modal-open .ladder-tail-track-row:has(.ladder-node.tooltip-active),
+body.ing-rank-modal-open .ladder-tail-track-row.has-active-tooltip,
+body.skill-ranking-modal-open .ladder-track-row,
+body.skill-ranking-modal-open .ladder-track-row:hover,
+body.skill-ranking-modal-open .ladder-track-row.has-active-tooltip {
+  background: transparent !important;
+  z-index: 1 !important;
+  pointer-events: none !important;
+}
+
+body.ing-rank-modal-open .ladder-node.tooltip-active,
+body.ing-rank-modal-open .ladder-node:hover,
+body.skill-ranking-modal-open .ladder-node.tooltip-active,
+body.skill-ranking-modal-open .ladder-node:hover {
+  z-index: 1 !important;
+  transform: translate(-50%, -50%) !important;
+}
+
+body.ing-rank-modal-open .ladder-node-tooltip,
+body.skill-ranking-modal-open .ladder-node-tooltip {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
 }
 
 .ladder-track-header {
@@ -11547,6 +11562,8 @@ body:not(.mobile-h5-app) .box-subskill-slots-row .box-subskill-slot-btn.slot-unr
   max-width: 100%;
   box-shadow: var(--shadow-sm, 0 1px 4px rgba(0, 0, 0, 0.08));
   margin-left: 0;
+  position: relative;
+  isolation: isolate;
 }
 
 .ladder-tail-ruler {
@@ -11804,7 +11821,7 @@ body:not(.mobile-h5-app) .box-subskill-slots-row .box-subskill-slot-btn.slot-unr
 .ladder-node.group-hover-active,
 .ladder-node.group-selected {
   transform: translate(-50%, -55%) scale(1.22);
-  z-index: 10000 !important;
+  z-index: 60 !important;
 }
 
 .ladder-node.node-in-cluster .node-avatar-img {
@@ -11834,7 +11851,7 @@ body:not(.mobile-h5-app) .box-subskill-slots-row .box-subskill-slot-btn.slot-unr
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8) !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
-  z-index: 999999;
+  z-index: 200;
   display: flex;
   flex-direction: column;
   gap: 2.5px;
@@ -11909,7 +11926,7 @@ body:not(.mobile-h5-app) .box-subskill-slots-row .box-subskill-slot-btn.slot-unr
 }
 
 .ladder-node.tooltip-active {
-  z-index: 100000 !important;
+  z-index: 80 !important;
   transform: translate(-50%, -55%) scale(1.22);
 }
 
@@ -12317,15 +12334,32 @@ body:not(.mobile-h5-app) .box-subskill-slots-row .box-subskill-slot-btn.slot-unr
 
 .node-count-badge {
   font-size: 8.5px;
-  font-weight: 700;
+  font-weight: 800;
   color: var(--text-primary);
-  background: var(--bg-card-inner);
-  padding: 0 2px;
-  border-radius: 2px;
-  margin-top: -3px;
-  border: 1px solid var(--border-color);
+  background: transparent;
+  padding: 0;
+  border-radius: 0;
+  margin-top: -2px;
+  border: none;
+  box-shadow: none;
   font-feature-settings: 'tnum';
-  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.05;
+  text-shadow: 0 1px 2px rgba(2, 6, 23, 0.92), 0 0 4px rgba(2, 6, 23, 0.8);
+}
+
+.node-count-badge.node-count-hover-only {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.14s ease, visibility 0.14s ease;
+}
+
+.ladder-node:hover .node-count-badge.node-count-hover-only,
+.ladder-node:focus-within .node-count-badge.node-count-hover-only,
+.ladder-node.tooltip-active .node-count-badge.node-count-hover-only {
+  opacity: 1;
+  visibility: visible;
 }
 
 /* 網頁桌面版放大食材天梯數值徽章，利用寬裕空間提升可讀性 */
@@ -12333,23 +12367,25 @@ body:not(.mobile-h5-app) .box-subskill-slots-row .box-subskill-slot-btn.slot-unr
   body:not(.mobile-h5-app) .wiki-coordinate-ladder:not(.wiki-skill-coordinate-ladder) .node-count-badge {
     font-size: 11px;
     font-weight: 800;
-    padding: 1px 4px;
-    border-radius: 4px;
-    margin-top: -2px;
-    line-height: 1.15;
+    padding: 0;
+    border-radius: 0;
+    margin-top: -1px;
+    line-height: 1.1;
     position: relative;
     z-index: 3;
   }
 
   body:not(.mobile-h5-app) .wiki-coordinate-ladder:not(.wiki-skill-coordinate-ladder) .ladder-tail-track-row .node-count-badge {
     font-size: 10px;
-    padding: 0.5px 3px;
+    padding: 0;
   }
 }
 
 .ladder-node.node-top1 .node-count-badge {
   color: var(--color-accent-gold);
-  border-color: rgba(234, 179, 8, 0.4);
+  background: transparent;
+  border: none;
+  box-shadow: none;
 }
 
 /* 食材精選類技能徽章與節點視覺樣式 (專屬等寬斜體字型 + 紫色光暈識別，與冠軍金色區隔) */
@@ -12371,18 +12407,18 @@ body:not(.mobile-h5-app) .box-subskill-slots-row .box-subskill-slot-btn.slot-unr
   font-style: italic;
   font-weight: 800;
   letter-spacing: 0.2px;
-  color: #c084fc;
-  background: rgba(168, 85, 247, 0.16);
-  border: 1px solid rgba(168, 85, 247, 0.65);
-  box-shadow: 0 0 6px rgba(168, 85, 247, 0.45);
+  color: #d8b4fe;
+  background: transparent;
+  border: none;
+  box-shadow: none;
 }
 
 .ladder-node.node-top1 .node-count-badge.badge-skill-draw,
 .ladder-node.node-top1 .node-count-badge.badge-ing-select {
-  color: #c084fc;
-  background: rgba(168, 85, 247, 0.22);
-  border: 1.5px solid #a855f7;
-  box-shadow: 0 0 8px rgba(168, 85, 247, 0.55);
+  color: #d8b4fe;
+  background: transparent;
+  border: none;
+  box-shadow: none;
 }
 
 /* 2000h 睡飽飽獎章反超特例節點光環與徽章 (玫瑰紅光暈 + 右上角獎章圖示，與冠軍金色及食材精選紫色明確區隔) */
@@ -12412,16 +12448,16 @@ body:not(.mobile-h5-app) .box-subskill-slots-row .box-subskill-slot-btn.slot-unr
   font-style: normal;
   font-weight: 800;
   color: #fda4af;
-  background: rgba(244, 63, 94, 0.2);
-  border: 1px solid rgba(251, 113, 133, 0.7);
-  box-shadow: 0 0 4px rgba(244, 63, 94, 0.35);
+  background: transparent;
+  border: none;
+  box-shadow: none;
 }
 
 .ladder-node.node-top1 .node-count-badge.badge-ribbon-2000h {
   color: #fecdd3;
-  background: rgba(244, 63, 94, 0.26);
-  border: 1px solid #fb7185;
-  box-shadow: 0 0 5px rgba(244, 63, 94, 0.45);
+  background: transparent;
+  border: none;
+  box-shadow: none;
 }
 
 .tooltip-ribbon-banner {
@@ -12465,6 +12501,13 @@ body:not(.mobile-h5-app) .box-subskill-slots-row .box-subskill-slot-btn.slot-unr
   display: flex;
   flex-direction: column;
   min-height: 0;
+  position: relative;
+  isolation: isolate;
+}
+
+.wiki-skill-coordinate-ladder {
+  position: relative;
+  isolation: isolate;
 }
 
 
@@ -12551,9 +12594,29 @@ body:not(.mobile-h5-app) .box-subskill-slots-row .box-subskill-slot-btn.slot-unr
 
 body.skill-ranking-modal-open .wiki-skill-coordinate-ladder .ladder-track-row,
 body.skill-ranking-modal-open .wiki-skill-coordinate-ladder .ladder-track-row:hover,
-body.skill-ranking-modal-open .wiki-skill-coordinate-ladder .ladder-track-row.has-active-tooltip {
+body.skill-ranking-modal-open .wiki-skill-coordinate-ladder .ladder-track-row:has(.ladder-node:hover),
+body.skill-ranking-modal-open .wiki-skill-coordinate-ladder .ladder-track-row.has-active-tooltip,
+body.ing-rank-modal-open .wiki-skill-coordinate-ladder .ladder-track-row,
+body.ing-rank-modal-open .wiki-skill-coordinate-ladder .ladder-track-row:hover,
+body.ing-rank-modal-open .wiki-skill-coordinate-ladder .ladder-track-row:has(.ladder-node:hover),
+body.ing-rank-modal-open .wiki-skill-coordinate-ladder .ladder-track-row.has-active-tooltip {
   background: transparent !important;
   z-index: 1 !important;
+  pointer-events: none !important;
+}
+
+body.skill-ranking-modal-open .wiki-skill-coordinate-ladder .ladder-node:hover,
+body.skill-ranking-modal-open .wiki-skill-coordinate-ladder .ladder-node.tooltip-active,
+body.ing-rank-modal-open .wiki-skill-coordinate-ladder .ladder-node:hover,
+body.ing-rank-modal-open .wiki-skill-coordinate-ladder .ladder-node.tooltip-active {
+  z-index: 1 !important;
+  transform: translate(-50%, -50%) !important;
+}
+
+body.skill-ranking-modal-open .wiki-skill-coordinate-ladder .ladder-node-tooltip,
+body.ing-rank-modal-open .wiki-skill-coordinate-ladder .ladder-node-tooltip {
+  opacity: 0 !important;
+  visibility: hidden !important;
   pointer-events: none !important;
 }
 
@@ -12719,19 +12782,22 @@ body.skill-ranking-modal-open .wiki-skill-coordinate-ladder .ladder-track-row.ha
   color: #cbd5e1 !important;
 }
 
-/* Refined Count Badge for 30px Avatar */
+/* Refined Frameless Count Badge for 30px Avatar */
 .wiki-skill-coordinate-ladder .node-count-badge {
   font-size: 8.5px;
-  font-weight: 700;
+  font-weight: 800;
   color: var(--text-primary);
-  background: var(--bg-card-inner);
-  padding: 0.5px 3px;
-  border-radius: 3px;
-  margin-top: -4px;
-  border: 1px solid var(--border-color);
+  background: transparent;
+  padding: 0;
+  border-radius: 0;
+  margin-top: -2px;
+  border: none;
+  box-shadow: none;
   font-feature-settings: 'tnum';
+  font-variant-numeric: tabular-nums;
   line-height: 1.05;
   z-index: 2;
+  text-shadow: 0 1px 2px rgba(2, 6, 23, 0.92), 0 0 4px rgba(2, 6, 23, 0.8);
 }
 
 /* 網頁桌面版放大主技能天梯數值徽章，提升大螢幕辨識度 */
@@ -12739,10 +12805,10 @@ body.skill-ranking-modal-open .wiki-skill-coordinate-ladder .ladder-track-row.ha
   body:not(.mobile-h5-app) .wiki-skill-coordinate-ladder .node-count-badge {
     font-size: 12px;
     font-weight: 800;
-    padding: 1.5px 5px;
-    border-radius: 5px;
-    margin-top: -2px;
-    line-height: 1.15;
+    padding: 0;
+    border-radius: 0;
+    margin-top: -1px;
+    line-height: 1.1;
   }
 }
 
@@ -12776,8 +12842,8 @@ body.skill-ranking-modal-open .wiki-skill-coordinate-ladder .ladder-track-row.ha
 
   .wiki-skill-coordinate-ladder .node-count-badge {
     font-size: 8px;
-    padding: 0 2.5px;
-    margin-top: -3px;
+    padding: 0;
+    margin-top: -2px;
   }
 
   #wiki-skill-ranking-modal .ing-rank-num {
@@ -13391,12 +13457,16 @@ body.skill-ranking-modal-open .wiki-skill-coordinate-ladder .ladder-track-row.ha
 }
 
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .berry-control-label,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .berry-control-label {
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .berry-control-label,
+[data-theme="midnight"][data-theme-inverted="true"] .berry-control-label,
+[data-theme="onyx"][data-theme-inverted="true"] .berry-control-label {
   color: var(--text-secondary);
 }
 
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .berry-switch-text,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .berry-switch-text {
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .berry-switch-text,
+[data-theme="midnight"][data-theme-inverted="true"] .berry-switch-text,
+[data-theme="onyx"][data-theme-inverted="true"] .berry-switch-text {
   color: var(--color-accent-gold);
 }
 
@@ -13500,10 +13570,10 @@ body.skill-ranking-modal-open .wiki-skill-coordinate-ladder .ladder-track-row.ha
 [data-theme="midnight"][data-theme-inverted="true"] .node-count-badge.badge-ing-select,
 [data-theme="onyx"][data-theme-inverted="true"] .node-count-badge.badge-skill-draw,
 [data-theme="onyx"][data-theme-inverted="true"] .node-count-badge.badge-ing-select {
-  background: rgba(147, 51, 234, 0.1);
-  border-color: rgba(126, 34, 206, 0.5);
+  background: transparent;
+  border: none;
   color: #7e22ce;
-  box-shadow: 0 0 5px rgba(126, 34, 206, 0.25);
+  box-shadow: none;
 }
 
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .ladder-node.node-top1 .node-count-badge.badge-skill-draw,
@@ -13514,17 +13584,18 @@ body.skill-ranking-modal-open .wiki-skill-coordinate-ladder .ladder-track-row.ha
 [data-theme="midnight"][data-theme-inverted="true"] .ladder-node.node-top1 .node-count-badge.badge-ing-select,
 [data-theme="onyx"][data-theme-inverted="true"] .ladder-node.node-top1 .node-count-badge.badge-skill-draw,
 [data-theme="onyx"][data-theme-inverted="true"] .ladder-node.node-top1 .node-count-badge.badge-ing-select {
-  background: rgba(147, 51, 234, 0.14);
-  border: 1.5px solid #7e22ce;
+  background: transparent;
+  border: none;
   color: #7e22ce;
+  box-shadow: none;
 }
 
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .node-count-badge.badge-ribbon-2000h,
 [data-theme="emerald"]:not([data-theme-inverted="true"]) .node-count-badge.badge-ribbon-2000h,
 [data-theme="midnight"][data-theme-inverted="true"] .node-count-badge.badge-ribbon-2000h,
 [data-theme="onyx"][data-theme-inverted="true"] .node-count-badge.badge-ribbon-2000h {
-  background: #fff1f2;
-  border-color: rgba(190, 18, 60, 0.55);
+  background: transparent;
+  border: none;
   color: #9f1239;
   box-shadow: none;
 }
@@ -13533,8 +13604,8 @@ body.skill-ranking-modal-open .wiki-skill-coordinate-ladder .ladder-track-row.ha
 [data-theme="emerald"]:not([data-theme-inverted="true"]) .ladder-node.node-top1 .node-count-badge.badge-ribbon-2000h,
 [data-theme="midnight"][data-theme-inverted="true"] .ladder-node.node-top1 .node-count-badge.badge-ribbon-2000h,
 [data-theme="onyx"][data-theme-inverted="true"] .ladder-node.node-top1 .node-count-badge.badge-ribbon-2000h {
-  background: #ffe4e6;
-  border: 1px solid #be123c;
+  background: transparent;
+  border: none;
   color: #9f1239;
   box-shadow: none;
 }
@@ -13625,10 +13696,10 @@ body.skill-ranking-modal-open .wiki-skill-coordinate-ladder .ladder-track-row.ha
 [data-theme="dawn"][data-theme-inverted="true"] .node-count-badge.badge-ing-select,
 [data-theme="emerald"][data-theme-inverted="true"] .node-count-badge.badge-skill-draw,
 [data-theme="emerald"][data-theme-inverted="true"] .node-count-badge.badge-ing-select {
-  background: rgba(168, 85, 247, 0.16);
-  border-color: rgba(192, 132, 252, 0.65);
+  background: transparent;
+  border: none;
   color: #d8b4fe;
-  box-shadow: 0 0 6px rgba(168, 85, 247, 0.45);
+  box-shadow: none;
 }
 
 [data-theme="onyx"]:not([data-theme-inverted="true"]) .ladder-node.node-top1 .node-count-badge.badge-skill-draw,
@@ -13637,26 +13708,28 @@ body.skill-ranking-modal-open .wiki-skill-coordinate-ladder .ladder-track-row.ha
 [data-theme="dawn"][data-theme-inverted="true"] .ladder-node.node-top1 .node-count-badge.badge-ing-select,
 [data-theme="emerald"][data-theme-inverted="true"] .ladder-node.node-top1 .node-count-badge.badge-skill-draw,
 [data-theme="emerald"][data-theme-inverted="true"] .ladder-node.node-top1 .node-count-badge.badge-ing-select {
-  background: rgba(168, 85, 247, 0.22);
-  border: 1.5px solid #c084fc;
+  background: transparent;
+  border: none;
   color: #d8b4fe;
+  box-shadow: none;
 }
 
 [data-theme="onyx"]:not([data-theme-inverted="true"]) .node-count-badge.badge-ribbon-2000h,
 [data-theme="dawn"][data-theme-inverted="true"] .node-count-badge.badge-ribbon-2000h,
 [data-theme="emerald"][data-theme-inverted="true"] .node-count-badge.badge-ribbon-2000h {
-  background: rgba(244, 63, 94, 0.2);
-  border-color: rgba(251, 113, 133, 0.7);
+  background: transparent;
+  border: none;
   color: #fda4af;
-  box-shadow: 0 0 6px rgba(244, 63, 94, 0.4);
+  box-shadow: none;
 }
 
 [data-theme="onyx"]:not([data-theme-inverted="true"]) .ladder-node.node-top1 .node-count-badge.badge-ribbon-2000h,
 [data-theme="dawn"][data-theme-inverted="true"] .ladder-node.node-top1 .node-count-badge.badge-ribbon-2000h,
 [data-theme="emerald"][data-theme-inverted="true"] .ladder-node.node-top1 .node-count-badge.badge-ribbon-2000h {
-  background: rgba(244, 63, 94, 0.26);
-  border: 1.5px solid #fb7185;
+  background: transparent;
+  border: none;
   color: #fecdd3;
+  box-shadow: none;
 }
 
 [data-theme="onyx"]:not([data-theme-inverted="true"]) .tooltip-ribbon-banner,
@@ -23048,157 +23121,152 @@ body.box-lab-active .box-fab-container,
   gap: 6px !important;
 }
 .mobile-h5-app .wiki-skill-card {
-  background: var(--bg-card) !important;
-  border: 1px solid var(--border-color) !important;
-  border-radius: 10px !important;
-  padding: 9px 11px !important;
-  box-sizing: border-box !important;
-  gap: 4px !important;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 9px 11px;
+  box-sizing: border-box;
+  gap: 4px;
 }
 
 .mobile-h5-app .skill-header {
-  display: flex !important;
-  align-items: center !important;
-  gap: 8px !important;
-  margin-bottom: 4px !important;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
 }
 
 .mobile-h5-app .skill-icon {
-  width: 32px !important;
-  height: 32px !important;
-  flex-shrink: 0 !important;
-  border-radius: 6px !important;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: 6px;
 }
 
 .mobile-h5-app .skill-title-group {
-  flex: 1 !important;
-  min-width: 0 !important;
+  flex: 1;
+  min-width: 0;
 }
 
 .mobile-h5-app .skill-name {
-  font-size: 14px !important;
-  font-weight: 700 !important;
-  color: var(--text-primary) !important;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
 }
 
 .mobile-h5-app .skill-category-badge {
-  font-size: 9.5px !important;
-  padding: 1px 5px !important;
-  border-radius: 4px !important;
+  font-size: 9.5px;
+  padding: 1px 5px;
+  border-radius: 4px;
 }
 
 .mobile-h5-app .skill-desc,
 .mobile-h5-app .skill-desc-text {
-  font-size: 11.5px !important;
-  line-height: 1.35 !important;
-  color: var(--text-secondary) !important;
-  margin: 0 !important;
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: var(--text-secondary);
+  margin: 0;
 }
 
 .mobile-h5-app .skill-note-inline {
-  color: #fbbf24 !important;
-  font-weight: 600 !important;
+  color: var(--semantic-warning-text);
+  font-weight: 600;
 }
 
-[data-theme="dawn"] .mobile-h5-app .skill-note-inline,
-[data-theme="emerald"] .mobile-h5-app .skill-note-inline {
-  color: #b45309 !important;
-}
-
-/*  方案 C: 主技能精華單行速查 (手機端極簡適配) */
+/* 方案 C: 主技能精華單行速查 (手機端極簡適配) */
 .mobile-h5-app .wiki-skill-card.clickable-card {
-  cursor: pointer !important;
-  user-select: none !important;
-  transition: transform 0.2s ease, border-color 0.2s ease !important;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.2s ease, border-color 0.2s ease;
 }
 
 .mobile-h5-app .wiki-skill-card.clickable-card:active {
-  transform: scale(0.99) !important;
+  transform: scale(0.99);
 }
 
 .mobile-h5-app .skill-top-right {
-  display: flex !important;
-  align-items: center !important;
-  gap: 5px !important;
+  display: flex;
+  align-items: center;
+  gap: 5px;
 }
 
 .mobile-h5-app .skill-card-chevron {
-  font-size: 13px !important;
-  color: var(--text-muted) !important;
-  transition: transform 0.25s ease, color 0.2s ease !important;
-  display: inline-block !important;
+  font-size: 13px;
+  color: var(--text-muted);
+  transition: transform 0.25s ease, color 0.2s ease;
+  display: inline-block;
 }
 
 .mobile-h5-app .wiki-skill-card.is-expanded .skill-card-chevron {
-  transform: rotate(180deg) !important;
-  color: var(--accent-blue) !important;
+  transform: rotate(180deg);
+  color: var(--accent-blue);
 }
 
 .mobile-h5-app .skill-hero-summary.single-line {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: flex-start !important;
-  background: transparent !important;
-  border: none !important;
-  border-radius: 0 !important;
-  padding: 0 !important;
-  margin: 2px 0 0 0 !important;
-  gap: 6px !important;
-  box-sizing: border-box !important;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  margin: 2px 0 0 0;
+  gap: 6px;
+  box-sizing: border-box;
 }
 
 .mobile-h5-app .hero-stat-item {
-  display: inline-flex !important;
-  align-items: center !important;
-  gap: 4px !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }
 
 .mobile-h5-app .hero-lv-label {
-  font-size: 10px !important;
-  font-weight: 700 !important;
-  color: var(--text-secondary) !important;
-  background: var(--bg-card-inner) !important;
-  border: 1px solid var(--border-color-subtle) !important;
-  padding: 1px 4px !important;
-  border-radius: 4px !important;
-  line-height: 1.2 !important;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  background: var(--bg-card-inner);
+  border: 1px solid var(--border-color-subtle);
+  padding: 1px 4px;
+  border-radius: 4px;
+  line-height: 1.2;
 }
 
 .mobile-h5-app .hero-lv-label.tag-max {
-  color: var(--accent-blue) !important;
-  border-color: rgba(56, 189, 248, 0.3) !important;
+  color: var(--accent-blue);
+  border-color: var(--semantic-info-border);
 }
 
 .mobile-h5-app .hero-val-text {
-  font-size: 12px !important;
-  font-weight: 700 !important;
-  color: var(--text-primary) !important;
-  font-family: monospace, -apple-system !important;
-  line-height: 1.2 !important;
-  white-space: nowrap !important;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-primary);
+  font-family: monospace, -apple-system;
+  line-height: 1.2;
+  white-space: nowrap;
 }
 
 .mobile-h5-app .hero-val-text.val-max {
-  color: var(--accent-blue) !important;
+  color: var(--accent-blue);
 }
 
 .mobile-h5-app .hero-arrow-icon {
-  font-size: 11px !important;
-  color: var(--text-muted) !important;
-  font-weight: 700 !important;
-  margin: 0 1px !important;
+  font-size: 11px;
+  color: var(--text-muted);
+  font-weight: 700;
+  margin: 0 1px;
 }
 
 .mobile-h5-app .skill-stepper-list {
-  display: none !important;
-  flex-direction: column !important;
-  gap: 3px !important;
-  margin-top: 6px !important;
-  padding: 6px !important;
-  background: var(--bg-card-inner) !important;
-  border: 1px solid var(--border-color-subtle) !important;
-  border-radius: 8px !important;
-  box-sizing: border-box !important;
+  display: none;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: 6px;
+  padding: 6px;
+  background: var(--bg-card-inner);
+  border: 1px solid var(--border-color-subtle);
+  border-radius: 8px;
+  box-sizing: border-box;
 }
 
 .mobile-h5-app .wiki-skill-card.is-expanded .skill-stepper-list {
@@ -23206,159 +23274,159 @@ body.box-lab-active .box-fab-container,
 }
 
 .mobile-h5-app .skill-step-item {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  padding: 4.5px 7px !important;
-  background: var(--bg-card) !important;
-  border: 1px solid var(--border-color-subtle) !important;
-  border-radius: 5px !important;
-  gap: 6px !important;
-  box-sizing: border-box !important;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4.5px 7px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color-subtle);
+  border-radius: 5px;
+  gap: 6px;
+  box-sizing: border-box;
 }
 
 .mobile-h5-app .skill-step-item.item-max {
-  border-color: rgba(56, 189, 248, 0.3) !important;
-  background: rgba(56, 189, 248, 0.05) !important;
+  border-color: var(--semantic-info-border);
+  background: var(--semantic-info-bg);
 }
 
 .mobile-h5-app .step-tag-badge {
-  font-size: 9.5px !important;
-  font-weight: 700 !important;
-  padding: 1px 4px !important;
-  border-radius: 3px !important;
-  background: var(--bg-card-inner) !important;
-  color: var(--text-secondary) !important;
-  flex-shrink: 0 !important;
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: var(--bg-card-inner);
+  color: var(--text-secondary);
+  flex-shrink: 0;
 }
 
 .mobile-h5-app .skill-step-item.item-max .step-tag-badge {
-  background: var(--accent-blue) !important;
-  color: #ffffff !important;
+  background: #0369a1;
+  color: #ffffff;
 }
 
 .mobile-h5-app .step-val-text {
-  font-size: 11px !important;
-  font-weight: 600 !important;
-  color: var(--text-primary) !important;
-  font-family: monospace, -apple-system !important;
-  flex: 1 !important;
-  text-align: right !important;
-  word-break: break-word !important;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-primary);
+  font-family: monospace, -apple-system;
+  flex: 1;
+  text-align: right;
+  word-break: break-word;
 }
 
 .mobile-h5-app .skill-levels-grid {
-  display: grid !important;
-  grid-template-columns: repeat(4, 1fr) !important;
-  gap: 4px !important;
-  margin-top: 6px !important;
-  width: 100% !important;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  margin-top: 6px;
+  width: 100%;
 }
 
 .mobile-h5-app .skill-levels-grid.grid-cols-3 {
-  grid-template-columns: repeat(3, 1fr) !important;
-  gap: 6px !important;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
 }
 
 .mobile-h5-app .skill-levels-grid.grid-cols-2 {
-  grid-template-columns: repeat(2, 1fr) !important;
-  gap: 6px !important;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
 }
 
 .mobile-h5-app .skill-levels-grid.grid-cols-4 {
-  grid-template-columns: repeat(4, 1fr) !important;
-  gap: 4px !important;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
 }
 
 .mobile-h5-app .skill-level-chip {
-  padding: 5px 3px !important;
-  border-radius: 6px !important;
-  text-align: center !important;
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: center !important;
-  justify-content: center !important;
-  background: var(--bg-card-inner) !important;
-  border: 1px solid var(--border-color-subtle) !important;
-  min-width: 0 !important;
-  box-sizing: border-box !important;
+  padding: 5px 3px;
+  border-radius: 6px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-card-inner);
+  border: 1px solid var(--border-color-subtle);
+  min-width: 0;
+  box-sizing: border-box;
 }
 
 .mobile-h5-app .skill-level-chip .level-tag {
-  font-size: 9.5px !important;
-  opacity: 0.85 !important;
-  color: var(--text-secondary) !important;
-  line-height: 1.2 !important;
+  font-size: 9.5px;
+  opacity: 0.85;
+  color: var(--text-secondary);
+  line-height: 1.2;
 }
 
 .mobile-h5-app .skill-level-chip .level-val {
-  font-size: 11px !important;
-  font-weight: 700 !important;
-  font-family: monospace, -apple-system !important;
-  white-space: nowrap !important;
-  color: var(--text-primary) !important;
-  max-width: 100% !important;
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
+  font-size: 11px;
+  font-weight: 700;
+  font-family: monospace, -apple-system;
+  white-space: nowrap;
+  color: var(--text-primary);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .mobile-h5-app .skill-levels-grid.grid-cols-3 .skill-level-chip {
-  padding: 6px 4px !important;
+  padding: 6px 4px;
 }
 
 .mobile-h5-app .skill-levels-grid.grid-cols-3 .skill-level-chip .level-val {
-  font-size: 11.5px !important;
+  font-size: 11.5px;
 }
 
 .mobile-h5-app .stack-selector-row {
-  display: flex !important;
-  flex-direction: column !important;
-  gap: 6px !important;
-  align-items: flex-start !important;
-  margin-bottom: 6px !important;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-start;
+  margin-bottom: 6px;
 }
 
 .mobile-h5-app .stack-chips-group {
-  display: flex !important;
-  gap: 4px !important;
-  overflow-x: auto !important;
-  -webkit-overflow-scrolling: touch !important;
-  scrollbar-width: none !important;
-  padding: 2px 0 !important;
-  width: 100% !important;
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding: 2px 0;
+  width: 100%;
 }
 
 .mobile-h5-app .stack-chips-group::-webkit-scrollbar {
-  display: none !important;
+  display: none;
 }
 
 .mobile-h5-app .stack-chip-btn {
-  padding: 4px 9px !important;
-  font-size: 11px !important;
-  border-radius: 6px !important;
-  white-space: nowrap !important;
-  flex-shrink: 0 !important;
-  background: var(--bg-card-inner) !important;
-  border: 1px solid var(--border-color) !important;
-  color: var(--text-secondary) !important;
+  padding: 4px 9px;
+  font-size: 11px;
+  border-radius: 6px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  background: var(--bg-card-inner);
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
 }
 
 .mobile-h5-app .stack-chip-btn.active {
-  background: var(--accent-gradient, var(--accent-blue)) !important;
-  color: #ffffff !important;
-  border-color: transparent !important;
+  background: var(--accent-gradient, var(--accent-blue));
+  color: #ffffff;
+  border-color: transparent;
 }
 
 .mobile-h5-app .wiki-toggle-detail-btn {
-  width: 100% !important;
-  padding: 8px 10px !important;
-  font-size: 11.5px !important;
-  border-radius: 8px !important;
-  text-align: center !important;
-  margin-top: 8px !important;
-  background: var(--bg-card-inner) !important;
-  border: 1px solid var(--border-color) !important;
-  color: var(--accent-blue) !important;
+  width: 100%;
+  padding: 8px 10px;
+  font-size: 11.5px;
+  border-radius: 8px;
+  text-align: center;
+  margin-top: 8px;
+  background: var(--bg-card-inner);
+  border: 1px solid var(--border-color);
+  color: var(--accent-blue);
 }
 
 /* 蓄力與幫手獎勵對照表無滾動條全覽 */
@@ -23431,51 +23499,51 @@ body.box-lab-active .box-fab-container,
   width: 13.66% !important;
 }
 
-/* 4.  Sub-Tab 2: 副技能與性格指南 */
+/* 4. Sub-Tab 2: 副技能與性格指南 */
 .mobile-h5-app .wiki-table-wrapper {
-  overflow-x: auto !important;
-  -webkit-overflow-scrolling: touch !important;
-  scrollbar-width: none !important;
-  border-radius: 8px !important;
-  border: 1px solid var(--border-color) !important;
-  width: 100% !important;
-  box-sizing: border-box !important;
-  background: var(--bg-card) !important;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  width: 100%;
+  box-sizing: border-box;
+  background: var(--bg-card);
 }
 
 .mobile-h5-app .wiki-table-wrapper::-webkit-scrollbar {
-  display: none !important;
+  display: none;
 }
 
 .mobile-h5-app .wiki-mini-table,
 .mobile-h5-app .wiki-data-table {
-  font-size: 11px !important;
-  width: 100% !important;
-  border-collapse: collapse !important;
+  font-size: 11px;
+  width: 100%;
+  border-collapse: collapse;
 }
 
 .mobile-h5-app .wiki-mini-table th,
 .mobile-h5-app .wiki-mini-table td,
 .mobile-h5-app .wiki-data-table th,
 .mobile-h5-app .wiki-data-table td {
-  padding: 6px 6px !important;
-  text-align: center !important;
-  white-space: normal !important;
+  padding: 6px;
+  text-align: center;
+  white-space: normal;
 }
 
 .mobile-h5-app .wiki-mini-table th,
 .mobile-h5-app .wiki-data-table th {
-  background: var(--bg-table-th, var(--bg-card-inner)) !important;
-  color: var(--text-th, var(--text-primary)) !important;
+  background: var(--bg-table-th, var(--bg-card-inner));
+  color: var(--text-th, var(--text-primary));
 }
 
 .mobile-h5-app .wiki-mini-table td,
 .mobile-h5-app .wiki-data-table td {
-  color: var(--text-primary) !important;
-  border-bottom: 1px solid var(--border-color-subtle) !important;
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--border-color-subtle);
 }
 
-/*  子分頁 2: 副技能與性格指南 (手機端無外框極致放大排版) */
+/* 子分頁 2: 副技能與性格指南 (手機端無外框極致放大排版) */
 .wiki-subskill-tags-col {
   display: flex;
   gap: 3px 4px;
@@ -23485,12 +23553,12 @@ body.box-lab-active .box-fab-container,
 }
 
 .mobile-h5-app .wiki-subskill-tags-col {
-  display: flex !important;
-  flex-direction: row !important;
-  flex-wrap: wrap !important;
-  gap: 3px 4px !important;
-  align-items: center !important;
-  justify-content: center !important;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 3px 4px;
+  align-items: center;
+  justify-content: center;
 }
 
 .mobile-h5-app .col-hide-mobile {
@@ -23502,136 +23570,124 @@ body.box-lab-active .box-fab-container,
   border: none !important;
   border-radius: 0 !important;
   padding: 0 !important;
-  margin-bottom: 24px !important;
+  margin-bottom: 24px;
   box-shadow: none !important;
 }
 
 .mobile-h5-app #wiki-subpanel-subskills .wiki-card:last-child {
-  margin-bottom: 0 !important;
+  margin-bottom: 0;
 }
 
 .mobile-h5-app #wiki-subpanel-subskills .wiki-card-header {
-  display: flex !important;
-  align-items: center !important;
-  gap: 8px !important;
-  margin-top: -4px !important;
-  margin-bottom: 6px !important;
-  padding-left: 2px !important;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: -4px;
+  margin-bottom: 6px;
+  padding-left: 2px;
 }
 
 .mobile-h5-app #wiki-subpanel-subskills .wiki-card-icon {
-  font-size: 19px !important;
-  line-height: 1 !important;
+  font-size: 19px;
+  line-height: 1;
 }
 
 .mobile-h5-app #wiki-subpanel-subskills .wiki-card-title {
-  font-size: 16.5px !important;
-  font-weight: 800 !important;
-  line-height: 1.3 !important;
-  letter-spacing: 0.3px !important;
+  font-size: 16.5px;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: 0.3px;
+  color: var(--semantic-info-text);
 }
 
-[data-theme="midnight"] .mobile-h5-app #wiki-subpanel-subskills .wiki-card-title,
-[data-theme="onyx"] .mobile-h5-app #wiki-subpanel-subskills .wiki-card-title {
-  color: #7dd3fc !important; /* 低飽和柔和天藍，在暗黑主題下清晰顯目且柔和 */
-}
-
-[data-theme="dawn"] .mobile-h5-app #wiki-subpanel-subskills .wiki-card-title {
-  color: #0369a1 !important; /* 低飽和深湛藍，在白底極清晰顯目 */
-}
-
-[data-theme="emerald"] .mobile-h5-app #wiki-subpanel-subskills .wiki-card-title {
-  color: #047857 !important; /* 低飽和深森林翡翠綠，在綠色白底主題極清晰顯目 */
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .mobile-h5-app #wiki-subpanel-subskills .wiki-card-title {
+  color: #047857;
 }
 
 .mobile-h5-app #wiki-subpanel-subskills .wiki-table-wrapper {
-  overflow-x: hidden !important;
-  width: 100% !important;
-  background: var(--bg-card) !important;
-  border: 1px solid var(--border-color-subtle) !important;
-  border-radius: 12px !important;
-  margin-top: 8px !important;
+  overflow-x: hidden;
+  width: 100%;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  margin-top: 8px;
 }
 
 .mobile-h5-app #wiki-subpanel-subskills .wiki-data-table {
-  width: 100% !important;
-  min-width: 100% !important;
-  table-layout: fixed !important;
-  border-collapse: collapse !important;
+  width: 100%;
+  min-width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
 }
 
 /* 副技性格tab內的列表 (H5) - 單行 itemview 高度一致（多行自動擴展） */
 .mobile-h5-app #wiki-subpanel-subskills .wiki-data-table tbody tr,
 .mobile-h5-app .wiki-subskills-table tbody tr {
-  height: 36px !important;
+  height: 36px;
 }
 
 .mobile-h5-app #wiki-subpanel-subskills .wiki-data-table tbody td,
 .mobile-h5-app .wiki-subskills-table tbody td {
-  height: 36px !important;
-  box-sizing: border-box !important;
-  vertical-align: middle !important;
+  height: 36px;
+  box-sizing: border-box;
+  vertical-align: middle;
 }
 
 /* 幫忙速度手機版網格與卡片 */
-.mobile-h5-app .wiki-speed-metric-grid {
-  grid-template-columns: 1fr !important;
-  gap: 10px !important;
-}
-
+.mobile-h5-app .wiki-speed-metric-grid,
 .mobile-h5-app .wiki-speed-breakdown-grid {
-  grid-template-columns: 1fr !important;
-  gap: 10px !important;
+  grid-template-columns: 1fr;
+  gap: 10px;
 }
 
 .mobile-h5-app .wiki-speed-summary-points {
-  margin: 2px 0 12px 0 !important;
-  gap: 6px !important;
+  margin: 2px 0 12px 0;
+  gap: 6px;
 }
 
 .mobile-h5-app .summary-point-line {
-  font-size: 12px !important;
-  flex-wrap: wrap !important;
-  gap: 4px !important;
+  font-size: 12px;
+  flex-wrap: wrap;
+  gap: 4px;
 }
 
 /* 副技性格tab內的列表 (H5) - 所有表頭欄位名稱文字大小統一 (13px bold) */
 .mobile-h5-app #wiki-subpanel-subskills .wiki-data-table th,
 .mobile-h5-app .wiki-subskills-table th {
-  padding: 7px 4px !important;
-  font-size: 13px !important;
-  font-weight: 700 !important;
-  text-align: center !important;
-  vertical-align: middle !important;
-  white-space: nowrap !important;
+  padding: 7px 4px;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+  vertical-align: middle;
+  white-space: nowrap;
 }
 
 /* 副技性格tab內的列表 (H5) - 所有內容文字與數值說明大小統一 (13px) */
 .mobile-h5-app #wiki-subpanel-subskills .wiki-data-table td,
 .mobile-h5-app .wiki-subskills-table td {
-  padding: 4px 4px !important;
-  font-size: 13px !important;
-  text-align: center !important;
-  vertical-align: middle !important;
-  height: 36px !important;
-  box-sizing: border-box !important;
+  padding: 4px;
+  font-size: 13px;
+  text-align: center;
+  vertical-align: middle;
+  height: 36px;
+  box-sizing: border-box;
 }
 
 /* 副技能徽章標籤統一大小與間距 (11px bold) */
 .mobile-h5-app #wiki-subpanel-subskills .wiki-skill-badge,
 .mobile-h5-app .wiki-subskills-table .wiki-skill-badge {
-  font-size: 11px !important;
-  padding: 2px 5px !important;
-  font-weight: 700 !important;
-  letter-spacing: -0.2px !important;
-  white-space: nowrap !important;
-  line-height: 1.3 !important;
+  font-size: 11px;
+  padding: 2px 5px;
+  font-weight: 700;
+  letter-spacing: -0.2px;
+  white-space: nowrap;
+  line-height: 1.3;
 }
 
 .mobile-h5-app #wiki-subpanel-subskills .matrix-rate-up,
 .mobile-h5-app #wiki-subpanel-subskills .matrix-rate-down {
-  font-size: 13px !important;
-  font-weight: 700 !important;
+  font-size: 13px;
+  font-weight: 700;
 }
 
 /* 表格 1: 主技能發動機率矩陣 */
@@ -26554,7 +26610,7 @@ html[data-theme="emerald"][data-theme-inverted="true"] .mobile-h5-app .island-sc
   background: rgba(0, 0, 0, 0.72);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
-  z-index: 10000;
+  z-index: 250000;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -29095,7 +29151,7 @@ body.box-lab-active #box-subpanel-lab {
 .island-nav-divider {
   width: 1px;
   height: 32px;
-  background: rgba(255, 255, 255, 0.15);
+  background: var(--border-color, rgba(255, 255, 255, 0.15));
   margin: 0 6px;
   flex-shrink: 0;
   align-self: center;
@@ -29600,17 +29656,17 @@ body:not(.mobile-h5-app) #wiki-subpanel-islands .island-sleep-filters {
   gap: 6px;
   padding: 4px 10px;
   border-radius: 999px;
-  background: rgba(56, 189, 248, 0.12);
-  border: 1px solid rgba(56, 189, 248, 0.3);
-  color: var(--accent, #38bdf8);
+  background: var(--semantic-info-bg, rgba(56, 189, 248, 0.12));
+  border: 1px solid var(--semantic-info-border, rgba(56, 189, 248, 0.3));
+  color: var(--semantic-info-text, var(--accent-blue, #38bdf8));
   font-size: 11.5px;
   cursor: pointer;
   transition: background 0.15s ease, border-color 0.15s ease;
 }
 
 .island-sleep-rec-pill:hover {
-  background: rgba(56, 189, 248, 0.2);
-  border-color: rgba(56, 189, 248, 0.55);
+  background: var(--bg-card-hover, rgba(56, 189, 248, 0.2));
+  border-color: var(--accent-blue, rgba(56, 189, 248, 0.55));
 }
 
 .island-sleep-cell-wrap {
@@ -29638,12 +29694,80 @@ body:not(.mobile-h5-app) #wiki-subpanel-islands .island-sleep-filters {
 }
 
 .island-style-check-btn:hover {
-  color: var(--accent, #38bdf8);
+  color: var(--accent-blue, #38bdf8);
   transform: scale(1.08);
 }
 
 .island-style-check-btn.is-checked {
-  color: #10b981;
+  color: var(--semantic-success-text, #10b981);
+}
+
+/* 4 套淺色主題：島嶼標題、喜好樹果標籤與 EX 專家切換器高對比適配 */
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .island-hero-title,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .island-hero-title,
+[data-theme="midnight"][data-theme-inverted="true"] .island-hero-title,
+[data-theme="onyx"][data-theme-inverted="true"] .island-hero-title {
+  color: var(--text-title, #0f172a);
+  text-shadow: 0 1px 6px rgba(255, 255, 255, 0.92), 0 0 14px rgba(255, 255, 255, 0.78);
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .island-title-en,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .island-title-en,
+[data-theme="midnight"][data-theme-inverted="true"] .island-title-en,
+[data-theme="onyx"][data-theme-inverted="true"] .island-title-en {
+  color: var(--text-secondary, #475569);
+  text-shadow: 0 1px 4px rgba(255, 255, 255, 0.9);
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .island-hero-banner .island-berries-label,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .island-hero-banner .island-berries-label,
+[data-theme="midnight"][data-theme-inverted="true"] .island-hero-banner .island-berries-label,
+[data-theme="onyx"][data-theme-inverted="true"] .island-hero-banner .island-berries-label {
+  color: var(--text-primary) !important;
+  text-shadow: 0 1px 4px rgba(255, 255, 255, 0.92);
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .island-tab-btn,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .island-tab-btn,
+[data-theme="midnight"][data-theme-inverted="true"] .island-tab-btn,
+[data-theme="onyx"][data-theme-inverted="true"] .island-tab-btn {
+  background: var(--avatar-slot-bg, #f1f5f9);
+  border-color: var(--avatar-slot-border, #e2e8f0);
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .island-tab-btn.active,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .island-tab-btn.active,
+[data-theme="midnight"][data-theme-inverted="true"] .island-tab-btn.active,
+[data-theme="onyx"][data-theme-inverted="true"] .island-tab-btn.active {
+  background: var(--semantic-info-bg, #f0f9ff);
+  border-color: var(--accent-blue, #0284c7);
+  box-shadow: 0 0 0 1px var(--accent-blue, #0284c7), 0 4px 12px rgba(15, 23, 42, 0.1);
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .island-tab-ex-item.active,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .island-tab-ex-item.active,
+[data-theme="midnight"][data-theme-inverted="true"] .island-tab-ex-item.active,
+[data-theme="onyx"][data-theme-inverted="true"] .island-tab-ex-item.active {
+  background: var(--semantic-warning-bg, #fffbeb);
+  border-color: #d97706;
+  box-shadow: 0 0 0 1px #d97706, 0 4px 12px rgba(217, 119, 6, 0.18);
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .island-btn-ex-toggle,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .island-btn-ex-toggle,
+[data-theme="midnight"][data-theme-inverted="true"] .island-btn-ex-toggle,
+[data-theme="onyx"][data-theme-inverted="true"] .island-btn-ex-toggle {
+  background: var(--semantic-warning-bg, #fffbeb);
+  border-color: var(--semantic-warning-border, #fcd34d);
+  color: var(--semantic-warning-text, #92400e);
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .island-ex-tab-badge,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .island-ex-tab-badge,
+[data-theme="midnight"][data-theme-inverted="true"] .island-ex-tab-badge,
+[data-theme="onyx"][data-theme-inverted="true"] .island-ex-tab-badge {
+  color: var(--semantic-warning-text, #92400e);
+  text-shadow: none;
 }
 .island-dual-grid {
   display: grid;
@@ -29722,12 +29846,35 @@ body:not(.mobile-h5-app) #wiki-subpanel-islands .island-sleep-filters {
 }
 
 /* Island Habitats Header & Legendary Switch */
+.island-spawns-header {
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  justify-content: space-between;
+  align-items: center;
+}
+
 .island-spawns-title-wrap {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   flex-wrap: wrap;
 }
+
+.island-spawns-title { margin: 0; }
+.island-td-mid { vertical-align: middle; }
+.island-drowsy-rank-td { vertical-align: middle; text-align: center; padding: 5px 4px; }
+.island-drowsy-rank-stack { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; }
+.island-drowsy-energy-sub { font-size: 10px; color: var(--text-secondary); line-height: 1; font-weight: 600; }
+.island-spawns-empty-td { vertical-align: middle; text-align: center; padding: 24px 12px; color: var(--text-secondary); font-size: 13px; }
+.island-spawn-td { vertical-align: middle; text-align: center; padding: 3px 4px; }
+.island-th-center { text-align: center; }
+.island-th-pkm { width: 70px; text-align: center; }
+.island-sort-arrow-inline { margin-right: 2px; vertical-align: middle; }
+.island-col-rank { width: 45%; }
+.island-col-energy { width: 55%; }
+.island-col-spawns { width: 28%; }
+.island-col-power { width: 40%; }
+.island-col-100pt { width: 32%; text-align: center; }
 
 .island-legendary-switch-label {
   display: inline-flex;
@@ -29785,12 +29932,12 @@ body:not(.mobile-h5-app) #wiki-subpanel-islands .island-sleep-filters {
 
 .island-sleep-btn:hover {
   color: var(--text-primary);
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--bg-card-hover, rgba(255, 255, 255, 0.06));
 }
 
 .island-sleep-btn.active {
-  background: var(--accent-gradient, linear-gradient(135deg, #38bdf8, #6366f1));
-  color: #ffffff !important;
+  background: var(--accent-btn-bg, var(--accent-gradient, linear-gradient(135deg, #38bdf8, #6366f1)));
+  color: var(--accent-btn-text, #ffffff) !important;
   font-weight: 700;
   box-shadow: 0 2px 8px rgba(56, 189, 248, 0.3);
 }
@@ -29800,13 +29947,13 @@ body:not(.mobile-h5-app) #wiki-subpanel-islands .island-sleep-filters {
   font-weight: 700;
   padding: 1px 7px;
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.15);
+  background: rgba(148, 163, 184, 0.18);
   color: inherit;
 }
 
 .island-sleep-btn.active .island-sleep-count {
-  background: rgba(255, 255, 255, 0.25);
-  color: #ffffff;
+  background: rgba(255, 255, 255, 0.22);
+  color: inherit;
 }
 
 /* Compact Spawns Table & Sortable Headers */
@@ -30051,6 +30198,40 @@ body:not(.mobile-h5-app) #wiki-subpanel-islands .island-sleep-filters {
   text-shadow: none !important;
 }
 
+/* 反色深色主題 (Dawn[inverted] / Emerald[inverted])：恢復高飽和深色漸層徽章，杜絕淺粉彩配淺白字 */
+[data-theme="dawn"][data-theme-inverted="true"] .rank-basic,
+[data-theme="emerald"][data-theme-inverted="true"] .rank-basic {
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.55) 0%, rgba(225, 29, 72, 0.45) 100%);
+  border: 1px solid rgba(248, 113, 113, 0.85);
+  box-shadow: 0 1px 4px rgba(239, 68, 68, 0.3);
+  color: var(--text-primary) !important;
+}
+[data-theme="dawn"][data-theme-inverted="true"] .rank-great,
+[data-theme="emerald"][data-theme-inverted="true"] .rank-great {
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.55) 0%, rgba(37, 99, 235, 0.45) 100%);
+  border: 1px solid rgba(96, 165, 250, 0.85);
+  box-shadow: 0 1px 4px rgba(37, 99, 235, 0.3);
+  color: var(--text-primary) !important;
+}
+[data-theme="dawn"][data-theme-inverted="true"] .rank-ultra,
+[data-theme="emerald"][data-theme-inverted="true"] .rank-ultra {
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.58) 0%, rgba(245, 158, 11, 0.48) 100%);
+  border: 1px solid rgba(251, 191, 36, 0.9);
+  box-shadow: 0 1px 4px rgba(245, 158, 11, 0.3);
+  color: var(--text-primary) !important;
+}
+[data-theme="dawn"][data-theme-inverted="true"] .rank-master,
+[data-theme="emerald"][data-theme-inverted="true"] .rank-master {
+  background: linear-gradient(135deg, rgba(192, 132, 252, 0.58) 0%, rgba(147, 51, 234, 0.48) 100%);
+  border: 1px solid rgba(192, 132, 252, 0.9);
+  box-shadow: 0 1px 4px rgba(168, 85, 247, 0.3);
+  color: var(--text-primary) !important;
+}
+[data-theme="dawn"][data-theme-inverted="true"] .rank-num,
+[data-theme="emerald"][data-theme-inverted="true"] .rank-num {
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65) !important;
+}
+
 .wiki-two-col-grid .wiki-data-table th {
   font-size: 13.5px;
   padding: 9px 12px;
@@ -30242,6 +30423,41 @@ body:not(.mobile-h5-app) .island-sleep-cell-wrap:hover {
   color: var(--accent-blue, #38bdf8);
   flex-shrink: 0;
 }
+
+/* 4 套淺色主題：睡飽飽獎章階級與提示區塊高對比適配 */
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .ribbon-compact-chip.chip-bronze,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .ribbon-compact-chip.chip-bronze,
+[data-theme="midnight"][data-theme-inverted="true"] .ribbon-compact-chip.chip-bronze,
+[data-theme="onyx"][data-theme-inverted="true"] .ribbon-compact-chip.chip-bronze { background: #fff7ed; border-color: #fdba74; }
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .ribbon-compact-chip.chip-silver,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .ribbon-compact-chip.chip-silver,
+[data-theme="midnight"][data-theme-inverted="true"] .ribbon-compact-chip.chip-silver,
+[data-theme="onyx"][data-theme-inverted="true"] .ribbon-compact-chip.chip-silver { background: var(--avatar-slot-bg, #f1f5f9); border-color: var(--avatar-slot-border, #cbd5e1); }
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .ribbon-compact-chip.chip-gold,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .ribbon-compact-chip.chip-gold,
+[data-theme="midnight"][data-theme-inverted="true"] .ribbon-compact-chip.chip-gold,
+[data-theme="onyx"][data-theme-inverted="true"] .ribbon-compact-chip.chip-gold { background: var(--tip-box-bg, #fffbeb); border-color: var(--tip-box-border, #fcd34d); }
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .ribbon-compact-chip.chip-platinum,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .ribbon-compact-chip.chip-platinum,
+[data-theme="midnight"][data-theme-inverted="true"] .ribbon-compact-chip.chip-platinum,
+[data-theme="onyx"][data-theme-inverted="true"] .ribbon-compact-chip.chip-platinum { background: var(--semantic-info-bg, #f0f9ff); border-color: var(--semantic-info-border, #7dd3fc); }
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .chip-bronze .chip-tier-tag,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .chip-bronze .chip-tier-tag,
+[data-theme="midnight"][data-theme-inverted="true"] .chip-bronze .chip-tier-tag,
+[data-theme="onyx"][data-theme-inverted="true"] .chip-bronze .chip-tier-tag { color: #9a3412; }
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .chip-silver .chip-tier-tag,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .chip-silver .chip-tier-tag,
+[data-theme="midnight"][data-theme-inverted="true"] .chip-silver .chip-tier-tag,
+[data-theme="onyx"][data-theme-inverted="true"] .chip-silver .chip-tier-tag { color: #334155; }
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .chip-gold .chip-tier-tag,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .chip-gold .chip-tier-tag,
+[data-theme="midnight"][data-theme-inverted="true"] .chip-gold .chip-tier-tag,
+[data-theme="onyx"][data-theme-inverted="true"] .chip-gold .chip-tier-tag { color: var(--tip-box-text, #92400e); }
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .chip-platinum .chip-tier-tag,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .chip-platinum .chip-tier-tag,
+[data-theme="midnight"][data-theme-inverted="true"] .chip-platinum .chip-tier-tag,
+[data-theme="onyx"][data-theme-inverted="true"] .chip-platinum .chip-tier-tag { color: #0369a1; }
 /* =========================================================
    Ingredient Ladder Top 10 High-Score Recipe Highlight Feature
    ========================================================= */
@@ -37010,7 +37226,7 @@ body.mobile-h5-app *::-webkit-scrollbar {
   height: 40px;
   line-height: 40px;
   padding: 0 36px 0 38px;
-  background: var(--bg-card-inner, #1e293b);
+  background: var(--bg-input, var(--bg-card-inner, #1e293b));
   border: 1px solid var(--border-color);
   border-radius: 10px;
   color: var(--text-primary);
@@ -37162,8 +37378,12 @@ body.mobile-h5-app *::-webkit-scrollbar {
   font-size: 10.5px;
   padding: 1px 6px;
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.15);
+  background: rgba(148, 163, 184, 0.18);
   color: inherit;
+}
+
+.wiki-items-filter-pills .wiki-pill-btn.active .wiki-pill-count {
+  background: rgba(255, 255, 255, 0.22);
 }
 
 /* 4. Item Cards Grid (.wiki-item-card-grid) */
@@ -37197,7 +37417,7 @@ body.mobile-h5-app *::-webkit-scrollbar {
 .wiki-item-card:hover {
   border-color: var(--accent-blue);
   transform: translateY(-2px);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+  box-shadow: var(--shadow-hover, 0 4px 16px rgba(0, 0, 0, 0.25));
   background-color: var(--bg-card-hover);
 }
 
@@ -37380,6 +37600,7 @@ body.mobile-h5-app *::-webkit-scrollbar {
 [data-theme="emerald"]:not([data-theme-inverted="true"]) .stat-type-biscuit,
 [data-theme="midnight"][data-theme-inverted="true"] .stat-type-biscuit,
 [data-theme="onyx"][data-theme-inverted="true"] .stat-type-biscuit {
+  background: var(--semantic-warning-bg, #fffbeb);
   color: #92400e;
 }
 
@@ -37387,6 +37608,7 @@ body.mobile-h5-app *::-webkit-scrollbar {
 [data-theme="emerald"]:not([data-theme-inverted="true"]) .stat-type-biscuit-max,
 [data-theme="midnight"][data-theme-inverted="true"] .stat-type-biscuit-max,
 [data-theme="onyx"][data-theme-inverted="true"] .stat-type-biscuit-max {
+  background: #fdf2f8;
   color: #9d174d;
 }
 
@@ -37398,6 +37620,7 @@ body.mobile-h5-app *::-webkit-scrollbar {
 [data-theme="emerald"]:not([data-theme-inverted="true"]) .stat-type-mint,
 [data-theme="midnight"][data-theme-inverted="true"] .stat-type-mint,
 [data-theme="onyx"][data-theme-inverted="true"] .stat-type-mint {
+  background: var(--semantic-success-bg, #ecfdf5);
   color: #065f46;
 }
 
@@ -37409,6 +37632,7 @@ body.mobile-h5-app *::-webkit-scrollbar {
 [data-theme="emerald"]:not([data-theme-inverted="true"]) .stat-type-shard,
 [data-theme="midnight"][data-theme-inverted="true"] .stat-type-shard,
 [data-theme="onyx"][data-theme-inverted="true"] .stat-type-shard {
+  background: var(--semantic-info-bg, #f0f9ff);
   color: #0369a1;
 }
 
@@ -37428,6 +37652,7 @@ body.mobile-h5-app *::-webkit-scrollbar {
 [data-theme="emerald"]:not([data-theme-inverted="true"]) .stat-type-ticket,
 [data-theme="midnight"][data-theme-inverted="true"] .stat-type-ticket,
 [data-theme="onyx"][data-theme-inverted="true"] .stat-type-ticket {
+  background: var(--accent-skill-soft, #f3e8ff);
   color: #6b21a8;
 }
 
@@ -37435,6 +37660,7 @@ body.mobile-h5-app *::-webkit-scrollbar {
 [data-theme="emerald"]:not([data-theme-inverted="true"]) .stat-type-evolution,
 [data-theme="midnight"][data-theme-inverted="true"] .stat-type-evolution,
 [data-theme="onyx"][data-theme-inverted="true"] .stat-type-evolution {
+  background: #fff7ed;
   color: #9a3412;
 }
 
@@ -37515,10 +37741,14 @@ body.mobile-h5-app *::-webkit-scrollbar {
   color: var(--text-secondary);
   font-size: 14px;
   font-weight: 500;
-  background: var(--bg-card-inner);
+  background: var(--avatar-slot-bg, var(--bg-card-inner));
   border: 1px dashed var(--border-color);
   border-radius: 12px;
   box-sizing: border-box;
+}
+
+.wiki-items-empty-state .wiki-empty-text {
+  margin-bottom: 8px;
 }
 /* ==========================================================================
    Multi-Theme Category Badges Styling
@@ -38570,9 +38800,20 @@ body.mobile-h5-app *::-webkit-scrollbar {
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .wiki-item-modal-stat-hero,
 [data-theme="emerald"]:not([data-theme-inverted="true"]) .wiki-item-modal-stat-hero,
 [data-theme="midnight"][data-theme-inverted="true"] .wiki-item-modal-stat-hero,
-[data-theme="onyx"][data-theme-inverted="true"] .wiki-item-modal-stat-hero {
-  background: #f1f5f9 !important;
+[data-theme="onyx"][data-theme-inverted="true"] .wiki-item-modal-stat-hero,
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .wiki-item-pkm-empty,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .wiki-item-pkm-empty,
+[data-theme="midnight"][data-theme-inverted="true"] .wiki-item-pkm-empty,
+[data-theme="onyx"][data-theme-inverted="true"] .wiki-item-pkm-empty {
+  background: var(--avatar-slot-bg, #f1f5f9) !important;
   border: none !important;
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .wiki-item-pkm-card:hover,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .wiki-item-pkm-card:hover,
+[data-theme="midnight"][data-theme-inverted="true"] .wiki-item-pkm-card:hover,
+[data-theme="onyx"][data-theme-inverted="true"] .wiki-item-pkm-card:hover {
+  background: var(--bg-card-hover, #e2e8f0) !important;
 }
 
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .wiki-item-acq-item,
@@ -40265,6 +40506,20 @@ body:not(.mobile-h5-app) .values-compact-grid.values-ing-grid::-webkit-scrollbar
   box-shadow: 0 0 0 1.5px rgba(126, 34, 206, 0.7);
 }
 
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .node-count-badge,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .node-count-badge,
+[data-theme="midnight"][data-theme-inverted="true"] .node-count-badge,
+[data-theme="onyx"][data-theme-inverted="true"] .node-count-badge,
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .wiki-skill-coordinate-ladder .node-count-badge,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .wiki-skill-coordinate-ladder .node-count-badge,
+[data-theme="midnight"][data-theme-inverted="true"] .wiki-skill-coordinate-ladder .node-count-badge,
+[data-theme="onyx"][data-theme-inverted="true"] .wiki-skill-coordinate-ladder .node-count-badge {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.96), 0 0 3px rgba(255, 255, 255, 0.95);
+}
+
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .node-count-badge.badge-skill-draw,
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .node-count-badge.badge-ing-select,
 [data-theme="emerald"]:not([data-theme-inverted="true"]) .node-count-badge.badge-skill-draw,
@@ -40277,6 +40532,8 @@ body:not(.mobile-h5-app) .values-compact-grid.values-ing-grid::-webkit-scrollbar
 [data-theme="emerald"]:not([data-theme-inverted="true"]) .node-count-badge.badge-ribbon-2000h,
 [data-theme="midnight"][data-theme-inverted="true"] .node-count-badge.badge-ribbon-2000h,
 [data-theme="onyx"][data-theme-inverted="true"] .node-count-badge.badge-ribbon-2000h {
+  background: transparent;
+  border: none;
   box-shadow: none;
 }
 

@@ -15,7 +15,7 @@
   background: rgba(0, 0, 0, 0.72);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
-  z-index: 10000;
+  z-index: 250000;
   display: flex;
   align-items: center;
   justify-content: center;

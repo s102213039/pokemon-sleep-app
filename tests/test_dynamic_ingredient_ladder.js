@@ -405,11 +405,13 @@ console.log('\n[Suite 7] R2 Bounds & R3 Top-3 / Ingredient Selection Skill Badge
       const hasIngSkill = WikiDB.hasPokemonIngSelectSkill(pkmName);
       const isRibbon2k = b.includes('data-ribbon-2000h="1"');
       const hasBadge = b.includes('class="node-count-badge');
+      const isHoverOnly = b.includes('node-count-hover-only');
+      const hasVisibleBadge = hasBadge && !isHoverOnly;
       const shouldShow = count >= threshold || hasIngSkill || isRibbon2k;
-      if (hasBadge !== shouldShow) {
-        assert(false, `Track ${ingId} node ${pkmName} (${count}, threshold=${threshold}, ingSkill=${hasIngSkill}, ribbon2k=${isRibbon2k}): badge=${hasBadge} expected=${shouldShow}`);
+      if (!hasBadge || hasVisibleBadge !== shouldShow || isHoverOnly === shouldShow) {
+        assert(false, `Track ${ingId} node ${pkmName} (${count}, threshold=${threshold}, ingSkill=${hasIngSkill}, ribbon2k=${isRibbon2k}): badge=${hasBadge}, hoverOnly=${isHoverOnly}, expectedVisible=${shouldShow}`);
       }
-      if (!hasBadge) totalHiddenBadges++;
+      if (isHoverOnly) totalHiddenBadges++;
       if (hasIngSkill) {
         assert(b.includes('node-has-ing-select') && b.includes('badge-ing-select'), `Ing-select node ${pkmName} on ${ingId} has special classes`);
         totalIngSelectBadges++;
@@ -423,7 +425,7 @@ console.log('\n[Suite 7] R2 Bounds & R3 Top-3 / Ingredient Selection Skill Badge
     });
   }
   assert(totalCheckedTracks === 20, `Checked all 20 tracks (19 main + tail), got ${totalCheckedTracks}`);
-  assert(totalHiddenBadges > 50, `Non-Top-3 non-skill nodes omit .node-count-badge (${totalHiddenBadges} hidden)`);
+  assert(totalHiddenBadges > 50, `Non-Top-3 non-skill nodes mark .node-count-badge as .node-count-hover-only (${totalHiddenBadges} hover-only)`);
   assert(totalIngSelectBadges >= 6, `Ingredient Selection skill Pokemon retain badges (${totalIngSelectBadges} shown)`);
   assert(totalRibbon2kBadges === 1, `2000h Good-Night Ribbon Ingredient Specialist AAA node retains badge (${totalRibbon2kBadges} shown)`);
 

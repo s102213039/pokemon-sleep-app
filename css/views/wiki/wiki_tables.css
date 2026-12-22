@@ -1,20 +1,20 @@
-/* 技能矩陣性格修正與數值高對比度適配 (Matrix Table High-Contrast Styles) */
+/* 技能矩陣性格修正與數值高對比度適配 (8-Theme Semantic Tokens) */
 .matrix-rate-up {
-  color: #34d399;
+  color: var(--semantic-success-text);
   font-weight: 700;
   font-size: 12.5px;
 }
 
 .matrix-rate-down {
-  color: #f87171;
+  color: var(--semantic-danger-text);
   font-weight: 700;
   font-size: 12.5px;
 }
 
 .matrix-calc-code {
-  background: rgba(255, 255, 255, 0.08);
-  color: #93c5fd;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--semantic-info-bg);
+  color: var(--semantic-info-text);
+  border: 1px solid var(--semantic-info-border);
   padding: 2.5px 7px;
   border-radius: 4px;
   font-family: monospace;
@@ -23,49 +23,11 @@
 }
 
 .matrix-pct-up {
-  color: #34d399;
+  color: var(--semantic-success-text);
 }
 
 .matrix-pct-down {
-  color: #f87171;
-}
-
-/*  明亮主題高清晰深色化適配 (Light Themes Rich High-Contrast Overrides) */
-[data-theme="dawn"] .matrix-rate-up,
-[data-theme="emerald"] .matrix-rate-up {
-  color: #15803d; /* 深森林綠，在白底極清晰 */
-}
-
-[data-theme="dawn"] .matrix-rate-down,
-[data-theme="emerald"] .matrix-rate-down {
-  color: #b91c1c; /* 深磚紅，在白底極清晰 */
-}
-
-[data-theme="dawn"] .matrix-calc-code {
-  background: #e0f2fe;
-  color: #0369a1; /* 深天藍 */
-  border: 1px solid #bae6fd;
-}
-
-[data-theme="emerald"] .matrix-calc-code {
-  background: #ccfbf1;
-  color: #0f766e; /* 深松石綠 */
-  border: 1px solid #99f6e4;
-}
-
-[data-theme="dawn"] .matrix-pct-up,
-[data-theme="emerald"] .matrix-pct-up {
-  color: #15803d;
-}
-
-[data-theme="dawn"] .matrix-pct-down,
-[data-theme="emerald"] .matrix-pct-down {
-  color: #b91c1c;
-}
-
-[data-theme="midnight"] .wiki-rule-banner,
-[data-theme="onyx"] .wiki-rule-banner {
-  color: #fde68a;
+  color: var(--semantic-danger-text);
 }
 
 /* 幫忙速度極限與計算機制卡片樣式 (Helping Speed Metrics & Breakdown) */
@@ -370,55 +332,73 @@
   text-align: center;
 }
 
-/* 明亮主題自適應 */
-[data-theme="dawn"] .wiki-speed-metric-card,
-[data-theme="emerald"] .wiki-speed-metric-card {
+/* 4套明亮主題自適應 (All 4 Light Themes High-Contrast) */
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .wiki-speed-metric-card,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .wiki-speed-metric-card,
+[data-theme="midnight"][data-theme-inverted="true"] .wiki-speed-metric-card,
+[data-theme="onyx"][data-theme-inverted="true"] .wiki-speed-metric-card {
   background: #ffffff;
   border-color: #e2e8f0;
 }
 
-[data-theme="dawn"] .wiki-speed-metric-card.card-highlight-team,
-[data-theme="emerald"] .wiki-speed-metric-card.card-highlight-team {
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .wiki-speed-metric-card.card-highlight-team,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .wiki-speed-metric-card.card-highlight-team,
+[data-theme="midnight"][data-theme-inverted="true"] .wiki-speed-metric-card.card-highlight-team,
+[data-theme="onyx"][data-theme-inverted="true"] .wiki-speed-metric-card.card-highlight-team {
   background: #fdf2f8;
   border-color: #fbcfe8;
 }
 
-[data-theme="dawn"] .wiki-speed-metric-card.card-highlight-solo,
-[data-theme="emerald"] .wiki-speed-metric-card.card-highlight-solo {
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .wiki-speed-metric-card.card-highlight-solo,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .wiki-speed-metric-card.card-highlight-solo,
+[data-theme="midnight"][data-theme-inverted="true"] .wiki-speed-metric-card.card-highlight-solo,
+[data-theme="onyx"][data-theme-inverted="true"] .wiki-speed-metric-card.card-highlight-solo {
   background: #eff6ff;
   border-color: #bfdbfe;
 }
 
-[data-theme="dawn"] .wiki-speed-metric-card.card-highlight-dual,
-[data-theme="emerald"] .wiki-speed-metric-card.card-highlight-dual {
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .wiki-speed-metric-card.card-highlight-dual,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .wiki-speed-metric-card.card-highlight-dual,
+[data-theme="midnight"][data-theme-inverted="true"] .wiki-speed-metric-card.card-highlight-dual,
+[data-theme="onyx"][data-theme-inverted="true"] .wiki-speed-metric-card.card-highlight-dual {
   background: #f0fdf4;
   border-color: #bbf7d0;
 }
 
-[data-theme="dawn"] .card-highlight-team .speed-metric-primary-val,
-[data-theme="emerald"] .card-highlight-team .speed-metric-primary-val {
-  color: #db2777;
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .card-highlight-team .speed-metric-primary-val,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .card-highlight-team .speed-metric-primary-val,
+[data-theme="midnight"][data-theme-inverted="true"] .card-highlight-team .speed-metric-primary-val,
+[data-theme="onyx"][data-theme-inverted="true"] .card-highlight-team .speed-metric-primary-val {
+  color: #be185d;
 }
 
-[data-theme="dawn"] .card-highlight-solo .speed-metric-primary-val,
-[data-theme="emerald"] .card-highlight-solo .speed-metric-primary-val {
-  color: #2563eb;
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .card-highlight-solo .speed-metric-primary-val,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .card-highlight-solo .speed-metric-primary-val,
+[data-theme="midnight"][data-theme-inverted="true"] .card-highlight-solo .speed-metric-primary-val,
+[data-theme="onyx"][data-theme-inverted="true"] .card-highlight-solo .speed-metric-primary-val {
+  color: #1d4ed8;
 }
 
-[data-theme="dawn"] .card-highlight-dual .speed-metric-primary-val,
-[data-theme="emerald"] .card-highlight-dual .speed-metric-primary-val {
-  color: #059669;
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .card-highlight-dual .speed-metric-primary-val,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .card-highlight-dual .speed-metric-primary-val,
+[data-theme="midnight"][data-theme-inverted="true"] .card-highlight-dual .speed-metric-primary-val,
+[data-theme="onyx"][data-theme-inverted="true"] .card-highlight-dual .speed-metric-primary-val {
+  color: #047857;
 }
 
-[data-theme="dawn"] .speed-metric-calc,
-[data-theme="emerald"] .speed-metric-calc {
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .speed-metric-calc,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .speed-metric-calc,
+[data-theme="midnight"][data-theme-inverted="true"] .speed-metric-calc,
+[data-theme="onyx"][data-theme-inverted="true"] .speed-metric-calc {
   background: #f1f5f9;
   border-color: #cbd5e1;
-  color: #0284c7;
+  color: #0369a1;
 }
 
-[data-theme="dawn"] .wiki-speed-breakdown-card,
-[data-theme="emerald"] .wiki-speed-breakdown-card {
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .wiki-speed-breakdown-card,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .wiki-speed-breakdown-card,
+[data-theme="midnight"][data-theme-inverted="true"] .wiki-speed-breakdown-card,
+[data-theme="onyx"][data-theme-inverted="true"] .wiki-speed-breakdown-card {
   background: #f8fafc;
   border-color: #e2e8f0;
 }
@@ -611,8 +591,8 @@
 }
 
 .calc-result-box {
-  background: rgba(2, 132, 199, 0.15);
-  border: 1px solid rgba(56, 189, 248, 0.4);
+  background: var(--semantic-info-bg);
+  border: 1px solid var(--semantic-info-border);
   border-radius: 10px;
   padding: 12px 18px;
   display: flex;
@@ -628,7 +608,7 @@
 .calc-result-label {
   font-size: 11px;
   font-weight: 700;
-  color: #94a3b8;
+  color: var(--text-muted);
   text-transform: uppercase;
   letter-spacing: 0.5px;
   margin-bottom: 2px;
@@ -637,7 +617,7 @@
 .calc-result-val {
   font-size: 22px;
   font-weight: 800;
-  color: #38bdf8;
+  color: var(--semantic-info-text);
   letter-spacing: -0.5px;
 }
 
@@ -652,14 +632,9 @@
 .calc-result-candies {
   font-size: 11.5px;
   font-weight: 700;
-  color: #f59e0b;
+  color: var(--semantic-warning-text);
   margin-top: 5px;
   line-height: 1.3;
-}
-
-[data-theme="dawn"] .calc-result-candies,
-[data-theme="emerald"] .calc-result-candies {
-  color: #b45309;
 }
 
 .grade-sss { background: #ec4899; color: #ffffff; box-shadow: 0 0 10px rgba(236, 72, 153, 0.5); }
@@ -671,11 +646,12 @@
 .grade-d   { background: #ea580c; color: #ffffff; }
 .grade-e   { background: #dc2626; color: #ffffff; }
 
-/* 數據表格共通樣式 */
+/* 數據表格共通樣式 (Single Frame + Crisp 8-Theme Border) */
 .wiki-table-wrapper {
   overflow-x: auto;
   border-radius: var(--radius-lg, 16px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--border-color);
+  background: var(--bg-card);
 }
 
 .wiki-data-table {
@@ -684,3 +660,15 @@
   font-size: 13px;
   text-align: left;
 }
+
+/* Extracted semantic helpers for wiki_render_subskills.js */
+.wiki-th-center { text-align: center; }
+.wiki-td-mid { vertical-align: middle; }
+.wiki-td-center { vertical-align: middle; text-align: center; }
+.wiki-td-center-nowrap { vertical-align: middle; text-align: center; white-space: nowrap; }
+.wiki-matrix-subskills-nowrap { display: inline-flex; align-items: center; justify-content: center; gap: 3px; flex-wrap: nowrap; white-space: nowrap; }
+.wiki-matrix-subskills-wrap { display: inline-flex; align-items: center; justify-content: center; gap: 3px; flex-wrap: wrap; }
+.wiki-fs-13 { font-size: 13px; }
+.wiki-fs-135 { font-size: 13.5px; }
+.ribbon-tier-tag-flex { display: flex; align-items: center; gap: 4px; }
+.ribbon-tier-icon { width: 18px; height: 18px; object-fit: contain; }

@@ -270,8 +270,8 @@
 
     const energyRows = activeEnergyTiers.map(t => `
       <tr>
-        <td class="font-bold" style="vertical-align:middle;">${formatSnorlaxRankBadge(t.rank)}</td>
-        <td class="font-bold text-accent" style="vertical-align:middle;">${t.energy.toLocaleString()}</td>
+        <td class="font-bold island-td-mid">${formatSnorlaxRankBadge(t.rank)}</td>
+        <td class="font-bold text-accent island-td-mid">${t.energy.toLocaleString()}</td>
       </tr>
     `).join('');
 
@@ -357,12 +357,12 @@
       const energyText = formatEnergyK(match.energy);
       return `
         <tr>
-          <td class="font-bold text-success" style="vertical-align:middle;">${d.count} ${window.I18N?.t?.('wiki.ui_pkm_count_unit') ?? '隻'}</td>
-          <td class="font-bold" style="vertical-align:middle;">${d.power}</td>
-          <td style="vertical-align:middle; text-align:center; padding:5px 4px;">
-            <div style="display:inline-flex; flex-direction:column; align-items:center; gap:2px;">
+          <td class="font-bold text-success island-td-mid">${d.count} ${window.I18N?.t?.('wiki.ui_pkm_count_unit') ?? '隻'}</td>
+          <td class="font-bold island-td-mid">${d.power}</td>
+          <td class="island-drowsy-rank-td">
+            <div class="island-drowsy-rank-stack">
               ${formatSnorlaxRankBadge(match.rank)}
-              <span style="font-size:10px; color:var(--text-secondary); line-height:1; font-weight:600;">${energyText}</span>
+              <span class="island-drowsy-energy-sub">${energyText}</span>
             </div>
           </td>
         </tr>
@@ -458,7 +458,7 @@
         : (window.I18N?.t?.('wiki.ui_island_empty') ?? '目前無符合條件之寶可夢');
       spawnsRows = `
         <tr>
-          <td colspan="5" style="vertical-align:middle; text-align:center; padding:24px 12px; color:var(--text-secondary); font-size:13px;">
+          <td colspan="5" class="island-spawns-empty-td">
             ${emptyMsg}
           </td>
         </tr>
@@ -474,15 +474,15 @@
         const tooltipText = `${dexPrefix}${pName}${sleepTypeName ? ' (' + sleepTypeName + ')' : ''}`;
         return `
           <tr data-sleep-type="${p.sleepType || ''}">
-            <td style="vertical-align:middle; text-align:center; padding:3px 4px;">
+            <td class="island-spawn-td">
               <div class="island-pkm-item island-pkm-icon-only" title="${tooltipText}">
                 <img src="${pkmAvatar}" class="island-pkm-avatar" alt="${pName}" title="${tooltipText}" width="32" height="32" loading="lazy" decoding="async" onerror="if(typeof handlePokemonIconError==='function'){handlePokemonIconError(this);}else{this.style.opacity='0.5';}">
               </div>
             </td>
-            <td style="vertical-align:middle; text-align:center; padding:3px 4px;">${renderIslandSleepCell(p, 1, p.s1)}</td>
-            <td style="vertical-align:middle; text-align:center; padding:3px 4px;">${renderIslandSleepCell(p, 2, p.s2)}</td>
-            <td style="vertical-align:middle; text-align:center; padding:3px 4px;">${renderIslandSleepCell(p, 3, p.s3)}</td>
-            <td style="vertical-align:middle; text-align:center; padding:3px 4px;">${renderIslandSleepCell(p, 4, p.s4)}</td>
+            <td class="island-spawn-td">${renderIslandSleepCell(p, 1, p.s1)}</td>
+            <td class="island-spawn-td">${renderIslandSleepCell(p, 2, p.s2)}</td>
+            <td class="island-spawn-td">${renderIslandSleepCell(p, 3, p.s3)}</td>
+            <td class="island-spawn-td">${renderIslandSleepCell(p, 4, p.s4)}</td>
           </tr>
         `;
       }).join('');
@@ -496,8 +496,9 @@
     const basePath = (typeof window !== 'undefined' && window.__DATA_BASE_PATH__) || '';
     const starImgSrc = `${basePath}assets/star.png`;
 
-    function renderIslandSortTh(colKey, labelHtml, titleText, styleStr) {
+    function renderIslandSortTh(colKey, labelHtml, titleText, extraClass) {
       const isSorted = islandSpawnsSortCol === colKey;
+      const thClass = `island-sort-th ${extraClass || 'island-th-center'} ${isSorted ? 'active-sort' : ''}`.trim();
       let arrowSvg = '';
       if (isSorted) {
         if (islandSpawnsSortDir === 'desc') {
@@ -510,11 +511,11 @@
       }
 
       if (colKey === 'pokemon') {
-        return `<th class="island-sort-th ${isSorted ? 'active-sort' : ''}" style="${styleStr || 'text-align:center;'}" onclick="window.WikiDB.sortIslandSpawns('${colKey}')" title="${titleText}" data-col="${colKey}"><span class="island-sort-arrow-wrap" style="margin-right:2px; vertical-align:middle;">${arrowSvg}</span>${window.I18N?.t?.('wiki.ui_pkm_col') ?? '寶可夢'}</th>`;
+        return `<th class="${thClass}" onclick="window.WikiDB.sortIslandSpawns('${colKey}')" title="${titleText}" data-col="${colKey}"><span class="island-sort-arrow-wrap island-sort-arrow-inline">${arrowSvg}</span>${window.I18N?.t?.('wiki.ui_pkm_col') ?? '寶可夢'}</th>`;
       }
 
       return `
-        <th class="island-sort-th ${isSorted ? 'active-sort' : ''}" style="${styleStr || 'text-align:center;'}" onclick="window.WikiDB.sortIslandSpawns('${colKey}')" title="${titleText}" data-col="${colKey}">
+        <th class="${thClass}" onclick="window.WikiDB.sortIslandSpawns('${colKey}')" title="${titleText}" data-col="${colKey}">
           <div class="island-th-content">
             ${labelHtml}
             <span class="island-sort-arrow-wrap">${arrowSvg}</span>
@@ -561,12 +562,12 @@
           <div class="wiki-card-header">
             <h3 class="wiki-card-title">${window.I18N?.t?.('wiki.ui_island_rank_energy') ?? '評級所需能量'}</h3>
           </div>
-          <div class="wiki-table-wrapper" style="margin-top:8px;">
+          <div class="wiki-table-wrapper">
             <table class="wiki-data-table">
               <thead>
                 <tr>
-                  <th style="width:45%;">${window.I18N?.t?.('wiki.ui_island_rank_col') ?? '評級'}</th>
-                  <th style="width:55%;">${window.I18N?.t?.('wiki.ui_island_energy_col') ?? '所需能量'}</th>
+                  <th class="island-col-rank">${window.I18N?.t?.('wiki.ui_island_rank_col') ?? '評級'}</th>
+                  <th class="island-col-energy">${window.I18N?.t?.('wiki.ui_island_energy_col') ?? '所需能量'}</th>
                 </tr>
               </thead>
               <tbody>
@@ -580,13 +581,13 @@
           <div class="wiki-card-header">
             <h3 class="wiki-card-title">${window.I18N?.t?.('wiki.ui_island_spawn_thresholds') ?? '出現數門檻'}</h3>
           </div>
-          <div class="wiki-table-wrapper" style="margin-top:8px;">
+          <div class="wiki-table-wrapper">
             <table class="wiki-data-table">
               <thead>
                 <tr>
-                  <th style="width:28%;">${window.I18N?.t?.('wiki.ui_island_spawns_col') ?? '出現數'}</th>
-                  <th style="width:40%;">${window.I18N?.t?.('wiki.ui_island_min_power') ?? '最低門檻'}</th>
-                  <th style="width:32%; text-align:center;">${window.I18N?.t?.('wiki.ui_island_100pt_rank') ?? '分數100分'}</th>
+                  <th class="island-col-spawns">${window.I18N?.t?.('wiki.ui_island_spawns_col') ?? '出現數'}</th>
+                  <th class="island-col-power">${window.I18N?.t?.('wiki.ui_island_min_power') ?? '最低門檻'}</th>
+                  <th class="island-col-100pt">${window.I18N?.t?.('wiki.ui_island_100pt_rank') ?? '分數100分'}</th>
                 </tr>
               </thead>
               <tbody>
@@ -602,9 +603,9 @@
 
       <div class="island-spawns-coordinator">
       <div class="island-spawns-card">
-        <div class="wiki-card-header" style="flex-wrap:wrap; gap:10px 14px; justify-content:space-between; align-items:center;">
-          <div class="island-spawns-title-wrap" style="display:inline-flex; align-items:center; gap:10px; flex-wrap:wrap;">
-            <h3 class="wiki-card-title" style="margin:0;">${window.I18N?.t?.('wiki.ui_island_habitats_title') ?? '棲息寶可夢與各星級睡姿解鎖門檻'}</h3>
+        <div class="wiki-card-header island-spawns-header">
+          <div class="island-spawns-title-wrap">
+            <h3 class="wiki-card-title island-spawns-title">${window.I18N?.t?.('wiki.ui_island_habitats_title') ?? '棲息寶可夢與各星級睡姿解鎖門檻'}</h3>
             <label class="island-legendary-switch-label" title="${window.I18N?.t?.('wiki.ui_island_leg_title') ?? '僅展示神獸寶可夢'}">
               <input type="checkbox" id="island-legendary-switch" class="ladder-switch-input" ${isIslandLegendaryOnly ? 'checked' : ''} onchange="window.WikiDB.toggleIslandLegendaryOnly(this.checked)">
               <span class="ladder-switch-slider"></span>
@@ -652,12 +653,12 @@
             </div>
           `;
         })()}
-        <div class="wiki-table-wrapper" style="margin-top:8px;">
+        <div class="wiki-table-wrapper">
           <table class="wiki-data-table island-spawns-compact-table">
             <thead>
               <tr>
-                ${renderIslandSortTh('pokemon', `<span>${window.I18N?.t?.('wiki.ui_pkm_col') ?? '寶可夢'}</span>`, window.I18N?.t?.('wiki.ui_island_sort_pkm_title') ?? '點選依寶可夢編號排序 (降冪 -> 升冪 -> 回復預設)', 'width:70px; text-align:center;')}
-                ${[1, 2, 3, 4].map(star => renderIslandSortTh(`s${star}`, `<span class="sleep-star-label">${star}<img src="${starImgSrc}" class="sleep-style-star-icon" alt="Star" width="14" height="14" decoding="async" onerror="if(!this.dataset.fallback){this.dataset.fallback='1';this.src='https://www.serebii.net/pokemonsleep/star.png';}"></span>`, window.I18N?.t?.('wiki.ui_island_sort_star_title', { star }) ?? `點選依 ${star} 星睡姿門檻排序 (降冪 -> 升冪 -> 回復預設)`, 'text-align:center;')).join('')}
+                ${renderIslandSortTh('pokemon', `<span>${window.I18N?.t?.('wiki.ui_pkm_col') ?? '寶可夢'}</span>`, window.I18N?.t?.('wiki.ui_island_sort_pkm_title') ?? '點選依寶可夢編號排序 (降冪 -> 升冪 -> 回復預設)', 'island-th-pkm')}
+                ${[1, 2, 3, 4].map(star => renderIslandSortTh(`s${star}`, `<span class="sleep-star-label">${star}<img src="${starImgSrc}" class="sleep-style-star-icon" alt="Star" width="14" height="14" decoding="async" onerror="if(!this.dataset.fallback){this.dataset.fallback='1';this.src='https://www.serebii.net/pokemonsleep/star.png';}"></span>`, window.I18N?.t?.('wiki.ui_island_sort_star_title', { star }) ?? `點選依 ${star} 星睡姿門檻排序 (降冪 -> 升冪 -> 回復預設)`, 'island-th-center')).join('')}
               </tr>
             </thead>
             <tbody>

@@ -75,12 +75,35 @@
 }
 
 /* Island Habitats Header & Legendary Switch */
+.island-spawns-header {
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  justify-content: space-between;
+  align-items: center;
+}
+
 .island-spawns-title-wrap {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   flex-wrap: wrap;
 }
+
+.island-spawns-title { margin: 0; }
+.island-td-mid { vertical-align: middle; }
+.island-drowsy-rank-td { vertical-align: middle; text-align: center; padding: 5px 4px; }
+.island-drowsy-rank-stack { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; }
+.island-drowsy-energy-sub { font-size: 10px; color: var(--text-secondary); line-height: 1; font-weight: 600; }
+.island-spawns-empty-td { vertical-align: middle; text-align: center; padding: 24px 12px; color: var(--text-secondary); font-size: 13px; }
+.island-spawn-td { vertical-align: middle; text-align: center; padding: 3px 4px; }
+.island-th-center { text-align: center; }
+.island-th-pkm { width: 70px; text-align: center; }
+.island-sort-arrow-inline { margin-right: 2px; vertical-align: middle; }
+.island-col-rank { width: 45%; }
+.island-col-energy { width: 55%; }
+.island-col-spawns { width: 28%; }
+.island-col-power { width: 40%; }
+.island-col-100pt { width: 32%; text-align: center; }
 
 .island-legendary-switch-label {
   display: inline-flex;
@@ -138,12 +161,12 @@
 
 .island-sleep-btn:hover {
   color: var(--text-primary);
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--bg-card-hover, rgba(255, 255, 255, 0.06));
 }
 
 .island-sleep-btn.active {
-  background: var(--accent-gradient, linear-gradient(135deg, #38bdf8, #6366f1));
-  color: #ffffff !important;
+  background: var(--accent-btn-bg, var(--accent-gradient, linear-gradient(135deg, #38bdf8, #6366f1)));
+  color: var(--accent-btn-text, #ffffff) !important;
   font-weight: 700;
   box-shadow: 0 2px 8px rgba(56, 189, 248, 0.3);
 }
@@ -153,13 +176,13 @@
   font-weight: 700;
   padding: 1px 7px;
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.15);
+  background: rgba(148, 163, 184, 0.18);
   color: inherit;
 }
 
 .island-sleep-btn.active .island-sleep-count {
-  background: rgba(255, 255, 255, 0.25);
-  color: #ffffff;
+  background: rgba(255, 255, 255, 0.22);
+  color: inherit;
 }
 
 /* Compact Spawns Table & Sortable Headers */
@@ -404,6 +427,40 @@
   text-shadow: none !important;
 }
 
+/* 反色深色主題 (Dawn[inverted] / Emerald[inverted])：恢復高飽和深色漸層徽章，杜絕淺粉彩配淺白字 */
+[data-theme="dawn"][data-theme-inverted="true"] .rank-basic,
+[data-theme="emerald"][data-theme-inverted="true"] .rank-basic {
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.55) 0%, rgba(225, 29, 72, 0.45) 100%);
+  border: 1px solid rgba(248, 113, 113, 0.85);
+  box-shadow: 0 1px 4px rgba(239, 68, 68, 0.3);
+  color: var(--text-primary) !important;
+}
+[data-theme="dawn"][data-theme-inverted="true"] .rank-great,
+[data-theme="emerald"][data-theme-inverted="true"] .rank-great {
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.55) 0%, rgba(37, 99, 235, 0.45) 100%);
+  border: 1px solid rgba(96, 165, 250, 0.85);
+  box-shadow: 0 1px 4px rgba(37, 99, 235, 0.3);
+  color: var(--text-primary) !important;
+}
+[data-theme="dawn"][data-theme-inverted="true"] .rank-ultra,
+[data-theme="emerald"][data-theme-inverted="true"] .rank-ultra {
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.58) 0%, rgba(245, 158, 11, 0.48) 100%);
+  border: 1px solid rgba(251, 191, 36, 0.9);
+  box-shadow: 0 1px 4px rgba(245, 158, 11, 0.3);
+  color: var(--text-primary) !important;
+}
+[data-theme="dawn"][data-theme-inverted="true"] .rank-master,
+[data-theme="emerald"][data-theme-inverted="true"] .rank-master {
+  background: linear-gradient(135deg, rgba(192, 132, 252, 0.58) 0%, rgba(147, 51, 234, 0.48) 100%);
+  border: 1px solid rgba(192, 132, 252, 0.9);
+  box-shadow: 0 1px 4px rgba(168, 85, 247, 0.3);
+  color: var(--text-primary) !important;
+}
+[data-theme="dawn"][data-theme-inverted="true"] .rank-num,
+[data-theme="emerald"][data-theme-inverted="true"] .rank-num {
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65) !important;
+}
+
 .wiki-two-col-grid .wiki-data-table th {
   font-size: 13.5px;
   padding: 9px 12px;
@@ -595,3 +652,38 @@ body:not(.mobile-h5-app) .island-sleep-cell-wrap:hover {
   color: var(--accent-blue, #38bdf8);
   flex-shrink: 0;
 }
+
+/* 4 套淺色主題：睡飽飽獎章階級與提示區塊高對比適配 */
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .ribbon-compact-chip.chip-bronze,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .ribbon-compact-chip.chip-bronze,
+[data-theme="midnight"][data-theme-inverted="true"] .ribbon-compact-chip.chip-bronze,
+[data-theme="onyx"][data-theme-inverted="true"] .ribbon-compact-chip.chip-bronze { background: #fff7ed; border-color: #fdba74; }
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .ribbon-compact-chip.chip-silver,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .ribbon-compact-chip.chip-silver,
+[data-theme="midnight"][data-theme-inverted="true"] .ribbon-compact-chip.chip-silver,
+[data-theme="onyx"][data-theme-inverted="true"] .ribbon-compact-chip.chip-silver { background: var(--avatar-slot-bg, #f1f5f9); border-color: var(--avatar-slot-border, #cbd5e1); }
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .ribbon-compact-chip.chip-gold,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .ribbon-compact-chip.chip-gold,
+[data-theme="midnight"][data-theme-inverted="true"] .ribbon-compact-chip.chip-gold,
+[data-theme="onyx"][data-theme-inverted="true"] .ribbon-compact-chip.chip-gold { background: var(--tip-box-bg, #fffbeb); border-color: var(--tip-box-border, #fcd34d); }
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .ribbon-compact-chip.chip-platinum,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .ribbon-compact-chip.chip-platinum,
+[data-theme="midnight"][data-theme-inverted="true"] .ribbon-compact-chip.chip-platinum,
+[data-theme="onyx"][data-theme-inverted="true"] .ribbon-compact-chip.chip-platinum { background: var(--semantic-info-bg, #f0f9ff); border-color: var(--semantic-info-border, #7dd3fc); }
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .chip-bronze .chip-tier-tag,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .chip-bronze .chip-tier-tag,
+[data-theme="midnight"][data-theme-inverted="true"] .chip-bronze .chip-tier-tag,
+[data-theme="onyx"][data-theme-inverted="true"] .chip-bronze .chip-tier-tag { color: #9a3412; }
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .chip-silver .chip-tier-tag,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .chip-silver .chip-tier-tag,
+[data-theme="midnight"][data-theme-inverted="true"] .chip-silver .chip-tier-tag,
+[data-theme="onyx"][data-theme-inverted="true"] .chip-silver .chip-tier-tag { color: #334155; }
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .chip-gold .chip-tier-tag,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .chip-gold .chip-tier-tag,
+[data-theme="midnight"][data-theme-inverted="true"] .chip-gold .chip-tier-tag,
+[data-theme="onyx"][data-theme-inverted="true"] .chip-gold .chip-tier-tag { color: var(--tip-box-text, #92400e); }
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .chip-platinum .chip-tier-tag,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .chip-platinum .chip-tier-tag,
+[data-theme="midnight"][data-theme-inverted="true"] .chip-platinum .chip-tier-tag,
+[data-theme="onyx"][data-theme-inverted="true"] .chip-platinum .chip-tier-tag { color: #0369a1; }

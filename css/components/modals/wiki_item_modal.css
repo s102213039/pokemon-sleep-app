@@ -549,9 +549,20 @@
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .wiki-item-modal-stat-hero,
 [data-theme="emerald"]:not([data-theme-inverted="true"]) .wiki-item-modal-stat-hero,
 [data-theme="midnight"][data-theme-inverted="true"] .wiki-item-modal-stat-hero,
-[data-theme="onyx"][data-theme-inverted="true"] .wiki-item-modal-stat-hero {
-  background: #f1f5f9 !important;
+[data-theme="onyx"][data-theme-inverted="true"] .wiki-item-modal-stat-hero,
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .wiki-item-pkm-empty,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .wiki-item-pkm-empty,
+[data-theme="midnight"][data-theme-inverted="true"] .wiki-item-pkm-empty,
+[data-theme="onyx"][data-theme-inverted="true"] .wiki-item-pkm-empty {
+  background: var(--avatar-slot-bg, #f1f5f9) !important;
   border: none !important;
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .wiki-item-pkm-card:hover,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .wiki-item-pkm-card:hover,
+[data-theme="midnight"][data-theme-inverted="true"] .wiki-item-pkm-card:hover,
+[data-theme="onyx"][data-theme-inverted="true"] .wiki-item-pkm-card:hover {
+  background: var(--bg-card-hover, #e2e8f0) !important;
 }
 
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .wiki-item-acq-item,
