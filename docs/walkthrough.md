@@ -5,6 +5,21 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-22 P4 寶可夢圖鑑、詳情彈窗與料理食譜 8 主題統一、Inline Style 抽離與卡片打磨
+
+- **變更摘要**：
+  1. **寶可夢圖鑑篩選側欄、卡片網格與數據表格翻新**：
+     - [pokedex_ui.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/pokedex/pokedex_ui.js)（291L，14 處靜態 inline style 全數抽離，卡片新增專長分類類名 `${specClass}`）、[pokedex_sidebar.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/pokedex_sidebar.css)（653L，`!important` 由 117 處降至 45 處，明確補齊 4 套淺色與 4 套深色 `.tag-btn.active` / `.subfilter-icon-btn.active` 並改用 P1 語意 Token）、[pokedex_cards.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/pokedex_cards.css)（441L，新增 3px 專長頂部色條 `.pokemon-card.spec-{berry,ingredient,skill,all}`、頭像框改用 `--avatar-slot-*`、計數標籤改用 `--semantic-info-*`、數值啟用 `tabular-nums` 與 4 套淺色單層外框一致化）、[pokedex_table.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/pokedex_table.css)（562L，4 套淺色 `.special-skill-badge`、排序表頭 `aria-sort` 高亮與 `tabular-nums` 對齊）。
+  2. **寶可夢詳情彈窗 8 主題收斂與靜態樣式抽離**：
+     - [pokedex_modal.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/pokedex/pokedex_modal.js)（485L，抽離靜態 inline style 僅保留 5 處動態寬度／顯示控制）、[pokedex_modal_hero.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/components/modals/pokedex_modal_hero.css)（655L，移除舊式 `[data-theme="light"]`，頭像框改用 `--avatar-slot-*`，標題列改採 `flex-nowrap` 對齊與 P1 Token）、[pokedex_modal_slots.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/components/modals/pokedex_modal_slots.css)（734L，`.pokedex-val-badge` 改用 `--lvl-badge-*`，進化／未開放／欄位徽章收斂至 P1 Token）、[pokedex_modal_formulas.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/components/modals/pokedex_modal_formulas.css)（753L，強化 `.calc-color-*` 與體力幫助 AA 對比，補齊 `dawn/emerald[inverted]` 的 `.pokedex-calc-unified-box`）、[pokedex_modal_themes.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/components/modals/pokedex_modal_themes.css)（648L，補齊 4 套淺色 `.pokedex-appraisal-verdict-box` 與 P1 Token）、[pokedex_modal_light.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/components/modals/pokedex_modal_light.css)（672L，達 35/35/35/35 完整 4 套淺色對稱覆蓋，移除 Onyx 深色 `.box-subskill-palette` 雙層外框覆寫）。
+  3. **料理食譜卡片分類色條、Inline Style 清零與食材庫 Token 遷移**：
+     - [recipes_render.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/recipes/recipes_render.js)（825L，28 處靜態 inline style 全數清零，桌面與 H5 卡片新增 `cat-${r.category}`）、[recipes_pantry.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/recipes/recipes_pantry.js)（366L，10 處靜態 inline style 全數清零）、[recipes_cards.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/recipes_cards.css)（480L，4 套淺色 `.desktop-energy-row.energy-{2x,3x}` 調深至 AA 達標色 `#0369a1` / `#b45309`，桌面與 H5 食譜卡加入 3px 咖哩／沙拉／點心頂部色條，移除 `.recipe-desktop-stats` 冗餘內層邊框）、[recipes_pantry.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/recipes_pantry.css)（623L，清除未定義變數 `--bg-primary/secondary/tertiary`，全面遷移至 `--bg-input` / `--bg-card-inner` / `--lvl-badge-*` / `--semantic-*`，步進按鈕擴大至 26x26px 觸控目標）。
+  4. **後續 P5 備註（非阻斷）**：`css/mobile/recipes_h5.css` 中的 `border` 簡寫屬性位於 `recipes_cards.css` 之後，會覆蓋 `.h5-recipe-card` 頂部 3px 色條，留待 P5 H5 行動端專項統一調整。
+- **驗證與視覺實測**：
+  - `npm run build` 通過（77 CSS 模組，`css/styles.css` 1151.8 KB、`css/styles.min.css` 938.4 KB、gz 123.4 KB，stamp `20261222_0225`）。10 支 CSS 皆 `<= 800`L 且括號平衡，4 支 JS 皆 `<= 1000`L。
+  - `test_r1_r5_theme_pwa_css.js` **10 / 10 Passed**；`test_systemic_hardening.js` **8 / 8 Passed**；`test_security_audit.js` **10 / 10 Passed**；`npm run test:fast` **174 / 174 Passed (0 Failed)**；`npm test -- -g "Pokedex|Recipe|Pantry|Pot"` **36 / 37 Passed**（Milestone 3 Recipes 與 Milestone 4 Pokedex 全數通過；唯一失敗項為既有的 `Unified Pokemon Icon Source` 單獨載入順序相依問題）。
+  - `ego-browser` 實測桌面 1440x900（`dawn`、`midnight[inverted]`、`midnight`、`dawn[inverted]`）與 H5 390x844（`dawn`、`midnight`）：`#pokemon` 圖鑑卡片專長色條、表格、側欄篩選與詳情彈窗，以及 `#recipes` 桌面食譜卡 3px 分類色條、側欄篩選與食材庫結構皆於 8 主題正常呈現且無溢位。
+
 ## 交接：2026-12-22 P3 數據百科 8 子頁翻新、無框天梯數值、Hover 顯示產量與排行榜穿透根治（截圖 4 清零）
 
 - **變更摘要**：

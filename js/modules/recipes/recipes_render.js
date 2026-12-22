@@ -522,7 +522,7 @@
     }
 
     if (filtered.length === 0) {
-      contentArea.innerHTML = `<div style="text-align:center;padding:60px;color:var(--text-muted);">${window.I18N?.t?.('recipes.ui_no_matching') ?? '未找到符合條件的料理食譜'}</div>`;
+      contentArea.innerHTML = `<div class="recipe-empty-state">${window.I18N?.t?.('recipes.ui_no_matching') ?? '未找到符合條件的料理食譜'}</div>`;
       return;
     }
 
@@ -538,12 +538,12 @@
         <table class="pokemon-table recipe-table">
           <thead>
             <tr>
-              <th style="width:68px;text-align:center;">${t('recipe.th_icon', '圖示')}</th>
-              <th class="sortable" data-sort="name" style="min-width:140px;">${t('recipe.th_name', '料理名稱')} <span class="sort-arrow"></span></th>
-              <th class="sortable" data-sort="category" style="width:100px;">${t('recipe.th_type', '分類')} <span class="sort-arrow"></span></th>
-              <th class="sortable" data-sort="pot" style="width:90px;">${t('recipe.th_pot', '鍋子容量')} <span class="sort-arrow"></span></th>
-              <th style="min-width:180px;">${t('recipe.th_ingredients', '食材需求')}</th>
-              <th class="sortable th-energy" data-sort="energy" style="min-width:140px;text-align:right;padding-right:32px;">
+              <th class="recipe-th-icon">${t('recipe.th_icon', '圖示')}</th>
+              <th class="sortable recipe-th-name" data-sort="name">${t('recipe.th_name', '料理名稱')} <span class="sort-arrow"></span></th>
+              <th class="sortable recipe-th-category" data-sort="category">${t('recipe.th_type', '分類')} <span class="sort-arrow"></span></th>
+              <th class="sortable recipe-th-pot" data-sort="pot">${t('recipe.th_pot', '鍋子容量')} <span class="sort-arrow"></span></th>
+              <th class="recipe-th-ingredients">${t('recipe.th_ingredients', '食材需求')}</th>
+              <th class="sortable th-energy recipe-th-energy" data-sort="energy">
                 ${t('recipe.th_final_energy', '預估能量')} <span class="sort-arrow"></span>
               </th>
             </tr>
@@ -560,29 +560,29 @@
               const pantryBadgeHTML = renderPantryBadge(r);
               return `
               <tr>
-                <td style="vertical-align:middle;text-align:center;">
-                  <img src="${_resolveRecipeAssetUrl(r.icon)}" width="58" height="58" alt="${primaryName}" loading="lazy" decoding="async" onerror="this.style.opacity='0.3';" style="object-fit:contain;display:block;margin:0 auto;">
+                <td class="recipe-td-icon">
+                  <img src="${_resolveRecipeAssetUrl(r.icon)}" class="recipe-table-icon" width="58" height="58" alt="${primaryName}" loading="lazy" decoding="async" onerror="this.style.opacity='0.3';">
                 </td>
-                <td class="recipe-name-cell" style="vertical-align:middle;text-align:left;">
-                  <div class="recipe-name-wrapper" style="display:flex;flex-direction:column;justify-content:center;align-items:flex-start;text-align:left;min-height:52px;">
-                    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                      <span class="recipe-name-primary" style="font-weight:700;font-size:15px;color:var(--text-main);line-height:1.3;">${primaryName}</span>
+                <td class="recipe-name-cell">
+                  <div class="recipe-name-wrapper">
+                    <div class="recipe-name-top-row">
+                      <span class="recipe-name-primary">${primaryName}</span>
                       ${pantryBadgeHTML}
                     </div>
-                    ${secondaryName ? `<span class="recipe-name-sub" style="color:var(--text-muted);font-size:11px;font-weight:400;margin-top:2px;line-height:1.2;text-align:left;">${secondaryName}</span>` : ''}
+                    ${secondaryName ? `<span class="recipe-name-sub">${secondaryName}</span>` : ''}
                   </div>
                 </td>
-                <td style="vertical-align:middle;"><span class="recipe-cat-badge cat-${r.category}">${_getRecipeCategoryLabel(r.category)}</span></td>
-                <td style="vertical-align:middle;">
-                  <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+                <td class="recipe-td-mid"><span class="recipe-cat-badge cat-${r.category}">${_getRecipeCategoryLabel(r.category)}</span></td>
+                <td class="recipe-td-mid">
+                  <div class="recipe-pot-cell-stack">
                     <span class="pot-badge">${r.pot_size}</span>
                     <button type="button" class="pot-filler-open-btn" data-recipe-id="${r.name_cn}" title="${window.I18N?.t?.('recipes.ui_optimize_pot_title') ?? '填鍋與容量最佳化'}">
                       ${window.I18N?.t?.('recipes.ui_optimizer_btn') ?? '最佳加料'}
                     </button>
                   </div>
                 </td>
-                <td style="vertical-align:middle;">${renderIngRow(r.ingredients)}</td>
-                <td class="recipe-energy-cell" style="vertical-align:middle;text-align:right;padding-right:32px;">
+                <td class="recipe-td-mid">${renderIngRow(r.ingredients)}</td>
+                <td class="recipe-energy-cell">
                   ${renderEnergyStack(finalE)}
                 </td>
               </tr>
@@ -609,7 +609,7 @@
             const primaryName = getRecipeName(r);
             const pantryBadgeHTML = renderPantryBadge(r);
             return `
-            <div class="h5-recipe-card">
+            <div class="h5-recipe-card cat-${r.category}">
               <div class="h5-recipe-left-col">
                 <div class="h5-recipe-top-row">
                   <img class="h5-recipe-img" src="${_resolveRecipeAssetUrl(r.icon)}" width="44" height="44" alt="${primaryName}" loading="lazy" decoding="async" onerror="this.style.display='none';">
@@ -647,12 +647,12 @@
           const primaryName = getRecipeName(r);
           const pantryBadgeHTML = renderPantryBadge(r);
           return `
-          <div class="pokemon-card recipe-desktop-card">
-            <div class="card-header" style="align-items:center;margin-bottom:6px;">
-              <img class="card-icon" src="${r.icon}" width="56" height="56" alt="${primaryName}" loading="lazy" decoding="async" onerror="this.style.opacity='0.3';" style="width:56px;height:56px;object-fit:contain;">
-              <div class="card-title-group" style="flex:1;min-width:0;">
-                <h3 class="pokemon-name" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px;margin-bottom:3px;">${primaryName}</h3>
-                <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+          <div class="pokemon-card recipe-desktop-card cat-${r.category}">
+            <div class="card-header recipe-card-header">
+              <img class="card-icon recipe-card-icon" src="${_resolveRecipeAssetUrl(r.icon)}" width="56" height="56" alt="${primaryName}" loading="lazy" decoding="async" onerror="this.style.opacity='0.3';">
+              <div class="card-title-group recipe-card-title-group">
+                <h3 class="pokemon-name recipe-card-name">${primaryName}</h3>
+                <div class="recipe-card-badges-row">
                   <span class="recipe-cat-badge cat-${r.category}">${_getRecipeCategoryLabel(r.category)}</span>
                   ${pantryBadgeHTML}
                 </div>
@@ -662,17 +662,17 @@
             <div class="recipe-desktop-stats">
               <div class="recipe-stat-row">
                 <span class="stat-label">${t('recipe.th_pot', '鍋子容量')}</span>
-                <div style="display:flex;align-items:center;gap:6px;">
+                <div class="recipe-pot-val-group">
                   <span class="stat-value pot-value">${r.pot_size}</span>
                   <button type="button" class="pot-filler-open-btn" data-recipe-id="${r.name_cn}" title="${window.I18N?.t?.('recipes.ui_optimize_pot_title') ?? '填鍋與容量最佳化'}">
                     ${window.I18N?.t?.('recipes.ui_optimizer_btn') ?? '最佳加料'}
                   </button>
                 </div>
               </div>
-              <div class="recipe-stat-row ${showTasty ? 'has-tasty-energy' : ''}" style="${showTasty ? 'align-items:flex-start;' : 'align-items:center;'}">
-                <div style="display:flex;flex-direction:column;align-items:flex-start;">
+              <div class="recipe-stat-row ${showTasty ? 'has-tasty-energy' : ''}">
+                <div class="recipe-energy-label-col">
                   <span class="stat-label">${t('recipe.th_final_energy', '預估能量')}</span>
-                  <span style="color:var(--text-muted);font-size:10.5px;font-weight:400;margin-top:1px;">Lv.${recipeLevel} · ×${islandMult}${eventSub}</span>
+                  <span class="recipe-energy-meta">Lv.${recipeLevel} · ×${islandMult}${eventSub}</span>
                 </div>
                 ${renderEnergyStack(finalE)}
               </div>

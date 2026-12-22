@@ -51,10 +51,18 @@
 .pokemon-table th.th-sortable {
   cursor: pointer;
   user-select: none;
+  transition: color 0.15s ease, background-color 0.15s ease;
 }
 
 .pokemon-table th.th-sortable:hover {
-  color: var(--text-primary);
+  color: var(--text-title, var(--text-primary)) !important;
+}
+
+.pokemon-table th.th-sortable[aria-sort="ascending"],
+.pokemon-table th.th-sortable[aria-sort="descending"],
+.pokemon-table th.th-sortable[aria-sort="other"] {
+  color: var(--accent-color) !important;
+  border-bottom-color: var(--accent-color);
 }
 
 .pokemon-table .sort-arrow {
@@ -230,11 +238,12 @@
   object-fit: contain;
   background: transparent;
   border: none;
-  padding: 0 !important;
-  box-sizing: border-box !important;
-  display: block !important;
-  margin: 0 auto !important;
+  padding: 0;
+  box-sizing: border-box;
+  display: block;
+  margin: 0 auto;
   vertical-align: middle;
+  cursor: pointer;
 }
 
 .th-name, .td-name {
@@ -250,6 +259,7 @@
   line-height: 1.35;
   white-space: nowrap;
   text-align: left;
+  cursor: pointer;
 }
 
 .mobile-h5-app .pokemon-table .th-name,
@@ -320,6 +330,7 @@
   min-width: 36px;
   text-align: center;
   font-family: monospace;
+  font-variant-numeric: tabular-nums;
   font-size: 12px;
   padding: 6px 2px !important;
 }
@@ -335,6 +346,7 @@
   width: 62px;
   text-align: center;
   font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
 }
 
 .th-interval, .td-interval {
@@ -342,6 +354,7 @@
   text-align: center;
   font-size: 12.5px;
   font-family: monospace;
+  font-variant-numeric: tabular-nums;
 }
 
 .th-skill, .td-skill {
@@ -403,33 +416,43 @@
   margin: 0 auto;
 }
 
-[data-theme="dawn"] .special-skill-badge {
-  background-color: #e0f2fe !important;
-  border: 1px solid #0284c7 !important;
-  color: #0c4a6e !important;
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .special-skill-badge,
+[data-theme="midnight"][data-theme-inverted="true"] .special-skill-badge {
+  background-color: var(--semantic-info-bg, #e0f2fe) !important;
+  border: 1px solid var(--semantic-info-border, #0284c7) !important;
+  color: var(--semantic-info-text, #0c4a6e) !important;
   box-shadow: 0 1px 3px rgba(2, 132, 199, 0.12);
 }
 
-[data-theme="dawn"] .special-skill-badge .skill-name-text,
-[data-theme="dawn"] .special-skill-badge .skill-line-1,
-[data-theme="dawn"] .special-skill-badge .skill-line-2,
-[data-theme="dawn"] .special-skill-badge .skill-single-line {
-  color: #0c4a6e !important;
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .special-skill-badge .skill-name-text,
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .special-skill-badge .skill-line-1,
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .special-skill-badge .skill-line-2,
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .special-skill-badge .skill-single-line,
+[data-theme="midnight"][data-theme-inverted="true"] .special-skill-badge .skill-name-text,
+[data-theme="midnight"][data-theme-inverted="true"] .special-skill-badge .skill-line-1,
+[data-theme="midnight"][data-theme-inverted="true"] .special-skill-badge .skill-line-2,
+[data-theme="midnight"][data-theme-inverted="true"] .special-skill-badge .skill-single-line {
+  color: var(--semantic-info-text, #0c4a6e) !important;
   opacity: 1;
 }
 
-[data-theme="emerald"] .special-skill-badge {
-  background-color: #e2e8f0 !important;
-  border: 1px solid #64748b !important;
-  color: #334155 !important;
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .special-skill-badge,
+[data-theme="onyx"][data-theme-inverted="true"] .special-skill-badge {
+  background-color: var(--semantic-info-bg, #f1f5f9) !important;
+  border: 1px solid var(--semantic-info-border, #cbd5e1) !important;
+  color: var(--semantic-info-text, #1e293b) !important;
   box-shadow: 0 1px 3px rgba(51, 65, 85, 0.08);
 }
 
-[data-theme="emerald"] .special-skill-badge .skill-name-text,
-[data-theme="emerald"] .special-skill-badge .skill-line-1,
-[data-theme="emerald"] .special-skill-badge .skill-line-2,
-[data-theme="emerald"] .special-skill-badge .skill-single-line {
-  color: #334155 !important;
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .special-skill-badge .skill-name-text,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .special-skill-badge .skill-line-1,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .special-skill-badge .skill-line-2,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .special-skill-badge .skill-single-line,
+[data-theme="onyx"][data-theme-inverted="true"] .special-skill-badge .skill-name-text,
+[data-theme="onyx"][data-theme-inverted="true"] .special-skill-badge .skill-line-1,
+[data-theme="onyx"][data-theme-inverted="true"] .special-skill-badge .skill-line-2,
+[data-theme="onyx"][data-theme-inverted="true"] .special-skill-badge .skill-single-line {
+  color: var(--semantic-info-text, #1e293b) !important;
   opacity: 1;
 }
 

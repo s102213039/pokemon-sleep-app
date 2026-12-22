@@ -71,20 +71,69 @@ body:not(.mobile-h5-app) .recipe-main-content #recipe-content-area .pokemon-tabl
   width: 100%;
 }
 
-/*  桌面版料理卡片緊湊排版 (Desktop Recipe Cards) */
+/* 桌面版料理卡片緊湊排版 (Desktop Recipe Cards — 單層外框 + 語意頂部色條) */
 .recipe-desktop-card {
   padding: 10px 12px !important;
   display: flex !important;
   flex-direction: column !important;
   gap: 6px !important;
+  overflow: hidden;
+}
+
+.recipe-desktop-card.cat-咖哩,
+.h5-recipe-card.cat-咖哩 {
+  border-top: 3px solid var(--badge-cat-curry-border, #f59e0b);
+}
+
+.recipe-desktop-card.cat-沙拉,
+.h5-recipe-card.cat-沙拉 {
+  border-top: 3px solid var(--badge-cat-salad-border, #22c55e);
+}
+
+.recipe-desktop-card.cat-甜點,
+.h5-recipe-card.cat-甜點 {
+  border-top: 3px solid var(--badge-cat-dessert-border, #ec4899);
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .recipe-desktop-card.cat-咖哩,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .recipe-desktop-card.cat-咖哩,
+[data-theme="midnight"][data-theme-inverted="true"] .recipe-desktop-card.cat-咖哩,
+[data-theme="onyx"][data-theme-inverted="true"] .recipe-desktop-card.cat-咖哩,
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .h5-recipe-card.cat-咖哩,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .h5-recipe-card.cat-咖哩,
+[data-theme="midnight"][data-theme-inverted="true"] .h5-recipe-card.cat-咖哩,
+[data-theme="onyx"][data-theme-inverted="true"] .h5-recipe-card.cat-咖哩 {
+  border-top-color: #d97706;
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .recipe-desktop-card.cat-沙拉,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .recipe-desktop-card.cat-沙拉,
+[data-theme="midnight"][data-theme-inverted="true"] .recipe-desktop-card.cat-沙拉,
+[data-theme="onyx"][data-theme-inverted="true"] .recipe-desktop-card.cat-沙拉,
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .h5-recipe-card.cat-沙拉,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .h5-recipe-card.cat-沙拉,
+[data-theme="midnight"][data-theme-inverted="true"] .h5-recipe-card.cat-沙拉,
+[data-theme="onyx"][data-theme-inverted="true"] .h5-recipe-card.cat-沙拉 {
+  border-top-color: #16a34a;
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .recipe-desktop-card.cat-甜點,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .recipe-desktop-card.cat-甜點,
+[data-theme="midnight"][data-theme-inverted="true"] .recipe-desktop-card.cat-甜點,
+[data-theme="onyx"][data-theme-inverted="true"] .recipe-desktop-card.cat-甜點,
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .h5-recipe-card.cat-甜點,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .h5-recipe-card.cat-甜點,
+[data-theme="midnight"][data-theme-inverted="true"] .h5-recipe-card.cat-甜點,
+[data-theme="onyx"][data-theme-inverted="true"] .h5-recipe-card.cat-甜點 {
+  border-top-color: #db2777;
 }
 
 .recipe-desktop-stats {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  background: var(--bg-card-inner);
-  border: 1px solid var(--border-color-subtle, var(--border-color));
+  background: var(--avatar-slot-bg, var(--bg-card-inner));
+  border: none;
   border-radius: var(--radius-md, 8px);
   padding: 6px 10px;
 }
@@ -95,6 +144,10 @@ body:not(.mobile-h5-app) .recipe-main-content #recipe-content-area .pokemon-tabl
   align-items: center;
   width: 100%;
   font-size: 12.5px;
+}
+
+.recipe-stat-row.has-tasty-energy {
+  align-items: flex-start;
 }
 
 .recipe-stat-row .stat-label {
@@ -172,6 +225,7 @@ body:not(.mobile-h5-app) .recipe-main-content #recipe-content-area .pokemon-tabl
   font-size: 15.5px;
   font-weight: 700;
   font-family: monospace, -apple-system, sans-serif;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
   text-align: right;
   flex: 1;
@@ -197,9 +251,11 @@ body:not(.mobile-h5-app) .recipe-main-content #recipe-content-area .pokemon-tabl
   color: #38bdf8;
 }
 
-[data-theme="dawn"] .desktop-energy-row.energy-2x,
-[data-theme="emerald"] .desktop-energy-row.energy-2x {
-  color: #0284c7;
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .desktop-energy-row.energy-2x,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .desktop-energy-row.energy-2x,
+[data-theme="midnight"][data-theme-inverted="true"] .desktop-energy-row.energy-2x,
+[data-theme="onyx"][data-theme-inverted="true"] .desktop-energy-row.energy-2x {
+  color: #0369a1;
 }
 
 /* 3x: 琥珀金橘色高亮 */
@@ -207,9 +263,11 @@ body:not(.mobile-h5-app) .recipe-main-content #recipe-content-area .pokemon-tabl
   color: #fbbf24;
 }
 
-[data-theme="dawn"] .desktop-energy-row.energy-3x,
-[data-theme="emerald"] .desktop-energy-row.energy-3x {
-  color: #d97706;
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .desktop-energy-row.energy-3x,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .desktop-energy-row.energy-3x,
+[data-theme="midnight"][data-theme-inverted="true"] .desktop-energy-row.energy-3x,
+[data-theme="onyx"][data-theme-inverted="true"] .desktop-energy-row.energy-3x {
+  color: #b45309;
 }
 
 .tasty-stats-row {
@@ -221,16 +279,16 @@ body:not(.mobile-h5-app) .recipe-main-content #recipe-content-area .pokemon-tabl
 
 .tasty-desktop-badge {
   font-size: 11px;
-  color: #38bdf8;
-  background: rgba(56, 189, 248, 0.1);
+  color: var(--semantic-info-text, #38bdf8);
+  background: var(--semantic-info-bg, rgba(56, 189, 248, 0.1));
   padding: 2px 6px;
   border-radius: 4px;
   font-family: monospace, -apple-system;
 }
 
 .tasty-desktop-badge.tasty-3x {
-  color: #f59e0b;
-  background: rgba(245, 158, 11, 0.1);
+  color: var(--semantic-warning-text, #f59e0b);
+  background: var(--semantic-warning-bg, rgba(245, 158, 11, 0.1));
 }
 
 .recipe-desktop-ings {
@@ -347,21 +405,21 @@ body:not(.mobile-h5-app) .recipe-main-content #recipe-content-area .pokemon-tabl
   font-weight: 700;
   padding: 1px 6px;
   border-radius: 4px;
-  background: rgba(245, 158, 11, 0.15);
-  border: 1px solid rgba(245, 158, 11, 0.3);
-  color: var(--color-accent-gold);
+  background: var(--semantic-warning-bg, rgba(245, 158, 11, 0.15));
+  border: 1px solid var(--semantic-warning-border, rgba(245, 158, 11, 0.3));
+  color: var(--semantic-warning-text, var(--color-accent-gold));
 }
 
 .sidebar-slider-item .island-bonus-badge {
-  color: var(--color-accent-green);
-  background: rgba(16, 185, 129, 0.15);
-  border-color: rgba(16, 185, 129, 0.3);
+  color: var(--semantic-success-text, var(--color-accent-green));
+  background: var(--semantic-success-bg, rgba(16, 185, 129, 0.15));
+  border-color: var(--semantic-success-border, rgba(16, 185, 129, 0.3));
 }
 
 .sidebar-slider-item .event-bonus-badge {
-  color: #f472b6;
-  background: rgba(244, 114, 182, 0.15);
-  border-color: rgba(244, 114, 182, 0.3);
+  color: var(--badge-cat-dessert-text, #f472b6);
+  background: var(--badge-cat-dessert-bg, rgba(244, 114, 182, 0.15));
+  border-color: var(--badge-cat-dessert-border, rgba(244, 114, 182, 0.3));
 }
 
 .sidebar-slider-item .slider-row {
@@ -393,3 +451,30 @@ body:not(.mobile-h5-app) .recipe-main-content #recipe-content-area .pokemon-tabl
 .rf-select {
   display: none;
 }
+
+/* 食譜列表／卡片語意樣式 (由 recipes_render.js 抽離) */
+.recipe-empty-state { text-align: center; padding: 60px; color: var(--text-muted); }
+.recipe-th-icon { width: 68px; text-align: center; }
+.recipe-th-name { min-width: 140px; }
+.recipe-th-category { width: 100px; }
+.recipe-th-pot { width: 90px; }
+.recipe-th-ingredients { min-width: 180px; }
+.recipe-th-energy { min-width: 140px; text-align: right; padding-right: 32px; }
+.recipe-td-icon { vertical-align: middle; text-align: center; }
+.recipe-td-mid { vertical-align: middle; }
+.recipe-table-icon { object-fit: contain; display: block; margin: 0 auto; }
+.recipe-name-cell { vertical-align: middle; text-align: left; }
+.recipe-name-wrapper { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; text-align: left; min-height: 52px; }
+.recipe-name-top-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.recipe-name-primary { font-weight: 700; font-size: 15px; color: var(--text-main); line-height: 1.3; }
+.recipe-name-sub { color: var(--text-muted); font-size: 11px; font-weight: 400; margin-top: 2px; line-height: 1.2; text-align: left; }
+.recipe-pot-cell-stack { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.recipe-table td.recipe-energy-cell { vertical-align: middle; text-align: right; padding-right: 32px !important; }
+.recipe-card-header { align-items: center; margin-bottom: 6px; }
+.recipe-card-icon { width: 56px; height: 56px; object-fit: contain; }
+.recipe-card-title-group { flex: 1; min-width: 0; }
+.recipe-card-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 15px; margin-bottom: 3px; }
+.recipe-card-badges-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.recipe-pot-val-group { display: flex; align-items: center; gap: 6px; }
+.recipe-energy-label-col { display: flex; flex-direction: column; align-items: flex-start; }
+.recipe-energy-meta { color: var(--text-muted); font-size: 10.5px; font-weight: 400; margin-top: 1px; font-variant-numeric: tabular-nums; }

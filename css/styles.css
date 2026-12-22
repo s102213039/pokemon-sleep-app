@@ -2280,8 +2280,8 @@ html[data-theme="emerald"][data-theme-inverted="true"] .search-filtering-badge {
   height: 16px;
   padding: 0 4px;
   border-radius: 8px;
-  background: #0284c7;
-  color: #ffffff;
+  background: var(--accent-btn-bg, #0284c7);
+  color: var(--accent-btn-text, #ffffff);
   font-size: 10px;
   font-weight: 700;
   display: flex;
@@ -2380,9 +2380,9 @@ html[data-theme="emerald"][data-theme-inverted="true"] .search-filtering-badge {
 }
 
 .sidebar-reset-btn {
-  background: rgba(239, 68, 68, 0.12);
-  color: #f87171;
-  border: 1px solid rgba(239, 68, 68, 0.28);
+  background: var(--semantic-danger-bg, rgba(239, 68, 68, 0.12));
+  color: var(--semantic-danger-text, #fca5a5);
+  border: 1px solid var(--semantic-danger-border, rgba(239, 68, 68, 0.28));
   border-radius: 6px;
   padding: 4px 8px;
   font-size: 12px;
@@ -2404,15 +2404,15 @@ html[data-theme="emerald"][data-theme-inverted="true"] .search-filtering-badge {
   flex: 1;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 32px 10px 40px !important;
+  padding: 32px 10px 40px;
   display: flex;
   flex-direction: column;
   gap: 12px;
   background: transparent;
-  scrollbar-width: none !important;
-  -ms-overflow-style: none !important;
-  box-sizing: border-box !important;
-  width: 100% !important;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  box-sizing: border-box;
+  width: 100%;
 }
 
 /*  側邊欄開關卡片 (Sidebar Switch Cards) */
@@ -2445,55 +2445,55 @@ html[data-theme="emerald"][data-theme-inverted="true"] .search-filtering-badge {
 
 .sidebar-switches-grid,
 .sidebar-section.sidebar-switches-grid {
-  display: grid !important;
-  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-  gap: 4px !important;
-  width: 100% !important;
-  margin-bottom: 4px !important;
-  flex-direction: row !important;
-  box-sizing: border-box !important;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  width: 100%;
+  margin-bottom: 4px;
+  flex-direction: row;
+  box-sizing: border-box;
 }
 
 .sidebar-switch-compact {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  padding: 4px 4px 4px 6px !important;
-  background: var(--bg-card-inner, rgba(255, 255, 255, 0.03)) !important;
-  border: 1px solid var(--border-color) !important;
-  border-radius: 8px !important;
-  cursor: pointer !important;
-  margin: 0 !important;
-  box-sizing: border-box !important;
-  min-height: 28px !important;
-  width: 100% !important;
-  min-width: 0 !important;
-  gap: 2px !important;
-  transition: background-color 0.15s ease, border-color 0.15s ease !important;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 4px 4px 6px;
+  background: var(--bg-card-inner, rgba(255, 255, 255, 0.03));
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  cursor: pointer;
+  margin: 0;
+  box-sizing: border-box;
+  min-height: 28px;
+  width: 100%;
+  min-width: 0;
+  gap: 2px;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
 .sidebar-switch-compact:hover {
-  background: var(--bg-sidebar-btn-hover) !important;
-  border-color: rgba(56, 189, 248, 0.4) !important;
+  background: var(--bg-sidebar-btn-hover);
+  border-color: var(--accent-blue, rgba(56, 189, 248, 0.4));
 }
 
 .sidebar-switch-compact .sidebar-final-evo-text {
-  font-size: 11.5px !important;
-  font-weight: 700 !important;
-  color: var(--text-primary) !important;
-  white-space: nowrap !important;
-  letter-spacing: -0.2px !important;
-  overflow: hidden !important;
-  text-overflow: clip !important;
-  flex-shrink: 1 !important;
-  min-width: 0 !important;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+  white-space: nowrap;
+  letter-spacing: -0.2px;
+  overflow: hidden;
+  text-overflow: clip;
+  flex-shrink: 1;
+  min-width: 0;
 }
 
 .sidebar-switch-compact .sidebar-switch-wrapper {
-  transform: scale(0.68) !important;
-  transform-origin: right center !important;
-  margin: 0 !important;
-  flex-shrink: 0 !important;
+  transform: scale(0.68);
+  transform-origin: right center;
+  margin: 0;
+  flex-shrink: 0;
 }
 
 .sidebar-switch-wrapper {
@@ -2594,32 +2594,50 @@ html[data-theme="emerald"][data-theme-inverted="true"] .search-filtering-badge {
 .sidebar-specialty-tags .tag-btn.active,
 .sidebar-skills-list .tag-btn.active,
 .sidebar-2col-tags .tag-btn.active {
-  background: var(--accent-gradient, #0284c7);
+  background: var(--accent-btn-bg, var(--accent-gradient, #0284c7));
   border-color: var(--accent-blue, #38bdf8);
-  color: #ffffff;
+  color: var(--accent-btn-text, #ffffff);
   font-weight: 700;
 }
 
-[data-theme="onyx"] .sidebar-specialty-tags .tag-btn.active,
-[data-theme="onyx"] .sidebar-skills-list .tag-btn.active,
-[data-theme="onyx"] .sidebar-2col-tags .tag-btn.active {
+[data-theme="onyx"]:not([data-theme-inverted="true"]) .sidebar-specialty-tags .tag-btn.active,
+[data-theme="onyx"]:not([data-theme-inverted="true"]) .sidebar-skills-list .tag-btn.active,
+[data-theme="onyx"]:not([data-theme-inverted="true"]) .sidebar-2col-tags .tag-btn.active,
+[data-theme="emerald"][data-theme-inverted="true"] .sidebar-specialty-tags .tag-btn.active,
+[data-theme="emerald"][data-theme-inverted="true"] .sidebar-skills-list .tag-btn.active,
+[data-theme="emerald"][data-theme-inverted="true"] .sidebar-2col-tags .tag-btn.active {
   background: linear-gradient(135deg, #475569 0%, #64748b 50%, #94a3b8 100%);
   border-color: #cbd5e1;
   color: #ffffff;
   box-shadow: 0 0 8px rgba(148, 163, 184, 0.35);
 }
 
-[data-theme="dawn"] .sidebar-specialty-tags .tag-btn.active,
-[data-theme="dawn"] .sidebar-skills-list .tag-btn.active,
-[data-theme="dawn"] .sidebar-2col-tags .tag-btn.active {
-  background: linear-gradient(135deg, #0284c7 0%, #38bdf8 100%);
+[data-theme="dawn"][data-theme-inverted="true"] .sidebar-specialty-tags .tag-btn.active,
+[data-theme="dawn"][data-theme-inverted="true"] .sidebar-skills-list .tag-btn.active,
+[data-theme="dawn"][data-theme-inverted="true"] .sidebar-2col-tags .tag-btn.active {
+  background: var(--accent-btn-bg);
+  border-color: var(--accent-blue);
+  color: var(--accent-btn-text);
+  box-shadow: 0 0 8px rgba(251, 191, 36, 0.3);
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .sidebar-specialty-tags .tag-btn.active,
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .sidebar-skills-list .tag-btn.active,
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .sidebar-2col-tags .tag-btn.active,
+[data-theme="midnight"][data-theme-inverted="true"] .sidebar-specialty-tags .tag-btn.active,
+[data-theme="midnight"][data-theme-inverted="true"] .sidebar-skills-list .tag-btn.active,
+[data-theme="midnight"][data-theme-inverted="true"] .sidebar-2col-tags .tag-btn.active {
+  background: linear-gradient(135deg, #0369a1 0%, #0284c7 100%);
   border-color: #0284c7;
   color: #ffffff;
 }
 
-[data-theme="emerald"] .sidebar-specialty-tags .tag-btn.active,
-[data-theme="emerald"] .sidebar-skills-list .tag-btn.active,
-[data-theme="emerald"] .sidebar-2col-tags .tag-btn.active {
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .sidebar-specialty-tags .tag-btn.active,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .sidebar-skills-list .tag-btn.active,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .sidebar-2col-tags .tag-btn.active,
+[data-theme="onyx"][data-theme-inverted="true"] .sidebar-specialty-tags .tag-btn.active,
+[data-theme="onyx"][data-theme-inverted="true"] .sidebar-skills-list .tag-btn.active,
+[data-theme="onyx"][data-theme-inverted="true"] .sidebar-2col-tags .tag-btn.active {
   background: linear-gradient(135deg, #334155 0%, #475569 100%);
   border-color: #334155;
   color: #ffffff;
@@ -2630,37 +2648,37 @@ html[data-theme="emerald"][data-theme-inverted="true"] .search-filtering-badge {
 .sidebar-icon-grid {
   display: grid !important;
   grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
-  gap: 3px !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  box-sizing: border-box !important;
-  padding: 4px 3px !important;
-  overflow: visible !important;
+  gap: 3px;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 4px 3px;
+  overflow: visible;
 }
 
 .subfilter-icon-btn {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  width: 100% !important;
-  min-width: 0 !important;
-  max-width: 100% !important;
-  aspect-ratio: 1 / 1 !important;
-  height: auto !important;
-  background: var(--bg-sidebar-btn) !important;
-  border: 1px solid var(--border-color) !important;
-  border-radius: 6px !important;
-  cursor: pointer !important;
-  padding: 2px !important;
-  margin: 0 !important;
-  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease !important;
-  position: relative !important;
-  box-sizing: border-box !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  aspect-ratio: 1 / 1;
+  height: auto;
+  background: var(--bg-sidebar-btn);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  cursor: pointer;
+  padding: 2px;
+  margin: 0;
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+  position: relative;
+  box-sizing: border-box;
 }
 
 .subfilter-icon-btn:hover {
-  background: var(--bg-sidebar-btn-hover) !important;
-  border-color: rgba(56, 189, 248, 0.4) !important;
+  background: var(--bg-sidebar-btn-hover);
+  border-color: var(--accent-blue, rgba(56, 189, 248, 0.4));
 }
 
 .subfilter-icon-btn.active {
@@ -2671,33 +2689,42 @@ html[data-theme="emerald"][data-theme-inverted="true"] .search-filtering-badge {
   z-index: 2 !important;
 }
 
-[data-theme="onyx"] .subfilter-icon-btn.active {
+[data-theme="onyx"]:not([data-theme-inverted="true"]) .subfilter-icon-btn.active,
+[data-theme="emerald"][data-theme-inverted="true"] .subfilter-icon-btn.active {
   background: rgba(203, 213, 225, 0.18) !important;
   border-color: #cbd5e1 !important;
   box-shadow: 0 0 8px rgba(203, 213, 225, 0.35) !important;
 }
 
-[data-theme="dawn"] .subfilter-icon-btn.active {
-  background: rgba(2, 132, 199, 0.15) !important;
-  border-color: var(--accent-blue, #0284c7) !important;
-  box-shadow: 0 2px 8px rgba(2, 132, 199, 0.25) !important;
+[data-theme="dawn"][data-theme-inverted="true"] .subfilter-icon-btn.active {
+  background: rgba(251, 191, 36, 0.18) !important;
+  border-color: #fbbf24 !important;
+  box-shadow: 0 0 8px rgba(251, 191, 36, 0.35) !important;
 }
 
-[data-theme="emerald"] .subfilter-icon-btn.active {
-  background: linear-gradient(135deg, #334155 0%, #475569 100%) !important;
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .subfilter-icon-btn.active,
+[data-theme="midnight"][data-theme-inverted="true"] .subfilter-icon-btn.active {
+  background: rgba(2, 132, 199, 0.14) !important;
+  border-color: var(--accent-blue, #0284c7) !important;
+  box-shadow: 0 2px 8px rgba(2, 132, 199, 0.22) !important;
+}
+
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .subfilter-icon-btn.active,
+[data-theme="onyx"][data-theme-inverted="true"] .subfilter-icon-btn.active {
+  background: var(--semantic-info-bg, #e2e8f0) !important;
   border-color: #334155 !important;
-  box-shadow: 0 2px 8px rgba(51, 65, 85, 0.3) !important;
+  box-shadow: 0 2px 6px rgba(51, 65, 85, 0.22) !important;
 }
 
 .subfilter-icon-img {
-  width: 100% !important;
-  height: 100% !important;
-  max-width: 22px !important;
-  max-height: 22px !important;
-  object-fit: contain !important;
-  pointer-events: none !important;
-  transition: transform 0.15s ease !important;
-  flex-shrink: 1 !important;
+  width: 100%;
+  height: 100%;
+  max-width: 22px;
+  max-height: 22px;
+  object-fit: contain;
+  pointer-events: none;
+  transition: transform 0.15s ease;
+  flex-shrink: 1;
 }
 
 /*  手機 H5 App 版專用側邊欄圖標網格 (7-Column Enlarged Borderless) */
@@ -2770,9 +2797,9 @@ html[data-theme="emerald"][data-theme-inverted="true"] .search-filtering-badge {
 }
 
 .subfilter-skill-btn.active {
-  background: #0284c7;
-  border-color: #38bdf8;
-  color: #ffffff;
+  background: var(--accent-btn-bg, #0284c7);
+  border-color: var(--accent-blue, #38bdf8);
+  color: var(--accent-btn-text, #ffffff);
   font-weight: 700;
 }
 
@@ -2894,13 +2921,21 @@ body:not(.mobile-h5-app) .pokemon-main-content #content-area .pokemon-table-cont
 }
 
 .count-badge {
-  background: rgba(56, 189, 248, 0.15);
-  color: var(--accent-blue);
-  border: 1px solid rgba(56, 189, 248, 0.3);
+  background: var(--semantic-info-bg, rgba(56, 189, 248, 0.15));
+  color: var(--semantic-info-text, var(--accent-blue));
+  border: 1px solid var(--semantic-info-border, rgba(56, 189, 248, 0.3));
   padding: 4px 12px;
   border-radius: 20px;
   font-weight: 700;
   font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pokedex-empty-state {
+  text-align: center;
+  padding: 60px;
+  color: var(--text-muted);
+  font-size: 16px;
 }
 
 .stats-source {
@@ -2932,9 +2967,25 @@ body:not(.mobile-h5-app) .pokemon-main-content #content-area .pokemon-table-cont
   overflow: hidden;
 }
 
+.pokemon-card.spec-berry {
+  border-top: 3px solid var(--accent-berry-color, #4ade80);
+}
+
+.pokemon-card.spec-ingredient {
+  border-top: 3px solid var(--accent-ing-color, #fbbf24);
+}
+
+.pokemon-card.spec-skill {
+  border-top: 3px solid var(--accent-skill-color, #d8b4fe);
+}
+
+.pokemon-card.spec-all {
+  border-top: 3px solid var(--accent-blue, #38bdf8);
+}
+
 .pokemon-card:hover {
   transform: translateY(-3px);
-  border-color: rgba(255, 255, 255, 0.25);
+  border-color: var(--accent-blue, rgba(255, 255, 255, 0.25));
   box-shadow: var(--shadow-hover);
 }
 
@@ -2949,11 +3000,12 @@ body:not(.mobile-h5-app) .pokemon-main-content #content-area .pokemon-table-cont
   width: 44px;
   height: 44px;
   border-radius: 8px;
-  background: var(--bg-card-inner);
+  background: var(--avatar-slot-bg, var(--bg-card-inner));
   padding: 2px;
   object-fit: contain;
-  border: 1px solid var(--border-color-subtle);
+  border: 1px solid var(--avatar-slot-border, var(--border-color-subtle));
   flex-shrink: 0;
+  cursor: pointer;
 }
 
 .card-title-group {
@@ -2962,6 +3014,7 @@ body:not(.mobile-h5-app) .pokemon-main-content #content-area .pokemon-table-cont
   display: flex;
   flex-direction: column;
   gap: 1px;
+  cursor: pointer;
 }
 
 .pokemon-no {
@@ -2969,6 +3022,7 @@ body:not(.mobile-h5-app) .pokemon-main-content #content-area .pokemon-table-cont
   font-weight: 700;
   color: var(--accent-color);
   font-family: monospace;
+  font-variant-numeric: tabular-nums;
   line-height: 1.2;
 }
 
@@ -3140,6 +3194,14 @@ body:not(.mobile-h5-app) .pokemon-main-content #content-area .pokemon-table-cont
   font-weight: 700;
   color: var(--text-primary);
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.card-berry-icon {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  vertical-align: middle;
 }
 
 .card-skill-footer {
@@ -3181,6 +3243,35 @@ body:not(.mobile-h5-app) .pokemon-main-content #content-area .pokemon-table-cont
 
 .card-skill-value .special-skill-badge {
   justify-content: flex-end;
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .pokemon-card,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .pokemon-card,
+[data-theme="midnight"][data-theme-inverted="true"] .pokemon-card,
+[data-theme="onyx"][data-theme-inverted="true"] .pokemon-card {
+  background: #ffffff;
+  border-color: var(--border-color);
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .pokemon-card:hover,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .pokemon-card:hover,
+[data-theme="midnight"][data-theme-inverted="true"] .pokemon-card:hover,
+[data-theme="onyx"][data-theme-inverted="true"] .pokemon-card:hover {
+  border-color: var(--accent-blue);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.1);
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .card-stats,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .card-stats,
+[data-theme="midnight"][data-theme-inverted="true"] .card-stats,
+[data-theme="onyx"][data-theme-inverted="true"] .card-stats,
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .card-skill-footer,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .card-skill-footer,
+[data-theme="midnight"][data-theme-inverted="true"] .card-skill-footer,
+[data-theme="onyx"][data-theme-inverted="true"] .card-skill-footer {
+  background: var(--avatar-slot-bg, #f1f5f9);
+  border-color: var(--avatar-slot-border, #e2e8f0);
 }
 /* =========================================================
    Table Layout (Roomy, Legible, Proper Row Height & Full Name)
@@ -3235,10 +3326,18 @@ body:not(.mobile-h5-app) .pokemon-main-content #content-area .pokemon-table-cont
 .pokemon-table th.th-sortable {
   cursor: pointer;
   user-select: none;
+  transition: color 0.15s ease, background-color 0.15s ease;
 }
 
 .pokemon-table th.th-sortable:hover {
-  color: var(--text-primary);
+  color: var(--text-title, var(--text-primary)) !important;
+}
+
+.pokemon-table th.th-sortable[aria-sort="ascending"],
+.pokemon-table th.th-sortable[aria-sort="descending"],
+.pokemon-table th.th-sortable[aria-sort="other"] {
+  color: var(--accent-color) !important;
+  border-bottom-color: var(--accent-color);
 }
 
 .pokemon-table .sort-arrow {
@@ -3414,11 +3513,12 @@ body:not(.mobile-h5-app) .pokemon-main-content #content-area .pokemon-table-cont
   object-fit: contain;
   background: transparent;
   border: none;
-  padding: 0 !important;
-  box-sizing: border-box !important;
-  display: block !important;
-  margin: 0 auto !important;
+  padding: 0;
+  box-sizing: border-box;
+  display: block;
+  margin: 0 auto;
   vertical-align: middle;
+  cursor: pointer;
 }
 
 .th-name, .td-name {
@@ -3434,6 +3534,7 @@ body:not(.mobile-h5-app) .pokemon-main-content #content-area .pokemon-table-cont
   line-height: 1.35;
   white-space: nowrap;
   text-align: left;
+  cursor: pointer;
 }
 
 .mobile-h5-app .pokemon-table .th-name,
@@ -3504,6 +3605,7 @@ body:not(.mobile-h5-app) .pokemon-main-content #content-area .pokemon-table-cont
   min-width: 36px;
   text-align: center;
   font-family: monospace;
+  font-variant-numeric: tabular-nums;
   font-size: 12px;
   padding: 6px 2px !important;
 }
@@ -3519,6 +3621,7 @@ body:not(.mobile-h5-app) .pokemon-main-content #content-area .pokemon-table-cont
   width: 62px;
   text-align: center;
   font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
 }
 
 .th-interval, .td-interval {
@@ -3526,6 +3629,7 @@ body:not(.mobile-h5-app) .pokemon-main-content #content-area .pokemon-table-cont
   text-align: center;
   font-size: 12.5px;
   font-family: monospace;
+  font-variant-numeric: tabular-nums;
 }
 
 .th-skill, .td-skill {
@@ -3587,33 +3691,43 @@ body:not(.mobile-h5-app) .pokemon-main-content #content-area .pokemon-table-cont
   margin: 0 auto;
 }
 
-[data-theme="dawn"] .special-skill-badge {
-  background-color: #e0f2fe !important;
-  border: 1px solid #0284c7 !important;
-  color: #0c4a6e !important;
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .special-skill-badge,
+[data-theme="midnight"][data-theme-inverted="true"] .special-skill-badge {
+  background-color: var(--semantic-info-bg, #e0f2fe) !important;
+  border: 1px solid var(--semantic-info-border, #0284c7) !important;
+  color: var(--semantic-info-text, #0c4a6e) !important;
   box-shadow: 0 1px 3px rgba(2, 132, 199, 0.12);
 }
 
-[data-theme="dawn"] .special-skill-badge .skill-name-text,
-[data-theme="dawn"] .special-skill-badge .skill-line-1,
-[data-theme="dawn"] .special-skill-badge .skill-line-2,
-[data-theme="dawn"] .special-skill-badge .skill-single-line {
-  color: #0c4a6e !important;
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .special-skill-badge .skill-name-text,
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .special-skill-badge .skill-line-1,
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .special-skill-badge .skill-line-2,
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .special-skill-badge .skill-single-line,
+[data-theme="midnight"][data-theme-inverted="true"] .special-skill-badge .skill-name-text,
+[data-theme="midnight"][data-theme-inverted="true"] .special-skill-badge .skill-line-1,
+[data-theme="midnight"][data-theme-inverted="true"] .special-skill-badge .skill-line-2,
+[data-theme="midnight"][data-theme-inverted="true"] .special-skill-badge .skill-single-line {
+  color: var(--semantic-info-text, #0c4a6e) !important;
   opacity: 1;
 }
 
-[data-theme="emerald"] .special-skill-badge {
-  background-color: #e2e8f0 !important;
-  border: 1px solid #64748b !important;
-  color: #334155 !important;
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .special-skill-badge,
+[data-theme="onyx"][data-theme-inverted="true"] .special-skill-badge {
+  background-color: var(--semantic-info-bg, #f1f5f9) !important;
+  border: 1px solid var(--semantic-info-border, #cbd5e1) !important;
+  color: var(--semantic-info-text, #1e293b) !important;
   box-shadow: 0 1px 3px rgba(51, 65, 85, 0.08);
 }
 
-[data-theme="emerald"] .special-skill-badge .skill-name-text,
-[data-theme="emerald"] .special-skill-badge .skill-line-1,
-[data-theme="emerald"] .special-skill-badge .skill-line-2,
-[data-theme="emerald"] .special-skill-badge .skill-single-line {
-  color: #334155 !important;
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .special-skill-badge .skill-name-text,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .special-skill-badge .skill-line-1,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .special-skill-badge .skill-line-2,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .special-skill-badge .skill-single-line,
+[data-theme="onyx"][data-theme-inverted="true"] .special-skill-badge .skill-name-text,
+[data-theme="onyx"][data-theme-inverted="true"] .special-skill-badge .skill-line-1,
+[data-theme="onyx"][data-theme-inverted="true"] .special-skill-badge .skill-line-2,
+[data-theme="onyx"][data-theme-inverted="true"] .special-skill-badge .skill-single-line {
+  color: var(--semantic-info-text, #1e293b) !important;
   opacity: 1;
 }
 
@@ -4383,20 +4497,69 @@ body:not(.mobile-h5-app) .recipe-main-content #recipe-content-area .pokemon-tabl
   width: 100%;
 }
 
-/*  桌面版料理卡片緊湊排版 (Desktop Recipe Cards) */
+/* 桌面版料理卡片緊湊排版 (Desktop Recipe Cards — 單層外框 + 語意頂部色條) */
 .recipe-desktop-card {
   padding: 10px 12px !important;
   display: flex !important;
   flex-direction: column !important;
   gap: 6px !important;
+  overflow: hidden;
+}
+
+.recipe-desktop-card.cat-咖哩,
+.h5-recipe-card.cat-咖哩 {
+  border-top: 3px solid var(--badge-cat-curry-border, #f59e0b);
+}
+
+.recipe-desktop-card.cat-沙拉,
+.h5-recipe-card.cat-沙拉 {
+  border-top: 3px solid var(--badge-cat-salad-border, #22c55e);
+}
+
+.recipe-desktop-card.cat-甜點,
+.h5-recipe-card.cat-甜點 {
+  border-top: 3px solid var(--badge-cat-dessert-border, #ec4899);
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .recipe-desktop-card.cat-咖哩,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .recipe-desktop-card.cat-咖哩,
+[data-theme="midnight"][data-theme-inverted="true"] .recipe-desktop-card.cat-咖哩,
+[data-theme="onyx"][data-theme-inverted="true"] .recipe-desktop-card.cat-咖哩,
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .h5-recipe-card.cat-咖哩,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .h5-recipe-card.cat-咖哩,
+[data-theme="midnight"][data-theme-inverted="true"] .h5-recipe-card.cat-咖哩,
+[data-theme="onyx"][data-theme-inverted="true"] .h5-recipe-card.cat-咖哩 {
+  border-top-color: #d97706;
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .recipe-desktop-card.cat-沙拉,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .recipe-desktop-card.cat-沙拉,
+[data-theme="midnight"][data-theme-inverted="true"] .recipe-desktop-card.cat-沙拉,
+[data-theme="onyx"][data-theme-inverted="true"] .recipe-desktop-card.cat-沙拉,
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .h5-recipe-card.cat-沙拉,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .h5-recipe-card.cat-沙拉,
+[data-theme="midnight"][data-theme-inverted="true"] .h5-recipe-card.cat-沙拉,
+[data-theme="onyx"][data-theme-inverted="true"] .h5-recipe-card.cat-沙拉 {
+  border-top-color: #16a34a;
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .recipe-desktop-card.cat-甜點,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .recipe-desktop-card.cat-甜點,
+[data-theme="midnight"][data-theme-inverted="true"] .recipe-desktop-card.cat-甜點,
+[data-theme="onyx"][data-theme-inverted="true"] .recipe-desktop-card.cat-甜點,
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .h5-recipe-card.cat-甜點,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .h5-recipe-card.cat-甜點,
+[data-theme="midnight"][data-theme-inverted="true"] .h5-recipe-card.cat-甜點,
+[data-theme="onyx"][data-theme-inverted="true"] .h5-recipe-card.cat-甜點 {
+  border-top-color: #db2777;
 }
 
 .recipe-desktop-stats {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  background: var(--bg-card-inner);
-  border: 1px solid var(--border-color-subtle, var(--border-color));
+  background: var(--avatar-slot-bg, var(--bg-card-inner));
+  border: none;
   border-radius: var(--radius-md, 8px);
   padding: 6px 10px;
 }
@@ -4407,6 +4570,10 @@ body:not(.mobile-h5-app) .recipe-main-content #recipe-content-area .pokemon-tabl
   align-items: center;
   width: 100%;
   font-size: 12.5px;
+}
+
+.recipe-stat-row.has-tasty-energy {
+  align-items: flex-start;
 }
 
 .recipe-stat-row .stat-label {
@@ -4484,6 +4651,7 @@ body:not(.mobile-h5-app) .recipe-main-content #recipe-content-area .pokemon-tabl
   font-size: 15.5px;
   font-weight: 700;
   font-family: monospace, -apple-system, sans-serif;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
   text-align: right;
   flex: 1;
@@ -4509,9 +4677,11 @@ body:not(.mobile-h5-app) .recipe-main-content #recipe-content-area .pokemon-tabl
   color: #38bdf8;
 }
 
-[data-theme="dawn"] .desktop-energy-row.energy-2x,
-[data-theme="emerald"] .desktop-energy-row.energy-2x {
-  color: #0284c7;
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .desktop-energy-row.energy-2x,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .desktop-energy-row.energy-2x,
+[data-theme="midnight"][data-theme-inverted="true"] .desktop-energy-row.energy-2x,
+[data-theme="onyx"][data-theme-inverted="true"] .desktop-energy-row.energy-2x {
+  color: #0369a1;
 }
 
 /* 3x: 琥珀金橘色高亮 */
@@ -4519,9 +4689,11 @@ body:not(.mobile-h5-app) .recipe-main-content #recipe-content-area .pokemon-tabl
   color: #fbbf24;
 }
 
-[data-theme="dawn"] .desktop-energy-row.energy-3x,
-[data-theme="emerald"] .desktop-energy-row.energy-3x {
-  color: #d97706;
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .desktop-energy-row.energy-3x,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .desktop-energy-row.energy-3x,
+[data-theme="midnight"][data-theme-inverted="true"] .desktop-energy-row.energy-3x,
+[data-theme="onyx"][data-theme-inverted="true"] .desktop-energy-row.energy-3x {
+  color: #b45309;
 }
 
 .tasty-stats-row {
@@ -4533,16 +4705,16 @@ body:not(.mobile-h5-app) .recipe-main-content #recipe-content-area .pokemon-tabl
 
 .tasty-desktop-badge {
   font-size: 11px;
-  color: #38bdf8;
-  background: rgba(56, 189, 248, 0.1);
+  color: var(--semantic-info-text, #38bdf8);
+  background: var(--semantic-info-bg, rgba(56, 189, 248, 0.1));
   padding: 2px 6px;
   border-radius: 4px;
   font-family: monospace, -apple-system;
 }
 
 .tasty-desktop-badge.tasty-3x {
-  color: #f59e0b;
-  background: rgba(245, 158, 11, 0.1);
+  color: var(--semantic-warning-text, #f59e0b);
+  background: var(--semantic-warning-bg, rgba(245, 158, 11, 0.1));
 }
 
 .recipe-desktop-ings {
@@ -4659,21 +4831,21 @@ body:not(.mobile-h5-app) .recipe-main-content #recipe-content-area .pokemon-tabl
   font-weight: 700;
   padding: 1px 6px;
   border-radius: 4px;
-  background: rgba(245, 158, 11, 0.15);
-  border: 1px solid rgba(245, 158, 11, 0.3);
-  color: var(--color-accent-gold);
+  background: var(--semantic-warning-bg, rgba(245, 158, 11, 0.15));
+  border: 1px solid var(--semantic-warning-border, rgba(245, 158, 11, 0.3));
+  color: var(--semantic-warning-text, var(--color-accent-gold));
 }
 
 .sidebar-slider-item .island-bonus-badge {
-  color: var(--color-accent-green);
-  background: rgba(16, 185, 129, 0.15);
-  border-color: rgba(16, 185, 129, 0.3);
+  color: var(--semantic-success-text, var(--color-accent-green));
+  background: var(--semantic-success-bg, rgba(16, 185, 129, 0.15));
+  border-color: var(--semantic-success-border, rgba(16, 185, 129, 0.3));
 }
 
 .sidebar-slider-item .event-bonus-badge {
-  color: #f472b6;
-  background: rgba(244, 114, 182, 0.15);
-  border-color: rgba(244, 114, 182, 0.3);
+  color: var(--badge-cat-dessert-text, #f472b6);
+  background: var(--badge-cat-dessert-bg, rgba(244, 114, 182, 0.15));
+  border-color: var(--badge-cat-dessert-border, rgba(244, 114, 182, 0.3));
 }
 
 .sidebar-slider-item .slider-row {
@@ -4705,6 +4877,33 @@ body:not(.mobile-h5-app) .recipe-main-content #recipe-content-area .pokemon-tabl
 .rf-select {
   display: none;
 }
+
+/* 食譜列表／卡片語意樣式 (由 recipes_render.js 抽離) */
+.recipe-empty-state { text-align: center; padding: 60px; color: var(--text-muted); }
+.recipe-th-icon { width: 68px; text-align: center; }
+.recipe-th-name { min-width: 140px; }
+.recipe-th-category { width: 100px; }
+.recipe-th-pot { width: 90px; }
+.recipe-th-ingredients { min-width: 180px; }
+.recipe-th-energy { min-width: 140px; text-align: right; padding-right: 32px; }
+.recipe-td-icon { vertical-align: middle; text-align: center; }
+.recipe-td-mid { vertical-align: middle; }
+.recipe-table-icon { object-fit: contain; display: block; margin: 0 auto; }
+.recipe-name-cell { vertical-align: middle; text-align: left; }
+.recipe-name-wrapper { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; text-align: left; min-height: 52px; }
+.recipe-name-top-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.recipe-name-primary { font-weight: 700; font-size: 15px; color: var(--text-main); line-height: 1.3; }
+.recipe-name-sub { color: var(--text-muted); font-size: 11px; font-weight: 400; margin-top: 2px; line-height: 1.2; text-align: left; }
+.recipe-pot-cell-stack { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.recipe-table td.recipe-energy-cell { vertical-align: middle; text-align: right; padding-right: 32px !important; }
+.recipe-card-header { align-items: center; margin-bottom: 6px; }
+.recipe-card-icon { width: 56px; height: 56px; object-fit: contain; }
+.recipe-card-title-group { flex: 1; min-width: 0; }
+.recipe-card-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 15px; margin-bottom: 3px; }
+.recipe-card-badges-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.recipe-pot-val-group { display: flex; align-items: center; gap: 6px; }
+.recipe-energy-label-col { display: flex; flex-direction: column; align-items: flex-start; }
+.recipe-energy-meta { color: var(--text-muted); font-size: 10.5px; font-weight: 400; margin-top: 1px; font-variant-numeric: tabular-nums; }
 /* ─── 全域自訂下拉選單系統 (Custom Dropdown System) ────────────────────────── */
 .custom-select-container {
   position: relative;
@@ -31903,10 +32102,11 @@ body:not(.mobile-h5-app) .island-sleep-cell-wrap:hover {
   width: 50px;
   height: 50px;
   object-fit: contain;
-  border-radius: 0;
-  background: transparent;
-  padding: 0;
-  border: none;
+  border-radius: 10px;
+  background: var(--avatar-slot-bg);
+  padding: 2px;
+  border: 1px solid var(--avatar-slot-border);
+  box-sizing: border-box;
   flex-shrink: 0;
 }
 
@@ -31914,7 +32114,8 @@ body:not(.mobile-h5-app) .island-sleep-cell-wrap:hover {
   display: flex;
   align-items: center;
   gap: 12px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  flex: 1 1 220px;
   min-width: 0;
 }
 
@@ -32048,39 +32249,27 @@ body:not(.mobile-h5-app) .island-sleep-cell-wrap:hover {
 }
 
 .pokedex-tag-spec.spec-berry {
-  background: rgba(34, 197, 94, 0.18) !important;
-  border: 1.5px solid #22c55e !important;
-  color: #4ade80 !important;
+  background: var(--accent-berry-soft) !important;
+  border: 1.5px solid var(--accent-berry-color) !important;
+  color: var(--accent-berry-color) !important;
 }
 
 .pokedex-tag-spec.spec-ingredient {
-  background: rgba(234, 179, 8, 0.18) !important;
-  border: 1.5px solid #eab308 !important;
-  color: #facc15 !important;
+  background: var(--accent-ing-soft) !important;
+  border: 1.5px solid var(--accent-ing-color) !important;
+  color: var(--accent-ing-color) !important;
 }
 
 .pokedex-tag-spec.spec-skill {
-  background: rgba(14, 165, 233, 0.18) !important;
-  border: 1.5px solid #38bdf8 !important;
-  color: #38bdf8 !important;
+  background: var(--semantic-info-bg) !important;
+  border: 1.5px solid var(--semantic-info-border) !important;
+  color: var(--semantic-info-text) !important;
 }
 
-[data-theme="light"] .pokedex-tag-spec.spec-berry {
-  background: #dcfce7 !important;
-  border: 1.5px solid #16a34a !important;
-  color: #15803d !important;
-}
-
-[data-theme="light"] .pokedex-tag-spec.spec-ingredient {
-  background: #fef9c3 !important;
-  border: 1.5px solid #ca8a04 !important;
-  color: #854d0e !important;
-}
-
-[data-theme="light"] .pokedex-tag-spec.spec-skill {
-  background: #e0f2fe !important;
-  border: 1.5px solid #0284c7 !important;
-  color: #0369a1 !important;
+.pokedex-tag-spec.spec-all {
+  background: var(--accent-skill-soft) !important;
+  border: 1.5px solid var(--accent-skill-color) !important;
+  color: var(--accent-skill-color) !important;
 }
 
 .pokedex-tag-evo {
@@ -32146,11 +32335,11 @@ body:not(.mobile-h5-app) .island-sleep-cell-wrap:hover {
 }
 
 .header-stat-diff.diff-pos {
-  color: #10b981;
+  color: var(--semantic-success-text);
 }
 
 .header-stat-diff.diff-neg {
-  color: #ef4444;
+  color: var(--semantic-danger-text);
 }
 
 .header-stat-diff.diff-zero {
@@ -32199,32 +32388,42 @@ body:not(.mobile-h5-app) .island-sleep-cell-wrap:hover {
   height: 19px !important;
   min-height: 19px !important;
   border-radius: 4px !important;
-  background: rgba(148, 163, 184, 0.1) !important;
-  border: 1px solid rgba(148, 163, 184, 0.25) !important;
+  background: var(--bg-card-inner, rgba(148, 163, 184, 0.1)) !important;
+  border: 1px solid var(--border-color, rgba(148, 163, 184, 0.25)) !important;
   box-shadow: none !important;
   text-shadow: none !important;
   font-size: 10px !important;
-  color: #94a3b8 !important;
-  opacity: 0.88 !important;
+  color: var(--text-muted) !important;
+  opacity: 0.92 !important;
 }
 
 .pokedex-header-verdict-badge.potential-track .verdict-potential-grade {
   font-size: 11px !important;
   font-weight: 700 !important;
-  color: #94a3b8 !important;
+  color: var(--text-secondary) !important;
   line-height: 1 !important;
   text-shadow: none !important;
 }
 
 .pokedex-header-verdict-badge.potential-track .pokedex-header-score-text {
   font-size: 10px !important;
-  color: #94a3b8 !important;
+  color: var(--text-muted) !important;
 }
 
 .pokedex-header-verdict-badge.potential-track .verdict-potential-num {
-  font-weight: 500 !important;
-  color: #94a3b8 !important;
+  font-weight: 600 !important;
+  color: var(--text-secondary) !important;
 }
+
+.pokedex-verdict-lbl-cur { font-size: 10px; color: var(--text-muted); line-height: 1; }
+.pokedex-verdict-lbl-pot { font-size: 9px; color: var(--text-muted); line-height: 1; }
+.pokedex-verdict-grade-cur { font-size: 14px; font-weight: 900; line-height: 1; }
+.pokedex-verdict-grade-pot { font-size: 11px; font-weight: 700; line-height: 1; color: var(--text-secondary); }
+.pokedex-verdict-score-cur { font-size: 11px; }
+.pokedex-verdict-score-pot { font-size: 10px; color: var(--text-muted); }
+.pokedex-verdict-num-pot { font-weight: 600; }
+.pokedex-level-label { margin-bottom: 0; }
+.pokedex-subskill-header-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: nowrap; }
 
 .pokedex-header-grade-text {
   font-size: 19px;
@@ -32254,15 +32453,15 @@ body:not(.mobile-h5-app) .island-sleep-cell-wrap:hover {
   border-radius: 7px;
   cursor: pointer;
   transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
-  background: rgba(239, 68, 68, 0.12);
-  color: #f87171;
-  border: 1px solid rgba(239, 68, 68, 0.35);
+  background: var(--semantic-danger-bg);
+  color: var(--semantic-danger-text);
+  border: 1px solid var(--semantic-danger-border);
 }
 
 .pokedex-header-reset-btn:hover {
-  background: rgba(239, 68, 68, 0.24);
-  border-color: #ef4444;
-  color: #fca5a5;
+  background: color-mix(in srgb, var(--semantic-danger-border) 35%, var(--semantic-danger-bg));
+  border-color: var(--semantic-danger-text);
+  color: var(--semantic-danger-text);
 }
 
 .pokedex-modal-close-btn {
@@ -32281,7 +32480,7 @@ body:not(.mobile-h5-app) .island-sleep-cell-wrap:hover {
 }
 
 .pokedex-modal-close-btn:hover {
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--bg-card-hover);
   color: var(--text-primary, #ffffff);
 }
 
@@ -32406,15 +32605,15 @@ body:not(.mobile-h5-app) .island-sleep-cell-wrap:hover {
 }
 
 .pokedex-btn-preset.preset-god {
-  background: rgba(56, 189, 248, 0.12);
-  border-color: rgba(56, 189, 248, 0.35);
-  color: #38bdf8;
+  background: var(--semantic-info-bg);
+  border-color: var(--semantic-info-border);
+  color: var(--semantic-info-text);
 }
 
 .pokedex-btn-preset.preset-god:hover {
-  background: rgba(56, 189, 248, 0.22);
-  border-color: #38bdf8;
-  color: #7dd3fc;
+  background: color-mix(in srgb, var(--semantic-info-border) 35%, var(--semantic-info-bg));
+  border-color: var(--semantic-info-text);
+  color: var(--semantic-info-text);
 }
 
 .pokedex-btn-preset.preset-reset {
@@ -32456,8 +32655,9 @@ body:not(.mobile-h5-app) .island-sleep-cell-wrap:hover {
 .pokedex-val-badge {
   font-size: 11.5px;
   font-weight: 700;
-  color: var(--accent-blue, #38bdf8);
-  background: rgba(56, 189, 248, 0.12);
+  color: var(--lvl-badge-text);
+  background: var(--lvl-badge-bg);
+  border: 1px solid var(--lvl-badge-border);
   padding: 1px 7px;
   border-radius: 4px;
 }
@@ -32537,29 +32737,30 @@ body:not(.mobile-h5-app) .island-sleep-cell-wrap:hover {
 }
 
 .pokedex-evo-guard-badge.evo-warning {
-  background: rgba(239, 68, 68, 0.14);
-  color: #f87171;
-  border: 1px solid rgba(239, 68, 68, 0.4);
+  background: var(--semantic-danger-bg);
+  color: var(--semantic-danger-text);
+  border: 1px solid var(--semantic-danger-border);
   cursor: pointer;
 }
 
 .pokedex-evo-guard-badge.evo-warning:hover {
-  background: rgba(239, 68, 68, 0.25);
-  color: #fca5a5;
-  border-color: rgba(239, 68, 68, 0.6);
+  background: color-mix(in srgb, var(--semantic-danger-border) 35%, var(--semantic-danger-bg));
+  color: var(--semantic-danger-text);
+  border-color: var(--semantic-danger-text);
   transform: translateY(-1px);
 }
 
 .pokedex-evo-guard-badge.evo-passed {
-  background: rgba(16, 185, 129, 0.12);
-  color: #34d399;
-  border: 1px solid rgba(16, 185, 129, 0.3);
+  background: var(--semantic-success-bg);
+  color: var(--semantic-success-text);
+  border: 1px solid var(--semantic-success-border);
   cursor: default;
 }
 
 .pokedex-level-ctrl-group.has-evo-warning .pokedex-val-badge {
-  background: rgba(239, 68, 68, 0.14);
-  color: #f87171;
+  background: var(--semantic-danger-bg);
+  color: var(--semantic-danger-text);
+  border-color: var(--semantic-danger-border);
 }
 
 .pokedex-level-ctrl-group.has-evo-warning .pokedex-slider {
@@ -32836,9 +33037,9 @@ body:not(.mobile-h5-app) .island-sleep-cell-wrap:hover {
   height: 17px;
   line-height: 15px;
   border-radius: 4px;
-  background: rgba(245, 158, 11, 0.16);
-  color: #fbbf24;
-  border: 1px solid rgba(245, 158, 11, 0.35);
+  background: var(--semantic-warning-bg);
+  color: var(--semantic-warning-text);
+  border: 1px solid var(--semantic-warning-border);
   margin-left: 5px;
   vertical-align: middle;
   letter-spacing: 0.3px;
@@ -32864,9 +33065,9 @@ body:not(.mobile-h5-app) .island-sleep-cell-wrap:hover {
 .pokedex-evo-stage-badge {
   font-size: 10.5px;
   font-weight: 700;
-  color: var(--accent, #38bdf8);
-  background: rgba(56, 189, 248, 0.12);
-  border: 1px solid rgba(56, 189, 248, 0.25);
+  color: var(--semantic-info-text);
+  background: var(--semantic-info-bg);
+  border: 1px solid var(--semantic-info-border);
   border-radius: 999px;
   padding: 2px 8px;
   line-height: 1.3;
@@ -32913,9 +33114,9 @@ body:not(.mobile-h5-app) .island-sleep-cell-wrap:hover {
   gap: 3px;
   padding: 6px 8px;
   border-radius: 9px;
-  background: rgba(30, 41, 59, 0.52);
-  border: 1px solid rgba(148, 163, 184, 0.22);
-  color: var(--text-primary, #f8fafc);
+  background: var(--bg-card-inner);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
   cursor: pointer;
   text-align: left;
   transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
@@ -32923,21 +33124,21 @@ body:not(.mobile-h5-app) .island-sleep-cell-wrap:hover {
 }
 
 .pokedex-evo-node-btn:hover:not(.is-current) {
-  border-color: rgba(56, 189, 248, 0.55);
-  background: rgba(56, 189, 248, 0.1);
+  border-color: var(--semantic-info-border);
+  background: var(--semantic-info-bg);
   transform: translateY(-1px);
 }
 
 .pokedex-evo-node-btn.is-current {
-  border-color: var(--accent, #38bdf8);
-  background: rgba(56, 189, 248, 0.16);
+  border-color: var(--semantic-info-text);
+  background: var(--semantic-info-bg);
   cursor: default;
 }
 
 .pokedex-evo-req-pill {
   font-size: 9.5px;
   font-weight: 600;
-  color: #fbbf24;
+  color: var(--semantic-warning-text);
   line-height: 1.2;
   white-space: nowrap;
   overflow: hidden;
@@ -33016,20 +33217,20 @@ body:not(.mobile-h5-app) .island-sleep-cell-wrap:hover {
   line-height: 1;
   padding: 1px 5px;
   border-radius: 4px;
-  background: rgba(148, 163, 184, 0.16);
-  color: #94a3b8;
-  border: 1px solid rgba(148, 163, 184, 0.32);
+  background: var(--bg-card-inner);
+  color: var(--text-muted);
+  border: 1px solid var(--border-color);
   margin-left: 3px;
   vertical-align: middle;
 }
 
-/* 等級不足與效果尚未生效之專用標籤 (紅色調、飽和度契合主題不刺眼) */
+/* 等級不足與效果尚未生效之專用標籤 (8主題語意高對比) */
 .slot-unreleased-tag.slot-tag-under-lvl,
 .slot-unreleased-tag.slot-tag-inactive,
 .slot-unreleased-tag.slot-tag-unreleased {
-  background: rgba(239, 68, 68, 0.12);
-  color: #fca5a5;
-  border: 1px solid rgba(239, 68, 68, 0.32);
+  background: var(--semantic-danger-bg);
+  color: var(--semantic-danger-text);
+  border: 1px solid var(--semantic-danger-border);
   font-weight: 700;
   letter-spacing: 0.2px;
 }
@@ -33295,7 +33496,7 @@ body:not(.mobile-h5-app) .island-sleep-cell-wrap:hover {
 
 .pokedex-formula-total-badge strong {
   font-size: 15.5px;
-  color: #10b981;
+  color: var(--semantic-success-text);
   font-family: monospace, system-ui, -apple-system;
 }
 
@@ -33496,7 +33697,7 @@ body:not(.mobile-h5-app) .island-sleep-cell-wrap:hover {
 
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .energy-help-title,
 [data-theme="midnight"][data-theme-inverted="true"] .energy-help-title {
-  color: #0284c7 !important;
+  color: #0369a1 !important;
 }
 
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .energy-help-body,
@@ -33506,7 +33707,7 @@ body:not(.mobile-h5-app) .island-sleep-cell-wrap:hover {
 
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .energy-help-body .text-accent,
 [data-theme="midnight"][data-theme-inverted="true"] .energy-help-body .text-accent {
-  color: #0284c7 !important;
+  color: #0369a1 !important;
 }
 
 [data-theme="emerald"]:not([data-theme-inverted="true"]) .pokedex-energy-help-bubble,
@@ -33518,7 +33719,7 @@ body:not(.mobile-h5-app) .island-sleep-cell-wrap:hover {
 }
 
 [data-theme="emerald"]:not([data-theme-inverted="true"]) .energy-help-title {
-  color: #059669 !important;
+  color: #047857 !important;
 }
 
 [data-theme="emerald"]:not([data-theme-inverted="true"]) .energy-help-body {
@@ -33526,7 +33727,7 @@ body:not(.mobile-h5-app) .island-sleep-cell-wrap:hover {
 }
 
 [data-theme="emerald"]:not([data-theme-inverted="true"]) .energy-help-body .text-accent {
-  color: #059669 !important;
+  color: #047857 !important;
 }
 
 [data-theme="onyx"]:not([data-theme-inverted="true"]) .pokedex-energy-help-bubble,
@@ -33662,47 +33863,49 @@ body:not(.mobile-h5-app) .island-sleep-cell-wrap:hover {
   }
 }
 
-/* 算法拆解跨步驟數值色彩連動系統 (Cross-Step Value Lineage) */
+/* 算法拆解跨步驟數值色彩連動系統 (Cross-Step Value Lineage - WCAG AA Light Base) */
 #pokedex-detail-modal .calc-color-helps,
 .pokedex-calc-unified-box .calc-color-helps,
 .calc-color-helps {
-  color: #0284c7 !important;
+  color: #0369a1 !important;
 }
 #pokedex-detail-modal .calc-color-ing,
 .pokedex-calc-unified-box .calc-color-ing,
 .calc-color-ing {
-  color: #059669 !important;
+  color: #047857 !important;
 }
 #pokedex-detail-modal .calc-color-skill,
 .pokedex-calc-unified-box .calc-color-skill,
 .calc-color-skill {
-  color: #7c3aed !important;
+  color: #6d28d9 !important;
 }
 #pokedex-detail-modal .calc-color-yield,
 .pokedex-calc-unified-box .calc-color-yield,
 .calc-color-yield {
-  color: #d97706 !important;
+  color: #b45309 !important;
 }
 #pokedex-detail-modal .calc-color-triggers,
 .pokedex-calc-unified-box .calc-color-triggers,
 .calc-color-triggers {
-  color: #db2777 !important;
+  color: #be185d !important;
 }
 #pokedex-detail-modal .calc-color-berry,
 .pokedex-calc-unified-box .calc-color-berry,
 .calc-color-berry {
-  color: #d97706 !important;
+  color: #b45309 !important;
 }
 #pokedex-detail-modal .calc-color-berry-fav,
 .pokedex-calc-unified-box .calc-color-berry-fav,
 .calc-color-berry-fav {
-  color: #b45309 !important;
+  color: #92400e !important;
 }
 
 [data-theme="midnight"]:not([data-theme-inverted="true"]) #pokedex-detail-modal .calc-color-helps,
 [data-theme="midnight"]:not([data-theme-inverted="true"]) .pokedex-calc-unified-box .calc-color-helps,
 [data-theme="dawn"][data-theme-inverted="true"] #pokedex-detail-modal .calc-color-helps,
 [data-theme="emerald"][data-theme-inverted="true"] #pokedex-detail-modal .calc-color-helps,
+[data-theme="dawn"][data-theme-inverted="true"] .pokedex-calc-unified-box .calc-color-helps,
+[data-theme="emerald"][data-theme-inverted="true"] .pokedex-calc-unified-box .calc-color-helps,
 [data-theme="midnight"]:not([data-theme-inverted="true"]) .calc-color-helps {
   color: #38bdf8 !important;
 }
@@ -33718,6 +33921,8 @@ body:not(.mobile-h5-app) .island-sleep-cell-wrap:hover {
 [data-theme="onyx"]:not([data-theme-inverted="true"]) .pokedex-calc-unified-box .calc-color-ing,
 [data-theme="dawn"][data-theme-inverted="true"] #pokedex-detail-modal .calc-color-ing,
 [data-theme="emerald"][data-theme-inverted="true"] #pokedex-detail-modal .calc-color-ing,
+[data-theme="dawn"][data-theme-inverted="true"] .pokedex-calc-unified-box .calc-color-ing,
+[data-theme="emerald"][data-theme-inverted="true"] .pokedex-calc-unified-box .calc-color-ing,
 [data-theme="midnight"]:not([data-theme-inverted="true"]) .calc-color-ing,
 [data-theme="onyx"]:not([data-theme-inverted="true"]) .calc-color-ing {
   color: #34d399 !important;
@@ -33728,6 +33933,8 @@ body:not(.mobile-h5-app) .island-sleep-cell-wrap:hover {
 [data-theme="onyx"]:not([data-theme-inverted="true"]) .pokedex-calc-unified-box .calc-color-skill,
 [data-theme="dawn"][data-theme-inverted="true"] #pokedex-detail-modal .calc-color-skill,
 [data-theme="emerald"][data-theme-inverted="true"] #pokedex-detail-modal .calc-color-skill,
+[data-theme="dawn"][data-theme-inverted="true"] .pokedex-calc-unified-box .calc-color-skill,
+[data-theme="emerald"][data-theme-inverted="true"] .pokedex-calc-unified-box .calc-color-skill,
 [data-theme="midnight"]:not([data-theme-inverted="true"]) .calc-color-skill,
 [data-theme="onyx"]:not([data-theme-inverted="true"]) .calc-color-skill {
   color: #c084fc !important;
@@ -33738,6 +33945,8 @@ body:not(.mobile-h5-app) .island-sleep-cell-wrap:hover {
 [data-theme="onyx"]:not([data-theme-inverted="true"]) .pokedex-calc-unified-box .calc-color-yield,
 [data-theme="dawn"][data-theme-inverted="true"] #pokedex-detail-modal .calc-color-yield,
 [data-theme="emerald"][data-theme-inverted="true"] #pokedex-detail-modal .calc-color-yield,
+[data-theme="dawn"][data-theme-inverted="true"] .pokedex-calc-unified-box .calc-color-yield,
+[data-theme="emerald"][data-theme-inverted="true"] .pokedex-calc-unified-box .calc-color-yield,
 [data-theme="midnight"]:not([data-theme-inverted="true"]) .calc-color-yield,
 [data-theme="onyx"]:not([data-theme-inverted="true"]) .calc-color-yield {
   color: #fbbf24 !important;
@@ -33748,6 +33957,8 @@ body:not(.mobile-h5-app) .island-sleep-cell-wrap:hover {
 [data-theme="onyx"]:not([data-theme-inverted="true"]) .pokedex-calc-unified-box .calc-color-triggers,
 [data-theme="dawn"][data-theme-inverted="true"] #pokedex-detail-modal .calc-color-triggers,
 [data-theme="emerald"][data-theme-inverted="true"] #pokedex-detail-modal .calc-color-triggers,
+[data-theme="dawn"][data-theme-inverted="true"] .pokedex-calc-unified-box .calc-color-triggers,
+[data-theme="emerald"][data-theme-inverted="true"] .pokedex-calc-unified-box .calc-color-triggers,
 [data-theme="midnight"]:not([data-theme-inverted="true"]) .calc-color-triggers,
 [data-theme="onyx"]:not([data-theme-inverted="true"]) .calc-color-triggers {
   color: #f472b6 !important;
@@ -33758,6 +33969,8 @@ body:not(.mobile-h5-app) .island-sleep-cell-wrap:hover {
 [data-theme="onyx"]:not([data-theme-inverted="true"]) .pokedex-calc-unified-box .calc-color-berry,
 [data-theme="dawn"][data-theme-inverted="true"] #pokedex-detail-modal .calc-color-berry,
 [data-theme="emerald"][data-theme-inverted="true"] #pokedex-detail-modal .calc-color-berry,
+[data-theme="dawn"][data-theme-inverted="true"] .pokedex-calc-unified-box .calc-color-berry,
+[data-theme="emerald"][data-theme-inverted="true"] .pokedex-calc-unified-box .calc-color-berry,
 [data-theme="midnight"]:not([data-theme-inverted="true"]) .calc-color-berry,
 [data-theme="onyx"]:not([data-theme-inverted="true"]) .calc-color-berry {
   color: #fbbf24 !important;
@@ -33768,6 +33981,8 @@ body:not(.mobile-h5-app) .island-sleep-cell-wrap:hover {
 [data-theme="onyx"]:not([data-theme-inverted="true"]) .pokedex-calc-unified-box .calc-color-berry-fav,
 [data-theme="dawn"][data-theme-inverted="true"] #pokedex-detail-modal .calc-color-berry-fav,
 [data-theme="emerald"][data-theme-inverted="true"] #pokedex-detail-modal .calc-color-berry-fav,
+[data-theme="dawn"][data-theme-inverted="true"] .pokedex-calc-unified-box .calc-color-berry-fav,
+[data-theme="emerald"][data-theme-inverted="true"] .pokedex-calc-unified-box .calc-color-berry-fav,
 [data-theme="midnight"]:not([data-theme-inverted="true"]) .calc-color-berry-fav,
 [data-theme="onyx"]:not([data-theme-inverted="true"]) .calc-color-berry-fav {
   color: #f59e0b !important;
@@ -33937,11 +34152,11 @@ body:not(.mobile-h5-app) .island-sleep-cell-wrap:hover {
 }
 
 .text-success {
-  color: #10b981 !important;
+  color: var(--semantic-success-text) !important;
 }
 
 .text-gold {
-  color: #f59e0b !important;
+  color: var(--semantic-warning-text) !important;
 }
 
 .pokedex-yield-items-grid {
@@ -34041,14 +34256,14 @@ body:not(.mobile-h5-app) .island-sleep-cell-wrap:hover {
   position: absolute !important;
   top: -8.5px !important;
   left: 12px !important;
-  background: #0284c7 !important;
+  background: #0369a1 !important;
   color: #ffffff !important;
   font-size: 10.5px !important;
   font-weight: 800 !important;
   line-height: 1.2 !important;
   padding: 1px 8px !important;
   border-radius: 9999px !important;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4) !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3) !important;
   letter-spacing: 0.4px !important;
   white-space: nowrap !important;
   z-index: 2 !important;
@@ -34092,7 +34307,7 @@ body:not(.mobile-h5-app) .island-sleep-cell-wrap:hover {
 
 [data-theme="emerald"]:not([data-theme-inverted="true"]) .strategy-card-title,
 [data-theme="emerald"]:not([data-theme-inverted="true"]) .strategy-card-title.pokedex-formula-badge {
-  background: #059669 !important;
+  background: #047857 !important;
 }
 
 [data-theme="emerald"]:not([data-theme-inverted="true"]) .pokedex-strategy-card,
@@ -34116,9 +34331,9 @@ body:not(.mobile-h5-app) .island-sleep-cell-wrap:hover {
   font-weight: 700;
   padding: 2px 8px;
   border-radius: 4px;
-  background: rgba(245, 158, 11, 0.15);
-  color: #f59e0b;
-  border: 1px solid rgba(245, 158, 11, 0.3);
+  background: var(--semantic-warning-bg);
+  color: var(--semantic-warning-text);
+  border: 1px solid var(--semantic-warning-border);
 }
 
 .strategy-card-desc {
@@ -34198,23 +34413,23 @@ body:not(.mobile-h5-app) .island-sleep-cell-wrap:hover {
   transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
-/* 推薦副技顏色分類：金色、藍色、白色 (深色模式) */
+/* 推薦副技顏色分類：金色、藍色、白色 (8主題語意高對比) */
 .strategy-chip.subskill-gold {
-  background: rgba(245, 158, 11, 0.16) !important;
-  color: #fbbf24 !important;
-  border: 1px solid rgba(245, 158, 11, 0.4) !important;
+  background: var(--semantic-warning-bg) !important;
+  color: var(--semantic-warning-text) !important;
+  border: 1px solid var(--semantic-warning-border) !important;
 }
 
 .strategy-chip.subskill-blue {
-  background: rgba(56, 189, 248, 0.14) !important;
-  color: #38bdf8 !important;
-  border: 1px solid rgba(56, 189, 248, 0.38) !important;
+  background: var(--semantic-info-bg) !important;
+  color: var(--semantic-info-text) !important;
+  border: 1px solid var(--semantic-info-border) !important;
 }
 
 .strategy-chip.subskill-white {
-  background: rgba(255, 255, 255, 0.08) !important;
-  color: #cbd5e1 !important;
-  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  background: var(--bg-card-inner) !important;
+  color: var(--text-primary) !important;
+  border: 1px solid var(--border-color) !important;
 }
 
 /* 副技能選擇盤：徹底移除最外層外框、底色與內距 (Single Frame Rule - 空間最大化) */
@@ -34338,7 +34553,7 @@ body:not(.mobile-h5-app) .island-sleep-cell-wrap:hover {
 [data-theme="emerald"]:not([data-theme-inverted="true"]) #pokedex-detail-modal .box-mainskill-name-badge,
 [data-theme="midnight"][data-theme-inverted="true"] #pokedex-detail-modal .box-mainskill-name-badge,
 [data-theme="onyx"][data-theme-inverted="true"] #pokedex-detail-modal .box-mainskill-name-badge {
-  color: #0284c7 !important;
+  color: #0369a1 !important;
   background: transparent !important;
   border: none !important;
 }
@@ -34499,8 +34714,8 @@ body:not(.mobile-h5-app) .island-sleep-cell-wrap:hover {
 [data-theme="emerald"]:not([data-theme-inverted="true"]) .pokedex-header-avatar,
 [data-theme="midnight"][data-theme-inverted="true"] .pokedex-header-avatar,
 [data-theme="onyx"][data-theme-inverted="true"] .pokedex-header-avatar {
-  background: #ffffff !important;
-  border-color: #cbd5e1 !important;
+  background: var(--avatar-slot-bg) !important;
+  border-color: var(--avatar-slot-border) !important;
 }
 
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .pokedex-header-pkm-name,
@@ -34542,27 +34757,37 @@ body:not(.mobile-h5-app) .island-sleep-cell-wrap:hover {
 }
 
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .pokedex-appraisal-verdict-box,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .pokedex-appraisal-verdict-box {
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .pokedex-appraisal-verdict-box,
+[data-theme="midnight"][data-theme-inverted="true"] .pokedex-appraisal-verdict-box,
+[data-theme="onyx"][data-theme-inverted="true"] .pokedex-appraisal-verdict-box {
   background: #ffffff !important;
   border-color: #e2e8f0 !important;
 }
 
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .verdict-title,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .verdict-title {
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .verdict-title,
+[data-theme="midnight"][data-theme-inverted="true"] .verdict-title,
+[data-theme="onyx"][data-theme-inverted="true"] .verdict-title {
   color: #0f172a;
 }
 
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .verdict-score-text,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .verdict-score-text {
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .verdict-score-text,
+[data-theme="midnight"][data-theme-inverted="true"] .verdict-score-text,
+[data-theme="onyx"][data-theme-inverted="true"] .verdict-score-text {
   color: #475569;
 }
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .verdict-num,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .verdict-num {
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .verdict-num,
+[data-theme="midnight"][data-theme-inverted="true"] .verdict-num,
+[data-theme="onyx"][data-theme-inverted="true"] .verdict-num {
   color: #0f172a;
 }
 
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .verdict-grade,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .verdict-grade {
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .verdict-grade,
+[data-theme="midnight"][data-theme-inverted="true"] .verdict-grade,
+[data-theme="onyx"][data-theme-inverted="true"] .verdict-grade {
   text-shadow: none;
 }
 
@@ -34585,27 +34810,39 @@ body:not(.mobile-h5-app) .island-sleep-cell-wrap:hover {
 
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .yield-pill-name,
 [data-theme="emerald"]:not([data-theme-inverted="true"]) .yield-pill-name,
+[data-theme="midnight"][data-theme-inverted="true"] .yield-pill-name,
+[data-theme="onyx"][data-theme-inverted="true"] .yield-pill-name,
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .calc-row-label,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .calc-row-label {
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .calc-row-label,
+[data-theme="midnight"][data-theme-inverted="true"] .calc-row-label,
+[data-theme="onyx"][data-theme-inverted="true"] .calc-row-label {
   color: #1e293b !important;
 }
 
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .calc-row-formula,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .calc-row-formula {
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .calc-row-formula,
+[data-theme="midnight"][data-theme-inverted="true"] .calc-row-formula,
+[data-theme="onyx"][data-theme-inverted="true"] .calc-row-formula {
   background: #ffffff !important;
   color: #334155 !important;
 }
 
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .formula-var,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .formula-var {
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .formula-var,
+[data-theme="midnight"][data-theme-inverted="true"] .formula-var,
+[data-theme="onyx"][data-theme-inverted="true"] .formula-var {
   color: #0f172a !important;
 }
 
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .formula-op,
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .formula-bracket,
 [data-theme="emerald"]:not([data-theme-inverted="true"]) .formula-op,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .formula-bracket {
-  color: #64748b !important;
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .formula-bracket,
+[data-theme="midnight"][data-theme-inverted="true"] .formula-op,
+[data-theme="midnight"][data-theme-inverted="true"] .formula-bracket,
+[data-theme="onyx"][data-theme-inverted="true"] .formula-op,
+[data-theme="onyx"][data-theme-inverted="true"] .formula-bracket {
+  color: #475569 !important;
 }
 
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .pokedex-strategy-card,
@@ -34616,53 +34853,38 @@ body:not(.mobile-h5-app) .island-sleep-cell-wrap:hover {
   border-color: #e2e8f0 !important;
 }
 
-
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .strategy-card-desc,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .strategy-card-desc {
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .strategy-card-desc,
+[data-theme="midnight"][data-theme-inverted="true"] .strategy-card-desc,
+[data-theme="onyx"][data-theme-inverted="true"] .strategy-card-desc {
   color: #475569 !important;
 }
 
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .strategy-k,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .strategy-k {
-  color: #64748b !important;
-}
-
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .strategy-k,
+[data-theme="midnight"][data-theme-inverted="true"] .strategy-k,
+[data-theme="onyx"][data-theme-inverted="true"] .strategy-k,
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .strategy-hint,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .strategy-hint {
-  color: #64748b !important;
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .strategy-hint,
+[data-theme="midnight"][data-theme-inverted="true"] .strategy-hint,
+[data-theme="onyx"][data-theme-inverted="true"] .strategy-hint {
+  color: #475569 !important;
 }
 
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .strategy-chip,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .strategy-chip {
-  background: #e0f2fe !important;
-  color: #0284c7 !important;
-  border-color: #bae6fd !important;
-}
-
-[data-theme="dawn"]:not([data-theme-inverted="true"]) .strategy-chip.subskill-gold,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .strategy-chip.subskill-gold {
-  background: #fef3c7 !important;
-  color: #b45309 !important;
-  border-color: #fde68a !important;
-}
-
-[data-theme="dawn"]:not([data-theme-inverted="true"]) .strategy-chip.subskill-blue,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .strategy-chip.subskill-blue {
-  background: #e0f2fe !important;
-  color: #0284c7 !important;
-  border-color: #bae6fd !important;
-}
-
-[data-theme="dawn"]:not([data-theme-inverted="true"]) .strategy-chip.subskill-white,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .strategy-chip.subskill-white {
-  background: #f1f5f9 !important;
-  color: #475569 !important;
-  border-color: #cbd5e1 !important;
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .strategy-chip,
+[data-theme="midnight"][data-theme-inverted="true"] .strategy-chip,
+[data-theme="onyx"][data-theme-inverted="true"] .strategy-chip {
+  background: var(--semantic-info-bg) !important;
+  color: var(--semantic-info-text) !important;
+  border-color: var(--semantic-info-border) !important;
 }
 
 /* 淺色主題：右欄所有控件灰底全面移除改純白 (#ffffff) */
 [data-theme="dawn"]:not([data-theme-inverted="true"]) #pokedex-detail-modal .box-ing-slot-box,
 [data-theme="emerald"]:not([data-theme-inverted="true"]) #pokedex-detail-modal .box-ing-slot-box,
+[data-theme="midnight"][data-theme-inverted="true"] #pokedex-detail-modal .box-ing-slot-box,
+[data-theme="onyx"][data-theme-inverted="true"] #pokedex-detail-modal .box-ing-slot-box,
 [data-theme="dawn"]:not([data-theme-inverted="true"]) #pokedex-detail-modal .box-ing-opt-btn,
 [data-theme="emerald"]:not([data-theme-inverted="true"]) #pokedex-detail-modal .box-ing-opt-btn,
 [data-theme="midnight"][data-theme-inverted="true"] #pokedex-detail-modal .box-ing-opt-btn,
@@ -34675,10 +34897,6 @@ body:not(.mobile-h5-app) .island-sleep-cell-wrap:hover {
 [data-theme="emerald"]:not([data-theme-inverted="true"]) #pokedex-detail-modal .slot-val-empty,
 [data-theme="midnight"][data-theme-inverted="true"] #pokedex-detail-modal .slot-val-empty,
 [data-theme="onyx"][data-theme-inverted="true"] #pokedex-detail-modal .slot-val-empty,
-[data-theme="dawn"]:not([data-theme-inverted="true"]) #pokedex-detail-modal .pokedex-val-badge,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) #pokedex-detail-modal .pokedex-val-badge,
-[data-theme="midnight"][data-theme-inverted="true"] #pokedex-detail-modal .pokedex-val-badge,
-[data-theme="onyx"][data-theme-inverted="true"] #pokedex-detail-modal .pokedex-val-badge,
 [data-theme="dawn"]:not([data-theme-inverted="true"]) #pokedex-detail-modal .pokedex-btn-preset.preset-reset,
 [data-theme="emerald"]:not([data-theme-inverted="true"]) #pokedex-detail-modal .pokedex-btn-preset.preset-reset,
 [data-theme="midnight"][data-theme-inverted="true"] #pokedex-detail-modal .pokedex-btn-preset.preset-reset,
@@ -34700,39 +34918,36 @@ body:not(.mobile-h5-app) .island-sleep-cell-wrap:hover {
 [data-theme="midnight"][data-theme-inverted="true"] #pokedex-detail-modal .box-subskill-slot-btn.active,
 [data-theme="onyx"][data-theme-inverted="true"] #pokedex-detail-modal .box-subskill-slot-btn.active {
   background: #ffffff !important;
-  border-color: #0284c7 !important;
+  border-color: #0369a1 !important;
   box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.25) !important;
 }
 
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .track-pin-tick,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .track-pin-tick {
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .track-pin-tick,
+[data-theme="midnight"][data-theme-inverted="true"] .track-pin-tick,
+[data-theme="onyx"][data-theme-inverted="true"] .track-pin-tick {
   background: rgba(15, 23, 42, 0.25);
 }
 
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .track-pin-label,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .track-pin-label {
-  color: #64748b;
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .track-pin-label,
+[data-theme="midnight"][data-theme-inverted="true"] .track-pin-label,
+[data-theme="onyx"][data-theme-inverted="true"] .track-pin-label {
+  color: #475569;
 }
 
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .pokedex-track-pin-btn.pin-milestone .track-pin-label,
 [data-theme="emerald"]:not([data-theme-inverted="true"]) .pokedex-track-pin-btn.pin-milestone .track-pin-label,
 [data-theme="midnight"][data-theme-inverted="true"] .pokedex-track-pin-btn.pin-milestone .track-pin-label,
 [data-theme="onyx"][data-theme-inverted="true"] .pokedex-track-pin-btn.pin-milestone .track-pin-label {
-  color: #0284c7;
+  color: #0369a1;
 }
 
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .pokedex-track-pin-btn.pin-milestone .track-pin-tick,
 [data-theme="emerald"]:not([data-theme-inverted="true"]) .pokedex-track-pin-btn.pin-milestone .track-pin-tick,
 [data-theme="midnight"][data-theme-inverted="true"] .pokedex-track-pin-btn.pin-milestone .track-pin-tick,
 [data-theme="onyx"][data-theme-inverted="true"] .pokedex-track-pin-btn.pin-milestone .track-pin-tick {
-  background: rgba(2, 132, 199, 0.5);
-}
-
-[data-theme="dawn"]:not([data-theme-inverted="true"]) .pokedex-unreleased-pill,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .pokedex-unreleased-pill {
-  background: #fef3c7;
-  color: #b45309;
-  border-color: #fde68a;
+  background: rgba(3, 105, 161, 0.55);
 }
 
 [data-theme="dawn"]:not([data-theme-inverted="true"]) #pokedex-detail-modal .box-subskill-slot-btn.slot-unreleased,
@@ -34741,24 +34956,6 @@ body:not(.mobile-h5-app) .island-sleep-cell-wrap:hover {
 [data-theme="onyx"][data-theme-inverted="true"] #pokedex-detail-modal .box-subskill-slot-btn.slot-unreleased {
   background: #ffffff !important;
   border-color: #cbd5e1 !important;
-}
-
-[data-theme="dawn"]:not([data-theme-inverted="true"]) .slot-unreleased-tag,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .slot-unreleased-tag {
-  background: #f1f5f9;
-  color: #64748b;
-  border-color: #cbd5e1;
-}
-
-[data-theme="dawn"]:not([data-theme-inverted="true"]) .slot-unreleased-tag.slot-tag-under-lvl,
-[data-theme="dawn"]:not([data-theme-inverted="true"]) .slot-unreleased-tag.slot-tag-inactive,
-[data-theme="dawn"]:not([data-theme-inverted="true"]) .slot-unreleased-tag.slot-tag-unreleased,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .slot-unreleased-tag.slot-tag-under-lvl,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .slot-unreleased-tag.slot-tag-inactive,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .slot-unreleased-tag.slot-tag-unreleased {
-  background: rgba(239, 68, 68, 0.08) !important;
-  color: #b91c1c !important;
-  border-color: rgba(239, 68, 68, 0.25) !important;
 }
 
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .pokedex-slider-track-bar,
@@ -34772,26 +34969,22 @@ body:not(.mobile-h5-app) .island-sleep-cell-wrap:hover {
 [data-theme="emerald"]:not([data-theme-inverted="true"]) .pokedex-track-pin-btn.pin-threshold .track-pin-label,
 [data-theme="midnight"][data-theme-inverted="true"] .pokedex-track-pin-btn.pin-threshold .track-pin-label,
 [data-theme="onyx"][data-theme-inverted="true"] .pokedex-track-pin-btn.pin-threshold .track-pin-label {
-  color: #dc2626;
+  color: #b91c1c;
 }
 
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .pokedex-track-pin-btn.active .track-pin-label,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .pokedex-track-pin-btn.active .track-pin-label {
-  color: #0284c7;
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .pokedex-track-pin-btn.active .track-pin-label,
+[data-theme="midnight"][data-theme-inverted="true"] .pokedex-track-pin-btn.active .track-pin-label,
+[data-theme="onyx"][data-theme-inverted="true"] .pokedex-track-pin-btn.active .track-pin-label {
+  color: #0369a1;
   text-shadow: none;
 }
 
-[data-theme="dawn"]:not([data-theme-inverted="true"]) .pokedex-btn-preset.preset-god,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .pokedex-btn-preset.preset-god {
-  background: rgba(2, 132, 199, 0.08) !important;
-  border-color: rgba(2, 132, 199, 0.25) !important;
-  color: #0284c7 !important;
-}
-
-[data-theme="dawn"]:not([data-theme-inverted="true"]) .pokedex-btn-preset.preset-god:hover,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .pokedex-btn-preset.preset-god:hover {
-  background: rgba(2, 132, 199, 0.16) !important;
-  border-color: #0284c7 !important;
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .pokedex-track-pin-btn:hover .track-pin-label,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .pokedex-track-pin-btn:hover .track-pin-label,
+[data-theme="midnight"][data-theme-inverted="true"] .pokedex-track-pin-btn:hover .track-pin-label,
+[data-theme="onyx"][data-theme-inverted="true"] .pokedex-track-pin-btn:hover .track-pin-label {
+  color: #0f172a;
 }
 
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .pokedex-custom-select,
@@ -35141,11 +35334,6 @@ body:not(.mobile-h5-app) .island-sleep-cell-wrap:hover {
 
 [data-theme="onyx"]:not([data-theme-inverted="true"]) #pokedex-detail-modal .box-subskill-slot-btn.active .slot-lvl-header {
   color: #f4f4f5 !important;
-}
-
-[data-theme="onyx"]:not([data-theme-inverted="true"]) #pokedex-detail-modal .box-subskill-palette {
-  background: #141417 !important;
-  border-color: rgba(255, 255, 255, 0.12) !important;
 }
 
 [data-theme="onyx"]:not([data-theme-inverted="true"]) #pokedex-detail-modal .box-ing-opt-btn {
@@ -39876,8 +40064,9 @@ body.mobile-h5-app *::-webkit-scrollbar {
   font-size: 11px;
   font-weight: 700;
   border-radius: 9px;
-  background: var(--bg-tertiary, #334155);
-  color: var(--text-primary, #f8fafc);
+  background: var(--lvl-badge-bg, var(--bg-sidebar-btn, #334155));
+  color: var(--lvl-badge-text, var(--text-primary, #f8fafc));
+  border: 1px solid var(--lvl-badge-border, var(--border-color));
 }
 
 .pantry-header-actions {
@@ -39902,7 +40091,7 @@ body.mobile-h5-app *::-webkit-scrollbar {
 
 .pantry-toggle-btn:hover {
   color: var(--text-primary, #f8fafc);
-  background: var(--bg-secondary, #1e293b);
+  background: var(--bg-card-hover, #1e293b);
 }
 
 .pantry-chevron-icon {
@@ -39931,20 +40120,21 @@ body.mobile-h5-app *::-webkit-scrollbar {
 
 .pantry-quick-btn {
   flex: 1;
-  padding: 4px 8px;
+  padding: 5px 8px;
   font-size: 11px;
-  font-weight: 500;
+  font-weight: 600;
   border: 1px solid var(--border-color, #334155);
-  border-radius: 4px;
-  background: var(--bg-secondary, #1e293b);
+  border-radius: 5px;
+  background: var(--bg-sidebar-btn, #1e293b);
   color: var(--text-secondary, #cbd5e1);
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
 .pantry-quick-btn:hover {
-  background: var(--bg-tertiary, #334155);
+  background: var(--bg-sidebar-btn-hover, #334155);
   color: var(--text-primary, #f8fafc);
+  border-color: var(--accent-color, #38bdf8);
 }
 
 .pantry-items-grid {
@@ -39960,8 +40150,8 @@ body.mobile-h5-app *::-webkit-scrollbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 4px 8px;
-  background: var(--bg-secondary, #1e293b);
+  padding: 5px 8px;
+  background: var(--bg-card-inner, #1e293b);
   border-radius: 6px;
   gap: 8px;
 }
@@ -39997,37 +40187,39 @@ body.mobile-h5-app *::-webkit-scrollbar {
 }
 
 .pantry-step-btn {
-  width: 22px;
-  height: 22px;
+  width: 26px;
+  height: 26px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   border: 1px solid var(--border-color, #334155);
-  background: var(--bg-tertiary, #334155);
+  background: var(--bg-sidebar-btn, #334155);
   color: var(--text-primary, #f8fafc);
-  border-radius: 4px;
+  border-radius: 5px;
   font-size: 13px;
   font-weight: bold;
   cursor: pointer;
   user-select: none;
   padding: 0;
-  transition: background 0.15s ease;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
 .pantry-step-btn:hover {
-  background: var(--accent-color, #3b82f6);
-  color: #fff;
+  background: var(--accent-btn-bg, var(--accent-color, #3b82f6));
+  border-color: transparent;
+  color: var(--accent-btn-text, #fff);
 }
 
 .pantry-stepper-input {
-  width: 40px;
-  height: 22px;
+  width: 42px;
+  height: 26px;
   text-align: center;
   font-size: 11.5px;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
   border: 1px solid var(--border-color, #334155);
-  border-radius: 4px;
-  background: var(--bg-primary, #0f172a);
+  border-radius: 5px;
+  background: var(--bg-input, #0f172a);
   color: var(--text-primary, #f8fafc);
   padding: 0 2px;
   -moz-appearance: textfield;
@@ -40051,15 +40243,15 @@ body.mobile-h5-app *::-webkit-scrollbar {
 }
 
 .recipe-pantry-badge.pantry-ready {
-  background: rgba(34, 197, 94, 0.16);
-  color: #22c55e;
-  border: 1px solid rgba(34, 197, 94, 0.32);
+  background: var(--semantic-success-bg, rgba(34, 197, 94, 0.16));
+  color: var(--semantic-success-text, #22c55e);
+  border: 1px solid var(--semantic-success-border, rgba(34, 197, 94, 0.32));
 }
 
 .recipe-pantry-badge.pantry-missing {
-  background: rgba(148, 163, 184, 0.12);
-  color: var(--text-muted, #94a3b8);
-  border: 1px solid rgba(148, 163, 184, 0.24);
+  background: var(--avatar-slot-bg, rgba(148, 163, 184, 0.12));
+  color: var(--text-secondary, #94a3b8);
+  border: 1px solid var(--border-color, rgba(148, 163, 184, 0.24));
 }
 
 .recipe-filter-pill-btn {
@@ -40071,7 +40263,7 @@ body.mobile-h5-app *::-webkit-scrollbar {
   font-weight: 500;
   border: 1px solid var(--border-color, #334155);
   border-radius: 6px;
-  background: var(--bg-secondary, #1e293b);
+  background: var(--bg-card-inner, #1e293b);
   color: var(--text-secondary, #cbd5e1);
   cursor: pointer;
   transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
@@ -40079,14 +40271,14 @@ body.mobile-h5-app *::-webkit-scrollbar {
 }
 
 .recipe-filter-pill-btn:hover {
-  background: var(--bg-tertiary, #334155);
+  background: var(--bg-card-hover, #334155);
   color: var(--text-primary, #f8fafc);
 }
 
 .recipe-filter-pill-btn.active {
-  background: rgba(34, 197, 94, 0.18);
-  color: #22c55e;
-  border-color: #22c55e;
+  background: var(--semantic-success-bg, rgba(34, 197, 94, 0.18));
+  color: var(--semantic-success-text, #22c55e);
+  border-color: var(--semantic-success-border, #22c55e);
   font-weight: 600;
 }
 
@@ -40104,9 +40296,9 @@ body.mobile-h5-app *::-webkit-scrollbar {
 }
 
 .pot-filler-open-btn:hover {
-  background: var(--accent-color, #3b82f6);
-  color: #fff;
-  border-color: var(--accent-color, #3b82f6);
+  background: var(--accent-btn-bg, var(--accent-color, #3b82f6));
+  color: var(--accent-btn-text, #fff);
+  border-color: transparent;
 }
 
 /* ─── Pot Capacity & Filler Optimizer Modal ──────────────────────────────── */
@@ -40406,7 +40598,8 @@ body.mobile-h5-app *::-webkit-scrollbar {
 .filler-summary-value {
   font-size: 20px;
   font-weight: 800;
-  color: var(--accent-color, #10b981);
+  font-variant-numeric: tabular-nums;
+  color: var(--semantic-success-text, var(--accent-color, #10b981));
 }
 
 .filler-summary-sub {
@@ -40428,10 +40621,21 @@ body.mobile-h5-app *::-webkit-scrollbar {
 }
 
 .filler-action-btn:hover {
-  background: var(--accent-color, #3b82f6);
-  border-color: var(--accent-color, #3b82f6);
+  background: var(--accent-btn-bg, var(--accent-color, #3b82f6));
+  border-color: transparent;
   color: var(--accent-btn-text, #fff);
 }
+
+/* 填鍋推薦表語意欄位樣式 (由 recipes_pantry.js 抽離) */
+.filler-th-ing { width: 140px; }
+.filler-th-unit { width: 70px; text-align: right; }
+.filler-th-count { width: 80px; text-align: right; }
+.filler-th-added { width: 110px; text-align: right; }
+.filler-td-num { text-align: right; font-variant-numeric: tabular-nums; }
+.filler-td-count { color: var(--accent-blue, #38bdf8); font-weight: 700; }
+.filler-td-bold { font-weight: 700; }
+.filler-td-muted { color: var(--text-muted); }
+.filler-td-unfilled { color: var(--semantic-danger-text, #ef4444); font-weight: 700; }
 /* 食材基礎庫：Web 桌面版維持單行展示，不換行 (食材數量變動時自動延展欄數；窄螢幕橫向捲動) */
 body:not(.mobile-h5-app) .values-compact-grid.values-ing-grid {
   grid-template-columns: none !important;

@@ -110,19 +110,19 @@ function renderPokedexDetailModalContent() {
           </div>
         </div>
 
-        <div class="pokedex-header-actions" style="display:flex;align-items:center;gap:10px;">
-          <div class="pokedex-dual-verdict-column" style="display:flex;flex-direction:column;gap:3px;align-items:flex-end;">
+        <div class="pokedex-header-actions">
+          <div class="pokedex-dual-verdict-column">
             <!-- 當前實力 (主要，清晰亮眼) -->
             <div class="pokedex-header-verdict-badge current-track" id="pokedex-header-verdict-badge" style="border-color: ${(evaluation.current || evaluation).gradeColor};" title="${tr('dex.ui_cur_rating_tip', { level: pokedexModalState.level })}">
-              <span class="pokedex-verdict-track-lbl" style="font-size:10px;color:#94a3b8;line-height:1;">${tr('dex.ui_cur_lv_badge', { level: pokedexModalState.level })}</span>
-              <span class="verdict-grade pokedex-header-grade-text" id="pokedex-header-verdict-grade" style="color: ${(evaluation.current || evaluation).gradeColor};font-size:14px;font-weight:900;line-height:1;">${(evaluation.current || evaluation).grade}</span>
-              <span class="pokedex-header-score-text" style="font-size:11px;"><span class="verdict-num font-bold" id="pokedex-header-verdict-num">${(evaluation.current || evaluation).compositeScore}</span>/100</span>
+              <span class="pokedex-verdict-track-lbl pokedex-verdict-lbl-cur">${tr('dex.ui_cur_lv_badge', { level: pokedexModalState.level })}</span>
+              <span class="verdict-grade pokedex-header-grade-text pokedex-verdict-grade-cur" id="pokedex-header-verdict-grade" style="color: ${(evaluation.current || evaluation).gradeColor};">${(evaluation.current || evaluation).grade}</span>
+              <span class="pokedex-header-score-text pokedex-verdict-score-cur"><span class="verdict-num font-bold" id="pokedex-header-verdict-num">${(evaluation.current || evaluation).compositeScore}</span>/100</span>
             </div>
             <!-- 滿級潛力 (次要，小一點，上下並行在下方，一般較不明顯的顏色，不要高亮) -->
             <div class="pokedex-header-verdict-badge potential-track" id="pokedex-header-potential-badge" title="${tr('dex.ui_pot_rating_tip')}">
-              <span class="pokedex-verdict-track-lbl" style="font-size:9px;color:#64748b;line-height:1;">${tr('dex.ui_pot_badge')}</span>
-              <span class="verdict-potential-grade pokedex-header-grade-text" id="pokedex-header-potential-grade" style="color:#94a3b8;font-size:11px;font-weight:700;line-height:1;">${(evaluation.potential || evaluation).grade}</span>
-              <span class="pokedex-header-score-text" style="font-size:10px;color:#94a3b8;"><span class="verdict-potential-num" id="pokedex-header-potential-num" style="font-weight:600;">${(evaluation.potential || evaluation).compositeScore}</span>/100</span>
+              <span class="pokedex-verdict-track-lbl pokedex-verdict-lbl-pot">${tr('dex.ui_pot_badge')}</span>
+              <span class="verdict-potential-grade pokedex-header-grade-text pokedex-verdict-grade-pot" id="pokedex-header-potential-grade">${(evaluation.potential || evaluation).grade}</span>
+              <span class="pokedex-header-score-text pokedex-verdict-score-pot"><span class="verdict-potential-num pokedex-verdict-num-pot" id="pokedex-header-potential-num">${(evaluation.potential || evaluation).compositeScore}</span>/100</span>
             </div>
           </div>
           <button type="button" class="box-modal-close pokedex-modal-close-btn" onclick="window.PokemonApp.closePokemonDetailModal()" aria-label="${tr('dex.ui_close')}"><svg class="pokedex-close-x-svg" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line></svg></button>
@@ -151,7 +151,7 @@ function renderPokedexDetailModalContent() {
             <div class="box-form-group box-full-width pokedex-level-ctrl-group">
               <div class="pokedex-level-header-row">
                 <div class="pokedex-level-header-left">
-                  <label class="box-form-label" for="pokedex-level-slider" style="margin-bottom:0;">${t('pokedex.level_slider', '等級設定')} (<span class="pokedex-val-badge font-bold" id="pokedex-level-val-badge">Lv. <span id="pokedex-level-val-text">${pokedexModalState.level}</span><span id="pokedex-level-unreleased-tag" class="pokedex-unreleased-pill ${pokedexModalState.level > capLv ? '' : 'hidden'}">${t('pokedex.unreleased', '尚未開放')}</span></span>)</label>
+                  <label class="box-form-label pokedex-level-label" for="pokedex-level-slider">${t('pokedex.level_slider', '等級設定')} (<span class="pokedex-val-badge font-bold" id="pokedex-level-val-badge">Lv. <span id="pokedex-level-val-text">${pokedexModalState.level}</span><span id="pokedex-level-unreleased-tag" class="pokedex-unreleased-pill ${pokedexModalState.level > capLv ? '' : 'hidden'}">${t('pokedex.unreleased', '尚未開放')}</span></span>)</label>
                   <button type="button" class="pokedex-btn-preset preset-god" onclick="window.PokemonApp.applyPokedexGodPreset()" title="${t('pokedex.preset_god', '畢業神配置')}">${t('pokedex.preset_god', '畢業神配置')}</button>
                 </div>
                 <div class="pokedex-level-header-right">
@@ -272,7 +272,7 @@ function renderPokedexDetailModalContent() {
 
             <!-- 6. 副技能配置：單行 5 階插槽 + 平鋪副技能選擇盤 (清空全部按鈕) -->
             <div class="box-form-group box-full-width">
-              <div class="pokedex-subskill-header-row" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:nowrap;">
+              <div class="pokedex-subskill-header-row">
                 <label class="box-form-label">${t('box.modal_poke_subskills', '副技能配置')}</label>
                 <button type="button" id="pokedex-subskill-clear-all-btn" class="box-subskill-clear-btn" onclick="window.PokemonApp.clearAllPokedexSubskills()" title="${t('box.modal_clear_all_subskills', '清空全部副技能')}">${t('box.modal_clear_all_subskills', '清空全部')}</button>
               </div>

@@ -90,7 +90,7 @@
         if (countBadge) countBadge.textContent = window.I18N?.t?.('dex.ui_count_fmt', { count: filtered.length }) ?? String(filtered.length);
 
         if (filtered.length === 0) {
-          contentArea.innerHTML = `<div style="text-align:center; padding: 60px; color: var(--text-muted); font-size: 16px;">${t('pokedex.no_results', '查無符合條件的寶可夢')}</div>`;
+          contentArea.innerHTML = `<div class="pokedex-empty-state">${t('pokedex.no_results', '查無符合條件的寶可夢')}</div>`;
           return;
         }
 
@@ -136,13 +136,13 @@
               : '';
 
             return `
-            <div class="pokemon-card${isStatsPending ? ' is-stats-pending' : ''}">
+            <div class="pokemon-card ${specClass}${isStatsPending ? ' is-stats-pending' : ''}">
               <div class="card-header">
-                ${iconUrl ? `<img class="pokemon-icon" src="${iconUrl}" width="44" height="44" alt="${pkmName}" loading="lazy" decoding="async" onerror="handlePokemonIconError(this)" onclick="window.PokemonApp.openPokemonDetailModal('${p.id}')" style="cursor:pointer;" title="${window.I18N ? window.I18N.t('pokedex.click_appraise', '點擊查看詳細資訊與強度評測') : '點擊查看詳細資訊與強度評測'}">` : ''}
-                <div class="card-title-group" onclick="window.PokemonApp.openPokemonDetailModal('${p.id}')" style="cursor:pointer;" title="${window.I18N ? window.I18N.t('pokedex.click_appraise', '點擊查看詳細資訊與強度評測') : '點擊查看詳細資訊與強度評測'}">
+                ${iconUrl ? `<img class="pokemon-icon" src="${iconUrl}" width="44" height="44" alt="${pkmName}" loading="lazy" decoding="async" onerror="handlePokemonIconError(this)" onclick="window.PokemonApp.openPokemonDetailModal('${p.id}')" title="${window.I18N ? window.I18N.t('pokedex.click_appraise', '點擊查看詳細資訊與強度評測') : '點擊查看詳細資訊與強度評測'}">` : ''}
+                <div class="card-title-group" onclick="window.PokemonApp.openPokemonDetailModal('${p.id}')" title="${window.I18N ? window.I18N.t('pokedex.click_appraise', '點擊查看詳細資訊與強度評測') : '點擊查看詳細資訊與強度評測'}">
                   <div class="pokemon-no">No.${p.formatted_no}${pendingBadgeHtml}</div>
-                  <div class="pokemon-name" style="white-space:nowrap;">${pkmName}</div>
-                  ${p.name_en && pkmName !== p.name_en ? `<div class="pokemon-name-en" style="white-space:nowrap;">${p.name_en}</div>` : ''}
+                  <div class="pokemon-name">${pkmName}</div>
+                  ${p.name_en && pkmName !== p.name_en ? `<div class="pokemon-name-en">${p.name_en}</div>` : ''}
                 </div>
                 <div class="card-header-ingredients">
                   ${p.ingredients ? p.ingredients.map((ing, i) => {
@@ -160,28 +160,28 @@
                 <div class="stat-item">
                   <span class="stat-label">${t('th.berry', '樹果')}</span>
                   <span class="stat-value" title="${berryName}">
-                    ${berry && berry.icon ? `<img src="${berry.icon}" width="20" height="20" alt="${berryName}" class="card-berry-icon" style="width:20px;height:20px;object-fit:contain;vertical-align:middle;" loading="lazy" decoding="async" onerror="this.style.display='none';">` : `<span class="berry-name-text">${berryName}</span>`}
+                    ${berry && berry.icon ? `<img src="${berry.icon}" width="20" height="20" alt="${berryName}" class="card-berry-icon" loading="lazy" decoding="async" onerror="this.style.display='none';">` : `<span class="berry-name-text">${berryName}</span>`}
                   </span>
                 </div>
                 <div class="stat-item">
                   <span class="stat-label">${t('th.specialty', '得意')}</span>
-                  <span class="stat-value" style="white-space:nowrap;">${(window.I18N && window.I18N.getSpecialtyIconHtml) ? window.I18N.getSpecialtyIconHtml(p.specialty, 20) : `<span class="box-spec-tag ${specClass}">${specName}</span>`}</span>
+                  <span class="stat-value">${(window.I18N && window.I18N.getSpecialtyIconHtml) ? window.I18N.getSpecialtyIconHtml(p.specialty, 20) : `<span class="box-spec-tag ${specClass}">${specName}</span>`}</span>
                 </div>
                 <div class="stat-item">
                   <span class="stat-label">${t('th.carry', '持有')}</span>
-                  <span class="stat-value" style="white-space:nowrap;">${p.carry || '--'}</span>
+                  <span class="stat-value">${p.carry || '--'}</span>
                 </div>
                 <div class="stat-item">
                   <span class="stat-label">${t('th.ingredient_rate', '食材率')}</span>
-                  <span class="stat-value" style="white-space:nowrap;">${p.ingredient_rate || '--'}</span>
+                  <span class="stat-value">${p.ingredient_rate || '--'}</span>
                 </div>
                 <div class="stat-item">
                   <span class="stat-label">${t('th.skill_rate', '技能率')}</span>
-                  <span class="stat-value" style="white-space:nowrap;">${p.skill_rate || '--'}</span>
+                  <span class="stat-value">${p.skill_rate || '--'}</span>
                 </div>
                 <div class="stat-item">
                   <span class="stat-label">${t('th.interval', '幫忙間隔')}</span>
-                  <span class="stat-value" style="white-space:nowrap;">${formatHelpInterval(p.interval)}</span>
+                  <span class="stat-value">${formatHelpInterval(p.interval)}</span>
                 </div>
               </div>
               <div class="card-skill-footer">
@@ -250,11 +250,11 @@
                 <tr${isStatsPending ? ' class="is-stats-pending"' : ''}>
                   ${isShowNo ? `<td class="td-no">${p.formatted_no}</td>` : ''}
                   <td class="td-icon">
-                    ${iconUrl ? `<img src="${iconUrl}" width="34" height="34" class="table-icon" alt="${pkmName}" title="${window.I18N ? window.I18N.t('pokedex.click_appraise', '點擊查看詳細資訊與強度評測') : '點擊查看詳細資訊與強度評測'}" loading="lazy" decoding="async" onerror="handlePokemonIconError(this)" onclick="window.PokemonApp.openPokemonDetailModal('${p.id}')" style="cursor:pointer;">` : ''}
+                    ${iconUrl ? `<img src="${iconUrl}" width="34" height="34" class="table-icon" alt="${pkmName}" title="${window.I18N ? window.I18N.t('pokedex.click_appraise', '點擊查看詳細資訊與強度評測') : '點擊查看詳細資訊與強度評測'}" loading="lazy" decoding="async" onerror="handlePokemonIconError(this)" onclick="window.PokemonApp.openPokemonDetailModal('${p.id}')">` : ''}
                   </td>
-                  <td class="td-name pokemon-name-cell" onclick="window.PokemonApp.openPokemonDetailModal('${p.id}')" style="cursor:pointer;" title="${window.I18N ? window.I18N.t('pokedex.click_appraise', '點擊查看詳細資訊與強度評測') : '點擊查看詳細資訊與強度評測'}">${pkmName}${pendingBadgeHtml}</td>
+                  <td class="td-name pokemon-name-cell" onclick="window.PokemonApp.openPokemonDetailModal('${p.id}')" title="${window.I18N ? window.I18N.t('pokedex.click_appraise', '點擊查看詳細資訊與強度評測') : '點擊查看詳細資訊與強度評測'}">${pkmName}${pendingBadgeHtml}</td>
                   <td class="td-berry">${berry.icon ? `<img src="${berry.icon}" width="22" height="22" class="table-berry-icon" alt="${berryName}" title="${berryName}" loading="lazy" decoding="async" onerror="this.style.display='none';">` : `<span class="berry-name-text">${berryName}</span>`}</td>
-                  <td class="td-spec" style="text-align:center;">${(window.I18N && window.I18N.getSpecialtyIconHtml) ? window.I18N.getSpecialtyIconHtml(p.specialty, 20) : `<span class="box-spec-tag ${specClass}">${specName}</span>`}</td>
+                  <td class="td-spec">${(window.I18N && window.I18N.getSpecialtyIconHtml) ? window.I18N.getSpecialtyIconHtml(p.specialty, 20) : `<span class="box-spec-tag ${specClass}">${specName}</span>`}</td>
                   <td class="td-carry">${p.carry || '--'}</td>
                   <td class="td-ing">${p.ingredients && p.ingredients[0] ? `<div class="ing-cell">${p.ingredients[0].icon ? `<img class="ing-icon" width="22" height="22" src="${p.ingredients[0].icon}" alt="${window.I18N ? window.I18N.getIngredientName(p.ingredients[0].name) : p.ingredients[0].name}" loading="lazy" decoding="async" title="${window.I18N ? window.I18N.getIngredientName(p.ingredients[0].name) : p.ingredients[0].name}" onerror="this.style.display='none';">` : ''}${ingQtyBadges(p.ingredients[0],0)}</div>` : '--'}</td>
                   <td class="td-ing">${p.ingredients && p.ingredients[1] ? `<div class="ing-cell">${p.ingredients[1].icon ? `<img class="ing-icon" width="22" height="22" src="${p.ingredients[1].icon}" alt="${window.I18N ? window.I18N.getIngredientName(p.ingredients[1].name) : p.ingredients[1].name}" loading="lazy" decoding="async" title="${window.I18N ? window.I18N.getIngredientName(p.ingredients[1].name) : p.ingredients[1].name}" onerror="this.style.display='none';">` : ''}${ingQtyBadges(p.ingredients[1],1)}</div>` : '--'}</td>

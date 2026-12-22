@@ -1,10 +1,14 @@
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .verdict-num,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .verdict-num {
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .verdict-num,
+[data-theme="midnight"][data-theme-inverted="true"] .verdict-num,
+[data-theme="onyx"][data-theme-inverted="true"] .verdict-num {
   color: #0f172a;
 }
 
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .verdict-grade,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .verdict-grade {
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .verdict-grade,
+[data-theme="midnight"][data-theme-inverted="true"] .verdict-grade,
+[data-theme="onyx"][data-theme-inverted="true"] .verdict-grade {
   text-shadow: none;
 }
 
@@ -27,27 +31,39 @@
 
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .yield-pill-name,
 [data-theme="emerald"]:not([data-theme-inverted="true"]) .yield-pill-name,
+[data-theme="midnight"][data-theme-inverted="true"] .yield-pill-name,
+[data-theme="onyx"][data-theme-inverted="true"] .yield-pill-name,
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .calc-row-label,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .calc-row-label {
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .calc-row-label,
+[data-theme="midnight"][data-theme-inverted="true"] .calc-row-label,
+[data-theme="onyx"][data-theme-inverted="true"] .calc-row-label {
   color: #1e293b !important;
 }
 
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .calc-row-formula,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .calc-row-formula {
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .calc-row-formula,
+[data-theme="midnight"][data-theme-inverted="true"] .calc-row-formula,
+[data-theme="onyx"][data-theme-inverted="true"] .calc-row-formula {
   background: #ffffff !important;
   color: #334155 !important;
 }
 
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .formula-var,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .formula-var {
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .formula-var,
+[data-theme="midnight"][data-theme-inverted="true"] .formula-var,
+[data-theme="onyx"][data-theme-inverted="true"] .formula-var {
   color: #0f172a !important;
 }
 
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .formula-op,
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .formula-bracket,
 [data-theme="emerald"]:not([data-theme-inverted="true"]) .formula-op,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .formula-bracket {
-  color: #64748b !important;
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .formula-bracket,
+[data-theme="midnight"][data-theme-inverted="true"] .formula-op,
+[data-theme="midnight"][data-theme-inverted="true"] .formula-bracket,
+[data-theme="onyx"][data-theme-inverted="true"] .formula-op,
+[data-theme="onyx"][data-theme-inverted="true"] .formula-bracket {
+  color: #475569 !important;
 }
 
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .pokedex-strategy-card,
@@ -58,53 +74,38 @@
   border-color: #e2e8f0 !important;
 }
 
-
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .strategy-card-desc,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .strategy-card-desc {
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .strategy-card-desc,
+[data-theme="midnight"][data-theme-inverted="true"] .strategy-card-desc,
+[data-theme="onyx"][data-theme-inverted="true"] .strategy-card-desc {
   color: #475569 !important;
 }
 
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .strategy-k,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .strategy-k {
-  color: #64748b !important;
-}
-
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .strategy-k,
+[data-theme="midnight"][data-theme-inverted="true"] .strategy-k,
+[data-theme="onyx"][data-theme-inverted="true"] .strategy-k,
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .strategy-hint,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .strategy-hint {
-  color: #64748b !important;
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .strategy-hint,
+[data-theme="midnight"][data-theme-inverted="true"] .strategy-hint,
+[data-theme="onyx"][data-theme-inverted="true"] .strategy-hint {
+  color: #475569 !important;
 }
 
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .strategy-chip,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .strategy-chip {
-  background: #e0f2fe !important;
-  color: #0284c7 !important;
-  border-color: #bae6fd !important;
-}
-
-[data-theme="dawn"]:not([data-theme-inverted="true"]) .strategy-chip.subskill-gold,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .strategy-chip.subskill-gold {
-  background: #fef3c7 !important;
-  color: #b45309 !important;
-  border-color: #fde68a !important;
-}
-
-[data-theme="dawn"]:not([data-theme-inverted="true"]) .strategy-chip.subskill-blue,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .strategy-chip.subskill-blue {
-  background: #e0f2fe !important;
-  color: #0284c7 !important;
-  border-color: #bae6fd !important;
-}
-
-[data-theme="dawn"]:not([data-theme-inverted="true"]) .strategy-chip.subskill-white,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .strategy-chip.subskill-white {
-  background: #f1f5f9 !important;
-  color: #475569 !important;
-  border-color: #cbd5e1 !important;
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .strategy-chip,
+[data-theme="midnight"][data-theme-inverted="true"] .strategy-chip,
+[data-theme="onyx"][data-theme-inverted="true"] .strategy-chip {
+  background: var(--semantic-info-bg) !important;
+  color: var(--semantic-info-text) !important;
+  border-color: var(--semantic-info-border) !important;
 }
 
 /* 淺色主題：右欄所有控件灰底全面移除改純白 (#ffffff) */
 [data-theme="dawn"]:not([data-theme-inverted="true"]) #pokedex-detail-modal .box-ing-slot-box,
 [data-theme="emerald"]:not([data-theme-inverted="true"]) #pokedex-detail-modal .box-ing-slot-box,
+[data-theme="midnight"][data-theme-inverted="true"] #pokedex-detail-modal .box-ing-slot-box,
+[data-theme="onyx"][data-theme-inverted="true"] #pokedex-detail-modal .box-ing-slot-box,
 [data-theme="dawn"]:not([data-theme-inverted="true"]) #pokedex-detail-modal .box-ing-opt-btn,
 [data-theme="emerald"]:not([data-theme-inverted="true"]) #pokedex-detail-modal .box-ing-opt-btn,
 [data-theme="midnight"][data-theme-inverted="true"] #pokedex-detail-modal .box-ing-opt-btn,
@@ -117,10 +118,6 @@
 [data-theme="emerald"]:not([data-theme-inverted="true"]) #pokedex-detail-modal .slot-val-empty,
 [data-theme="midnight"][data-theme-inverted="true"] #pokedex-detail-modal .slot-val-empty,
 [data-theme="onyx"][data-theme-inverted="true"] #pokedex-detail-modal .slot-val-empty,
-[data-theme="dawn"]:not([data-theme-inverted="true"]) #pokedex-detail-modal .pokedex-val-badge,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) #pokedex-detail-modal .pokedex-val-badge,
-[data-theme="midnight"][data-theme-inverted="true"] #pokedex-detail-modal .pokedex-val-badge,
-[data-theme="onyx"][data-theme-inverted="true"] #pokedex-detail-modal .pokedex-val-badge,
 [data-theme="dawn"]:not([data-theme-inverted="true"]) #pokedex-detail-modal .pokedex-btn-preset.preset-reset,
 [data-theme="emerald"]:not([data-theme-inverted="true"]) #pokedex-detail-modal .pokedex-btn-preset.preset-reset,
 [data-theme="midnight"][data-theme-inverted="true"] #pokedex-detail-modal .pokedex-btn-preset.preset-reset,
@@ -142,39 +139,36 @@
 [data-theme="midnight"][data-theme-inverted="true"] #pokedex-detail-modal .box-subskill-slot-btn.active,
 [data-theme="onyx"][data-theme-inverted="true"] #pokedex-detail-modal .box-subskill-slot-btn.active {
   background: #ffffff !important;
-  border-color: #0284c7 !important;
+  border-color: #0369a1 !important;
   box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.25) !important;
 }
 
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .track-pin-tick,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .track-pin-tick {
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .track-pin-tick,
+[data-theme="midnight"][data-theme-inverted="true"] .track-pin-tick,
+[data-theme="onyx"][data-theme-inverted="true"] .track-pin-tick {
   background: rgba(15, 23, 42, 0.25);
 }
 
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .track-pin-label,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .track-pin-label {
-  color: #64748b;
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .track-pin-label,
+[data-theme="midnight"][data-theme-inverted="true"] .track-pin-label,
+[data-theme="onyx"][data-theme-inverted="true"] .track-pin-label {
+  color: #475569;
 }
 
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .pokedex-track-pin-btn.pin-milestone .track-pin-label,
 [data-theme="emerald"]:not([data-theme-inverted="true"]) .pokedex-track-pin-btn.pin-milestone .track-pin-label,
 [data-theme="midnight"][data-theme-inverted="true"] .pokedex-track-pin-btn.pin-milestone .track-pin-label,
 [data-theme="onyx"][data-theme-inverted="true"] .pokedex-track-pin-btn.pin-milestone .track-pin-label {
-  color: #0284c7;
+  color: #0369a1;
 }
 
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .pokedex-track-pin-btn.pin-milestone .track-pin-tick,
 [data-theme="emerald"]:not([data-theme-inverted="true"]) .pokedex-track-pin-btn.pin-milestone .track-pin-tick,
 [data-theme="midnight"][data-theme-inverted="true"] .pokedex-track-pin-btn.pin-milestone .track-pin-tick,
 [data-theme="onyx"][data-theme-inverted="true"] .pokedex-track-pin-btn.pin-milestone .track-pin-tick {
-  background: rgba(2, 132, 199, 0.5);
-}
-
-[data-theme="dawn"]:not([data-theme-inverted="true"]) .pokedex-unreleased-pill,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .pokedex-unreleased-pill {
-  background: #fef3c7;
-  color: #b45309;
-  border-color: #fde68a;
+  background: rgba(3, 105, 161, 0.55);
 }
 
 [data-theme="dawn"]:not([data-theme-inverted="true"]) #pokedex-detail-modal .box-subskill-slot-btn.slot-unreleased,
@@ -183,24 +177,6 @@
 [data-theme="onyx"][data-theme-inverted="true"] #pokedex-detail-modal .box-subskill-slot-btn.slot-unreleased {
   background: #ffffff !important;
   border-color: #cbd5e1 !important;
-}
-
-[data-theme="dawn"]:not([data-theme-inverted="true"]) .slot-unreleased-tag,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .slot-unreleased-tag {
-  background: #f1f5f9;
-  color: #64748b;
-  border-color: #cbd5e1;
-}
-
-[data-theme="dawn"]:not([data-theme-inverted="true"]) .slot-unreleased-tag.slot-tag-under-lvl,
-[data-theme="dawn"]:not([data-theme-inverted="true"]) .slot-unreleased-tag.slot-tag-inactive,
-[data-theme="dawn"]:not([data-theme-inverted="true"]) .slot-unreleased-tag.slot-tag-unreleased,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .slot-unreleased-tag.slot-tag-under-lvl,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .slot-unreleased-tag.slot-tag-inactive,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .slot-unreleased-tag.slot-tag-unreleased {
-  background: rgba(239, 68, 68, 0.08) !important;
-  color: #b91c1c !important;
-  border-color: rgba(239, 68, 68, 0.25) !important;
 }
 
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .pokedex-slider-track-bar,
@@ -214,26 +190,22 @@
 [data-theme="emerald"]:not([data-theme-inverted="true"]) .pokedex-track-pin-btn.pin-threshold .track-pin-label,
 [data-theme="midnight"][data-theme-inverted="true"] .pokedex-track-pin-btn.pin-threshold .track-pin-label,
 [data-theme="onyx"][data-theme-inverted="true"] .pokedex-track-pin-btn.pin-threshold .track-pin-label {
-  color: #dc2626;
+  color: #b91c1c;
 }
 
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .pokedex-track-pin-btn.active .track-pin-label,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .pokedex-track-pin-btn.active .track-pin-label {
-  color: #0284c7;
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .pokedex-track-pin-btn.active .track-pin-label,
+[data-theme="midnight"][data-theme-inverted="true"] .pokedex-track-pin-btn.active .track-pin-label,
+[data-theme="onyx"][data-theme-inverted="true"] .pokedex-track-pin-btn.active .track-pin-label {
+  color: #0369a1;
   text-shadow: none;
 }
 
-[data-theme="dawn"]:not([data-theme-inverted="true"]) .pokedex-btn-preset.preset-god,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .pokedex-btn-preset.preset-god {
-  background: rgba(2, 132, 199, 0.08) !important;
-  border-color: rgba(2, 132, 199, 0.25) !important;
-  color: #0284c7 !important;
-}
-
-[data-theme="dawn"]:not([data-theme-inverted="true"]) .pokedex-btn-preset.preset-god:hover,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .pokedex-btn-preset.preset-god:hover {
-  background: rgba(2, 132, 199, 0.16) !important;
-  border-color: #0284c7 !important;
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .pokedex-track-pin-btn:hover .track-pin-label,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .pokedex-track-pin-btn:hover .track-pin-label,
+[data-theme="midnight"][data-theme-inverted="true"] .pokedex-track-pin-btn:hover .track-pin-label,
+[data-theme="onyx"][data-theme-inverted="true"] .pokedex-track-pin-btn:hover .track-pin-label {
+  color: #0f172a;
 }
 
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .pokedex-custom-select,
@@ -583,11 +555,6 @@
 
 [data-theme="onyx"]:not([data-theme-inverted="true"]) #pokedex-detail-modal .box-subskill-slot-btn.active .slot-lvl-header {
   color: #f4f4f5 !important;
-}
-
-[data-theme="onyx"]:not([data-theme-inverted="true"]) #pokedex-detail-modal .box-subskill-palette {
-  background: #141417 !important;
-  border-color: rgba(255, 255, 255, 0.12) !important;
 }
 
 [data-theme="onyx"]:not([data-theme-inverted="true"]) #pokedex-detail-modal .box-ing-opt-btn {

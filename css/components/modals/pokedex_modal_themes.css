@@ -21,11 +21,11 @@
 }
 
 .text-success {
-  color: #10b981 !important;
+  color: var(--semantic-success-text) !important;
 }
 
 .text-gold {
-  color: #f59e0b !important;
+  color: var(--semantic-warning-text) !important;
 }
 
 .pokedex-yield-items-grid {
@@ -125,14 +125,14 @@
   position: absolute !important;
   top: -8.5px !important;
   left: 12px !important;
-  background: #0284c7 !important;
+  background: #0369a1 !important;
   color: #ffffff !important;
   font-size: 10.5px !important;
   font-weight: 800 !important;
   line-height: 1.2 !important;
   padding: 1px 8px !important;
   border-radius: 9999px !important;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4) !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3) !important;
   letter-spacing: 0.4px !important;
   white-space: nowrap !important;
   z-index: 2 !important;
@@ -176,7 +176,7 @@
 
 [data-theme="emerald"]:not([data-theme-inverted="true"]) .strategy-card-title,
 [data-theme="emerald"]:not([data-theme-inverted="true"]) .strategy-card-title.pokedex-formula-badge {
-  background: #059669 !important;
+  background: #047857 !important;
 }
 
 [data-theme="emerald"]:not([data-theme-inverted="true"]) .pokedex-strategy-card,
@@ -200,9 +200,9 @@
   font-weight: 700;
   padding: 2px 8px;
   border-radius: 4px;
-  background: rgba(245, 158, 11, 0.15);
-  color: #f59e0b;
-  border: 1px solid rgba(245, 158, 11, 0.3);
+  background: var(--semantic-warning-bg);
+  color: var(--semantic-warning-text);
+  border: 1px solid var(--semantic-warning-border);
 }
 
 .strategy-card-desc {
@@ -282,23 +282,23 @@
   transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
-/* 推薦副技顏色分類：金色、藍色、白色 (深色模式) */
+/* 推薦副技顏色分類：金色、藍色、白色 (8主題語意高對比) */
 .strategy-chip.subskill-gold {
-  background: rgba(245, 158, 11, 0.16) !important;
-  color: #fbbf24 !important;
-  border: 1px solid rgba(245, 158, 11, 0.4) !important;
+  background: var(--semantic-warning-bg) !important;
+  color: var(--semantic-warning-text) !important;
+  border: 1px solid var(--semantic-warning-border) !important;
 }
 
 .strategy-chip.subskill-blue {
-  background: rgba(56, 189, 248, 0.14) !important;
-  color: #38bdf8 !important;
-  border: 1px solid rgba(56, 189, 248, 0.38) !important;
+  background: var(--semantic-info-bg) !important;
+  color: var(--semantic-info-text) !important;
+  border: 1px solid var(--semantic-info-border) !important;
 }
 
 .strategy-chip.subskill-white {
-  background: rgba(255, 255, 255, 0.08) !important;
-  color: #cbd5e1 !important;
-  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  background: var(--bg-card-inner) !important;
+  color: var(--text-primary) !important;
+  border: 1px solid var(--border-color) !important;
 }
 
 /* 副技能選擇盤：徹底移除最外層外框、底色與內距 (Single Frame Rule - 空間最大化) */
@@ -422,7 +422,7 @@
 [data-theme="emerald"]:not([data-theme-inverted="true"]) #pokedex-detail-modal .box-mainskill-name-badge,
 [data-theme="midnight"][data-theme-inverted="true"] #pokedex-detail-modal .box-mainskill-name-badge,
 [data-theme="onyx"][data-theme-inverted="true"] #pokedex-detail-modal .box-mainskill-name-badge {
-  color: #0284c7 !important;
+  color: #0369a1 !important;
   background: transparent !important;
   border: none !important;
 }
@@ -583,8 +583,8 @@
 [data-theme="emerald"]:not([data-theme-inverted="true"]) .pokedex-header-avatar,
 [data-theme="midnight"][data-theme-inverted="true"] .pokedex-header-avatar,
 [data-theme="onyx"][data-theme-inverted="true"] .pokedex-header-avatar {
-  background: #ffffff !important;
-  border-color: #cbd5e1 !important;
+  background: var(--avatar-slot-bg) !important;
+  border-color: var(--avatar-slot-border) !important;
 }
 
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .pokedex-header-pkm-name,
@@ -626,17 +626,23 @@
 }
 
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .pokedex-appraisal-verdict-box,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .pokedex-appraisal-verdict-box {
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .pokedex-appraisal-verdict-box,
+[data-theme="midnight"][data-theme-inverted="true"] .pokedex-appraisal-verdict-box,
+[data-theme="onyx"][data-theme-inverted="true"] .pokedex-appraisal-verdict-box {
   background: #ffffff !important;
   border-color: #e2e8f0 !important;
 }
 
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .verdict-title,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .verdict-title {
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .verdict-title,
+[data-theme="midnight"][data-theme-inverted="true"] .verdict-title,
+[data-theme="onyx"][data-theme-inverted="true"] .verdict-title {
   color: #0f172a;
 }
 
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .verdict-score-text,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .verdict-score-text {
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .verdict-score-text,
+[data-theme="midnight"][data-theme-inverted="true"] .verdict-score-text,
+[data-theme="onyx"][data-theme-inverted="true"] .verdict-score-text {
   color: #475569;
 }

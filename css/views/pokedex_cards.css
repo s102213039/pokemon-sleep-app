@@ -87,13 +87,21 @@ body:not(.mobile-h5-app) .pokemon-main-content #content-area .pokemon-table-cont
 }
 
 .count-badge {
-  background: rgba(56, 189, 248, 0.15);
-  color: var(--accent-blue);
-  border: 1px solid rgba(56, 189, 248, 0.3);
+  background: var(--semantic-info-bg, rgba(56, 189, 248, 0.15));
+  color: var(--semantic-info-text, var(--accent-blue));
+  border: 1px solid var(--semantic-info-border, rgba(56, 189, 248, 0.3));
   padding: 4px 12px;
   border-radius: 20px;
   font-weight: 700;
   font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pokedex-empty-state {
+  text-align: center;
+  padding: 60px;
+  color: var(--text-muted);
+  font-size: 16px;
 }
 
 .stats-source {
@@ -125,9 +133,25 @@ body:not(.mobile-h5-app) .pokemon-main-content #content-area .pokemon-table-cont
   overflow: hidden;
 }
 
+.pokemon-card.spec-berry {
+  border-top: 3px solid var(--accent-berry-color, #4ade80);
+}
+
+.pokemon-card.spec-ingredient {
+  border-top: 3px solid var(--accent-ing-color, #fbbf24);
+}
+
+.pokemon-card.spec-skill {
+  border-top: 3px solid var(--accent-skill-color, #d8b4fe);
+}
+
+.pokemon-card.spec-all {
+  border-top: 3px solid var(--accent-blue, #38bdf8);
+}
+
 .pokemon-card:hover {
   transform: translateY(-3px);
-  border-color: rgba(255, 255, 255, 0.25);
+  border-color: var(--accent-blue, rgba(255, 255, 255, 0.25));
   box-shadow: var(--shadow-hover);
 }
 
@@ -142,11 +166,12 @@ body:not(.mobile-h5-app) .pokemon-main-content #content-area .pokemon-table-cont
   width: 44px;
   height: 44px;
   border-radius: 8px;
-  background: var(--bg-card-inner);
+  background: var(--avatar-slot-bg, var(--bg-card-inner));
   padding: 2px;
   object-fit: contain;
-  border: 1px solid var(--border-color-subtle);
+  border: 1px solid var(--avatar-slot-border, var(--border-color-subtle));
   flex-shrink: 0;
+  cursor: pointer;
 }
 
 .card-title-group {
@@ -155,6 +180,7 @@ body:not(.mobile-h5-app) .pokemon-main-content #content-area .pokemon-table-cont
   display: flex;
   flex-direction: column;
   gap: 1px;
+  cursor: pointer;
 }
 
 .pokemon-no {
@@ -162,6 +188,7 @@ body:not(.mobile-h5-app) .pokemon-main-content #content-area .pokemon-table-cont
   font-weight: 700;
   color: var(--accent-color);
   font-family: monospace;
+  font-variant-numeric: tabular-nums;
   line-height: 1.2;
 }
 
@@ -333,6 +360,14 @@ body:not(.mobile-h5-app) .pokemon-main-content #content-area .pokemon-table-cont
   font-weight: 700;
   color: var(--text-primary);
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.card-berry-icon {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  vertical-align: middle;
 }
 
 .card-skill-footer {
@@ -374,4 +409,33 @@ body:not(.mobile-h5-app) .pokemon-main-content #content-area .pokemon-table-cont
 
 .card-skill-value .special-skill-badge {
   justify-content: flex-end;
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .pokemon-card,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .pokemon-card,
+[data-theme="midnight"][data-theme-inverted="true"] .pokemon-card,
+[data-theme="onyx"][data-theme-inverted="true"] .pokemon-card {
+  background: #ffffff;
+  border-color: var(--border-color);
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .pokemon-card:hover,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .pokemon-card:hover,
+[data-theme="midnight"][data-theme-inverted="true"] .pokemon-card:hover,
+[data-theme="onyx"][data-theme-inverted="true"] .pokemon-card:hover {
+  border-color: var(--accent-blue);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.1);
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .card-stats,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .card-stats,
+[data-theme="midnight"][data-theme-inverted="true"] .card-stats,
+[data-theme="onyx"][data-theme-inverted="true"] .card-stats,
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .card-skill-footer,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .card-skill-footer,
+[data-theme="midnight"][data-theme-inverted="true"] .card-skill-footer,
+[data-theme="onyx"][data-theme-inverted="true"] .card-skill-footer {
+  background: var(--avatar-slot-bg, #f1f5f9);
+  border-color: var(--avatar-slot-border, #e2e8f0);
 }

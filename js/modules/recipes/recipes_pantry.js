@@ -248,26 +248,26 @@
                 <table class="pokemon-table filler-recommend-table">
                   <thead>
                     <tr>
-                      <th style="width:140px;">${window.I18N?.t?.('recipes.ui_filler_th_ing') ?? '推薦食材'}</th>
-                      <th style="width:70px;text-align:right;">${window.I18N?.t?.('recipes.ui_filler_th_unit') ?? '單個能量'}</th>
-                      <th style="width:80px;text-align:right;">${window.I18N?.t?.('recipes.ui_filler_th_count') ?? '填入數量'}</th>
-                      <th style="width:110px;text-align:right;">${window.I18N?.t?.('recipes.ui_filler_th_added') ?? '追加基礎分'}</th>
+                      <th class="filler-th-ing">${window.I18N?.t?.('recipes.ui_filler_th_ing') ?? '推薦食材'}</th>
+                      <th class="filler-th-unit">${window.I18N?.t?.('recipes.ui_filler_th_unit') ?? '單個能量'}</th>
+                      <th class="filler-th-count">${window.I18N?.t?.('recipes.ui_filler_th_count') ?? '填入數量'}</th>
+                      <th class="filler-th-added">${window.I18N?.t?.('recipes.ui_filler_th_added') ?? '追加基礎分'}</th>
                     </tr>
                   </thead>
                   <tbody>
                     ${fillerRes.recommendations.map(r => `
                       <tr>
                         <td><strong>${window.I18N && typeof window.I18N.getIngredientName === 'function' ? window.I18N.getIngredientName(r.name) : (window.I18N?.field?.({ name_tw: r.name, name_en: r.enName }, 'name') ?? r.name)}</strong></td>
-                        <td style="text-align:right;">+${r.unitEnergy}</td>
-                        <td style="text-align:right;color:var(--text-accent);font-weight:700;">×${r.count}</td>
-                        <td style="text-align:right;font-weight:700;">+${r.totalEnergy.toLocaleString()}</td>
+                        <td class="filler-td-num">+${r.unitEnergy}</td>
+                        <td class="filler-td-num filler-td-count">×${r.count}</td>
+                        <td class="filler-td-num filler-td-bold">+${r.totalEnergy.toLocaleString()}</td>
                       </tr>
                     `).join('')}
                     ${fillerRes.remainingSlots > 0 ? `
                       <tr class="filler-unfilled-row">
-                        <td colspan="2" style="color:var(--text-muted);">${window.I18N?.t?.('recipes.ui_filler_unfilled') ?? '庫存已耗盡之未填格數'}</td>
-                        <td style="text-align:right;color:#ef4444;font-weight:700;">×${fillerRes.remainingSlots}</td>
-                        <td style="text-align:right;color:var(--text-muted);">+0</td>
+                        <td colspan="2" class="filler-td-muted">${window.I18N?.t?.('recipes.ui_filler_unfilled') ?? '庫存已耗盡之未填格數'}</td>
+                        <td class="filler-td-num filler-td-unfilled">×${fillerRes.remainingSlots}</td>
+                        <td class="filler-td-num filler-td-muted">+0</td>
                       </tr>
                     ` : ''}
                   </tbody>

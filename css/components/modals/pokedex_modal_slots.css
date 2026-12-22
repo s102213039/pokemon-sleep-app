@@ -11,8 +11,9 @@
 .pokedex-val-badge {
   font-size: 11.5px;
   font-weight: 700;
-  color: var(--accent-blue, #38bdf8);
-  background: rgba(56, 189, 248, 0.12);
+  color: var(--lvl-badge-text);
+  background: var(--lvl-badge-bg);
+  border: 1px solid var(--lvl-badge-border);
   padding: 1px 7px;
   border-radius: 4px;
 }
@@ -92,29 +93,30 @@
 }
 
 .pokedex-evo-guard-badge.evo-warning {
-  background: rgba(239, 68, 68, 0.14);
-  color: #f87171;
-  border: 1px solid rgba(239, 68, 68, 0.4);
+  background: var(--semantic-danger-bg);
+  color: var(--semantic-danger-text);
+  border: 1px solid var(--semantic-danger-border);
   cursor: pointer;
 }
 
 .pokedex-evo-guard-badge.evo-warning:hover {
-  background: rgba(239, 68, 68, 0.25);
-  color: #fca5a5;
-  border-color: rgba(239, 68, 68, 0.6);
+  background: color-mix(in srgb, var(--semantic-danger-border) 35%, var(--semantic-danger-bg));
+  color: var(--semantic-danger-text);
+  border-color: var(--semantic-danger-text);
   transform: translateY(-1px);
 }
 
 .pokedex-evo-guard-badge.evo-passed {
-  background: rgba(16, 185, 129, 0.12);
-  color: #34d399;
-  border: 1px solid rgba(16, 185, 129, 0.3);
+  background: var(--semantic-success-bg);
+  color: var(--semantic-success-text);
+  border: 1px solid var(--semantic-success-border);
   cursor: default;
 }
 
 .pokedex-level-ctrl-group.has-evo-warning .pokedex-val-badge {
-  background: rgba(239, 68, 68, 0.14);
-  color: #f87171;
+  background: var(--semantic-danger-bg);
+  color: var(--semantic-danger-text);
+  border-color: var(--semantic-danger-border);
 }
 
 .pokedex-level-ctrl-group.has-evo-warning .pokedex-slider {
@@ -391,9 +393,9 @@
   height: 17px;
   line-height: 15px;
   border-radius: 4px;
-  background: rgba(245, 158, 11, 0.16);
-  color: #fbbf24;
-  border: 1px solid rgba(245, 158, 11, 0.35);
+  background: var(--semantic-warning-bg);
+  color: var(--semantic-warning-text);
+  border: 1px solid var(--semantic-warning-border);
   margin-left: 5px;
   vertical-align: middle;
   letter-spacing: 0.3px;
@@ -419,9 +421,9 @@
 .pokedex-evo-stage-badge {
   font-size: 10.5px;
   font-weight: 700;
-  color: var(--accent, #38bdf8);
-  background: rgba(56, 189, 248, 0.12);
-  border: 1px solid rgba(56, 189, 248, 0.25);
+  color: var(--semantic-info-text);
+  background: var(--semantic-info-bg);
+  border: 1px solid var(--semantic-info-border);
   border-radius: 999px;
   padding: 2px 8px;
   line-height: 1.3;
@@ -468,9 +470,9 @@
   gap: 3px;
   padding: 6px 8px;
   border-radius: 9px;
-  background: rgba(30, 41, 59, 0.52);
-  border: 1px solid rgba(148, 163, 184, 0.22);
-  color: var(--text-primary, #f8fafc);
+  background: var(--bg-card-inner);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
   cursor: pointer;
   text-align: left;
   transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
@@ -478,21 +480,21 @@
 }
 
 .pokedex-evo-node-btn:hover:not(.is-current) {
-  border-color: rgba(56, 189, 248, 0.55);
-  background: rgba(56, 189, 248, 0.1);
+  border-color: var(--semantic-info-border);
+  background: var(--semantic-info-bg);
   transform: translateY(-1px);
 }
 
 .pokedex-evo-node-btn.is-current {
-  border-color: var(--accent, #38bdf8);
-  background: rgba(56, 189, 248, 0.16);
+  border-color: var(--semantic-info-text);
+  background: var(--semantic-info-bg);
   cursor: default;
 }
 
 .pokedex-evo-req-pill {
   font-size: 9.5px;
   font-weight: 600;
-  color: #fbbf24;
+  color: var(--semantic-warning-text);
   line-height: 1.2;
   white-space: nowrap;
   overflow: hidden;
@@ -571,20 +573,20 @@
   line-height: 1;
   padding: 1px 5px;
   border-radius: 4px;
-  background: rgba(148, 163, 184, 0.16);
-  color: #94a3b8;
-  border: 1px solid rgba(148, 163, 184, 0.32);
+  background: var(--bg-card-inner);
+  color: var(--text-muted);
+  border: 1px solid var(--border-color);
   margin-left: 3px;
   vertical-align: middle;
 }
 
-/* 等級不足與效果尚未生效之專用標籤 (紅色調、飽和度契合主題不刺眼) */
+/* 等級不足與效果尚未生效之專用標籤 (8主題語意高對比) */
 .slot-unreleased-tag.slot-tag-under-lvl,
 .slot-unreleased-tag.slot-tag-inactive,
 .slot-unreleased-tag.slot-tag-unreleased {
-  background: rgba(239, 68, 68, 0.12);
-  color: #fca5a5;
-  border: 1px solid rgba(239, 68, 68, 0.32);
+  background: var(--semantic-danger-bg);
+  color: var(--semantic-danger-text);
+  border: 1px solid var(--semantic-danger-border);
   font-weight: 700;
   letter-spacing: 0.2px;
 }
