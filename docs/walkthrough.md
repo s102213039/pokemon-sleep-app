@@ -5,6 +5,25 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-22 P5 H5 行動端人體工學、Bottom Sheet、子導覽自動捲動與全站 8 主題最終收尾
+
+- **變更摘要**：
+  1. **Bottom Sheet、側滑篩選抽屜與背景捲動鎖定（tokens-gate）**：
+     - [modal_pokedex_sheet.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/modal_pokedex_sheet.css)（699L）、[box_edit.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/box_edit.css)（580L）、[box_sheet_controls.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/box_sheet_controls.css)（257L）、[responsive_modals.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/responsive_modals.css)（627L）、[h5_fab_drawer.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/h5_fab_drawer.css)（781L）、[pokedex_overlay.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/pokedex/pokedex_overlay.js)（752L）、[pokedex_gestures.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/pokedex/pokedex_gestures.js)（415L）：
+     - 全 H5 Bottom Sheet 與側滑篩選抽屜補齊 `overscroll-behavior: contain`、`-webkit-overflow-scrolling: touch`、`env(safe-area-inset-bottom)` 安全區內距、GPU 滑動過渡與 40px-44px 關閉／確認按鈕觸控命中熱區；`pokedex_overlay.js` 僅於 H5 同步 `html.overlay-open` 背景鎖定（不影響桌面端）並阻擋遮罩背景穿透捲動，`pokedex_gestures.js` 擴充 PTR 排除與彈窗可捲動區判斷。
+  2. **水平子導覽列自動捲動、Dock 導覽與 H5 食譜分類色條（news-css）**：
+     - [pokedex_nav.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/pokedex/pokedex_nav.js)（982L）、[dock_nav.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/dock_nav.css)（542L）、[responsive_panels.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/responsive_panels.css)（711L）、[h5_pokedex_viewport.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/h5_pokedex_viewport.css)（398L）、[recipes_h5.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/recipes_h5.css)（218L）：
+     - `pokedex_nav.js` 新增共享 `scrollActiveSubnavIntoView(container)`（支援 `prefers-reduced-motion`）並掛載至主分頁切換與各子導覽點擊；Dock 改採 GPU `transform: scaleX()` 指示條並補齊安全區備援與 360px 窄螢幕防溢位；修復 P4 備註，於 `recipes_h5.css` 完整還原 H5 食譜卡 `.h5-recipe-card.cat-{咖哩,沙拉,甜點}` 頂部 3px 分類色條（深／淺 8 主題全達標）。
+  3. **全站 H5 8 主題最終盤點與 P1／P2 追蹤項清零（box-modal）**：
+     - [news_cal_grid.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/news/news_cal_grid.css)（576L）、[box_editor.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/box/box_editor.css)（721L）、[box_fab_themes.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/box_fab_themes.css)（387L）、[wiki_values_camps_h5.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/wiki_values_camps_h5.css)（548L）、[wiki_ladder_h5.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/wiki_ladder_h5.css)（696L）、[wiki_ladder_meals_h5.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/wiki_ladder_meals_h5.css)（444L）、[items.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/items.css)（314L，稽核通過零裸選擇器）：
+     - 修復 P1 備註：4 套淺色主題於 `.news-cal-day-cell.has-events:has(.news-cal-bg-band.band-empty)` 為 `.news-cal-day-num` 加上半透明霧白膠囊（`rgba(255,255,255,0.9)` + `#0f172a`），使 12/7、12/21、12/22 數字在淺色背景清晰可讀且不遮蔽活動條。
+     - 修復 P2 備註：`[data-theme="dawn"][data-theme-inverted="true"] .subskill-blue` 調整為冷色半透明天藍底（`rgba(56,189,248,0.16)`）配 `#bae6fd` 文字，消除暖琥珀色偏。
+     - 清零上述 H5 CSS 中剩餘裸主題選擇器，補齊 4 套淺色島嶼標題／倉庫 FAB／天梯計算框語意 Token。
+- **驗證與視覺實測**：
+  - `npm run build` 通過（77 CSS 模組，`css/styles.css` 1167.1 KB、`css/styles.min.css` 952.3 KB、gz 124.8 KB，stamp `20261222_0848`）。全部 16 支 CSS 皆 `<= 800`L 且括號平衡，3 支 JS 皆 `<= 1000`L。
+  - `test_r1_r5_theme_pwa_css.js` **10 / 10 Passed**；`test_systemic_hardening.js` **8 / 8 Passed**；`test_security_audit.js` **10 / 10 Passed**；`npm run test:fast` **174 / 174 Passed (0 Failed)**。
+  - `ego-browser` 實測 H5 **390x844** 與 **360x780**（`dawn`、`midnight`）及桌面 1440x900（`dawn`、`dawn[inverted]`）：5 大主分頁於 390px 與 360px 皆零水平溢位；`#wiki/items` 子導覽自動捲動最後分頁「道具百科」至可視區且無換行裁切；篩選抽屜與 Box 編輯 Bottom Sheet 具備 `overscroll-behavior: contain` 與背景鎖定；P1 日曆霧白數字、P2 `dawn[inverted]` 藍色副技能冷底、P4 H5 食譜卡 3px 頂部色條全數驗證通過。
+
 ## 交接：2026-12-22 P4 寶可夢圖鑑、詳情彈窗與料理食譜 8 主題統一、Inline Style 抽離與卡片打磨
 
 - **變更摘要**：

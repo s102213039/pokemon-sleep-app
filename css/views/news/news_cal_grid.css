@@ -262,6 +262,40 @@
   color: #1e293b !important;
 }
 
+/* 4 套淺色主題：活動列上方含 .band-empty 空軌時，給予日期數字柔和白底深字膠囊，維持 WCAG AA 高對比且不遮擋事件色條 */
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .news-cal-day-cell.has-events:has(.news-cal-bg-band.band-empty) .news-cal-day-num,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .news-cal-day-cell.has-events:has(.news-cal-bg-band.band-empty) .news-cal-day-num,
+[data-theme="midnight"][data-theme-inverted="true"] .news-cal-day-cell.has-events:has(.news-cal-bg-band.band-empty) .news-cal-day-num,
+[data-theme="onyx"][data-theme-inverted="true"] .news-cal-day-cell.has-events:has(.news-cal-bg-band.band-empty) .news-cal-day-num,
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .news-cal-day-cell.is-today.has-events:has(.news-cal-bg-band.band-empty) .news-cal-day-num,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .news-cal-day-cell.is-today.has-events:has(.news-cal-bg-band.band-empty) .news-cal-day-num,
+[data-theme="midnight"][data-theme-inverted="true"] .news-cal-day-cell.is-today.has-events:has(.news-cal-bg-band.band-empty) .news-cal-day-num,
+[data-theme="onyx"][data-theme-inverted="true"] .news-cal-day-cell.is-today.has-events:has(.news-cal-bg-band.band-empty) .news-cal-day-num,
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .news-cal-day-cell.is-selected.has-events:has(.news-cal-bg-band.band-empty) .news-cal-day-num,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .news-cal-day-cell.is-selected.has-events:has(.news-cal-bg-band.band-empty) .news-cal-day-num,
+[data-theme="midnight"][data-theme-inverted="true"] .news-cal-day-cell.is-selected.has-events:has(.news-cal-bg-band.band-empty) .news-cal-day-num,
+[data-theme="onyx"][data-theme-inverted="true"] .news-cal-day-cell.is-selected.has-events:has(.news-cal-bg-band.band-empty) .news-cal-day-num {
+  color: #0f172a !important;
+  background: rgba(255, 255, 255, 0.9) !important;
+  text-shadow: none !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.16) !important;
+  min-width: 20px !important;
+  height: 18px !important;
+  line-height: 18px !important;
+  padding: 0 3px !important;
+  border-radius: 5px !important;
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .mobile-h5-app .news-cal-day-cell.has-events:has(.news-cal-bg-band.band-empty) .news-cal-day-num,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .mobile-h5-app .news-cal-day-cell.has-events:has(.news-cal-bg-band.band-empty) .news-cal-day-num,
+[data-theme="midnight"][data-theme-inverted="true"] .mobile-h5-app .news-cal-day-cell.has-events:has(.news-cal-bg-band.band-empty) .news-cal-day-num,
+[data-theme="onyx"][data-theme-inverted="true"] .mobile-h5-app .news-cal-day-cell.has-events:has(.news-cal-bg-band.band-empty) .news-cal-day-num {
+  min-width: 17px !important;
+  height: 16px !important;
+  line-height: 16px !important;
+  padding: 0 2px !important;
+}
+
 /*  今日日期黃色圓點心跳動態 (Today Dot Heartbeat Pulse Animation) */
 @keyframes todayHeartbeat {
   0% {

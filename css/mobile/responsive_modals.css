@@ -440,11 +440,13 @@
     justify-content: flex-start !important;
     align-items: stretch !important;
     gap: 10px !important;
-    padding: 10px 12px !important;
+    padding: 10px 12px calc(16px + env(safe-area-inset-bottom, 0px)) !important;
     flex: 1 1 auto !important;
     height: auto !important;
     min-height: 0 !important;
     overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    overscroll-behavior: contain !important;
   }
 
   #pokedex-detail-modal .pokedex-right-col {
@@ -561,8 +563,9 @@
     align-items: center;
     justify-content: center;
     width: 100% !important;
+    min-height: 40px !important;
     box-sizing: border-box;
-    padding: 7px 12px !important;
+    padding: 8px 12px !important;
     margin-top: 2px !important;
     margin-bottom: 6px !important;
     font-size: 12.5px !important;

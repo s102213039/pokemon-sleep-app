@@ -58,6 +58,12 @@
   border-color: var(--semantic-info-border, rgba(56, 189, 248, 0.4));
 }
 
+[data-theme="dawn"][data-theme-inverted="true"] .subskill-blue {
+  background: rgba(56, 189, 248, 0.16);
+  color: #bae6fd;
+  border-color: rgba(56, 189, 248, 0.42);
+}
+
 .subskill-white {
   background: var(--bg-card-inner);
   color: var(--text-secondary);

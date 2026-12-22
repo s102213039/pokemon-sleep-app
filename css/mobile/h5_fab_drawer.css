@@ -10,7 +10,6 @@
   height: auto !important;
   max-height: none !important;
   overflow: hidden !important;
-  position: fixed !important;
   box-sizing: border-box !important;
   margin: 0 !important;
   padding: 0 !important;
@@ -382,7 +381,6 @@ body.box-lab-active .box-fab-container,
 }
 
 /* ───  H5 App 右側抽屜式篩選器 (Right-side Sliding Drawer - Full Viewport Height) ─── */
-/* ───  H5 App 右側抽屜式篩選器 (Right-side Sliding Drawer - Full Viewport Height) ─── */
 .mobile-h5-app .pokemon-filter-sidebar,
 .mobile-h5-app .recipe-filter-sidebar,
 .mobile-h5-app .ladder-fixed-sidebar {
@@ -430,7 +428,8 @@ body.box-lab-active .box-fab-container,
 }
 
 .mobile-h5-app .pokemon-filter-sidebar .sidebar-scrollable-content,
-.mobile-h5-app .recipe-filter-sidebar .sidebar-scrollable-content {
+.mobile-h5-app .recipe-filter-sidebar .sidebar-scrollable-content,
+.mobile-h5-app .ladder-fixed-sidebar .sidebar-scrollable-content {
   flex: 1 1 auto !important;
   width: 100% !important;
   box-sizing: border-box !important;
@@ -438,10 +437,28 @@ body.box-lab-active .box-fab-container,
   overflow-y: auto !important;
   overflow-x: hidden !important;
   -webkit-overflow-scrolling: touch !important;
+  overscroll-behavior: contain !important;
   padding: 14px 12px calc(32px + env(safe-area-inset-bottom, 0px)) !important;
   display: flex !important;
   flex-direction: column !important;
   gap: 12px !important;
+}
+
+.mobile-h5-app .sidebar-header .sidebar-close-btn {
+  position: relative;
+  min-width: 34px !important;
+  min-height: 34px !important;
+}
+
+.mobile-h5-app .sidebar-header .sidebar-close-btn::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+}
+
+.mobile-h5-app .sidebar-header .sidebar-reset-btn {
+  min-height: 32px !important;
+  padding: 4px 10px !important;
 }
 
 .mobile-h5-app #pokemon-filter-sidebar .sidebar-header,
@@ -538,9 +555,21 @@ body.box-lab-active .box-fab-container,
   pointer-events: auto !important;
 }
 
+html.overlay-open,
 .mobile-h5-app.overlay-open {
+  overflow: hidden !important;
   overscroll-behavior: none !important;
   overscroll-behavior-y: none !important;
+}
+
+.mobile-h5-app.overlay-open #panel-recipes,
+.mobile-h5-app.overlay-open #panel-news,
+.mobile-h5-app.overlay-open .table-container {
+  overflow: hidden !important;
+}
+
+.mobile-h5-app .sidebar-backdrop.active {
+  touch-action: none !important;
 }
 
 .mobile-h5-app.overlay-open .mobile-app-header,

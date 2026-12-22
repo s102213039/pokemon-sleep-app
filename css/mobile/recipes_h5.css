@@ -1,3 +1,40 @@
+/* H5 料理卡片分類頂部 3px 色條 (覆寫 h5_pull_to_refresh.css 邊框簡寫，維持緊湊單層外框) */
+.h5-recipe-card.cat-咖哩 {
+  border-top: 3px solid #f59e0b !important;
+  overflow: hidden !important;
+}
+
+.h5-recipe-card.cat-沙拉 {
+  border-top: 3px solid #22c55e !important;
+  overflow: hidden !important;
+}
+
+.h5-recipe-card.cat-甜點 {
+  border-top: 3px solid #ec4899 !important;
+  overflow: hidden !important;
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .h5-recipe-card.cat-咖哩,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .h5-recipe-card.cat-咖哩,
+[data-theme="midnight"][data-theme-inverted="true"] .h5-recipe-card.cat-咖哩,
+[data-theme="onyx"][data-theme-inverted="true"] .h5-recipe-card.cat-咖哩 {
+  border-top-color: #d97706 !important;
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .h5-recipe-card.cat-沙拉,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .h5-recipe-card.cat-沙拉,
+[data-theme="midnight"][data-theme-inverted="true"] .h5-recipe-card.cat-沙拉,
+[data-theme="onyx"][data-theme-inverted="true"] .h5-recipe-card.cat-沙拉 {
+  border-top-color: #16a34a !important;
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .h5-recipe-card.cat-甜點,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .h5-recipe-card.cat-甜點,
+[data-theme="midnight"][data-theme-inverted="true"] .h5-recipe-card.cat-甜點,
+[data-theme="onyx"][data-theme-inverted="true"] .h5-recipe-card.cat-甜點 {
+  border-top-color: #db2777 !important;
+}
+
 .h5-recipe-name {
   font-size: 14px !important;
   font-weight: 700 !important;
@@ -23,11 +60,12 @@
 .h5-recipe-pot {
   font-size: 10.5px !important;
   font-weight: 600 !important;
-  color: var(--accent-blue, #38bdf8) !important;
-  background: rgba(56, 189, 248, 0.1) !important;
+  color: var(--semantic-info-text, #38bdf8) !important;
+  background: var(--semantic-info-bg, rgba(56, 189, 248, 0.12)) !important;
   padding: 1px 5px !important;
   border-radius: 4px !important;
   white-space: nowrap !important;
+  font-variant-numeric: tabular-nums !important;
 }
 
 /*  食材展示 (Enlarged comfortable ingredients row) */
@@ -123,12 +161,13 @@
   font-size: 13.5px !important;
   font-weight: 700 !important;
   font-family: monospace, -apple-system !important;
+  font-variant-numeric: tabular-nums !important;
   white-space: nowrap !important;
   text-align: right !important;
   flex: 1 !important;
 }
 
-/* 1x: 白/主文字色；2x: 亮藍；3x: 金橘色 (3 階完全獨立區隔色彩) */
+/* 1x: 主文字色；2x: 亮藍；3x: 金橘色 (8 主題 AA 對比) */
 .h5-energy-score.energy-1x {
   color: var(--text-primary, #f1f5f9) !important;
 }
@@ -141,6 +180,20 @@
   color: var(--color-accent-gold, #f59e0b) !important;
 }
 
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .h5-energy-score.energy-2x,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .h5-energy-score.energy-2x,
+[data-theme="midnight"][data-theme-inverted="true"] .h5-energy-score.energy-2x,
+[data-theme="onyx"][data-theme-inverted="true"] .h5-energy-score.energy-2x {
+  color: #0369a1 !important;
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .h5-energy-score.energy-3x,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .h5-energy-score.energy-3x,
+[data-theme="midnight"][data-theme-inverted="true"] .h5-energy-score.energy-3x,
+[data-theme="onyx"][data-theme-inverted="true"] .h5-energy-score.energy-3x {
+  color: #b45309 !important;
+}
+
 .h5-recipe-tasty-row {
   display: flex;
   align-items: center;
@@ -151,14 +204,15 @@
 
 .tasty-mini-badge {
   font-size: 11px;
-  color: #38bdf8;
-  background: rgba(56, 189, 248, 0.1);
+  color: var(--semantic-info-text, #38bdf8);
+  background: var(--semantic-info-bg, rgba(56, 189, 248, 0.12));
   padding: 2px 6px;
   border-radius: 4px;
   font-family: monospace, -apple-system;
+  font-variant-numeric: tabular-nums;
 }
 
 .tasty-mini-badge.tasty-3x {
-  color: #f59e0b;
-  background: rgba(245, 158, 11, 0.1);
+  color: var(--semantic-warning-text, #f59e0b);
+  background: var(--semantic-warning-bg, rgba(245, 158, 11, 0.12));
 }

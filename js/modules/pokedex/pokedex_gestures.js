@@ -204,6 +204,7 @@
         '.pokemon-filter-sidebar, .recipe-filter-sidebar, .box-filter-sidebar, .ladder-fixed-sidebar, ' +
         '.sidebar-backdrop, .modal-overlay, .subskill-sheet-modal, .appraisal-modal-overlay, .appraisal-modal-backdrop, ' +
         '#settings-modal, #box-edit-modal, #box-delete-confirm-modal, #ladder-recipe-modal, #box-guide-lightbox-modal, .box-guide-lightbox-backdrop, ' +
+        '#wiki-ingredient-ranking-modal, #wiki-skill-ranking-modal, #wiki-item-detail-modal, #lab-picker-modal, #lab-recipe-picker-modal, ' +
         '.box-subnav-bar, .box-subnav-item, #panel-box .controls-container, .controls-container, .mobile-controls-container, .box-top-banner, ' +
         '#box-dropzone, .box-dropzone, #box-screenshot-guide-card, .search-filter-row, ' +
         '.box-auth-overlay, #box-scanner-status, #box-toast-container';
@@ -257,7 +258,13 @@
       function isModalOrDrawerActive() {
         if (typeof document === 'undefined') return false;
         if (document.body && document.body.classList) {
-          if (document.body.classList.contains('overlay-open') || document.body.classList.contains('modal-open') || document.body.classList.contains('pokedex-modal-open')) {
+          if (
+            document.body.classList.contains('overlay-open') ||
+            document.body.classList.contains('modal-open') ||
+            document.body.classList.contains('pokedex-modal-open') ||
+            document.body.classList.contains('ing-rank-modal-open') ||
+            document.body.classList.contains('skill-ranking-modal-open')
+          ) {
             return true;
           }
         }
@@ -266,7 +273,7 @@
         if (pokedexModal && (pokedexModal.style.display === 'flex' || pokedexModal.style.display === 'block')) {
           return true;
         }
-        const activeModal = document.querySelector('.sidebar-backdrop.active, .modal-overlay.active, .subskill-sheet-modal.active, .appraisal-modal-overlay.active, .appraisal-modal-backdrop, .pokedex-modal-backdrop:not([style*="display: none"]):not([style*="display:none"]), #settings-modal:not([style*="display: none"]):not([style*="display:none"]), #box-edit-modal:not([style*="display: none"]):not([style*="display:none"]), #ladder-recipe-modal:not([style*="display: none"]):not([style*="display:none"]), #box-guide-lightbox-modal:not([style*="display: none"]):not([style*="display:none"])');
+        const activeModal = document.querySelector('.sidebar-backdrop.active, .modal-overlay.active, .subskill-sheet-modal.active, .appraisal-modal-overlay.active, .appraisal-modal-backdrop, .pokedex-modal-backdrop:not([style*="display: none"]):not([style*="display:none"]), #settings-modal:not([style*="display: none"]):not([style*="display:none"]), #box-edit-modal:not([style*="display: none"]):not([style*="display:none"]), #box-delete-confirm-modal:not([style*="display: none"]):not([style*="display:none"]), #ladder-recipe-modal:not([style*="display: none"]):not([style*="display:none"]), #box-guide-lightbox-modal:not([style*="display: none"]):not([style*="display:none"]), #wiki-ingredient-ranking-modal:not([style*="display: none"]):not([style*="display:none"]), #wiki-skill-ranking-modal:not([style*="display: none"]):not([style*="display:none"]), #lab-picker-modal:not([style*="display: none"]):not([style*="display:none"]), #lab-recipe-picker-modal:not([style*="display: none"]):not([style*="display:none"])');
         if (activeModal) return true;
         if (document.querySelector('#pokemon-filter-sidebar:not(.collapsed), #recipe-filter-sidebar:not(.collapsed), #ladder-filter-sidebar:not(.collapsed), .ladder-fixed-sidebar:not(.collapsed)')) return true;
         return false;
@@ -320,7 +327,7 @@
         if (isModalOrDrawerActive()) {
           cancelPullToRefresh();
           const t = targetEl;
-          const scrollable = t && t.closest ? t.closest('.sidebar-scrollable-content, .pokedex-modal-body, .box-modal-body, .settings-modal-body, .ladder-recipe-modal-body, .appraisal-modal-body, .box-guide-lightbox-dialog') : null;
+          const scrollable = t && t.closest ? t.closest('.sidebar-scrollable-content, .pokedex-modal-body, .box-modal-body, .settings-modal-body, .ladder-recipe-modal-body, .appraisal-modal-body, .appraisal-modal-sheet-body, .box-guide-lightbox-dialog, .ing-rank-body, .wiki-item-modal-body, .lab-picker-list, .lab-recipe-picker-list') : null;
           if (!scrollable || scrollable.scrollTop <= 0) {
             if (e.touches[0].clientY > touchStartY && e.cancelable) {
               e.preventDefault();

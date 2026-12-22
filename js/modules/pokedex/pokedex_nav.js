@@ -57,6 +57,36 @@
       const _lazyScriptPromises = new Map();
       const _lazyTabPromises = new Map();
 
+      const SUBNAV_BARS = '.wiki-subnav-tabs, .wiki-filter-pills, .box-subnav-bar, .lab-subnav-bar, .news-category-tags, .subtab-pills, .mobile-segmented-bar';
+      const SUBNAV_BTNS = '.wiki-subtab-btn, .wiki-pill-btn, .box-subnav-item, .lab-subtab-btn, .news-tag-btn, .subtab-pill, .segmented-item';
+      function scrollActiveSubnavIntoView(container) {
+        if (typeof document === 'undefined') return;
+        const list = container ? (typeof container === 'string' ? document.querySelectorAll(container) : [container]) : document.querySelectorAll(SUBNAV_BARS);
+        const behavior = (typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth';
+        list.forEach(el => {
+          if (!el || typeof el.querySelector !== 'function' || el.scrollWidth <= el.clientWidth + 1) return;
+          const active = el.querySelector('.active, [aria-selected="true"], [aria-pressed="true"]');
+          if (!active || typeof active.getBoundingClientRect !== 'function' || typeof el.getBoundingClientRect !== 'function') return;
+          const er = el.getBoundingClientRect(), br = active.getBoundingClientRect();
+          if (!er.width || !br.width) return;
+          const left = Math.max(0, Math.min(el.scrollWidth - el.clientWidth, el.scrollLeft + (br.left - er.left) - (er.width - br.width) / 2));
+          if (typeof el.scrollTo === 'function') el.scrollTo({ left, behavior });
+          else el.scrollLeft = left;
+        });
+      }
+      if (typeof window !== 'undefined') window.scrollActiveSubnavIntoView = scrollActiveSubnavIntoView;
+      if (typeof document !== 'undefined' && !document.__pksleepSubnavScrollBound) {
+        document.__pksleepSubnavScrollBound = true;
+        document.addEventListener('click', (e) => {
+          const btn = e.target && typeof e.target.closest === 'function' ? e.target.closest(SUBNAV_BTNS) : null;
+          if (!btn) return;
+          const bar = btn.closest(SUBNAV_BARS) || null;
+          if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => scrollActiveSubnavIntoView(bar));
+          else scrollActiveSubnavIntoView(bar);
+          setTimeout(() => scrollActiveSubnavIntoView(), 60);
+        }, true);
+      }
+
       function isTabModuleReady(tab) {
         if (tab === 'pokemon') return true;
         if (tab === 'recipes') return !!(typeof window !== 'undefined' && window.RecipesApp);
@@ -550,6 +580,8 @@
           }
         }
 
+        if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => scrollActiveSubnavIntoView());
+        else scrollActiveSubnavIntoView();
         if (typeof window.updateBackToTopVisibility === 'function') {
           window.updateBackToTopVisibility();
           if (typeof requestAnimationFrame === 'function') {

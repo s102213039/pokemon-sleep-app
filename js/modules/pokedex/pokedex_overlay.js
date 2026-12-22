@@ -24,8 +24,10 @@ const MOBILE_OVERLAY_IDS = [
   'ladder-filter-sidebar', 'ladder-sidebar-backdrop',
   'skill-ladder-filter-sidebar', 'skill-ladder-sidebar-backdrop',
   'pokedex-detail-modal', 'box-edit-modal', 'box-guide-lightbox-modal',
-  'settings-modal', 'ladder-recipe-modal', 'modal-appraisal-report',
-  'wiki-item-detail-modal'
+  'box-delete-confirm-modal', 'settings-modal', 'ladder-recipe-modal',
+  'modal-appraisal-report', 'wiki-item-detail-modal',
+  'wiki-ingredient-ranking-modal', 'wiki-skill-ranking-modal',
+  'lab-picker-modal', 'lab-recipe-picker-modal'
 ];
 
 function isMobileH5Surface() {
@@ -118,7 +120,12 @@ function isAnyOverlayOpen() {
   if (typeof document === 'undefined') return false;
   try {
     if (document.body && document.body.classList) {
-      if (document.body.classList.contains('pokedex-modal-open') || document.body.classList.contains('modal-open')) return true;
+      if (
+        document.body.classList.contains('pokedex-modal-open') ||
+        document.body.classList.contains('modal-open') ||
+        document.body.classList.contains('ing-rank-modal-open') ||
+        document.body.classList.contains('skill-ranking-modal-open')
+      ) return true;
     }
     if (document.querySelector && document.querySelector('.sidebar-backdrop.active')) return true;
     if (isDrawerVisiblyOpen(resolveUniqueOverlay('pokemon-filter-sidebar'))) return true;
@@ -145,8 +152,12 @@ function isAnyOverlayOpen() {
 function syncOverlayOpenState() {
   if (typeof document === 'undefined' || !document.body || !document.body.classList) return;
   try {
-    if (isAnyOverlayOpen()) document.body.classList.add('overlay-open');
+    const open = isAnyOverlayOpen();
+    if (open) document.body.classList.add('overlay-open');
     else document.body.classList.remove('overlay-open');
+    if (isMobileH5Surface() && document.documentElement && document.documentElement.classList) {
+      document.documentElement.classList.toggle('overlay-open', open);
+    }
   } catch (e) {}
 }
 
@@ -261,6 +272,11 @@ function bindBackdropDismiss(backdropEl, closeFn) {
   backdropEl._hasDismissBound = true;
 
   backdropEl.addEventListener('touchstart', (e) => {
+    e.stopPropagation();
+  }, { passive: false });
+
+  backdropEl.addEventListener('touchmove', (e) => {
+    if (e.cancelable) e.preventDefault();
     e.stopPropagation();
   }, { passive: false });
 

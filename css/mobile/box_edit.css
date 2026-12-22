@@ -20,6 +20,9 @@
   overflow: hidden !important;
   margin: 0 !important;
   padding: 0 !important;
+  padding-bottom: env(safe-area-inset-bottom, 0px) !important;
+  will-change: transform;
+  animation: pokedexSheetSlideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) !important;
 }
 
 .mobile-h5-app .mobile-box-sheet .sheet-drag-handle {
@@ -76,7 +79,11 @@
   background: none !important;
   border: none !important;
   box-shadow: none !important;
-  padding: 6px 0 !important;
+  min-width: 44px !important;
+  min-height: 40px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  padding: 6px 4px 6px 0 !important;
   cursor: pointer !important;
 }
 
@@ -87,20 +94,24 @@
   background: transparent !important;
   border: none !important;
   box-shadow: none !important;
-  padding: 2px 4px !important;
+  padding: 4px 6px !important;
   cursor: pointer !important;
   min-width: 44px !important;
+  min-height: 38px !important;
+  display: inline-flex !important;
+  align-items: center !important;
   text-align: left !important;
 }
 
 #box-edit-modal .box-modal-header-confirm,
 .mobile-h5-app #box-edit-modal .box-modal-header-confirm {
   justify-self: end !important;
-  background: var(--accent-gradient, linear-gradient(135deg, #6366f1, #38bdf8)) !important;
-  color: #ffffff !important;
+  background: var(--accent-btn-bg, var(--accent-gradient, linear-gradient(135deg, #6366f1, #38bdf8))) !important;
+  color: var(--accent-btn-text, #ffffff) !important;
   border: none !important;
   box-shadow: none !important;
-  height: 32px !important;
+  min-height: 36px !important;
+  min-width: 56px !important;
   padding: 0 14px !important;
   border-radius: 8px !important;
   font-size: 13.5px !important;
@@ -116,14 +127,17 @@
   color: var(--accent-blue, #38bdf8) !important;
   border: none !important;
   box-shadow: none !important;
-  height: auto !important;
-  padding: 2px 4px !important;
+  min-height: 38px !important;
+  padding: 4px 6px !important;
   border-radius: 0 !important;
   font-size: 13px !important;
   font-weight: 700 !important;
   cursor: pointer !important;
   font-family: inherit !important;
   min-width: 44px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
   text-align: right !important;
 }
 
@@ -219,9 +233,9 @@
   gap: 4px !important;
   padding: 2px 7px !important;
   border-radius: 6px !important;
-  background: rgba(56, 189, 248, 0.12) !important;
-  border: 1px solid rgba(56, 189, 248, 0.25) !important;
-  color: #38bdf8 !important;
+  background: var(--semantic-info-bg, rgba(56, 189, 248, 0.12)) !important;
+  border: 1px solid var(--semantic-info-border, rgba(56, 189, 248, 0.25)) !important;
+  color: var(--semantic-info-text, #38bdf8) !important;
   font-size: 11px !important;
   font-weight: 700 !important;
   line-height: 1 !important;
@@ -270,16 +284,17 @@
   height: 100% !important;
   object-fit: contain !important;
   border-radius: 50% !important;
-  background: rgba(255, 255, 255, 0.05) !important;
+  background: var(--avatar-slot-bg, rgba(255, 255, 255, 0.05)) !important;
+  border: 1px solid var(--avatar-slot-border, transparent) !important;
 }
 
 .mobile-h5-app .appraisal-h5-avatar-wrap .appraisal-level-badge {
   position: absolute !important;
   bottom: -4px !important;
   right: -4px !important;
-  background: #1e293b !important;
-  border: 1px solid rgba(255, 255, 255, 0.2) !important;
-  color: #f8fafc !important;
+  background: var(--lvl-badge-bg, #1e293b) !important;
+  border: 1px solid var(--lvl-badge-border, rgba(255, 255, 255, 0.2)) !important;
+  color: var(--lvl-badge-text, #f8fafc) !important;
   font-size: 10px !important;
   font-weight: 700 !important;
   padding: 1px 4px !important;
@@ -318,8 +333,9 @@
 }
 
 .mobile-h5-app .mobile-box-sheet .box-modal-close {
-  width: 28px !important;
-  height: 28px !important;
+  position: relative !important;
+  width: 30px !important;
+  height: 30px !important;
   border-radius: 50% !important;
   background: var(--table-row-odd-solid, #0d1527) !important;
   border: 1px solid var(--border-color) !important;
@@ -331,11 +347,19 @@
   cursor: pointer !important;
 }
 
+.mobile-h5-app .mobile-box-sheet .box-modal-close::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border-radius: 50%;
+}
+
 .mobile-h5-app .mobile-box-sheet .box-modal-body {
   flex: 1 1 auto !important;
   overflow-y: auto !important;
   -webkit-overflow-scrolling: touch !important;
-  padding: 6px 14px 16px !important;
+  overscroll-behavior: contain !important;
+  padding: 6px 14px calc(20px + env(safe-area-inset-bottom, 0px)) !important;
   display: flex !important;
   flex-direction: column !important;
   gap: 8px !important;
@@ -503,9 +527,9 @@
   line-height: 34px !important;
   padding: 0 10px !important;
   border-radius: 10px !important;
-  background: rgba(56, 189, 248, 0.12) !important;
-  border: 1px solid rgba(56, 189, 248, 0.35) !important;
-  color: var(--accent-blue, #38bdf8) !important;
+  background: var(--semantic-info-bg, rgba(56, 189, 248, 0.12)) !important;
+  border: 1px solid var(--semantic-info-border, rgba(56, 189, 248, 0.35)) !important;
+  color: var(--semantic-info-text, var(--accent-blue, #38bdf8)) !important;
   font-size: 12.5px !important;
   font-weight: 700 !important;
   white-space: nowrap !important;

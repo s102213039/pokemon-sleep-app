@@ -268,9 +268,11 @@
   color: var(--text-primary) !important;
 }
 
-/*  11. 亮色主題自適應 (Dawn & Emerald) */
+/*  11. 亮色主題自適應 (All 4 Light Themes: Dawn, Emerald, Midnight[inv], Onyx[inv]) */
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .mobile-h5-app .box-subnav-bar,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .mobile-h5-app .box-subnav-bar {
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .mobile-h5-app .box-subnav-bar,
+[data-theme="midnight"][data-theme-inverted="true"] .mobile-h5-app .box-subnav-bar,
+[data-theme="onyx"][data-theme-inverted="true"] .mobile-h5-app .box-subnav-bar {
   background: #ffffff !important;
   border-color: #e2e8f0 !important;
 }
@@ -339,7 +341,9 @@
 }
 
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .mobile-h5-app .box-card,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .mobile-h5-app .box-card {
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .mobile-h5-app .box-card,
+[data-theme="midnight"][data-theme-inverted="true"] .mobile-h5-app .box-card,
+[data-theme="onyx"][data-theme-inverted="true"] .mobile-h5-app .box-card {
   background: #ffffff !important;
   border-color: #e2e8f0 !important;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05) !important;
@@ -347,27 +351,37 @@
 
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .mobile-h5-app .box-fab-add,
 [data-theme="emerald"]:not([data-theme-inverted="true"]) .mobile-h5-app .box-fab-add,
+[data-theme="midnight"][data-theme-inverted="true"] .mobile-h5-app .box-fab-add,
+[data-theme="onyx"][data-theme-inverted="true"] .mobile-h5-app .box-fab-add,
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .app-backup-action-btn.import-btn,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .app-backup-action-btn.import-btn {
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .app-backup-action-btn.import-btn,
+[data-theme="midnight"][data-theme-inverted="true"] .app-backup-action-btn.import-btn,
+[data-theme="onyx"][data-theme-inverted="true"] .app-backup-action-btn.import-btn {
   background: #ffffff !important;
   border-color: #cbd5e1 !important;
   color: #0f172a !important;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1) !important;
 }
 
-[data-theme="dawn"] .mobile-h5-app .box-pr-summary-label,
-[data-theme="emerald"] .mobile-h5-app .box-pr-summary-label {
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .mobile-h5-app .box-pr-summary-label,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .mobile-h5-app .box-pr-summary-label,
+[data-theme="midnight"][data-theme-inverted="true"] .mobile-h5-app .box-pr-summary-label,
+[data-theme="onyx"][data-theme-inverted="true"] .mobile-h5-app .box-pr-summary-label {
   color: #b45309 !important;
 }
 
-[data-theme="dawn"] .mobile-h5-app .nature-buff,
-[data-theme="emerald"] .mobile-h5-app .nature-buff {
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .mobile-h5-app .nature-buff,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .mobile-h5-app .nature-buff,
+[data-theme="midnight"][data-theme-inverted="true"] .mobile-h5-app .nature-buff,
+[data-theme="onyx"][data-theme-inverted="true"] .mobile-h5-app .nature-buff {
   color: #be123c !important;
   background: #ffe4e6 !important;
 }
 
-[data-theme="dawn"] .mobile-h5-app .nature-debuff,
-[data-theme="emerald"] .mobile-h5-app .nature-debuff {
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .mobile-h5-app .nature-debuff,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .mobile-h5-app .nature-debuff,
+[data-theme="midnight"][data-theme-inverted="true"] .mobile-h5-app .nature-debuff,
+[data-theme="onyx"][data-theme-inverted="true"] .mobile-h5-app .nature-debuff {
   color: #0369a1 !important;
   background: #e0f2fe !important;
 }

@@ -158,6 +158,7 @@
 
 .mobile-h5-app .mobile-box-sheet .box-subskill-chip {
   padding: 6px 2px !important;
+  min-height: 32px !important;
   border-radius: 6px !important;
   font-size: 10.5px !important;
   font-weight: 600 !important;
@@ -181,7 +182,8 @@
 }
 
 .mobile-h5-app .mobile-box-sheet .box-btn {
-  height: 40px !important;
+  min-height: 44px !important;
+  height: 44px !important;
   border-radius: 10px !important;
   font-size: 13px !important;
   font-weight: 700 !important;
@@ -199,8 +201,8 @@
 }
 
 .mobile-h5-app .mobile-box-sheet .box-btn-primary {
-  background: var(--accent-gradient, linear-gradient(135deg, #6366f1, #38bdf8)) !important;
-  color: #ffffff !important;
+  background: var(--accent-btn-bg, var(--accent-gradient, linear-gradient(135deg, #6366f1, #38bdf8))) !important;
+  color: var(--accent-btn-text, #ffffff) !important;
   box-shadow: 0 4px 14px rgba(99, 102, 241, 0.4) !important;
 }
 

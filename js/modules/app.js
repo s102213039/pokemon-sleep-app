@@ -2527,8 +2527,10 @@ const MOBILE_OVERLAY_IDS = [
   'ladder-filter-sidebar', 'ladder-sidebar-backdrop',
   'skill-ladder-filter-sidebar', 'skill-ladder-sidebar-backdrop',
   'pokedex-detail-modal', 'box-edit-modal', 'box-guide-lightbox-modal',
-  'settings-modal', 'ladder-recipe-modal', 'modal-appraisal-report',
-  'wiki-item-detail-modal'
+  'box-delete-confirm-modal', 'settings-modal', 'ladder-recipe-modal',
+  'modal-appraisal-report', 'wiki-item-detail-modal',
+  'wiki-ingredient-ranking-modal', 'wiki-skill-ranking-modal',
+  'lab-picker-modal', 'lab-recipe-picker-modal'
 ];
 
 function isMobileH5Surface() {
@@ -2621,7 +2623,12 @@ function isAnyOverlayOpen() {
   if (typeof document === 'undefined') return false;
   try {
     if (document.body && document.body.classList) {
-      if (document.body.classList.contains('pokedex-modal-open') || document.body.classList.contains('modal-open')) return true;
+      if (
+        document.body.classList.contains('pokedex-modal-open') ||
+        document.body.classList.contains('modal-open') ||
+        document.body.classList.contains('ing-rank-modal-open') ||
+        document.body.classList.contains('skill-ranking-modal-open')
+      ) return true;
     }
     if (document.querySelector && document.querySelector('.sidebar-backdrop.active')) return true;
     if (isDrawerVisiblyOpen(resolveUniqueOverlay('pokemon-filter-sidebar'))) return true;
@@ -2648,8 +2655,12 @@ function isAnyOverlayOpen() {
 function syncOverlayOpenState() {
   if (typeof document === 'undefined' || !document.body || !document.body.classList) return;
   try {
-    if (isAnyOverlayOpen()) document.body.classList.add('overlay-open');
+    const open = isAnyOverlayOpen();
+    if (open) document.body.classList.add('overlay-open');
     else document.body.classList.remove('overlay-open');
+    if (isMobileH5Surface() && document.documentElement && document.documentElement.classList) {
+      document.documentElement.classList.toggle('overlay-open', open);
+    }
   } catch (e) {}
 }
 
@@ -2764,6 +2775,11 @@ function bindBackdropDismiss(backdropEl, closeFn) {
   backdropEl._hasDismissBound = true;
 
   backdropEl.addEventListener('touchstart', (e) => {
+    e.stopPropagation();
+  }, { passive: false });
+
+  backdropEl.addEventListener('touchmove', (e) => {
+    if (e.cancelable) e.preventDefault();
     e.stopPropagation();
   }, { passive: false });
 
@@ -3297,6 +3313,36 @@ if (typeof document !== 'undefined') {
       const _lazyScriptPromises = new Map();
       const _lazyTabPromises = new Map();
 
+      const SUBNAV_BARS = '.wiki-subnav-tabs, .wiki-filter-pills, .box-subnav-bar, .lab-subnav-bar, .news-category-tags, .subtab-pills, .mobile-segmented-bar';
+      const SUBNAV_BTNS = '.wiki-subtab-btn, .wiki-pill-btn, .box-subnav-item, .lab-subtab-btn, .news-tag-btn, .subtab-pill, .segmented-item';
+      function scrollActiveSubnavIntoView(container) {
+        if (typeof document === 'undefined') return;
+        const list = container ? (typeof container === 'string' ? document.querySelectorAll(container) : [container]) : document.querySelectorAll(SUBNAV_BARS);
+        const behavior = (typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth';
+        list.forEach(el => {
+          if (!el || typeof el.querySelector !== 'function' || el.scrollWidth <= el.clientWidth + 1) return;
+          const active = el.querySelector('.active, [aria-selected="true"], [aria-pressed="true"]');
+          if (!active || typeof active.getBoundingClientRect !== 'function' || typeof el.getBoundingClientRect !== 'function') return;
+          const er = el.getBoundingClientRect(), br = active.getBoundingClientRect();
+          if (!er.width || !br.width) return;
+          const left = Math.max(0, Math.min(el.scrollWidth - el.clientWidth, el.scrollLeft + (br.left - er.left) - (er.width - br.width) / 2));
+          if (typeof el.scrollTo === 'function') el.scrollTo({ left, behavior });
+          else el.scrollLeft = left;
+        });
+      }
+      if (typeof window !== 'undefined') window.scrollActiveSubnavIntoView = scrollActiveSubnavIntoView;
+      if (typeof document !== 'undefined' && !document.__pksleepSubnavScrollBound) {
+        document.__pksleepSubnavScrollBound = true;
+        document.addEventListener('click', (e) => {
+          const btn = e.target && typeof e.target.closest === 'function' ? e.target.closest(SUBNAV_BTNS) : null;
+          if (!btn) return;
+          const bar = btn.closest(SUBNAV_BARS) || null;
+          if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => scrollActiveSubnavIntoView(bar));
+          else scrollActiveSubnavIntoView(bar);
+          setTimeout(() => scrollActiveSubnavIntoView(), 60);
+        }, true);
+      }
+
       function isTabModuleReady(tab) {
         if (tab === 'pokemon') return true;
         if (tab === 'recipes') return !!(typeof window !== 'undefined' && window.RecipesApp);
@@ -3790,6 +3836,8 @@ if (typeof document !== 'undefined') {
           }
         }
 
+        if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => scrollActiveSubnavIntoView());
+        else scrollActiveSubnavIntoView();
         if (typeof window.updateBackToTopVisibility === 'function') {
           window.updateBackToTopVisibility();
           if (typeof requestAnimationFrame === 'function') {
@@ -5298,6 +5346,7 @@ if (typeof document !== 'undefined') {
         '.pokemon-filter-sidebar, .recipe-filter-sidebar, .box-filter-sidebar, .ladder-fixed-sidebar, ' +
         '.sidebar-backdrop, .modal-overlay, .subskill-sheet-modal, .appraisal-modal-overlay, .appraisal-modal-backdrop, ' +
         '#settings-modal, #box-edit-modal, #box-delete-confirm-modal, #ladder-recipe-modal, #box-guide-lightbox-modal, .box-guide-lightbox-backdrop, ' +
+        '#wiki-ingredient-ranking-modal, #wiki-skill-ranking-modal, #wiki-item-detail-modal, #lab-picker-modal, #lab-recipe-picker-modal, ' +
         '.box-subnav-bar, .box-subnav-item, #panel-box .controls-container, .controls-container, .mobile-controls-container, .box-top-banner, ' +
         '#box-dropzone, .box-dropzone, #box-screenshot-guide-card, .search-filter-row, ' +
         '.box-auth-overlay, #box-scanner-status, #box-toast-container';
@@ -5351,7 +5400,13 @@ if (typeof document !== 'undefined') {
       function isModalOrDrawerActive() {
         if (typeof document === 'undefined') return false;
         if (document.body && document.body.classList) {
-          if (document.body.classList.contains('overlay-open') || document.body.classList.contains('modal-open') || document.body.classList.contains('pokedex-modal-open')) {
+          if (
+            document.body.classList.contains('overlay-open') ||
+            document.body.classList.contains('modal-open') ||
+            document.body.classList.contains('pokedex-modal-open') ||
+            document.body.classList.contains('ing-rank-modal-open') ||
+            document.body.classList.contains('skill-ranking-modal-open')
+          ) {
             return true;
           }
         }
@@ -5360,7 +5415,7 @@ if (typeof document !== 'undefined') {
         if (pokedexModal && (pokedexModal.style.display === 'flex' || pokedexModal.style.display === 'block')) {
           return true;
         }
-        const activeModal = document.querySelector('.sidebar-backdrop.active, .modal-overlay.active, .subskill-sheet-modal.active, .appraisal-modal-overlay.active, .appraisal-modal-backdrop, .pokedex-modal-backdrop:not([style*="display: none"]):not([style*="display:none"]), #settings-modal:not([style*="display: none"]):not([style*="display:none"]), #box-edit-modal:not([style*="display: none"]):not([style*="display:none"]), #ladder-recipe-modal:not([style*="display: none"]):not([style*="display:none"]), #box-guide-lightbox-modal:not([style*="display: none"]):not([style*="display:none"])');
+        const activeModal = document.querySelector('.sidebar-backdrop.active, .modal-overlay.active, .subskill-sheet-modal.active, .appraisal-modal-overlay.active, .appraisal-modal-backdrop, .pokedex-modal-backdrop:not([style*="display: none"]):not([style*="display:none"]), #settings-modal:not([style*="display: none"]):not([style*="display:none"]), #box-edit-modal:not([style*="display: none"]):not([style*="display:none"]), #box-delete-confirm-modal:not([style*="display: none"]):not([style*="display:none"]), #ladder-recipe-modal:not([style*="display: none"]):not([style*="display:none"]), #box-guide-lightbox-modal:not([style*="display: none"]):not([style*="display:none"]), #wiki-ingredient-ranking-modal:not([style*="display: none"]):not([style*="display:none"]), #wiki-skill-ranking-modal:not([style*="display: none"]):not([style*="display:none"]), #lab-picker-modal:not([style*="display: none"]):not([style*="display:none"]), #lab-recipe-picker-modal:not([style*="display: none"]):not([style*="display:none"])');
         if (activeModal) return true;
         if (document.querySelector('#pokemon-filter-sidebar:not(.collapsed), #recipe-filter-sidebar:not(.collapsed), #ladder-filter-sidebar:not(.collapsed), .ladder-fixed-sidebar:not(.collapsed)')) return true;
         return false;
@@ -5414,7 +5469,7 @@ if (typeof document !== 'undefined') {
         if (isModalOrDrawerActive()) {
           cancelPullToRefresh();
           const t = targetEl;
-          const scrollable = t && t.closest ? t.closest('.sidebar-scrollable-content, .pokedex-modal-body, .box-modal-body, .settings-modal-body, .ladder-recipe-modal-body, .appraisal-modal-body, .box-guide-lightbox-dialog') : null;
+          const scrollable = t && t.closest ? t.closest('.sidebar-scrollable-content, .pokedex-modal-body, .box-modal-body, .settings-modal-body, .ladder-recipe-modal-body, .appraisal-modal-body, .appraisal-modal-sheet-body, .box-guide-lightbox-dialog, .ing-rank-body, .wiki-item-modal-body, .lab-picker-list, .lab-recipe-picker-list') : null;
           if (!scrollable || scrollable.scrollTop <= 0) {
             if (e.touches[0].clientY > touchStartY && e.cancelable) {
               e.preventDefault();

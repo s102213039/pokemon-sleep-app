@@ -377,7 +377,7 @@ html[data-theme="emerald"][data-theme-inverted="true"] .mobile-h5-app .island-sc
 .mobile-h5-app .island-nav-divider {
   width: 1px !important;
   height: 26px !important;
-  background: rgba(255, 255, 255, 0.15) !important;
+  background: var(--border-color, rgba(255, 255, 255, 0.15)) !important;
   margin: 0 4px !important;
   flex-shrink: 0 !important;
   align-self: center !important;
@@ -520,4 +520,29 @@ html[data-theme="emerald"][data-theme-inverted="true"] .mobile-h5-app .island-sc
   padding: 2.5px 2px !important;
   font-size: 11.5px !important;
   text-align: center !important;
+}
+
+/* H5 4 套淺色主題：營地標題與喜好樹果高對比覆寫 */
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .mobile-h5-app .island-hero-title,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .mobile-h5-app .island-hero-title,
+[data-theme="midnight"][data-theme-inverted="true"] .mobile-h5-app .island-hero-title,
+[data-theme="onyx"][data-theme-inverted="true"] .mobile-h5-app .island-hero-title {
+  color: var(--text-title, #0f172a) !important;
+  text-shadow: 0 1px 6px rgba(255, 255, 255, 0.92) !important;
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .mobile-h5-app .island-title-en,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .mobile-h5-app .island-title-en,
+[data-theme="midnight"][data-theme-inverted="true"] .mobile-h5-app .island-title-en,
+[data-theme="onyx"][data-theme-inverted="true"] .mobile-h5-app .island-title-en {
+  color: var(--text-secondary, #475569) !important;
+  text-shadow: 0 1px 4px rgba(255, 255, 255, 0.9) !important;
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .mobile-h5-app .island-hero-banner .island-berries-label,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .mobile-h5-app .island-hero-banner .island-berries-label,
+[data-theme="midnight"][data-theme-inverted="true"] .mobile-h5-app .island-hero-banner .island-berries-label,
+[data-theme="onyx"][data-theme-inverted="true"] .mobile-h5-app .island-hero-banner .island-berries-label {
+  color: var(--text-primary) !important;
+  text-shadow: 0 1px 4px rgba(255, 255, 255, 0.92) !important;
 }

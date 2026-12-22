@@ -64,6 +64,7 @@ body.mobile-h5-app *::-webkit-scrollbar {
 .mobile-h5-app .ingredient-ladder-container,
 .mobile-h5-app .content-error-stack {
   -webkit-overflow-scrolling: touch !important;
+  overscroll-behavior-y: contain !important;
   touch-action: pan-y !important;
   transform: translateZ(0) !important;
   will-change: scroll-position;
@@ -87,10 +88,30 @@ body.mobile-h5-app *::-webkit-scrollbar {
 .mobile-h5-app #panel-news,
 .mobile-h5-app .box-subpanel-view,
 .mobile-h5-app #box-subpanel-list {
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  overflow-x: hidden !important;
   transform: none !important;
   perspective: none !important;
   filter: none !important;
   contain: none !important;
+}
+
+.mobile-h5-app .box-subnav-bar,
+.mobile-h5-app .lab-subnav-bar {
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  overscroll-behavior-x: contain !important;
+  scroll-behavior: smooth !important;
+  -webkit-overflow-scrolling: touch !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+.mobile-h5-app .box-subnav-item,
+.mobile-h5-app .lab-subtab-btn {
+  flex-shrink: 0 !important;
+  white-space: nowrap !important;
 }
 
 /* 頂部 App Header (完全填滿、零左右邊距) */
@@ -228,8 +249,7 @@ html.pwa-standalone .mobile-app-header::before {
 
 /* ───  H5 App 圖鑑 Tab 專屬：精準適配螢幕視窗（非無限延伸），表頭吸頂置頂，底部直接在螢幕內呈現 ─── */
 body.mobile-h5-app.pokemon-active,
-html.mobile-h5-html body.pokemon-active,
-body.mobile-h5-app.pokemon-active {
+html.mobile-h5-html body.pokemon-active {
   overflow: hidden !important;
   height: 100dvh !important;
   max-height: 100dvh !important;
