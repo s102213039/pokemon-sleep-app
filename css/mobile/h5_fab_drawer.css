@@ -428,8 +428,7 @@ body.box-lab-active .box-fab-container,
 }
 
 .mobile-h5-app .pokemon-filter-sidebar .sidebar-scrollable-content,
-.mobile-h5-app .recipe-filter-sidebar .sidebar-scrollable-content,
-.mobile-h5-app .ladder-fixed-sidebar .sidebar-scrollable-content {
+.mobile-h5-app .recipe-filter-sidebar .sidebar-scrollable-content {
   flex: 1 1 auto !important;
   width: 100% !important;
   box-sizing: border-box !important;
