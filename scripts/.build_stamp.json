@@ -1,6 +1,6 @@
 {
-  "hash": "d7e71d7aa80af179b588f5e2ed9d27c6288c57960cef0e7fbb05850b1e4793e5",
-  "version": "20261223_0529",
+  "hash": "3bab2c4895144681a452bccb894b909bf9856061561765192c8165b8c8732b73",
+  "version": "20261223_0710",
   "fileHashes": {
     "css/core-desktop.min.css": "8905d48b",
     "css/core-mobile.min.css": "3b736d96",
@@ -23,7 +23,7 @@
     "js/core/telemetry.min.js": "4693dd77",
     "js/data/items.min.js": "5de7b8b2",
     "js/data/ladder_data.min.js": "9f2b429b",
-    "js/modules/app.min.js": "b84a138f",
+    "js/modules/app.min.js": "9cb521ca",
     "js/modules/appraisal.min.js": "fec05d57",
     "js/modules/box.min.js": "66ca74f7",
     "js/modules/news.min.js": "48256324",

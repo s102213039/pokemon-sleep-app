@@ -473,8 +473,20 @@ function handleAssetImageError(img) {
           img.src = localGuess;
           return;
         }
+        // Fallback to original remote URL (e.g. serebii.net) before degrading to SVG placeholder
+        // Keep dataset.retrySrc pointing at the local mirror for weak-net/online recovery
+        const pngFn = cleanFn.replace(/\.webp$/i, '.png');
+        const origUrl = (img.dataset && img.dataset.orig) ? img.dataset.orig : `https://www.serebii.net/pokemonsleep/pokemon/icon/${pngFn}`;
+        if (origUrl && _stripRetryQuery(origUrl) !== cleanCurrent) {
+          img.src = origUrl;
+          return;
+        }
       }
     }
+  } else if (img.dataset.fb === '1' && img.dataset.orig && _stripRetryQuery(img.dataset.orig) !== cleanCurrent) {
+    img.dataset.fb = '2';
+    img.src = img.dataset.orig;
+    return;
   }
   img.dataset.fb = '2';
   img.dataset.pkImgFailed = '1';
