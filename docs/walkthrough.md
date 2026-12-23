@@ -5,6 +5,15 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-23 修復 GitHub Pages 部署競態失敗與 Tier 4 舊測試斷言（使線上站點生效）
+
+- **根因**：
+  1. [deploy-pages.yml](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/.github/workflows/deploy-pages.yml) 原本將 `actions/upload-pages-artifact@v3` 與 `actions/deploy-pages@v4` 放在同一 Job（`build-and-deploy`），上傳完成 280ms 後部署即查詢 Artifact 導致 `Found 0 artifact(s)` 失敗；因此 `60a2f54` 雖已推送至 `main`，但線上 `s102213039.github.io/pokemon-sleep-app/` 仍停留在舊雜湊（`core-desktop.min.css?v=8905d48b`、`appraisal.min.js?v=fec05d57`、`app.min.js?v=9a1e5e50`）。
+  2. [tier4_part4.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/tiers/tier4/tier4_part4.js) 仍保留 `8d6f1b6` 之前的舊斷言（`#box-subpanel-list { padding-bottom: 84px !important; }`），造成 CI 298/299 失敗。
+- **修正**：
+  - 將 `deploy-pages.yml` 拆分為官方標準兩階段 Job：`build`（建置、暫存 `_site`、上傳 Pages Artifact）與 `deploy`（`needs: build`，執行 `actions/deploy-pages@v4`）。
+  - 更新 `tests/tiers/tier4/tier4_part4.js` 改驗現行貼底結構（`.mobile-h5-app.box-active:not(.box-lab-active) #box-subpanel-list` `padding: 0 !important;` 與 `.mobile-h5-app #panel-box .table-bottom-spacer` `height: 96px !important;`）。
+
 ## 交接：2026-12-23 修復圖鑑詳情彈窗錯亂與去框放大頭像、萌綠之島 18 樹果平鋪選取器、倉庫切換最新公告失敗
 
 - **變更摘要**：

@@ -320,9 +320,12 @@ function registerTier4Part4() {
            stylesCode.includes('animation: newsAccordionFadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;'),
            'styles.css must provide newsAccordionFadeIn animation for expanded news accordion cards');
 
-    // 4. Box subpanel list clearance
-    assert(stylesCode.includes('.mobile-h5-app #box-subpanel-list {\n  padding-bottom: 84px !important;\n}'),
-           'styles.css must ensure 84px bottom padding for #box-subpanel-list to avoid FAB overlap');
+    // 4. Box subpanel flush-to-dock list with internal 96px FAB clearance spacer
+    assert(stylesCode.includes('.mobile-h5-app.box-active:not(.box-lab-active) #box-subpanel-list') &&
+           stylesCode.includes('padding: 0 !important;') &&
+           stylesCode.includes('.mobile-h5-app #panel-box .table-bottom-spacer') &&
+           stylesCode.includes('height: 96px !important;'),
+           'styles.css must keep #box-subpanel-list flush (padding: 0) and give #panel-box .table-bottom-spacer 96px FAB clearance');
 
     // 5. Delete confirmation dialog animation wiring
     assert(boxCode.includes('prepareOverlayOpen(modal)') && boxCode.includes('animateOverlayClose(modal, cleanup)'),
