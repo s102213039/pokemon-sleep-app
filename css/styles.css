@@ -1657,6 +1657,24 @@ body::-webkit-scrollbar,
   outline: 2px solid var(--accent-primary, #38bdf8);
   outline-offset: 2px;
 }
+
+/* Global guarantee: hidden view panels never remain visible across lazy tab switches */
+.view-panel[style*="display: none"],
+.view-panel[style*="display:none"],
+.mobile-h5-app .view-panel[style*="display: none"],
+.mobile-h5-app .view-panel[style*="display:none"],
+.mobile-h5-app #panel-pokemon[style*="display: none"],
+.mobile-h5-app #panel-recipes[style*="display: none"],
+.mobile-h5-app #panel-wiki[style*="display: none"],
+.mobile-h5-app #panel-box[style*="display: none"],
+.mobile-h5-app #panel-news[style*="display: none"],
+.mobile-h5-app #panel-pokemon[style*="display:none"],
+.mobile-h5-app #panel-recipes[style*="display:none"],
+.mobile-h5-app #panel-wiki[style*="display:none"],
+.mobile-h5-app #panel-box[style*="display:none"],
+.mobile-h5-app #panel-news[style*="display:none"] {
+  display: none !important;
+}
 /*  搜尋框有輸入文字時的醒目提示、發光呼吸動態與過濾中標籤 (Prominent Active Search & Pulsing Glow) */
 @keyframes searchActiveOpacityPulse {
   0%,
@@ -14556,20 +14574,20 @@ body.ing-rank-modal-open .wiki-skill-coordinate-ladder .ladder-node-tooltip {
 .appraisal-avatar-wrapper,
 .appraisal-h5-avatar-wrap {
   position: relative;
-  width: 88px;
-  height: 88px;
+  width: 108px;
+  height: 108px;
   margin-bottom: 12px;
-  background: var(--avatar-slot-bg);
-  border: 1px solid var(--avatar-slot-border);
-  border-radius: 14px;
-  padding: 4px;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0;
   box-sizing: border-box;
   flex-shrink: 0;
 }
 
 .appraisal-h5-avatar-wrap {
-  width: 68px;
-  height: 68px;
+  width: 72px;
+  height: 72px;
   margin-bottom: 0;
 }
 
@@ -17078,6 +17096,135 @@ body:not(.mobile-h5-app) .appraisal-radar-block {
   align-items: center;
   flex-wrap: wrap;
   gap: 6px;
+}
+
+.lab-gg-title-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.lab-gg-count-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.4;
+  background: rgba(148, 163, 184, 0.16);
+  color: var(--text-secondary);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+}
+
+.lab-gg-count-badge.is-full {
+  background: rgba(34, 197, 94, 0.18);
+  color: #4ade80;
+  border-color: rgba(34, 197, 94, 0.45);
+}
+
+:root[data-surface="light"] .lab-gg-count-badge.is-full {
+  background: rgba(22, 163, 74, 0.14);
+  color: #15803d;
+  border-color: rgba(22, 163, 74, 0.38);
+}
+
+.lab-greengrass-berries-grid {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 6px;
+  width: 100%;
+}
+
+.lab-gg-berry-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 6px 4px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--text-primary);
+  cursor: pointer;
+  font-family: inherit;
+  transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease, filter 0.15s ease, transform 0.12s ease;
+}
+
+:root[data-surface="light"] .lab-gg-berry-tile {
+  background: #ffffff;
+  border-color: #cbd5e1;
+  color: #1e293b;
+}
+
+.lab-gg-berry-tile:hover:not(:disabled) {
+  border-color: rgba(34, 197, 94, 0.55);
+  background: rgba(34, 197, 94, 0.12);
+}
+
+.lab-gg-berry-tile.selected {
+  background: rgba(34, 197, 94, 0.2);
+  border: 1.5px solid #22c55e;
+  box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.28);
+}
+
+:root[data-surface="light"] .lab-gg-berry-tile.selected {
+  background: #dcfce7;
+  border-color: #16a34a;
+  color: #14532d;
+  box-shadow: 0 0 0 1px rgba(22, 163, 74, 0.22);
+}
+
+.lab-gg-berry-tile.is-dimmed,
+.lab-gg-berry-tile:disabled {
+  opacity: 0.34;
+  filter: grayscale(0.95);
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.lab-gg-berry-icon {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.lab-gg-berry-name {
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.lab-gg-berry-tile.selected .lab-gg-berry-name {
+  font-weight: 800;
+}
+
+@media (max-width: 960px) {
+  .lab-greengrass-berries-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 5px;
+  }
+}
+
+.mobile-h5-app .lab-greengrass-berries-grid {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.mobile-h5-app .lab-gg-berry-tile {
+  padding: 5px 2px;
+}
+
+.mobile-h5-app .lab-gg-berry-name {
+  font-size: 10px;
 }
 
 .lab-greengrass-selects-row {
@@ -21706,7 +21853,7 @@ html.mobile-h5-html body.pokemon-active {
   padding-bottom: 84px !important;
 }
 
-.mobile-h5-app #panel-box {
+.mobile-h5-app #panel-box:not([style*="display: none"]):not([style*="display:none"]) {
   height: 100% !important;
   max-height: 100% !important;
   min-height: 0 !important;
@@ -28855,8 +29002,12 @@ body.box-lab-active #box-subpanel-lab {
 
 .mobile-h5-app .appraisal-h5-avatar-wrap {
   position: relative !important;
-  width: 50px !important;
-  height: 50px !important;
+  width: 66px !important;
+  height: 66px !important;
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
   flex-shrink: 0 !important;
 }
 
@@ -28864,9 +29015,9 @@ body.box-lab-active #box-subpanel-lab {
   width: 100% !important;
   height: 100% !important;
   object-fit: contain !important;
-  border-radius: 50%;
-  background: var(--avatar-slot-bg, rgba(255, 255, 255, 0.05)) !important;
-  border: 1px solid var(--avatar-slot-border, transparent);
+  border-radius: 0 !important;
+  background: transparent !important;
+  border: none !important;
 }
 
 .mobile-h5-app .appraisal-h5-avatar-wrap .appraisal-level-badge {
@@ -32330,13 +32481,13 @@ body:not(.mobile-h5-app) .island-sleep-cell-wrap:hover {
 }
 
 .pokedex-header-avatar {
-  width: 50px;
-  height: 50px;
+  width: 64px;
+  height: 64px;
   object-fit: contain;
-  border-radius: 10px;
-  background: var(--avatar-slot-bg);
-  padding: 2px;
-  border: 1px solid var(--avatar-slot-border);
+  border-radius: 0;
+  background: transparent;
+  padding: 0;
+  border: none;
   box-sizing: border-box;
   flex-shrink: 0;
 }
@@ -34945,8 +35096,8 @@ body:not(.mobile-h5-app) .island-sleep-cell-wrap:hover {
 [data-theme="emerald"]:not([data-theme-inverted="true"]) .pokedex-header-avatar,
 [data-theme="midnight"][data-theme-inverted="true"] .pokedex-header-avatar,
 [data-theme="onyx"][data-theme-inverted="true"] .pokedex-header-avatar {
-  background: var(--avatar-slot-bg) !important;
-  border-color: var(--avatar-slot-border) !important;
+  background: transparent !important;
+  border: none !important;
 }
 
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .pokedex-header-pkm-name,
@@ -35612,10 +35763,12 @@ body:not(.mobile-h5-app) .island-sleep-cell-wrap:hover {
   }
 
   .pokedex-header-avatar {
-    width: 36px !important;
-    height: 36px !important;
-    border-radius: 8px !important;
-    padding: 1px !important;
+    width: 48px !important;
+    height: 48px !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: none !important;
     flex-shrink: 0 !important;
   }
 

@@ -110,13 +110,13 @@
 }
 
 .pokedex-header-avatar {
-  width: 50px;
-  height: 50px;
+  width: 64px;
+  height: 64px;
   object-fit: contain;
-  border-radius: 10px;
-  background: var(--avatar-slot-bg);
-  padding: 2px;
-  border: 1px solid var(--avatar-slot-border);
+  border-radius: 0;
+  background: transparent;
+  padding: 0;
+  border: none;
   box-sizing: border-box;
   flex-shrink: 0;
 }

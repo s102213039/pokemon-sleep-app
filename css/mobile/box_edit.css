@@ -274,8 +274,12 @@
 
 .mobile-h5-app .appraisal-h5-avatar-wrap {
   position: relative !important;
-  width: 50px !important;
-  height: 50px !important;
+  width: 66px !important;
+  height: 66px !important;
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
   flex-shrink: 0 !important;
 }
 
@@ -283,9 +287,9 @@
   width: 100% !important;
   height: 100% !important;
   object-fit: contain !important;
-  border-radius: 50%;
-  background: var(--avatar-slot-bg, rgba(255, 255, 255, 0.05)) !important;
-  border: 1px solid var(--avatar-slot-border, transparent);
+  border-radius: 0 !important;
+  background: transparent !important;
+  border: none !important;
 }
 
 .mobile-h5-app .appraisal-h5-avatar-wrap .appraisal-level-badge {

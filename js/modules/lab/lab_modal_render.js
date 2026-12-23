@@ -28,7 +28,7 @@
             <div class="appraisal-h5-header-summary">
               <div class="appraisal-h5-profile-row">
                 <div class="appraisal-h5-avatar-wrap">
-                  <img src="${pkmData.icon_url}" class="appraisal-avatar-img" width="88" height="88" decoding="async" alt="${displayName}">
+                  <img src="${pkmData.icon_url}" class="appraisal-avatar-img" width="66" height="66" decoding="async" alt="${displayName}">
                   <span class="appraisal-level-badge">Lv. ${currentLv}</span>
                 </div>
                 <div class="appraisal-h5-info-col">
@@ -214,7 +214,7 @@
             <div class="appraisal-left-col">
               <div class="appraisal-profile-card">
                 <div class="appraisal-avatar-wrapper">
-                  <img src="${pkmData.icon_url}" class="appraisal-avatar-img" width="88" height="88" decoding="async" alt="${displayName}">
+                  <img src="${pkmData.icon_url}" class="appraisal-avatar-img" width="108" height="108" decoding="async" alt="${displayName}">
                   <span class="appraisal-level-badge">Lv. ${currentLv}</span>
                 </div>
                 

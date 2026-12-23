@@ -1,6 +1,6 @@
   function getIslandFavoredBerries(islandId) {
     const island = LAB_ISLANDS.find(i => i.id === islandId) || LAB_ISLANDS[0];
-    if (island.id === 'greengrass' && Array.isArray(labState.greengrassBerries) && labState.greengrassBerries.length === 3) {
+    if (island.id === 'greengrass' && Array.isArray(labState.greengrassBerries)) {
       return labState.greengrassBerries;
     }
     return island.berries || [];
@@ -8,7 +8,7 @@
 
   function getIslandFavoredTypes(islandId) {
     const island = LAB_ISLANDS.find(i => i.id === islandId) || LAB_ISLANDS[0];
-    if (island.id === 'greengrass' && Array.isArray(labState.greengrassBerries) && labState.greengrassBerries.length === 3) {
+    if (island.id === 'greengrass' && Array.isArray(labState.greengrassBerries)) {
       return labState.greengrassBerries.map(bName => {
         const found = _findLabBerryData(bName);
         if (!found || !found.type) return '';
@@ -31,16 +31,19 @@
       const sTargetRecipe = localStorage.getItem('pksleep_lab_target_recipe');
       if (sTargetRecipe) labState.targetRecipeName = sTargetRecipe;
       const sGgBerries = JSON.parse(localStorage.getItem('pksleep_lab_greengrass_berries') || 'null');
-      if (Array.isArray(sGgBerries) && sGgBerries.length === 3) {
-        const defaultGg = ['桃桃果', '橙橙果', '櫻子果', '椰木果', '木子果', '異奇果'];
-        const canonicalized = sGgBerries.map(b => (_findLabBerryData(b) || {}).name || null);
-        const usedSet = new Set(canonicalized.filter(Boolean));
-        labState.greengrassBerries = canonicalized.map((name, idx) => {
-          if (name) return name;
-          const fb = defaultGg.find(cand => !usedSet.has(cand)) || defaultGg[idx % defaultGg.length];
-          usedSet.add(fb);
-          return fb;
-        });
+      if (Array.isArray(sGgBerries) && sGgBerries.length >= 1 && sGgBerries.length <= 3) {
+        const seen = new Set();
+        const canonicalized = [];
+        for (const b of sGgBerries) {
+          const name = (_findLabBerryData(b) || {}).name || null;
+          if (name && !seen.has(name)) {
+            seen.add(name);
+            canonicalized.push(name);
+          }
+        }
+        if (canonicalized.length > 0) {
+          labState.greengrassBerries = canonicalized.slice(0, 3);
+        }
       }
       const sCompareSlots = JSON.parse(localStorage.getItem('pksleep_lab_compare_slots') || 'null');
       if (Array.isArray(sCompareSlots) && sCompareSlots.length > 0) {

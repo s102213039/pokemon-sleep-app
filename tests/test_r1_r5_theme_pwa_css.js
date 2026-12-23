@@ -96,6 +96,14 @@ check('B4-1: Split CSS bundles cover 100% of CSS_MODULES, keep @layer tokens fre
   }
   const tok = split['core-desktop'].match(/@layer tokens \{([\s\S]*?)\n\}/);
   assert(tok && !tok[1].includes('!important'), '@layer tokens must have zero !important');
+  // Cross-tab modal & panel-hide guarantees in core bundles
+  for (const mod of ['views/box/box_editor.css', 'views/box/box_subskills.css', 'mobile/modal_overrides.css']) {
+    assert(CSS_SPLIT_BUNDLES['core-desktop'].includes(mod), `core-desktop must include ${mod}`);
+  }
+  assert(split['core-desktop'].includes('.pokedex-strategy-mobile-wrap'), 'core-desktop must include .pokedex-strategy-mobile-wrap hide rule');
+  assert(split['core-mobile'].includes('.mobile-h5-app #panel-box[style*="display: none"]'), 'core-mobile must include #panel-box[style*="display: none"] hide rule');
+  const h5FabDrawer = readMod('mobile/h5_fab_drawer.css');
+  assert(h5FabDrawer.includes('.mobile-h5-app #panel-box:not([style*="display: none"]):not([style*="display:none"])'), 'h5_fab_drawer.css must guard #panel-box flex rule');
   const m = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'app', 'manifest.webmanifest'), 'utf8'));
   assert(m.start_url === './index.html' && m.scope === './' && Array.isArray(m.icons) && m.icons.length > 0, 'app/manifest.webmanifest invalid');
   for (const ic of m.icons) assert(fs.existsSync(path.resolve(ROOT_DIR, 'app', ic.src)), `icon missing: ${ic.src}`);

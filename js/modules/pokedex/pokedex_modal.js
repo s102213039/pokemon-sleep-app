@@ -70,7 +70,7 @@ function renderPokedexDetailModalContent() {
       <div class="box-modal-header pokedex-modal-header">
         <div class="pokedex-modal-header-main">
           <div class="box-modal-title pokedex-modal-title">
-            ${iconUrl ? `<img src="${iconUrl}" class="pokedex-header-avatar" width="50" height="50" alt="${escapeHtml(pkmName)}" loading="lazy" decoding="async" onerror="handlePokemonIconError(this)">` : ''}
+            ${iconUrl ? `<img src="${iconUrl}" class="pokedex-header-avatar" width="64" height="64" alt="${escapeHtml(pkmName)}" loading="lazy" decoding="async" onerror="handlePokemonIconError(this)">` : ''}
             <div class="pokedex-header-info">
               <div class="pokedex-header-top-row">
                 <span class="pokedex-header-no">No.${pkm.formatted_no || ''}</span>

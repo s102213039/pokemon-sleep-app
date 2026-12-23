@@ -495,6 +495,38 @@
     }
   }
 
+  function toggleGreengrassBerry(berryName) {
+    if (!berryName) return;
+    const canonicalName = (_findLabBerryData(berryName) || {}).name || berryName;
+    if (!Array.isArray(labState.greengrassBerries)) {
+      labState.greengrassBerries = [];
+    }
+    const normalized = [];
+    const seen = new Set();
+    for (const b of labState.greengrassBerries) {
+      const c = (_findLabBerryData(b) || {}).name || b;
+      if (c && !seen.has(c)) {
+        seen.add(c);
+        normalized.push(c);
+      }
+    }
+    const existingIdx = normalized.indexOf(canonicalName);
+    if (existingIdx !== -1) {
+      normalized.splice(existingIdx, 1);
+    } else if (normalized.length < 3) {
+      normalized.push(canonicalName);
+    } else {
+      return;
+    }
+    labState.greengrassBerries = normalized;
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem('pksleep_lab_greengrass_berries', JSON.stringify(labState.greengrassBerries));
+      }
+    } catch (e) {}
+    autoOptimizeTeam(false);
+  }
+
   function setGreengrassBerry(index, berryName) {
     if (index >= 0 && index < 3 && berryName) {
       if (!Array.isArray(labState.greengrassBerries) || labState.greengrassBerries.length !== 3) {

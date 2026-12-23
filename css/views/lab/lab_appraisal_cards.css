@@ -497,20 +497,20 @@
 .appraisal-avatar-wrapper,
 .appraisal-h5-avatar-wrap {
   position: relative;
-  width: 88px;
-  height: 88px;
+  width: 108px;
+  height: 108px;
   margin-bottom: 12px;
-  background: var(--avatar-slot-bg);
-  border: 1px solid var(--avatar-slot-border);
-  border-radius: 14px;
-  padding: 4px;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0;
   box-sizing: border-box;
   flex-shrink: 0;
 }
 
 .appraisal-h5-avatar-wrap {
-  width: 68px;
-  height: 68px;
+  width: 72px;
+  height: 72px;
   margin-bottom: 0;
 }
 

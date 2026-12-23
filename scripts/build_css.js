@@ -160,6 +160,8 @@ const _CORE_DESKTOP_MODULES = [
   'views/pokedex_cards.css',
   'views/pokedex_table.css',
   'views/pokedex_filters.css',
+  'views/box/box_editor.css',
+  'views/box/box_subskills.css',
   'components/modals/pokedex_modal_hero.css',
   'components/modals/pokedex_modal_slots.css',
   'components/modals/pokedex_modal_formulas.css',
@@ -167,7 +169,8 @@ const _CORE_DESKTOP_MODULES = [
   'components/modals/pokedex_modal_light.css',
   'views/box/box_cloud_auth.css',
   'mobile/responsive_panels.css',
-  'mobile/responsive_modals.css'
+  'mobile/responsive_modals.css',
+  'mobile/modal_overrides.css'
 ];
 
 const _CORE_MOBILE_EXTRA = [
@@ -176,8 +179,7 @@ const _CORE_MOBILE_EXTRA = [
   'mobile/h5_fab_drawer.css',
   'mobile/h5_pull_to_refresh.css',
   'mobile/dock_nav.css',
-  'mobile/modal_pokedex_sheet.css',
-  'mobile/modal_overrides.css'
+  'mobile/modal_pokedex_sheet.css'
 ];
 
 const _TAB_RECIPES_MODULES = [
@@ -196,7 +198,7 @@ const _TAB_WIKI_MODULES = CSS_MODULES.filter(m =>
 );
 
 const _TAB_BOX_MODULES = CSS_MODULES.filter(m =>
-  (m.startsWith('views/box/') && m !== 'views/box/box_cloud_auth.css') ||
+  (m.startsWith('views/box/') && m !== 'views/box/box_cloud_auth.css' && m !== 'views/box/box_editor.css' && m !== 'views/box/box_subskills.css') ||
   m.startsWith('views/lab/') ||
   m === 'mobile/box_list.css' ||
   m === 'mobile/box_fab_themes.css' ||

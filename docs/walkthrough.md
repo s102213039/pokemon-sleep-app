@@ -5,6 +5,26 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-23 修復圖鑑詳情彈窗錯亂與去框放大頭像、萌綠之島 18 樹果平鋪選取器、倉庫切換最新公告失敗
+
+- **變更摘要**：
+  1. **圖鑑詳情彈窗排版錯亂與重複推薦卡修復**：[build_css.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/scripts/build_css.js) 將跨分頁共用的 `views/box/box_editor.css`、`views/box/box_subskills.css` 與 `mobile/modal_overrides.css` 移入 `_CORE_DESKTOP_MODULES`（並自 `_CORE_MOBILE_EXTRA` / `_TAB_BOX_MODULES` 去重），確保桌面版初始即套用 `.pokedex-strategy-mobile-wrap { display: none !important; }`、不再出現兩份「料理食材專精供貨」推薦卡，且切換倉庫後 `tab-box.min.css` 不再覆寫 `.pokedex-modal-body` 雙欄版面。
+  2. **圖鑑與倉庫詳情彈窗去框放大寶可夢圖示**：
+     - `#pokedex-detail-modal`（[pokedex_modal_hero.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/components/modals/pokedex_modal_hero.css)、[pokedex_modal_themes.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/components/modals/pokedex_modal_themes.css)、[responsive_modals.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/responsive_modals.css)、[pokedex_modal.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/pokedex/pokedex_modal.js)）：移除 `.pokedex-header-avatar` 背景、邊框、圓角與內距，尺寸由 `50px -> 64px`（H5：`36px -> 48px`）。
+     - `#modal-appraisal-report`（[lab_appraisal_cards.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/lab/lab_appraisal_cards.css)、[box_edit.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/box_edit.css)、[lab_modal_render.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/lab/lab_modal_render.js)）：移除外框與底色，桌面 `.appraisal-avatar-wrapper` 放大為 `108px`，H5 `.appraisal-h5-avatar-wrap` 放大為 `66px`。
+  3. **萌綠之島 18 種樹果平鋪選取器**：[lab_team_ui.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/lab/lab_team_ui.js)、[lab_team_calc.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/lab/lab_team_calc.js)、[lab_editor.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/lab/lab_editor.js)、[lab_main.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/lab/lab_main.js)、[lab_team.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/lab/lab_team.css) 將原本 3 個下拉選單替換為全部 18 種樹果平鋪按鈕網格（桌面 9×2、平板/H5 6×3）與 `N/3` 計數標籤；選滿 3 種後其餘 15 種自動置灰並禁用（`.is-dimmed` / `disabled`），點擊已選樹果可取消選取重新挑選；保留隨機擲骰與自動配隊。
+  4. **修復倉庫切換至最新公告卡死未換頁（關鍵缺陷）**：
+     - 根因：[h5_fab_drawer.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/h5_fab_drawer.css) 的 `.mobile-h5-app #panel-box { display: flex !important; }` 未防護隱藏狀態，且對應的隱藏規則先前被分包至 `tab-wiki.min.css`（未造訪百科時不生效）。
+     - 修正：將全域 `.view-panel[style*="display: none"]` 與各面板隱藏防護規則下沉至 core [base.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/base.css)；將 `h5_fab_drawer.css` 規則加上 `:not([style*="display: none"]):not([style*="display:none"])`；並在 [pokedex_nav.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/pokedex/pokedex_nav.js) `switchMainTab` 切換時以 `setProperty('display', 'none', 'important')` 隱藏非當前分頁、`removeProperty('display')` 顯示目標分頁。
+- **驗證結果**：
+  - 測試更新：[test_r6_canonical_energy_sort.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/test_r6_canonical_energy_sort.js) 覆蓋 18 樹果平鋪排序、3/3 置灰與取消/重選邏輯；[test_r1_r5_theme_pwa_css.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/test_r1_r5_theme_pwa_css.js) 新增 core CSS 分包與 `#panel-box` 隱藏防護回歸斷言。
+  - `npm run build`（27/27 產物）、`npm run test:fast -- --no-build` **175 / 175 通過**、`test_r1_r5_theme_pwa_css.js` **11 / 11 通過**。
+  - `ego-browser` 實測純淨發佈產物（Desktop 1440×900 & H5 390×844）：
+    - Desktop `#pokedex-detail-modal`（冷啟動與造訪倉庫後）：雙欄寬度一致（無重複推薦卡）、18 個副技能標籤 0 重疊、`64×64` 無框頭像。
+    - Desktop & H5 `#modal-appraisal-report`：`108×108` / `66×66` 無框頭像。
+    - Desktop & H5 萌綠之島樹果平鋪網格：18 顆（桌面 9×2、H5 6×3、0 橫向溢位）、選滿 3 顆時 15 顆置灰禁用、取消 1 顆後 0 顆置灰、第 4 顆點擊被忽略。
+    - Desktop & H5 `#box -> #news` 及 `#box/lab -> #news`：`#panel-box` `display: none` (`height: 0`)，`#panel-news` `display: block` 正常顯示 25 則公告與活動日曆。
+
 ## 交接：2026-12-23 修復 H5 倉庫列表底部留白（完全貼合底部導覽列 `gapPx: 0`）
 
 - **根因**：[box_list.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/box_list.css) 的 `#box-subpanel-list` 殘留 `padding-bottom: 84px !important;`，且 `#box-content-area.box-cards-grid` 誤套用於表格模式，把外層列表容器截斷在底部導覽列上方 84px 處。

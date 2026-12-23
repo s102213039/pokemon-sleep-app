@@ -583,8 +583,8 @@
 [data-theme="emerald"]:not([data-theme-inverted="true"]) .pokedex-header-avatar,
 [data-theme="midnight"][data-theme-inverted="true"] .pokedex-header-avatar,
 [data-theme="onyx"][data-theme-inverted="true"] .pokedex-header-avatar {
-  background: var(--avatar-slot-bg) !important;
-  border-color: var(--avatar-slot-border) !important;
+  background: transparent !important;
+  border: none !important;
 }
 
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .pokedex-header-pkm-name,

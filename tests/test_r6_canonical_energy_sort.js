@@ -537,12 +537,34 @@ check('Test 2: GAME_CONFIG.CANONICAL_BERRIES frozen, 18 items (24..35), tie-brea
     assert(filteredUids.includes('u_grass'), 'Filtering by 榴石果 must match Grass Pokemon returning 墨莓果');
     assert(!filteredUids.includes('u_fire'), 'Filtering by 榴石果 must exclude Fire Pokemon');
 
-    // Greengrass select options & rerollGreengrassBerries canonical set
+    // Greengrass flat 18-berry picker & toggleGreengrassBerry + rerollGreengrassBerries canonical set
     Lab.renderLab(labContainerEl);
-    const selectMatch = labContainerEl.innerHTML.match(/<select class="lab-select lab-berry-select"[\s\S]*?<\/select>/);
-    assert(selectMatch, 'Greengrass berry select must render');
-    const optionValues = extractAttrs(selectMatch[0], 'value');
-    assert.deepStrictEqual(optionValues, EXPECTED_BERRY_NAMES_CANONICAL, 'Greengrass select options must be canonical 18 berries in energy-asc order');
+    const tileMatches = labContainerEl.innerHTML.match(/<button[^>]*class="lab-gg-berry-tile[^"]*"[^>]*>/g) || [];
+    assert.strictEqual(tileMatches.length, 18, 'Greengrass flat picker must render all 18 canonical berry tiles');
+    const tileBerries = tileMatches.map(tag => (tag.match(/data-berry="([^"]+)"/) || [])[1]);
+    assert.deepStrictEqual(tileBerries, EXPECTED_BERRY_NAMES_CANONICAL, 'Greengrass flat picker tiles must be canonical 18 berries in energy-asc order');
+    assert.strictEqual(tileMatches.filter(t => t.includes(' selected')).length, 3, 'Default Greengrass state must have 3 selected berry tiles');
+    assert.strictEqual(tileMatches.filter(t => t.includes('is-dimmed') && t.includes('disabled')).length, 15, 'When 3 berries are selected, remaining 15 tiles must be dimmed and disabled');
+
+    // Toggle off one selected berry -> 2 selected, 0 dimmed
+    const firstSelected = tileBerries.find((b, idx) => tileMatches[idx].includes(' selected'));
+    const unselectedCandidate = tileBerries.find((b, idx) => !tileMatches[idx].includes(' selected'));
+    const extraCandidate = tileBerries.find((b, idx) => !tileMatches[idx].includes(' selected') && b !== unselectedCandidate);
+    Lab.toggleGreengrassBerry(firstSelected);
+    Lab.renderLab(labContainerEl);
+    const tilesAfterDeselect = labContainerEl.innerHTML.match(/<button[^>]*class="lab-gg-berry-tile[^"]*"[^>]*>/g) || [];
+    assert.strictEqual(tilesAfterDeselect.filter(t => t.includes(' selected')).length, 2, 'Deselecting 1 berry leaves 2 selected');
+    assert.strictEqual(tilesAfterDeselect.filter(t => t.includes('is-dimmed')).length, 0, 'With <3 selected, zero tiles may be dimmed');
+
+    // Select another berry -> 3 selected, 15 dimmed again; clicking a 4th does nothing
+    Lab.toggleGreengrassBerry(unselectedCandidate);
+    Lab.toggleGreengrassBerry(extraCandidate);
+    Lab.renderLab(labContainerEl);
+    const tilesAfterReselect = labContainerEl.innerHTML.match(/<button[^>]*class="lab-gg-berry-tile[^"]*"[^>]*>/g) || [];
+    assert.strictEqual(tilesAfterReselect.filter(t => t.includes(' selected')).length, 3, 'Re-selecting caps at 3 berries');
+    assert.strictEqual(tilesAfterReselect.filter(t => t.includes('is-dimmed') && t.includes('disabled')).length, 15, '15 unselected tiles must dim again at 3/3');
+    const savedAfterToggle = JSON.parse(lsStore['pksleep_lab_greengrass_berries'] || '[]');
+    assert(!savedAfterToggle.includes(extraCandidate), '4th berry click must be ignored when 3 are already selected');
 
     const canonicalSet = new Set(EXPECTED_BERRY_NAMES_CANONICAL);
     const forbiddenNames = ['藍橘果', '利歐果', '金枕果', '勿忘果', '番荔果', '芭亞果', '墨莓果'];

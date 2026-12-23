@@ -629,3 +629,21 @@ body::-webkit-scrollbar,
   outline: 2px solid var(--accent-primary, #38bdf8);
   outline-offset: 2px;
 }
+
+/* Global guarantee: hidden view panels never remain visible across lazy tab switches */
+.view-panel[style*="display: none"],
+.view-panel[style*="display:none"],
+.mobile-h5-app .view-panel[style*="display: none"],
+.mobile-h5-app .view-panel[style*="display:none"],
+.mobile-h5-app #panel-pokemon[style*="display: none"],
+.mobile-h5-app #panel-recipes[style*="display: none"],
+.mobile-h5-app #panel-wiki[style*="display: none"],
+.mobile-h5-app #panel-box[style*="display: none"],
+.mobile-h5-app #panel-news[style*="display: none"],
+.mobile-h5-app #panel-pokemon[style*="display:none"],
+.mobile-h5-app #panel-recipes[style*="display:none"],
+.mobile-h5-app #panel-wiki[style*="display:none"],
+.mobile-h5-app #panel-box[style*="display:none"],
+.mobile-h5-app #panel-news[style*="display:none"] {
+  display: none !important;
+}

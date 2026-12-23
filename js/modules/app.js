@@ -3595,7 +3595,11 @@ if (typeof document !== 'undefined') {
         // 移除所有 tab active 狀態
         [tabPokemon, tabRecipes, tabWiki, tabBox, tabNews].forEach(t => t && t.classList.remove('active'));
         // 隱藏所有 panels
-        [panelPokemon, panelRecipes, panelWiki, panelBox, panelNews].forEach(p => p && (p.style.display = 'none'));
+        [panelPokemon, panelRecipes, panelWiki, panelBox, panelNews].forEach(p => {
+          if (!p || !p.style) return;
+          if (typeof p.style.setProperty === 'function') p.style.setProperty('display', 'none', 'important');
+          else p.style.display = 'none';
+        });
 
         const filterSidebar = document.getElementById('pokemon-filter-sidebar');
         const bookmarkHandle = document.getElementById('sidebar-bookmark-handle');
@@ -3681,6 +3685,7 @@ if (typeof document !== 'undefined') {
 
         if (target === 'news' && panelNews && tabNews) {
           tabNews.classList.add('active');
+          if (panelNews.style && typeof panelNews.style.removeProperty === 'function') panelNews.style.removeProperty('display');
           panelNews.style.display = 'block';
           if (typeof window.hydrateAppShells === 'function' && !document.getElementById('news-list-container')) {
             try { window.hydrateAppShells(); } catch (e) {}
@@ -3699,6 +3704,7 @@ if (typeof document !== 'undefined') {
         } else if (target === 'box' && panelBox && tabBox) {
           if (isMobileH5 && document.body) document.body.classList.add('box-active');
           tabBox.classList.add('active');
+          if (panelBox.style && typeof panelBox.style.removeProperty === 'function') panelBox.style.removeProperty('display');
           panelBox.style.display = 'block';
           if (window.CloudSync && typeof window.CloudSync.updateBoxAuthOverlay === 'function') {
             window.CloudSync.updateBoxAuthOverlay(true);
@@ -3898,6 +3904,7 @@ if (typeof document !== 'undefined') {
           }
         } else if (target === 'recipes' && panelRecipes && tabRecipes) {
           tabRecipes.classList.add('active');
+          if (panelRecipes.style && typeof panelRecipes.style.removeProperty === 'function') panelRecipes.style.removeProperty('display');
           panelRecipes.style.display = 'block';
           if (recipeSidebar) {
             recipeSidebar.style.display = 'flex';
@@ -3934,6 +3941,7 @@ if (typeof document !== 'undefined') {
         } else {
           if (isMobileH5) document.body.classList.add('pokemon-active');
           tabPokemon.classList.add('active');
+          if (panelPokemon.style && typeof panelPokemon.style.removeProperty === 'function') panelPokemon.style.removeProperty('display');
           panelPokemon.style.display = 'block';
           if (filterSidebar) {
             filterSidebar.style.display = 'flex';
@@ -8536,7 +8544,7 @@ function renderPokedexDetailModalContent() {
       <div class="box-modal-header pokedex-modal-header">
         <div class="pokedex-modal-header-main">
           <div class="box-modal-title pokedex-modal-title">
-            ${iconUrl ? `<img src="${iconUrl}" class="pokedex-header-avatar" width="50" height="50" alt="${escapeHtml(pkmName)}" loading="lazy" decoding="async" onerror="handlePokemonIconError(this)">` : ''}
+            ${iconUrl ? `<img src="${iconUrl}" class="pokedex-header-avatar" width="64" height="64" alt="${escapeHtml(pkmName)}" loading="lazy" decoding="async" onerror="handlePokemonIconError(this)">` : ''}
             <div class="pokedex-header-info">
               <div class="pokedex-header-top-row">
                 <span class="pokedex-header-no">No.${pkm.formatted_no || ''}</span>

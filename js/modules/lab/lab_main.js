@@ -220,6 +220,7 @@
     rerollGreengrassBerries: rerollGreengrassBerries,
     getAllTargetRecipes: getAllTargetRecipes,
     findTargetRecipe: findTargetRecipe,
+    toggleGreengrassBerry: toggleGreengrassBerry,
     setGreengrassBerry: setGreengrassBerry,
     setCompareSlot: setCompareSlot,
     clearCompareSlot: clearCompareSlot,

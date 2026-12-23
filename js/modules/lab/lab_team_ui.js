@@ -44,6 +44,9 @@
             _appraisalLabRef.stepPotSize = stepPotSize;
             _appraisalLabRef.toggleSundayPotExpansion = toggleSundayPotExpansion;
             _appraisalLabRef.toggleGoodCampTicket = toggleGoodCampTicket;
+            if (typeof toggleGreengrassBerry === 'function') {
+              _appraisalLabRef.toggleGreengrassBerry = toggleGreengrassBerry;
+            }
             if (typeof calculateProjectedSnorlaxRank === 'function') {
               _appraisalLabRef.calculateProjectedSnorlaxRank = calculateProjectedSnorlaxRank;
             }
@@ -60,6 +63,9 @@
       _appraisalLabRef.stepPotSize = stepPotSize;
       _appraisalLabRef.toggleSundayPotExpansion = toggleSundayPotExpansion;
       _appraisalLabRef.toggleGoodCampTicket = toggleGoodCampTicket;
+      if (typeof toggleGreengrassBerry === 'function') {
+        _appraisalLabRef.toggleGreengrassBerry = toggleGreengrassBerry;
+      }
       if (typeof calculateProjectedSnorlaxRank === 'function') {
         _appraisalLabRef.calculateProjectedSnorlaxRank = calculateProjectedSnorlaxRank;
       }
@@ -69,26 +75,37 @@
     }
   }
 
-  function renderGreengrassBerrySelect(idx, currentBerryName) {
+  function renderGreengrassBerryFlatPicker(selectedBerries) {
     const berriesList = _getLabBerryValuesData();
-    const currentCid = _resolveLabBerryCanonicalId(currentBerryName);
-    const optionsHtml = berriesList.map(b => {
+    const list = Array.isArray(selectedBerries) ? selectedBerries : [];
+    const selectedIds = new Set();
+    const selectedNames = new Set();
+    list.forEach(name => {
+      if (!name) return;
+      const cid = _resolveLabBerryCanonicalId(name);
+      if (cid) selectedIds.add(cid);
+      selectedNames.add(name);
+    });
+    const selectedCount = Math.min(3, Math.max(selectedIds.size, selectedNames.size));
+    const isFull = selectedCount >= 3;
+
+    const tilesHtml = berriesList.map(b => {
       const bDisp = window.I18N?.getBerryName?.(b.name) ?? b.name;
       const tDisp = window.I18N?.getTypeName?.(b.type) ?? b.type;
-      const isSel = (currentCid && b.id === currentCid) || b.name === currentBerryName ? 'selected' : '';
-      return `<option value="${escapeHtml(b.name)}" ${isSel}>${escapeHtml(bDisp)} (${tDisp})</option>`;
+      const isSel = (b.id && selectedIds.has(b.id)) || selectedNames.has(b.name);
+      const isDimmed = isFull && !isSel;
+      const cls = ['lab-gg-berry-tile'];
+      if (isSel) cls.push('selected');
+      if (isDimmed) cls.push('is-dimmed');
+      return `
+        <button type="button" class="${cls.join(' ')}" data-berry="${escapeHtml(b.name)}" aria-pressed="${isSel ? 'true' : 'false'}" ${isDimmed ? 'disabled aria-disabled="true"' : ''} onclick="window.AppraisalLab.toggleGreengrassBerry('${escapeHtml(b.name)}')" title="${escapeHtml(bDisp)} (${escapeHtml(tDisp)})">
+          ${b.icon ? `<img src="${b.icon}" class="lab-gg-berry-icon" width="22" height="22" loading="lazy" decoding="async" alt="${escapeHtml(bDisp)}">` : ''}
+          <span class="lab-gg-berry-name">${escapeHtml(bDisp)}</span>
+        </button>
+      `;
     }).join('');
 
-    const bObj = _findLabBerryData(currentBerryName) || berriesList[0];
-
-    return `
-      <div class="lab-greengrass-berry-item">
-        ${bObj && bObj.icon ? `<img src="${bObj.icon}" class="lab-berry-mini-icon" width="18" height="18" loading="lazy" decoding="async" alt="Berry">` : ''}
-        <select class="lab-select lab-berry-select" onchange="window.AppraisalLab.setGreengrassBerry(${idx}, this.value)">
-          ${optionsHtml}
-        </select>
-      </div>
-    `;
+    return `<div class="lab-greengrass-berries-grid" role="group">${tilesHtml}</div>`;
   }
 
   /* ─── 幫手組隊 HTML 產生器 (Team Builder View Renderer) ──────────────── */
@@ -127,11 +144,16 @@
       `;
     }).join('');
 
+    const ggSelected = Array.isArray(labState.greengrassBerries) ? labState.greengrassBerries : ['桃桃果', '橙橙果', '櫻子果'];
+    const ggCount = Math.min(3, ggSelected.length);
     const greengrassConfigHtml = isGreengrass ? `
       <div class="lab-greengrass-berries-config">
         <div class="lab-greengrass-berries-head">
           <div class="lab-gg-head-text">
-            <span class="lab-gg-title">${window.I18N?.t?.('lab.t_gg_berries_title') ?? 'lab.t_gg_berries_title'}</span>
+            <div class="lab-gg-title-row">
+              <span class="lab-gg-title">${window.I18N?.t?.('lab.t_gg_berries_title') ?? 'lab.t_gg_berries_title'}</span>
+              <span class="lab-gg-count-badge ${ggCount >= 3 ? 'is-full' : ''}">${ggCount}/3</span>
+            </div>
             <span class="lab-gg-sub">${window.I18N?.t?.('lab.t_gg_berries_sub') ?? 'lab.t_gg_berries_sub'}</span>
           </div>
           <div class="lab-greengrass-actions">
@@ -145,9 +167,7 @@
             </button>
           </div>
         </div>
-        <div class="lab-greengrass-selects-row">
-          ${[0, 1, 2].map(idx => renderGreengrassBerrySelect(idx, (labState.greengrassBerries && labState.greengrassBerries[idx]) || ['桃桃果', '橙橙果', '櫻子果'][idx])).join('')}
-        </div>
+        ${renderGreengrassBerryFlatPicker(ggSelected)}
       </div>
     ` : '';
 
