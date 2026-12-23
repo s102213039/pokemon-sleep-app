@@ -5,6 +5,16 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-23 修復圖鑑詳情彈窗專長圖示外框與評級卡死 `A 75/100`
+
+- **根因**：
+  1. **專長圖示外框**：[pokedex_modal_hero.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/components/modals/pokedex_modal_hero.css) 的 `.pokedex-tag-spec.spec-{berry,ingredient,skill,all}` 仍套用 `border: 1.5px solid`、膠囊圓角與底色，未排除純圖示包裝 `.specialty-icon-wrap`。
+  2. **評級永久卡死 `A 75/100`**：`appraisal.min.js` 被延遲分包至 `window.__LAZY_BUNDLES__.box`；使用者在未進過倉庫前直接於圖鑑開啟 `#pokedex-detail-modal` 時，`window.AppraisalLab` 尚未載入，導致 [pokedex_modal.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/pokedex/pokedex_modal.js) 與 [pokedex_modal_live.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/pokedex/pokedex_modal_live.js) 永遠回退至硬編碼的 `{ grade: 'A', compositeScore: 75 }`。
+- **修正**：
+  - 於 [pokedex_modal_hero.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/components/modals/pokedex_modal_hero.css) 新增 `.pokedex-tag-spec.specialty-icon-wrap` 無框透明覆寫（`background: transparent !important; border: none !important; padding: 0 !important; border-radius: 0 !important;`）。
+  - 於 [pokedex_modal.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/pokedex/pokedex_modal.js) 新增 `_ensurePokedexAppraisalEngineLoaded()`，當 `window.AppraisalLab.evaluatePokemon` 尚未就緒時自動透過 `window.ensureTabModules('box')` 背景載入（去重），載入期間先顯示 `--` / `...` 佔位而不誤導為 `A 75/100`，載入完成後若彈窗開啟中則立即呼叫 `updatePokedexModalAppraisalLive()` 刷新；同步於 [pokedex_modal_live.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/pokedex/pokedex_modal_live.js) 觸發相同按需載入保護。
+  - 於 [test_r1_r5_theme_pwa_css.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/test_r1_r5_theme_pwa_css.js) 新增兩項回歸斷言。
+
 ## 交接：2026-12-23 壓縮 auto-sync 未壓縮的 news/recipes 以修復 PR CI 工作樹檢查
 
 - **根因**：`origin/main` auto-sync `8284388` 推送了未壓縮的 `data/news.json` 與 `data/recipes.json`。PR #3 CI「Verify Git Working Tree Cleanliness After Build」在 `npm run build` / `npm run data:minify` 後出現 `M data/manifest.json`、`M data/news.json`、`M data/recipes.json`。

@@ -104,6 +104,11 @@ check('B4-1: Split CSS bundles cover 100% of CSS_MODULES, keep @layer tokens fre
   assert(split['core-mobile'].includes('.mobile-h5-app #panel-box[style*="display: none"]'), 'core-mobile must include #panel-box[style*="display: none"] hide rule');
   const h5FabDrawer = readMod('mobile/h5_fab_drawer.css');
   assert(h5FabDrawer.includes('.mobile-h5-app #panel-box:not([style*="display: none"]):not([style*="display:none"])'), 'h5_fab_drawer.css must guard #panel-box flex rule');
+  // Specialty icon borderless override & on-demand AppraisalLab loader in Pokédex modal
+  const dexHeroCss = readMod('components/modals/pokedex_modal_hero.css');
+  assert(dexHeroCss.includes('.pokedex-tag-spec.specialty-icon-wrap') && dexHeroCss.includes('background: transparent !important;') && dexHeroCss.includes('border: none !important;'), 'pokedex_modal_hero.css must keep specialty icon borderless');
+  const dexModalJs = fs.readFileSync(path.join(ROOT_DIR, 'js', 'modules', 'pokedex', 'pokedex_modal.js'), 'utf8');
+  assert(dexModalJs.includes("window.ensureTabModules('box')") && dexModalJs.includes('updatePokedexModalAppraisalLive()'), 'pokedex_modal.js must lazy-load AppraisalLab via ensureTabModules and refresh rating live');
   const m = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'app', 'manifest.webmanifest'), 'utf8'));
   assert(m.start_url === './index.html' && m.scope === './' && Array.isArray(m.icons) && m.icons.length > 0, 'app/manifest.webmanifest invalid');
   for (const ic of m.icons) assert(fs.existsSync(path.resolve(ROOT_DIR, 'app', ic.src)), `icon missing: ${ic.src}`);

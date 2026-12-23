@@ -8332,13 +8332,22 @@ function updatePokedexModalAppraisalLive() {
     evaluation = window.AppraisalLab.evaluatePokemon(pkm, pokedexModalState.level, pokedexModalState.nature, pokedexModalState.subskills, chosenIngs, pokedexModalState.ribbon, pokedexModalState.skillLevel);
   }
   if (!evaluation) {
-    evaluation = {
-      compositeScore: 75,
-      grade: 'A',
-      gradeTitle: tr('dex.ui_solid_pick'),
-      gradeColor: '#10b981',
-      scores: { berry: 60, ingredient: 70, skill: 65, speed: 65, growth: 60, roi: 65 }
-    };
+    const loadingAppraisal = (typeof _ensurePokedexAppraisalEngineLoaded === 'function') && _ensurePokedexAppraisalEngineLoaded();
+    evaluation = loadingAppraisal
+      ? {
+          compositeScore: '--',
+          grade: '...',
+          gradeTitle: '',
+          gradeColor: '#94a3b8',
+          scores: { berry: 0, ingredient: 0, skill: 0, speed: 0, growth: 0, roi: 0 }
+        }
+      : {
+          compositeScore: 75,
+          grade: 'A',
+          gradeTitle: tr('dex.ui_solid_pick'),
+          gradeColor: '#10b981',
+          scores: { berry: 60, ingredient: 70, skill: 65, speed: 65, growth: 60, roi: 65 }
+        };
   }
 
   // 2. 更新評估 UI (頂部右側雙軌徽章)
@@ -8486,6 +8495,31 @@ function _getPokedexModalCaps() {
   return (gc && typeof gc.getCaps === 'function') ? gc.getCaps() : _FALLBACK_POKEDEX_MODAL_CAPS;
 }
 
+let _pokedexAppraisalLoadPromise = null;
+
+function _ensurePokedexAppraisalEngineLoaded() {
+  if (typeof window === 'undefined') return false;
+  if (window.AppraisalLab && typeof window.AppraisalLab.evaluatePokemon === 'function') return false;
+  if (typeof window.ensureTabModules !== 'function') return false;
+  if (!_pokedexAppraisalLoadPromise) {
+    _pokedexAppraisalLoadPromise = Promise.resolve()
+      .then(() => window.ensureTabModules('box'))
+      .then(() => {
+        _pokedexAppraisalLoadPromise = null;
+        if (typeof window !== 'undefined' && window.AppraisalLab && typeof window.AppraisalLab.evaluatePokemon === 'function') {
+          const modalEl = typeof document !== 'undefined' ? document.getElementById('pokedex-detail-modal') : null;
+          if (modalEl && modalEl.style.display !== 'none' && typeof pokedexModalState !== 'undefined' && pokedexModalState.pkm && typeof updatePokedexModalAppraisalLive === 'function') {
+            updatePokedexModalAppraisalLive();
+          }
+        }
+      })
+      .catch(() => {
+        _pokedexAppraisalLoadPromise = null;
+      });
+  }
+  return true;
+}
+
 function renderPokedexDetailModalContent() {
   const modalEl = document.getElementById('pokedex-detail-modal');
   if (!modalEl) return;
@@ -8529,13 +8563,22 @@ function renderPokedexDetailModalContent() {
   }
 
   if (!evaluation) {
-    evaluation = {
-      compositeScore: 75,
-      grade: 'A',
-      gradeTitle: tr('dex.ui_solid_pick'),
-      gradeColor: '#10b981',
-      scores: { berry: 60, ingredient: 70, skill: 65, speed: 65, growth: 60, roi: 65 }
-    };
+    const loadingAppraisal = _ensurePokedexAppraisalEngineLoaded();
+    evaluation = loadingAppraisal
+      ? {
+          compositeScore: '--',
+          grade: '...',
+          gradeTitle: '',
+          gradeColor: '#94a3b8',
+          scores: { berry: 0, ingredient: 0, skill: 0, speed: 0, growth: 0, roi: 0 }
+        }
+      : {
+          compositeScore: 75,
+          grade: 'A',
+          gradeTitle: tr('dex.ui_solid_pick'),
+          gradeColor: '#10b981',
+          scores: { berry: 60, ingredient: 70, skill: 65, speed: 65, growth: 60, roi: 65 }
+        };
   }
 
   const formulaData = calculatePokedexIngredientFormulas();

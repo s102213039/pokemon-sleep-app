@@ -177,13 +177,22 @@ function updatePokedexModalAppraisalLive() {
     evaluation = window.AppraisalLab.evaluatePokemon(pkm, pokedexModalState.level, pokedexModalState.nature, pokedexModalState.subskills, chosenIngs, pokedexModalState.ribbon, pokedexModalState.skillLevel);
   }
   if (!evaluation) {
-    evaluation = {
-      compositeScore: 75,
-      grade: 'A',
-      gradeTitle: tr('dex.ui_solid_pick'),
-      gradeColor: '#10b981',
-      scores: { berry: 60, ingredient: 70, skill: 65, speed: 65, growth: 60, roi: 65 }
-    };
+    const loadingAppraisal = (typeof _ensurePokedexAppraisalEngineLoaded === 'function') && _ensurePokedexAppraisalEngineLoaded();
+    evaluation = loadingAppraisal
+      ? {
+          compositeScore: '--',
+          grade: '...',
+          gradeTitle: '',
+          gradeColor: '#94a3b8',
+          scores: { berry: 0, ingredient: 0, skill: 0, speed: 0, growth: 0, roi: 0 }
+        }
+      : {
+          compositeScore: 75,
+          grade: 'A',
+          gradeTitle: tr('dex.ui_solid_pick'),
+          gradeColor: '#10b981',
+          scores: { berry: 60, ingredient: 70, skill: 65, speed: 65, growth: 60, roi: 65 }
+        };
   }
 
   // 2. 更新評估 UI (頂部右側雙軌徽章)
