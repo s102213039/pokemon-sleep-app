@@ -827,6 +827,16 @@ def fetch_english_counterpart(zh_url):
         print(f"  [WARN] Failed to fetch English counterpart for {zh_url}: {e}", file=sys.stderr)
         return None
 
+MIN_NEWS_COUNT = 20
+
+
+def news_payload_is_safe(articles, failed_count=0):
+    """Refuse to overwrite news.json after a partial fetch or a truncated catalog."""
+    if failed_count:
+        return False
+    return isinstance(articles, list) and len(articles) >= MIN_NEWS_COUNT
+
+
 def main():
     print("=" * 60)
     print("  Starting Pokemon Sleep News & Deep AI Summarizer")
@@ -838,15 +848,25 @@ def main():
         return
 
     articles = []
+    failed_count = 0
     for idx, u in enumerate(urls, 1):
         print(f"  [{idx}/{len(urls)}] Parsing & AI Deep Extraction: {u}")
         data = parse_article(u)
         if data and data.get('title'):
             articles.append(data)
+        else:
+            failed_count += 1
+            print(f"  [ERROR] Failed to parse article: {u}", file=sys.stderr)
 
     articles.sort(key=lambda x: x.get('date', ''), reverse=True)
 
     print(f"\nSuccessfully parsed and generated deep summaries for {len(articles)} news items.")
+
+    if not news_payload_is_safe(articles, failed_count):
+        raise SystemExit(
+            f'[build_news] refusing to overwrite data/news.json '
+            f'(count={len(articles)}, failed={failed_count}, min={MIN_NEWS_COUNT})'
+        )
 
     with open(OUTPUT_FILE, 'w', encoding='utf-8') as f:
         json.dump(articles, f, ensure_ascii=False, indent=2)

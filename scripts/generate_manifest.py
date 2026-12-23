@@ -56,13 +56,15 @@ def compute_file_entry(filepath):
 def generate_manifest():
     files_meta = {}
     combined_hashes = []
+    missing = [filename for filename in TARGET_FILES if not os.path.exists(os.path.join(DATA_DIR, filename))]
+    if missing:
+        raise FileNotFoundError('missing data files for manifest: ' + ', '.join(missing))
 
     for filename in TARGET_FILES:
         fpath = os.path.join(DATA_DIR, filename)
-        if os.path.exists(fpath):
-            entry = compute_file_entry(fpath)
-            files_meta[filename] = entry
-            combined_hashes.append(f"{filename}:{entry['hash']}")
+        entry = compute_file_entry(fpath)
+        files_meta[filename] = entry
+        combined_hashes.append(f"{filename}:{entry['hash']}")
 
     overall_hash = hashlib.sha256('|'.join(combined_hashes).encode('utf-8')).hexdigest()[:16]
 
