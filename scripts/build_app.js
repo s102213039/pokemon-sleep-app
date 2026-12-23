@@ -24,6 +24,7 @@ const POKEDEX_MODULES = [
   'pokedex_search.js',
   'pokedex_overlay.js',
   'pokedex_nav.js',
+  'pokedex_data_sync.js',
   'pokedex_filters.js',
   'pokedex_tooltips.js',
   'pokedex_gestures.js',

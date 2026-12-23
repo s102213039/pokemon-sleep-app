@@ -1178,11 +1178,12 @@ test('Tier 2 - Boundary & Corner Cases', '18 Berry Types Coverage & EX Rules Iso
     assert(appraisalJs.includes('getSkillTier: getSkillTier'), 'appraisal.js must export getSkillTier in AppraisalLab');
     assert(appraisalJs.includes('function getSkillTier(sName)'), 'appraisal.js must define getSkillTier');
 
-    // 2. Cache busters bumped to 20261002_07 or newer
-    const mIndex = indexHtml.match(/js\/modules\/appraisal(?:\.min)?\.js\?v=(\d{8}_\d{2})/);
-    assert(mIndex && parseInt(mIndex[1].replace('_', ''), 10) >= 2026100207, 'index.html must use v=20261002_07 or newer');
-    const mApp = appIndexHtml.match(/js\/modules\/appraisal(?:\.min)?\.js\?v=(\d{8}_\d{2})/);
-    assert(mApp && parseInt(mApp[1].replace('_', ''), 10) >= 2026100207, 'app/index.html must use v=20261002_07 or newer');
+    // 2. Cache busters use per-file 8-char SHA-256 hash or timestamp >= 20261002_07
+    const isValidVersionTag = (val) => /^[0-9a-f]{8}$/.test(val) || (/^\d{8}_\d{2,}$/.test(val) && parseInt(val.replace('_', '').slice(0, 10), 10) >= 2026100207);
+    const mIndex = indexHtml.match(/js\/modules\/appraisal(?:\.min)?\.js\?v=([0-9A-Za-z_]+)/);
+    assert(mIndex && isValidVersionTag(mIndex[1]), 'index.html must use valid per-file hash or v=20261002_07 or newer');
+    const mApp = appIndexHtml.match(/js\/modules\/appraisal(?:\.min)?\.js\?v=([0-9A-Za-z_]+)/);
+    assert(mApp && isValidVersionTag(mApp[1]), 'app/index.html must use valid per-file hash or v=20261002_07 or newer');
 
     // 3. Execution in VM context
     const ctx = {

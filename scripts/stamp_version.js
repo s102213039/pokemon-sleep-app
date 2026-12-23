@@ -24,13 +24,17 @@ function listBundles() {
   return PROD_FILES.map(f => path.join(ROOT_DIR, f.dest));
 }
 
-function computeHash(files) {
-  const h = crypto.createHash('sha256');
+function computeFileHashes(files) {
+  const fileHashes = {};
+  const combined = crypto.createHash('sha256');
   files.slice().sort().forEach(f => {
-    h.update(path.relative(ROOT_DIR, f));
-    h.update(fs.readFileSync(f));
+    const rel = path.relative(ROOT_DIR, f).split(path.sep).join('/');
+    const buf = fs.readFileSync(f);
+    fileHashes[rel] = crypto.createHash('sha256').update(buf).digest('hex').slice(0, 8);
+    combined.update(rel);
+    combined.update(buf);
   });
-  return h.digest('hex');
+  return { hash: combined.digest('hex'), fileHashes };
 }
 
 function makeVersion() {
@@ -48,26 +52,38 @@ function replaceInFile(rel, regex, replacement) {
   return out !== src;
 }
 
-function applyVersion(version) {
-  replaceInFile('index.html', /(\.min\.(?:js|css))\?v=[0-9A-Za-z_]+/g, `$1?v=${version}`);
-  replaceInFile('app/index.html', /(\.min\.(?:js|css))\?v=[0-9A-Za-z_]+/g, `$1?v=${version}`);
+function applyPerFileVersions(rel, fallbackVersion, fileHashes) {
+  const regex = /((?:\.\.\/)?(?:css|js)\/[A-Za-z0-9_./-]+\.min\.(?:js|css))\?v=[0-9A-Za-z_]+/g;
+  return replaceInFile(rel, regex, (full, assetPath) => {
+    const norm = assetPath.replace(/^\.\.\//, '');
+    const v = (fileHashes && fileHashes[norm]) ? fileHashes[norm] : fallbackVersion;
+    return `${assetPath}?v=${v}`;
+  });
+}
+
+function applyVersion(version, fileHashes) {
+  applyPerFileVersions('index.html', version, fileHashes);
+  applyPerFileVersions('app/index.html', version, fileHashes);
   replaceInFile('sw.js', /pksleep-static-v[0-9A-Za-z_]+/g, `pksleep-static-v${version}`);
 }
 
 function stamp() {
   const files = listBundles();
-  const hash = computeHash(files);
+  const { hash, fileHashes } = computeFileHashes(files);
   let state = {};
   try { state = JSON.parse(fs.readFileSync(STATE_FILE, 'utf8')); } catch (e) {}
 
   if (state.hash === hash && state.version) {
-    applyVersion(state.version);
-    return { changed: false, version: state.version };
+    applyVersion(state.version, fileHashes);
+    if (!state.fileHashes) {
+      fs.writeFileSync(STATE_FILE, JSON.stringify({ hash, version: state.version, fileHashes }, null, 2) + '\n', 'utf8');
+    }
+    return { changed: false, version: state.version, fileHashes };
   }
   const version = makeVersion();
-  applyVersion(version);
-  fs.writeFileSync(STATE_FILE, JSON.stringify({ hash, version }, null, 2) + '\n', 'utf8');
-  return { changed: true, version };
+  applyVersion(version, fileHashes);
+  fs.writeFileSync(STATE_FILE, JSON.stringify({ hash, version, fileHashes }, null, 2) + '\n', 'utf8');
+  return { changed: true, version, fileHashes };
 }
 
 if (require.main === module) {

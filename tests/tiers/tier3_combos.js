@@ -252,9 +252,9 @@ test('Tier 3 - Cross-Feature Combinations', '6D Appraisal Lab Modal Lifecycle fr
 });
 
 // -------------------------------------------------------------------
-// Tier 4 - Real-World Application Scenarios
+// Tier 3 - Cross-Feature Integration Scenarios (Continued)
 // -------------------------------------------------------------------
-console.log('\n--- Tier 4 - Real-World Application Scenarios ---');
+console.log('\n--- Tier 3 - Cross-Feature Integration Scenarios ---');
 
 // Baseline Tests 41-44
 

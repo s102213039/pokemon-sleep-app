@@ -23,7 +23,10 @@ function renderPokedexDetailModalContent() {
   const specName = window.I18N ? window.I18N.getSpecialtyName(pkm.specialty) : pkm.specialty;
   const berry = (typeof getPokemonBerry === 'function') ? getPokemonBerry(pkm) : { name: '', icon: '' };
   const berryName = window.I18N ? window.I18N.getBerryName(berry.name) : berry.name;
-  const iconUrl = (typeof getIconUrl === 'function') ? getIconUrl(pkm) : (pkm.icon_url || '');
+  const rawIconUrl = (typeof getIconUrl === 'function') ? getIconUrl(pkm) : (pkm.icon_url || '');
+  const _resolveModalAsset = (u) => (u && typeof window !== 'undefined' && typeof window.resolveLocalAssetUrl === 'function') ? window.resolveLocalAssetUrl(u) : (u || '');
+  const iconUrl = _resolveModalAsset(rawIconUrl);
+  const resolvedBerryIcon = _resolveModalAsset(berry.icon);
 
   let specClass = 'spec-ingredient';
   if (pkm.specialty && (pkm.specialty.includes('樹果') || pkm.specialty === 'Berries')) {
@@ -74,7 +77,7 @@ function renderPokedexDetailModalContent() {
                 <div class="pokedex-header-tags pokedex-header-berry-spec-group">
                   ${renderPokedexEvoItemChipsHTML(pkm)}
                   <span class="pokedex-tag pokedex-tag-berry" title="${escapeHtml(berryName)}">
-                    ${berry.icon ? `<img src="${berry.icon}" class="pokedex-berry-icon-img" width="22" height="22" alt="${escapeHtml(berryName)}" title="${escapeHtml(berryName)}" loading="lazy" decoding="async">` : ''}
+                    ${resolvedBerryIcon ? `<img src="${resolvedBerryIcon}" class="pokedex-berry-icon-img" width="22" height="22" alt="${escapeHtml(berryName)}" title="${escapeHtml(berryName)}" loading="lazy" decoding="async" data-orig="${escapeHtml(berry.icon)}" onerror="if(!this.dataset.fb&&this.dataset.orig&&this.src!==this.dataset.orig){this.dataset.fb='1';this.src=this.dataset.orig;return;}this.style.display='none';">` : ''}
                   </span>
                   ${(window.I18N && window.I18N.getSpecialtyIconHtml) ? window.I18N.getSpecialtyIconHtml(pkm.specialty, 20, 'pokedex-tag pokedex-tag-spec') : `<span class="pokedex-tag pokedex-tag-spec ${specClass}">${escapeHtml(specName)}</span>`}
                 </div>

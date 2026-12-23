@@ -77,6 +77,10 @@
 
   function _resolveRecipeAssetUrl(rawUrl) {
     if (!rawUrl || typeof rawUrl !== 'string') return '';
+    if (typeof window !== 'undefined' && typeof window.resolveLocalAssetUrl === 'function') {
+      const localUrl = window.resolveLocalAssetUrl(rawUrl);
+      if (localUrl) return localUrl;
+    }
     if (rawUrl.startsWith('assets/') || rawUrl.includes('snackablenuts') || rawUrl.includes('seedbombnaanandcurry') || rawUrl.includes('grassknotsaladwrap') || rawUrl.includes('slowpoketailrollcake')) {
       if (typeof window !== 'undefined' && typeof window.mapExternalToLocalAsset === 'function') {
         const mapped = window.mapExternalToLocalAsset(rawUrl);
@@ -707,9 +711,10 @@
                   const rawName = typeof i.name === 'string' ? i.name : String(i.name || '');
                   const ingDisplayName = (window.I18N && rawName) ? window.I18N.getIngredientName(rawName) : rawName;
                   const count = (typeof i.count === 'number' && Number.isFinite(i.count)) ? i.count : 0;
+                  const resolvedIngIcon = _resolveRecipeAssetUrl(i.icon);
                   return `
                   <div class="recipe-ing-chip compact-chip" title="${ingDisplayName} × ${count}">
-                    ${i.icon ? `<img src="${i.icon}" class="recipe-ing-icon" width="20" height="20" alt="${ingDisplayName}" loading="lazy" decoding="async" onerror="this.style.display='none';">` : ''}
+                    ${resolvedIngIcon ? `<img src="${resolvedIngIcon}" class="recipe-ing-icon" width="20" height="20" alt="${ingDisplayName}" loading="lazy" decoding="async" data-orig="${String(i.icon || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;')}" onerror="if(!this.dataset.fb&&this.dataset.orig&&this.src!==this.dataset.orig){this.dataset.fb='1';this.src=this.dataset.orig;return;}this.style.display='none';">` : ''}
                     <span class="recipe-ing-count">×${count}</span>
                   </div>
                 `;

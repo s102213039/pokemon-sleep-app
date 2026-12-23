@@ -198,7 +198,7 @@ aria-label="搜尋新聞公告">
 </section>
 <section class="news-content-container">
 <div id="news-list-container" class="news-list-grid">
-<div style="text-align:center;padding:60px;color:var(--text-muted);" data-i18n="news.loading">
+<div class="news-loading-placeholder" data-i18n="news.loading">
 最新新聞與公告載入中...
 </div>
 </div>
@@ -211,7 +211,7 @@ aria-label="搜尋新聞公告">
     }
     const subskillGroup = document.getElementById("box-subskill-group");
     if (subskillGroup && (!subskillGroup.children || subskillGroup.children.length === 0)) {
-      subskillGroup.innerHTML = isMobileH5 ? `<div style="display:flex;justify-content:space-between;align-items:center;">
+      subskillGroup.innerHTML = isMobileH5 ? `<div class="box-subskill-header-row">
 <label class="box-form-label" data-i18n="box.modal_poke_subskills">副技能配置</label>
 <button type="button" id="box-subskill-clear-all-btn" class="box-subskill-clear-btn" data-i18n="box.modal_clear_all_subskills">✕ 清空全部</button>
 </div>
@@ -256,7 +256,7 @@ aria-label="搜尋新聞公告">
 <div class="subskill-chips-row" id="subskill-chips-white"></div>
 </div>
 </div>
-` : `<div style="display:flex;justify-content:space-between;align-items:center;">
+` : `<div class="box-subskill-header-row">
 <label class="box-form-label" data-i18n="box.modal_poke_subskills">副技能配置</label>
 <button type="button" id="box-subskill-clear-all-btn" class="box-subskill-clear-btn" data-i18n="box.modal_clear_all_subskills" data-i18n-title="box.modal_clear_all_subskills" title="清空全部副技能">✕ 清空全部</button>
 </div>
@@ -371,7 +371,7 @@ aria-label="搜尋新聞公告">
 </div>
 <div class="box-banner-actions">
 <input type="file" id="box-file-input" accept="image/*" multiple style="display:none;">
-<button type="button" id="box-upload-btn" class="box-btn" style="background: linear-gradient(135deg, #10b981, #059669); color: #ffffff; border: 1px solid rgba(16, 185, 129, 0.4); font-weight: 700;" title="上傳遊戲截圖自動辨識" data-i18n-title="box.upload_screenshots" data-i18n="box.upload_screenshots">上傳截圖辨識</button>
+<button type="button" id="box-upload-btn" class="box-btn box-upload-btn-primary" title="上傳遊戲截圖自動辨識" data-i18n-title="box.upload_screenshots" data-i18n="box.upload_screenshots">上傳截圖辨識</button>
 <button type="button" id="box-toggle-guide-btn" class="box-btn box-btn-secondary" style="display:none;" title="展開/收合 截圖拖曳與示範指引" data-i18n-title="box.toggle_guide" data-i18n="box.toggle_guide">截圖指引</button>
 <button type="button" id="box-manual-add-btn" class="box-btn box-btn-primary" data-i18n="box.add_pokemon">手動新增寶可夢</button>
 </div>`;
@@ -423,7 +423,7 @@ Pokémon Sleep 寶可夢資料庫 &copy; 2026 ·
 <a href="https://github.com/s102213039/pokemon-sleep-app" target="_blank" rel="noopener noreferrer">GitHub 原始碼</a> ·
 Powered by <a href="https://www.serebii.net/" target="_blank" rel="noopener noreferrer">Serebii.net</a>
 </p>
-<p style="margin-top:8px;color:var(--text-muted);font-size:11px;" data-i18n="footer.sync_note">
+<p class="app-footer-sync-note" data-i18n="footer.sync_note">
 同步功能透過 GitHub Actions 執行，點擊「同步資料」後約需 60-120 秒生效。
 需先在「設定」中填入 GitHub PAT Token。
 </p>`;
@@ -432,7 +432,7 @@ Powered by <a href="https://www.serebii.net/" target="_blank" rel="noopener nore
     const appRecCtrl = document.getElementById("app-recipe-controls");
     if (appRecCtrl && (!appRecCtrl.children || appRecCtrl.children.length === 0)) {
       appRecCtrl.innerHTML = `<div class="search-filter-row">
-<div class="search-box" style="width:100%;">
+<div class="search-box recipe-search-box-full">
 <span class="search-icon" aria-hidden="true">
 <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 <circle cx="11" cy="11" r="7"></circle>

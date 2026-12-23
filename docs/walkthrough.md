@@ -5,6 +5,44 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-23 Batch 3 工程與部署架構衛生（逐檔 Content-Hash、零 Serebii 冷載入、導覽模組化、平行測試與 Inline Style 清零）
+
+- **變更摘要**：
+  1. **逐檔 SHA-256 快取戳記與精簡 HTML 錯誤佇列（boot-pwa）**：
+     - [stamp_version.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/scripts/stamp_version.js)（94L）：為每個 `.min.{js,css}` 產出獨立 8 碼 SHA-256 `?v=<8hex>`（同步寫入 `index.html`、`app/index.html` 與 `window.__LAZY_BUNDLES__`），保持 `sw.js` `CDN_CACHE_NAME` 獨立避免發版清掉字型與 OCR 快取。
+     - [index.html](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/index.html)（47.6 KB -> 41.0 KB）、[app/index.html](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/app/index.html)（47.1 KB -> 40.8 KB）、[telemetry.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/core/telemetry.js)（508L）：將重複的 ~5.4 KB 內嵌診斷 JS 抽離至 `telemetry.js`，`<head>` 僅保留最小錯誤佇列 stub（合計省約 12.5 KB HTML）。
+     - GitHub Pages 與 PWA 稽核：目前由 `main` 分支直出 Pages，建議後續基礎設施 PR 評估改用 `upload-pages-artifact` 僅發佈執行期檔案（可縮減逾 19 MB 部署體積）；`manifest.webmanifest` 維持 `start_url: ./index.html`。
+  2. **`pokedex_nav.js` 模組化、零 Serebii 冷熱連與樣板樣式清零（runtime-opt）**：
+     - [pokedex_data_sync.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/pokedex/pokedex_data_sync.js)（326L，新增）、[pokedex_nav.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/pokedex/pokedex_nav.js)（991L -> **673L**）、[build_app.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/scripts/build_app.js)（68L）：抽離資料抓取與同步邏輯至獨立模組；移除子導覽雙重 `setTimeout(..., 60)` 並限定單一容器。
+     - [pokedex_ui.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/pokedex/pokedex_ui.js)（414L）、[pokedex_modal.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/pokedex/pokedex_modal.js)（489L）、[recipes_render.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/recipes/recipes_render.js)（860L）、[wiki_render_ladder.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/wiki/wiki_render_ladder.js)（716L）、[wiki_camps_render.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/wiki/wiki_camps_render.js)（695L）：全面接上 `window.resolveLocalAssetUrl()` 並保留 `data-orig` `onerror` 回退，**首訪無 SW 冷載入徹底消除 Serebii 熱連結（45-177 -> 0）**。
+     - [settings_modal.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/components/modals/settings_modal.css)（417L）、[i18n_shell_settings.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/core/i18n/i18n_shell_settings.js)（324L）、[i18n_shell_hydrate.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/core/i18n/i18n_shell_hydrate.js)（473L）：抽離全部靜態視覺 inline style（僅留 JS 動態控制的 `display:none;`）。
+  3. **平行測試加速與保守 `!important` 減量（css-data）**：
+     - [run_tests.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/run_tests.js)（170L）：新增 `--no-build`，將 `test_systemic_hardening.js` 納管進 `--fast`（175 測項），Tier 3 子程序改採 4 路平行池；`test:fast -- --no-build` **8.1s -> 2.74s（-66.1%）**。
+     - [tier3_combos.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/tiers/tier3_combos.js)、[tier1_coverage.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/tiers/tier1_coverage.js)：修正 Tier 3 橫幅文字與 `localStorage` mock（消除 `SyntaxError` stderr 雜訊）。
+     - [box_list.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/box_list.css)（715L，455 -> 356 `-99`）與 [modal_pokedex_sheet.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/modal_pokedex_sheet.css)（700L，414 -> 398 `-16`）：安全移除 **115 處**冗餘 `!important`。
+     - 同步 Tier 4 過時靜態正規表達式斷言（[tier4_part1.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/tiers/tier4/tier4_part1.js)、[tier4_part2.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/tiers/tier4/tier4_part2.js)、[tier4_part3.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/tiers/tier4/tier4_part3.js)、[tier4_part4.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/tiers/tier4/tier4_part4.js)、[test_challenger_m1_cache_sync.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/test_challenger_m1_cache_sync.js)、[tier2_boundaries.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/tiers/tier2_boundaries.js)）。
+- **完整演進比較（Baseline #87 -> Batch 1 -> Batch 2 -> Batch 3 Final，`ego-browser` 停用快取與 SW）**：
+  - Desktop (`1440x900`, `index.html#pokemon`)：
+    - `domInteractive` / `dcl` / `load`: 986.0 / 1,072.5 / 1,077.7 ms -> 50.7 / 64.7 / 718.8 ms -> 20.3 / 63.4 / 1,781.1 ms -> **44.0 / 55.8 / 278.3 ms** (`dcl` -94.8%, `load` -74.2%)
+    - `FP / FCP / LCP`: 1,020.0 ms -> 88.0 ms -> 108.0 ms -> **88.0 ms** (-91.4%)
+    - `CLS`: 0.01333 -> 0.01333 -> 0.00958 -> **0.00960**
+    - `Long Tasks`: 1 (62 ms) -> 0 -> 0 -> **0**
+    - 冷載入 `serebii.net` 請求: 115+ (最慢 2,078 ms) -> 45 -> 45 -> **0（225 張本地 WebP）**
+    - 搜尋 `'皮卡丘'` / 清除搜尋：-- / 364.5 ms -> -- -> 42.0 / 31.3 ms -> **37.5 / 83.1 ms**
+    - 主題切換 `dawn -> midnight`：131.5 ms -> -- -> 26.6 ms -> **92.8 ms**
+  - H5 (`390x844 DPR=2`, `app/index.html#pokemon`)：
+    - `domInteractive` / `dcl` / `load`: 1,232.6 / 8,944.0 / 8,949.9 ms -> 16.1 / 31.9 / 607.9 ms -> 21.1 / 47.2 / 130.3 ms -> **14.1 / 29.7 / 200.4 ms** (`dcl` -99.7%, `load` -97.8%)
+    - `FP / FCP / LCP`: 1,264.0 ms -> 52.0 ms -> 68.0 ms -> **60.0 ms** (-95.3%)
+    - `CLS`: 0.00006 -> 0 -> -- -> **0**
+    - `Long Tasks`: 1 (77 ms) -> 0 -> -- -> **0**
+    - 冷載入 `serebii.net` 請求: 177 (15-19 s) -> 60 -> 60 -> **0（228 張本地 WebP）**
+- **最終驗證結果**：
+  - `npm run build` 通過（77 CSS 模組 <= 800L 零括號錯誤；108 JS 模組 <= 1,000L；`pokedex_nav.js` 673L；stamp `20261223_0407`；11/11 入口資產具備獨立 8 碼 hash）。
+  - `npm test`（全量回歸）：**299 / 299 Passed (0 Failed)，耗時 6.08s**。
+  - `npm run test:fast -- --no-build`：**175 / 175 Passed (0 Failed)，耗時 2.74s（原 ~8.1s，零 stderr 雜訊）**。
+  - `test_r1_r5_theme_pwa_css.js`：**10 / 10**；`test_systemic_hardening.js`：**8 / 8**；`test_security_audit.js`：**10 / 10**；`test_challenger_m1_cache_sync.js`：**18 / 18**。
+  - `ego-browser`：全 5 分頁 **0 broken `<img>`**、0 console error/warning、H5 `#pokemon`/`#box` **0 水平溢位**、Settings 彈窗新 CSS 類別正確渲染。
+
 ## 交接：2026-12-23 Batch 2 結構性效能優化（WebP 圖檔、i18n 語系拆分、`data-surface` 語意收斂、秒清搜尋與天梯快取）
 
 - **變更摘要**：

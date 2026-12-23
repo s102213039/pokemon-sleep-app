@@ -1,4 +1,27 @@
 {
-  "hash": "cc62cace02a04355921db307722ec14787942f13fda4a01ea4ab55d33a1c5b73",
-  "version": "20261223_0400"
+  "hash": "846800ae579d6c6a1642f57bbee59c2317f38f3eb6fa834c414ce0a4adc83a18",
+  "version": "20261223_0407",
+  "fileHashes": {
+    "css/styles.min.css": "084cd5db",
+    "js/components/customSelect.min.js": "fdbf08c2",
+    "js/components/popoverCoordinator.min.js": "a7196542",
+    "js/core/cloudSync.min.js": "eead570a",
+    "js/core/domUtils.min.js": "2cd41f99",
+    "js/core/gameConfig.min.js": "04a82efc",
+    "js/core/i18n.core.min.js": "c0e120f7",
+    "js/core/i18n.en-US.min.js": "f84c0421",
+    "js/core/i18n.min.js": "54162c8a",
+    "js/core/i18n.zh-CN.min.js": "96a294a3",
+    "js/core/i18n.zh-TW.min.js": "05f36bd9",
+    "js/core/idbStorage.min.js": "893bfb9b",
+    "js/core/telemetry.min.js": "4693dd77",
+    "js/data/items.min.js": "5de7b8b2",
+    "js/data/ladder_data.min.js": "9f2b429b",
+    "js/modules/app.min.js": "5bb965a9",
+    "js/modules/appraisal.min.js": "fec05d57",
+    "js/modules/box.min.js": "66ca74f7",
+    "js/modules/news.min.js": "48256324",
+    "js/modules/recipes.min.js": "c08c4e88",
+    "js/modules/wiki.min.js": "f2145024"
+  }
 }

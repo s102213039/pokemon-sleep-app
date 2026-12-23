@@ -829,11 +829,12 @@ test('Tier 4 - Real-World Application Scenarios', 'Wiki Ratings Guide Colors and
   assert(wikiJs.includes('strategy-item strategy-early'), 'Strategy grid must have early class');
   assert(wikiJs.includes('milestone-badge ${milestoneColor}'), 'Milestone table must use milestone-badge');
 
-  // 5. Verify cache busters
-  assert(/css\/styles(\.min)?\.css\?v=(?:20260917_[345678]|2026091[89]_\d+|202609[23]\d_\d+|2026(?:1[0-2]|\d{2})\d{2}_\d+)/.test(indexHtml), 'index.html styles.css must have current cache buster');
-  assert(/js\/modules\/wiki(\.min)?\.js\?v=(?:20260907_8|2026091[89]_\d+|202609[23]\d_\d+|2026(?:1[0-2]|\d{2})\d{2}_\d+)/.test(indexHtml), 'index.html wiki.js must have valid cache buster');
-  assert(/css\/styles(\.min)?\.css\?v=(?:20260917_[345678]|2026091[89]_\d+|202609[23]\d_\d+|2026(?:1[0-2]|\d{2})\d{2}_\d+)/.test(appIndexHtml), 'app/index.html styles.css must have current cache buster');
-  assert(/js\/modules\/wiki(\.min)?\.js\?v=(?:20260907_8|2026091[89]_\d+|202609[23]\d_\d+|2026(?:1[0-2]|\d{2})\d{2}_\d+)/.test(appIndexHtml), 'app/index.html wiki.js must have valid cache buster');
+  // 5. Verify cache busters (per-file 8-hex SHA-256 hash or legacy timestamp)
+  const vRe = '(?:[0-9a-f]{8}|20260917_[345678]|2026091[89]_\\d+|202609[23]\\d_\\d+|2026(?:1[0-2]|\\d{2})\\d{2}_\\d+)';
+  assert(new RegExp(`css\\/styles(\\.min)?\\.css\\?v=${vRe}`).test(indexHtml), 'index.html styles.css must have current cache buster');
+  assert(new RegExp(`js\\/modules\\/wiki(\\.min)?\\.js\\?v=${vRe}`).test(indexHtml), 'index.html wiki.js must have valid cache buster');
+  assert(new RegExp(`css\\/styles(\\.min)?\\.css\\?v=${vRe}`).test(appIndexHtml), 'app/index.html styles.css must have current cache buster');
+  assert(new RegExp(`js\\/modules\\/wiki(\\.min)?\\.js\\?v=${vRe}`).test(appIndexHtml), 'app/index.html wiki.js must have valid cache buster');
 });
 
 
@@ -1529,10 +1530,10 @@ test('Tier 4 - Real-World Application Scenarios', 'Snorlax Rank Badges Theme Sat
   assert(cssCode.includes('[data-theme="onyx"]:not([data-theme-inverted="true"]) .rank-ultra'), 'Onyx theme must have dedicated high-contrast ultra badge rule');
 
   // 3. Light themes (Dawn / Emerald / Inverted) must use low-saturation soft pastel backgrounds
-  assert(cssCode.includes('[data-theme="dawn"] .rank-basic') && cssCode.includes('background: #fee2e2;'), 'Dawn / Emerald must use soft low-saturation pastel #fee2e2 for Basic');
-  assert(cssCode.includes('[data-theme="dawn"] .rank-great') && cssCode.includes('background: #dbeafe;'), 'Dawn / Emerald must use soft low-saturation pastel #dbeafe for Great');
-  assert(cssCode.includes('[data-theme="dawn"] .rank-ultra') && cssCode.includes('background: #fef3c7;'), 'Dawn / Emerald must use soft low-saturation pastel #fef3c7 for Ultra');
-  assert(cssCode.includes('[data-theme="dawn"] .rank-master') && cssCode.includes('background: #f3e8ff;'), 'Dawn / Emerald must use soft low-saturation pastel #f3e8ff for Master');
+  assert(cssCode.includes('[data-theme="dawn"]:not([data-theme-inverted="true"]) .rank-basic') && cssCode.includes('background: #fee2e2;'), 'Dawn / Emerald must use soft low-saturation pastel #fee2e2 for Basic');
+  assert(cssCode.includes('[data-theme="dawn"]:not([data-theme-inverted="true"]) .rank-great') && cssCode.includes('background: #dbeafe;'), 'Dawn / Emerald must use soft low-saturation pastel #dbeafe for Great');
+  assert(cssCode.includes('[data-theme="dawn"]:not([data-theme-inverted="true"]) .rank-ultra') && cssCode.includes('background: #fef3c7;'), 'Dawn / Emerald must use soft low-saturation pastel #fef3c7 for Ultra');
+  assert(cssCode.includes('[data-theme="dawn"]:not([data-theme-inverted="true"]) .rank-master') && cssCode.includes('background: #f3e8ff;'), 'Dawn / Emerald must use soft low-saturation pastel #f3e8ff for Master');
 });
 
 

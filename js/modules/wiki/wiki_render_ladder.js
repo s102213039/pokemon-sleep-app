@@ -404,11 +404,12 @@
                   const recName = (window.I18N && typeof window.I18N.getRecipeName === 'function')
                     ? window.I18N.getRecipeName(rec)
                     : (window.I18N?.field?.(rec, 'name') ?? (rec.name_cn || rec.name_en || ''));
-                  const recIconUrl = (typeof window.mapExternalToLocalAsset === 'function' ? window.mapExternalToLocalAsset(rec.icon) : rec.icon) || rec.icon;
+                  const recIconRaw = rec.icon || '';
+                  const recIconUrl = (typeof window.resolveLocalAssetUrl === 'function' ? window.resolveLocalAssetUrl(recIconRaw) : (typeof window.mapExternalToLocalAsset === 'function' ? window.mapExternalToLocalAsset(recIconRaw) : recIconRaw)) || recIconRaw;
                   return `
                     <div class="ladder-recipe-banner-recipe-chip" title="${recName}">
                       ${activeHighlightRecipes.length > 1 ? `<span class="ladder-recipe-banner-recipe-dot" style="background:${style.color}"></span>` : ''}
-                      <img src="${recIconUrl}" class="ladder-recipe-banner-icon" alt="${recName}" width="34" height="34" decoding="async">
+                      <img src="${recIconUrl}" class="ladder-recipe-banner-icon" alt="${recName}" width="34" height="34" decoding="async" data-orig="${escapeHtml(recIconRaw)}" onerror="if(!this.dataset.fb&&this.dataset.orig&&this.src!==this.dataset.orig){this.dataset.fb='1';this.src=this.dataset.orig;}">
                     </div>
                   `;
                 }).join('')}
@@ -507,7 +508,7 @@
                    ${isDimmed ? 'tabindex="-1"' : `onclick="window.WikiDB.openIngredientRankingModal('${ing.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.WikiDB.openIngredientRankingModal('${ing.id}');}" role="button" tabindex="0"`} 
                    title="${ingName} (${window.I18N?.t?.('wiki.ldr_base_energy') ?? '基礎能量'} ${ing.energy}) · ${isHighlighted ? (window.I18N?.t?.('wiki.ldr_selected_dish') ?? '選定料理: ') + targetDishName + ` (${targetDishNeed}${window.I18N?.t?.('wiki.ldr_per_meal') ?? '顆/餐'})` : (isDimmed ? (window.I18N?.t?.('wiki.ldr_not_in_recipe') ?? '非此料理所需食材') : (window.I18N?.t?.('wiki.ldr_key_dish') ?? '核心大菜: ') + dishName)} · ${window.I18N?.t?.('wiki.ldr_click_view_yield_rank') ?? '點擊查看產量排名'}">
                 <div class="ladder-track-ing-main">
-                  <img src="${(typeof window.mapExternalToLocalAsset === 'function' ? window.mapExternalToLocalAsset(ing.icon) : ing.icon) || ing.icon}" class="ladder-ing-icon" alt="${ingName}" width="24" height="24" decoding="async">
+                  <img src="${(typeof window.resolveLocalAssetUrl === 'function' ? window.resolveLocalAssetUrl(ing.icon) : (typeof window.mapExternalToLocalAsset === 'function' ? window.mapExternalToLocalAsset(ing.icon) : ing.icon)) || ing.icon}" class="ladder-ing-icon" alt="${ingName}" width="24" height="24" decoding="async" data-orig="${escapeHtml(ing.icon || '')}" onerror="if(!this.dataset.fb&&this.dataset.orig&&this.src!==this.dataset.orig){this.dataset.fb='1';this.src=this.dataset.orig;}">
                 </div>
               </div>
 
@@ -638,7 +639,7 @@
                              data-recipe="${node.v.recipe}"${isRibbon2000h ? ` data-ribbon-2000h="1" data-ribbon-pct="${ribbonSpeedPct}"` : ''}
                              style="left: ${leftStyle}; z-index: ${effectiveZIndex};">
                           <div class="node-avatar-wrapper">
-                            <img src="${node.p.icon}" class="node-avatar-img" alt="${node.pkmDisplayName}" width="22" height="22" loading="lazy" decoding="async">
+                            <img src="${(typeof window.resolveLocalAssetUrl === 'function' ? window.resolveLocalAssetUrl(node.p.icon) : node.p.icon) || node.p.icon}" class="node-avatar-img" alt="${node.pkmDisplayName}" width="22" height="22" loading="lazy" decoding="async" data-orig="${escapeHtml(node.p.icon || '')}" onerror="if(!this.dataset.fb&&this.dataset.orig&&this.src!==this.dataset.orig){this.dataset.fb='1';this.src=this.dataset.orig;}">
                             ${isRibbon2000h ? `<img src="${ribbonLv4Icon}" class="node-ribbon-corner-icon" alt="" width="11" height="11" loading="lazy" decoding="async" aria-hidden="true">` : ''}
                           </div>
                           <div class="node-count-badge${showCountBadge ? '' : ' node-count-hover-only'}${hasIngSelectSkill ? ' badge-ing-select' : ''}${hasSkillDraw ? ' badge-skill-draw' : ''}${isRibbon2000h ? ' badge-ribbon-2000h' : ''}"${badgeTitleAttr ? ` ${badgeTitleAttr}` : ''}>
@@ -671,7 +672,7 @@
 
                             <!-- 料理供貨能力指標 (動態對應選定料理，以料理圖示代替名稱) -->
                             <div class="tooltip-dish-box">
-                              <div class="tooltip-dish-title">${dishLabel}${targetDishIcon ? `<img src="${targetDishIcon}" class="tooltip-dish-icon" alt="${escapeHtml(targetDishName)}" title="${escapeHtml(targetDishName)}" loading="lazy" width="24" height="24" decoding="async">` : `<span class="text-white font-bold">${targetDishName}</span>`} (${targetDishNeed}${window.I18N?.t?.('wiki.ldr_per_meal') ?? '顆/餐'})</div>
+                              <div class="tooltip-dish-title">${dishLabel}${targetDishIcon ? `<img src="${(typeof window.resolveLocalAssetUrl === 'function' ? window.resolveLocalAssetUrl(targetDishIcon) : targetDishIcon) || targetDishIcon}" class="tooltip-dish-icon" alt="${escapeHtml(targetDishName)}" title="${escapeHtml(targetDishName)}" loading="lazy" width="24" height="24" decoding="async" data-orig="${escapeHtml(targetDishIcon)}" onerror="if(!this.dataset.fb&&this.dataset.orig&&this.src!==this.dataset.orig){this.dataset.fb='1';this.src=this.dataset.orig;}">` : `<span class="text-white font-bold">${targetDishName}</span>`} (${targetDishNeed}${window.I18N?.t?.('wiki.ldr_per_meal') ?? '顆/餐'})</div>
                               <div class="tooltip-dish-badge ${dishBadgeClass}">${dishTag}</div>
                             </div>
 

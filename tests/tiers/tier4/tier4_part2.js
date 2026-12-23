@@ -583,19 +583,19 @@ test('Tier 4 - Real-World Application Scenarios', 'Theme Color Engine: Dual-Surf
   // 3. Light Theme Overrides for Ladder Recipe Banner & Chips
   assert(css.includes('[data-theme="dawn"]:not([data-theme-inverted="true"]) .ladder-recipe-banner'), 'styles.css must provide Dawn light theme overrides for ladder-recipe-banner');
   assert(css.includes('[data-theme="emerald"]:not([data-theme-inverted="true"]) .ladder-recipe-banner'), 'styles.css must provide Emerald light theme overrides for ladder-recipe-banner');
-  assert(css.includes('[data-theme="dawn"]:not([data-theme-inverted="true"]) .ladder-recipe-banner-ing-chip'), 'styles.css must provide Dawn light theme overrides for ladder-recipe-banner-ing-chip');
+  assert(css.includes(':root[data-surface="light"] .ladder-recipe-banner-ing-chip'), 'styles.css must provide light theme overrides for ladder-recipe-banner-ing-chip');
   assert(css.includes('[data-theme="dawn"]:not([data-theme-inverted="true"]) .ladder-recipe-banner-clear-btn'), 'styles.css must provide Dawn light theme overrides for clear button');
   assert(css.includes('color: #b91c1c;'), 'Clear button in light mode must use high-contrast dark red #b91c1c');
   assert(css.includes('color: #0369a1;'), 'Recipe banner title in Dawn must use high-contrast ocean blue #0369a1');
 
   // 4. Light Theme Overrides for Ladder Recipe Modal
-  assert(css.includes('[data-theme="dawn"]:not([data-theme-inverted="true"]) .ladder-recipe-card'), 'styles.css must provide Dawn light theme overrides for recipe card');
-  assert(css.includes('[data-theme="dawn"]:not([data-theme-inverted="true"]) .ladder-recipe-cat-btn'), 'styles.css must provide Dawn light theme overrides for category buttons');
-  assert(css.includes('[data-theme="dawn"]:not([data-theme-inverted="true"]) .ladder-recipe-btn-cancel'), 'styles.css must provide Dawn light theme overrides for cancel button');
-  assert(css.includes('[data-theme="dawn"]:not([data-theme-inverted="true"]) .ladder-recipe-modal-footer'), 'styles.css must provide Dawn light theme overrides for modal footer');
+  assert(css.includes(':root[data-surface="light"] .ladder-recipe-card'), 'styles.css must provide light theme overrides for recipe card');
+  assert(css.includes(':root[data-surface="light"] .ladder-recipe-cat-btn'), 'styles.css must provide light theme overrides for category buttons');
+  assert(css.includes(':root[data-surface="light"] .ladder-recipe-btn-cancel'), 'styles.css must provide light theme overrides for cancel button');
+  assert(css.includes(':root[data-surface="light"] .ladder-recipe-modal-footer'), 'styles.css must provide light theme overrides for modal footer');
 
   // 5. Light Theme Overrides for Highlighted Track Row
-  assert(css.includes('[data-theme="dawn"]:not([data-theme-inverted="true"]) .ladder-track-row.ladder-track-highlighted'), 'styles.css must provide Dawn light theme overrides for highlighted track row');
+  assert(css.includes(':root[data-surface="light"] .ladder-track-row.ladder-track-highlighted'), 'styles.css must provide light theme overrides for highlighted track row');
 });
 
 
@@ -1514,9 +1514,9 @@ test('Tier 4 - Real-World Application Scenarios', 'Pokédex Detail & Appraisal M
   assert(stylesCss.includes('.ladder-fixed-sidebar .sidebar-header {\n  position: relative;\n  overflow: visible !important;'), 'styles.css must allow ladder sidebar-header overflow for popover');
 
   // Dedicated Onyx theme verification
-  assert(stylesCss.includes('[data-theme="onyx"]:not([data-theme-inverted="true"]) .pokedex-modal-dialog {\n  background: #09090b !important;'), 'styles.css must style onyx modal dialog in obsidian black #09090b');
-  assert(stylesCss.includes('[data-theme="onyx"]:not([data-theme-inverted="true"]) #pokedex-detail-modal .pokedex-calc-unified-box {\n  background: #141417 !important;'), 'styles.css must style onyx calc box in #141417');
-  assert(stylesCss.includes('[data-theme="onyx"]:not([data-theme-inverted="true"]) #pokedex-detail-modal .box-subskill-slot-btn.active {\n  background: rgba(203, 213, 225, 0.14) !important;\n  border-color: #cbd5e1 !important;'), 'styles.css must style onyx active slot button in cool silver #cbd5e1');
+  assert(/\[data-theme="onyx"\]:not\(\[data-theme-inverted="true"\]\)\s+\.pokedex-modal-dialog\s+\{\s*background:\s*#09090b !important;/.test(stylesCss), 'styles.css must style onyx modal dialog in obsidian black #09090b');
+  assert(/\[data-theme="onyx"\]:not\(\[data-theme-inverted="true"\]\)\s+#pokedex-detail-modal \.pokedex-calc-unified-box\s+\{\s*background:\s*#141417 !important;/.test(stylesCss), 'styles.css must style onyx calc box in #141417');
+  assert(/\[data-theme="onyx"\]:not\(\[data-theme-inverted="true"\]\)\s+#pokedex-detail-modal \.box-subskill-slot-btn\.active\s+\{\s*background:\s*rgba\(203, 213, 225, 0\.14\) !important;\s*border-color:\s*#cbd5e1 !important;/.test(stylesCss), 'styles.css must style onyx active slot button in cool silver #cbd5e1');
   assert(stylesCss.includes('[data-theme="onyx"]:not([data-theme-inverted="true"]) .pokedex-energy-help-bubble'), 'styles.css must style onyx help popovers');
 
   // CSS verification: solid borders on slot-unreleased and borderless unified-calc-row
@@ -1582,8 +1582,8 @@ test('Tier 4 - Real-World Application Scenarios', 'Fast Floating Tooltips, Pull-
 
     // 1. Tooltip dismiss on scroll, touch swipe, and outside click
     assert(appJs.includes('dismissAllFloatingTooltips'), 'app.js must define dismissAllFloatingTooltips');
-    assert(appJs.includes("window.addEventListener('scroll'"), 'app.js must listen for scroll events to dismiss floating tooltips');
-    assert(appJs.includes("window.addEventListener('touchmove'"), 'app.js must listen for touchmove events to dismiss floating tooltips');
+    assert(appJs.includes("document.addEventListener('scroll'"), 'app.js must listen for scroll events to dismiss floating tooltips');
+    assert(appJs.includes("document.addEventListener('touchmove'"), 'app.js must listen for touchmove events to dismiss floating tooltips');
     assert(typeof PokemonApp.dismissAllFloatingTooltips === 'function' || typeof global.dismissAllFloatingTooltips === 'function', 'dismissAllFloatingTooltips must be accessible');
 
     // 2. 12-Hour Daytime Yield Baseline & Help Popover Explanation
@@ -1721,8 +1721,8 @@ test('Tier 4 - Real-World Application Scenarios', 'Fast Floating Tooltips, Pull-
     assert(appJs.includes("e.target.closest('.pokedex-formula-help-btn, .ladder-formula-help-btn, .ladder-help-icon-btn')"), 'touchend must handle pokedex and ladder help buttons');
     assert(appJs.includes('toggleGlobalTooltip(helpBtn, help.title, help.body)'), 'touchend must invoke toggleGlobalTooltip directly for helpBtn');
 
-    // 5. touchmove threshold must be 10px
-    assert(appJs.includes('dx > 10 || dy > 10'), 'touchmove threshold must be 10px for responsive slide dismiss');
+    // 5. touchmove threshold must be 3px (tightened for instant mobile scroll dismiss)
+    assert(appJs.includes('dx > 3 || dy > 3'), 'touchmove threshold must be 3px for responsive slide dismiss');
 
     // 6. closePokemonDetailModal must dismiss all floating tooltips
     assert(appJs.includes('function closePokemonDetailModal() {\n  dismissAllFloatingTooltips();'), 'closePokemonDetailModal must call dismissAllFloatingTooltips');

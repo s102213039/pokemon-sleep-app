@@ -835,7 +835,7 @@ function registerTier4Part3() {
     assert(indexHtml.includes('id="box-filter-sidebar"') && indexHtml.includes('id="box-sort-select"'), 'index.html must have box-sort-select inside sidebar');
     assert(appIndexHtml.includes('id="box-filter-sidebar"') && appIndexHtml.includes('id="box-sort-select"'), 'app/index.html must have box-sort-select inside sidebar');
     assert(stylesCss.includes('.box-sort-select'), 'css must define .box-sort-select');
-    assert(stylesCss.includes('padding: 0 38px 0 14px !important;'), '.box-sort-select must have right padding >= 36px');
+    assert(/padding:\s*0 38px 0 14px(?:\s*!important)?;/.test(stylesCss), '.box-sort-select must have right padding >= 36px');
     assert(stylesCss.includes('background-position: right 18px center !important;'), '.box-sort-select arrow must be inset from border');
 
     // 6. Mobile Edge-to-Edge List Layout
@@ -1321,8 +1321,9 @@ test('Tier 4 - Real-World Application Scenarios', 'Milestone Shortcut Lv. 100 Bu
          stylesCss.includes('font-weight: 700;'),
          'pin-unreleased label must have unified cyan color (#38bdf8) and font-weight: 700');
 
-  // 5. Verify compact dropdown arrow in recipes.js and styles.css
-  assert(recipesJs.includes('width="7" height="4.5"'), 'recipes.js custom-select-arrow SVG must be 7x4.5');
+  // 5. Verify compact dropdown arrow in shared customSelect.js and styles.css
+  const customSelectJs = fs.readFileSync(path.join(WORKSPACE_ROOT, 'js', 'components', 'customSelect.js'), 'utf8');
+  assert(customSelectJs.includes('width="7" height="4.5"'), 'customSelect.js custom-select-arrow SVG must be 7x4.5');
   assert(stylesCss.includes('width: 7px !important;') && stylesCss.includes('height: 4.5px !important;'),
          'styles.css must size select arrow SVG to 7x4.5px');
   assert(stylesCss.includes('#pokedex-detail-modal .custom-select-arrow') &&
@@ -2402,7 +2403,7 @@ SP 4,316
     const stylesCss = fs.readFileSync(path.join(WORKSPACE_ROOT, 'css/styles.css'), 'utf8');
 
     // 1. Fast guard in scroll and touchmove listeners to eliminate 90,000 DOM mutations/sec during scroll
-    assert(appJs.includes('if (!currentGlobalTooltipAnchor)') && appJs.includes('dismissAllFloatingTooltips()'), 'app.js scroll listener must check currentGlobalTooltipAnchor to avoid thrashing on scroll');
+    assert(appJs.includes('if (!currentGlobalTooltipAnchor && !hasAnyFloatingTooltipOpen') && appJs.includes('dismissAllFloatingTooltips()'), 'app.js scroll listener must check currentGlobalTooltipAnchor and tooltip flag to avoid thrashing on scroll');
     assert(appJs.includes('.pokedex-formula-help-btn, .ladder-formula-help-btn, .ladder-help-icon-btn, .special-skill-badge'), 'app.js dismissAllFloatingTooltips must reset all formula and skill buttons');
 
     // 2. PTR early return when not tracking

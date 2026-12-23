@@ -626,7 +626,7 @@ test('Tier 1 - Feature Coverage', 'I18N.getPokemonName API & Coverage across all
   const ctx = {
     window: {
       location: { hash: '#pokemon' },
-      localStorage: { getItem: () => 'en-US', setItem: () => {} }
+      localStorage: { getItem: (k) => (k === 'user_lang' ? 'en-US' : null), setItem: () => {} }
     }
   };
   ctx.window.window = ctx.window;
@@ -691,7 +691,7 @@ test('Tier 1 - Feature Coverage', 'I18N Item & Island & Nature & Subskill Biling
   const ctx = {
     window: {
       location: { hash: '#box' },
-      localStorage: { getItem: () => 'en-US', setItem: () => {} },
+      localStorage: { getItem: (k) => (k === 'user_lang' ? 'en-US' : null), setItem: () => {} },
       addEventListener: () => {}
     },
     document: {
@@ -740,7 +740,7 @@ test('Tier 1 - Feature Coverage', 'I18N Item & Island & Nature & Subskill Biling
 test('Tier 1 - Feature Coverage', 'Centralized Scalable I18N Dynamic Translator & Fuzzy Matching', () => {
   const i18nCode = fs.readFileSync(path.join(WORKSPACE_ROOT, 'js', 'core', 'i18n.js'), 'utf8');
   const ctx = {
-    window: { localStorage: { getItem: () => 'en-US', setItem: () => {} }, addEventListener: () => {} },
+    window: { localStorage: { getItem: (k) => (k === 'user_lang' ? 'en-US' : null), setItem: () => {} }, addEventListener: () => {} },
     document: {
       documentElement: { setAttribute: () => {} },
       getElementById: () => null,
@@ -1086,7 +1086,7 @@ test('Tier 1 - Feature Coverage', 'Mobile Dock zh-TW Labels: Strictly 2 Chinese 
 test('Tier 1 - Feature Coverage', 'Mobile Dock en-US Labels: Compact English labels in i18n dictionary', () => {
   const i18nCode = fs.readFileSync(path.join(WORKSPACE_ROOT, 'js', 'core', 'i18n.js'), 'utf8');
   const ctx = {
-    window: { localStorage: { getItem: () => 'en-US', setItem: () => {} }, addEventListener: () => {} },
+    window: { localStorage: { getItem: (k) => (k === 'user_lang' ? 'en-US' : null), setItem: () => {} }, addEventListener: () => {} },
     document: { documentElement: { setAttribute: () => {} }, querySelectorAll: () => [] },
     console
   };
@@ -2500,7 +2500,7 @@ test('Tier 1 - Feature Coverage', '7 Research Camps & EX Mode Data Coverage & i1
     assert(
       stylesCss.includes('body:not(.mobile-h5-app) .box-subnav-bar {') &&
       stylesCss.includes('max-width: 1200px;') &&
-      stylesCss.includes('margin: 20px auto 0 !important;'),
+      /margin:\s*20px auto 0(?:\s*!important)?;\s*/.test(stylesCss),
       'Box desktop subnav bar must align with the 1200px content layout track'
     );
     assert(

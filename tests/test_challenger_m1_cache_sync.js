@@ -87,7 +87,7 @@ function restoreAll() {
     assert.strictEqual(res1.version, res2.version, 'Version string must remain identical');
   });
 
-  test('Group 1.2: Stamped version consistency across all entrypoints', () => {
+  test('Group 1.2: Stamped per-file content hashes & SW static cache consistency across all entrypoints', () => {
     const stampData = JSON.parse(fs.readFileSync(STATE_FILE, 'utf8'));
     const indexContent = fs.readFileSync(INDEX_HTML, 'utf8');
     const appIndexContent = fs.readFileSync(APP_INDEX_HTML, 'utf8');
@@ -95,18 +95,29 @@ function restoreAll() {
 
     const expectedVersion = stampData.version;
     assert.ok(expectedVersion, 'Version string must be non-empty');
+    assert.ok(stampData.fileHashes && typeof stampData.fileHashes === 'object', 'fileHashes map must exist');
+
+    const appHash = stampData.fileHashes['js/modules/app.min.js'];
+    const cssHash = stampData.fileHashes['css/styles.min.css'];
+    assert.ok(/^[0-9a-f]{8}$/.test(appHash), 'app.min.js hash must be 8-char hex');
+    assert.ok(/^[0-9a-f]{8}$/.test(cssHash), 'styles.min.css hash must be 8-char hex');
+    assert.notStrictEqual(appHash, cssHash, 'Per-file hashes must differ across distinct bundles');
 
     assert.ok(
-      indexContent.includes(`?v=${expectedVersion}`),
-      `index.html must contain ?v=${expectedVersion}`
+      indexContent.includes(`css/styles.min.css?v=${cssHash}`) && indexContent.includes(`js/modules/app.min.js?v=${appHash}`),
+      'index.html must contain per-file 8-char SHA-256 ?v= hashes'
     );
     assert.ok(
-      appIndexContent.includes(`?v=${expectedVersion}`),
-      `app/index.html must contain ?v=${expectedVersion}`
+      appIndexContent.includes(`../css/styles.min.css?v=${cssHash}`) && appIndexContent.includes(`../js/modules/app.min.js?v=${appHash}`),
+      'app/index.html must contain per-file 8-char SHA-256 ?v= hashes'
     );
     assert.ok(
       swContent.includes(`const STATIC_CACHE_NAME = 'pksleep-static-v${expectedVersion}';`),
       `sw.js must contain STATIC_CACHE_NAME with v${expectedVersion}`
+    );
+    assert.ok(
+      swContent.includes("const CDN_CACHE_NAME = 'pksleep-cdn-v1';"),
+      'sw.js must keep CDN_CACHE_NAME independent from app deploy stamps'
     );
   });
 
@@ -163,8 +174,9 @@ function restoreAll() {
   test('Group 1.6: Entry files out-of-sync repair with identical bundle hash', () => {
     try {
       const stampData = JSON.parse(fs.readFileSync(STATE_FILE, 'utf8'));
+      const cssHash = stampData.fileHashes['css/styles.min.css'];
       const tamperedIndex = backupIndex.replace(
-        new RegExp(`\\?v=${stampData.version}`, 'g'),
+        /\?v=[0-9A-Za-z_]+/g,
         '?v=19990101_0000'
       );
       fs.writeFileSync(INDEX_HTML, tamperedIndex, 'utf8');
@@ -175,8 +187,8 @@ function restoreAll() {
 
       const repairedIndex = fs.readFileSync(INDEX_HTML, 'utf8');
       assert.ok(
-        repairedIndex.includes(`?v=${stampData.version}`),
-        'applyVersion must repair out-of-sync index.html even when changed = false'
+        repairedIndex.includes(`css/styles.min.css?v=${cssHash}`),
+        'applyVersion must repair out-of-sync index.html per-file hash even when changed = false'
       );
     } finally {
       restoreAll();

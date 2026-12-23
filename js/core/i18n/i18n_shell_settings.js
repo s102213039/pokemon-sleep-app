@@ -39,22 +39,22 @@
 </div>
 <div class="app-theme-grid">
 <button type="button" class="theme-card-btn app-theme-chip active" data-theme-val="midnight">
-<span class="theme-chip-dot" style="background: linear-gradient(135deg, #0a0f1d, #38bdf8);"></span>
+<span class="theme-chip-dot theme-chip-dot--midnight"></span>
 <span class="theme-chip-label" data-i18n="settings.theme_midnight">深邃夜空</span>
 <span class="theme-chip-check">✓</span>
 </button>
 <button type="button" class="theme-card-btn app-theme-chip" data-theme-val="onyx">
-<span class="theme-chip-dot" style="background: linear-gradient(135deg, #050505, #94a3b8);"></span>
+<span class="theme-chip-dot theme-chip-dot--onyx"></span>
 <span class="theme-chip-label" data-i18n="settings.theme_onyx">曜石暗影</span>
 <span class="theme-chip-check">✓</span>
 </button>
 <button type="button" class="theme-card-btn app-theme-chip" data-theme-val="dawn">
-<span class="theme-chip-dot" style="background: linear-gradient(135deg, #f8fafc, #0284c7);"></span>
+<span class="theme-chip-dot theme-chip-dot--dawn"></span>
 <span class="theme-chip-label" data-i18n="settings.theme_dawn">晨曦暖陽</span>
 <span class="theme-chip-check">✓</span>
 </button>
 <button type="button" class="theme-card-btn app-theme-chip" data-theme-val="emerald">
-<span class="theme-chip-dot" style="background: linear-gradient(135deg, #f1f5f9, #475569);"></span>
+<span class="theme-chip-dot theme-chip-dot--emerald"></span>
 <span class="theme-chip-label" data-i18n="settings.theme_emerald">雅緻灰石</span>
 <span class="theme-chip-check">✓</span>
 </button>
@@ -107,7 +107,7 @@
 </svg>
 <span data-i18n="settings.box_export_btn">匯出備份 JSON</span>
 </button>
-<label class="app-backup-action-btn import-btn" style="cursor:pointer;margin:0;">
+<label class="app-backup-action-btn import-btn settings-import-label">
 <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
 <polyline points="17 8 12 3 7 8"></polyline>
@@ -117,12 +117,12 @@
 <input type="file" id="settings-import-box-input" accept=".json" style="display:none;">
 </label>
 </div>
-<div class="app-cloud-sync-card" style="margin-top:10px;padding:8px 12px;background:var(--bg-hover, rgba(255,255,255,0.03));border:1px solid var(--border-color);border-radius:8px;display:flex;justify-content:space-between;align-items:center;">
-<div style="font-size:12px;color:var(--text-secondary);">
-<strong style="color:var(--text-primary);display:block;margin-bottom:2px;" data-i18n="settings.cloud_sync_title">雲端即時同步</strong>
+<div class="app-cloud-sync-card">
+<div class="app-cloud-sync-info">
+<strong class="app-cloud-sync-title" data-i18n="settings.cloud_sync_title">雲端即時同步</strong>
 <span data-i18n="settings.cloud_sync_desc">跨裝置自動同步倉庫資料</span>
 </div>
-<button type="button" class="box-btn box-btn-cloud-sync is-guest" onclick="window.CloudSync && window.CloudSync.openAuthModal()" style="padding:5px 10px;font-size:11.5px;">
+<button type="button" class="box-btn box-btn-cloud-sync is-guest app-cloud-sync-btn" onclick="window.CloudSync && window.CloudSync.openAuthModal()">
 <span class="sync-dot dot-guest"></span>
 <span class="sync-text" data-i18n="settings.cloud_sync_btn">登入 / 註冊</span>
 </button>
@@ -139,10 +139,10 @@
 </span>
 </div>
 <div class="app-backup-card">
-<div style="font-size:12px;color:var(--text-secondary);margin-bottom:8px;line-height:1.4;">
+<div class="settings-diag-desc">
 <span data-i18n="settings.telemetry_desc">監控首屏載入耗時、Web Vitals 與本地快取健康狀態。若遇到功能異常，可一鍵複製診斷報告排查問題。</span>
 </div>
-<button type="button" id="settings-copy-diag-btn" class="app-backup-action-btn export-btn" style="width:100%;justify-content:center;" onclick="if(window.TelemetryManager){window.TelemetryManager.copyDiagnosticReport().then(function(ok){var l=(window.I18N&&window.I18N.getLanguage)?window.I18N.getLanguage():'zh-TW';alert(ok?(l==='en-US'?'Diagnostic report copied to clipboard!':(l==='zh-CN'?'诊断报告已复制至剪贴板！':'診斷報告已複製至剪貼簿！')):(l==='en-US'?'Copy failed':(l==='zh-CN'?'复制失败':'複製失敗')));});}">
+<button type="button" id="settings-copy-diag-btn" class="app-backup-action-btn export-btn settings-copy-diag-btn" onclick="if(window.TelemetryManager){window.TelemetryManager.copyDiagnosticReport().then(function(ok){var l=(window.I18N&&window.I18N.getLanguage)?window.I18N.getLanguage():'zh-TW';alert(ok?(l==='en-US'?'Diagnostic report copied to clipboard!':(l==='zh-CN'?'诊断报告已复制至剪贴板！':'診斷報告已複製至剪貼簿！')):(l==='en-US'?'Copy failed':(l==='zh-CN'?'复制失败':'複製失敗')));});}">
 <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
 <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
 <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
@@ -188,9 +188,9 @@
 <button type="button" class="theme-card-btn active" data-theme-val="midnight">
 <div class="theme-card-header">
 <div class="theme-card-palette">
-<span class="theme-dot" style="background:#0a0f1d;"></span>
-<span class="theme-dot" style="background:#1e293b;"></span>
-<span class="theme-dot" style="background:#38bdf8;"></span>
+<span class="theme-dot theme-dot--midnight-1"></span>
+<span class="theme-dot theme-dot--midnight-2"></span>
+<span class="theme-dot theme-dot--midnight-3"></span>
 </div>
 <span class="theme-card-badge" data-i18n="settings.theme_active">✓ 使用中</span>
 </div>
@@ -199,9 +199,9 @@
 <button type="button" class="theme-card-btn" data-theme-val="onyx">
 <div class="theme-card-header">
 <div class="theme-card-palette">
-<span class="theme-dot" style="background:#050505;"></span>
-<span class="theme-dot" style="background:#18181b;"></span>
-<span class="theme-dot" style="background:#94a3b8;"></span>
+<span class="theme-dot theme-dot--onyx-1"></span>
+<span class="theme-dot theme-dot--onyx-2"></span>
+<span class="theme-dot theme-dot--onyx-3"></span>
 </div>
 <span class="theme-card-badge" data-i18n="settings.theme_active">✓ 使用中</span>
 </div>
@@ -210,9 +210,9 @@
 <button type="button" class="theme-card-btn" data-theme-val="dawn">
 <div class="theme-card-header">
 <div class="theme-card-palette">
-<span class="theme-dot" style="background:#f1f5f9;"></span>
-<span class="theme-dot" style="background:#ffffff;"></span>
-<span class="theme-dot" style="background:#0284c7;"></span>
+<span class="theme-dot theme-dot--dawn-1"></span>
+<span class="theme-dot theme-dot--dawn-2"></span>
+<span class="theme-dot theme-dot--dawn-3"></span>
 </div>
 <span class="theme-card-badge" data-i18n="settings.theme_active">✓ 使用中</span>
 </div>
@@ -221,9 +221,9 @@
 <button type="button" class="theme-card-btn" data-theme-val="emerald">
 <div class="theme-card-header">
 <div class="theme-card-palette">
-<span class="theme-dot" style="background:#f1f5f9;"></span>
-<span class="theme-dot" style="background:#e2e8f0;"></span>
-<span class="theme-dot" style="background:#475569;"></span>
+<span class="theme-dot theme-dot--emerald-1"></span>
+<span class="theme-dot theme-dot--emerald-2"></span>
+<span class="theme-dot theme-dot--emerald-3"></span>
 </div>
 <span class="theme-card-badge" data-i18n="settings.theme_active">✓ 使用中</span>
 </div>
@@ -268,7 +268,7 @@
 <span data-i18n="settings.box_backup_section">倉庫備份與還原</span>
 </div>
 </div>
-<div style="display:flex;gap:10px;margin-top:2px;">
+<div class="settings-backup-row">
 <button type="button" id="settings-export-box-btn" class="settings-backup-btn settings-export-btn">
 <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
@@ -277,7 +277,7 @@
 </svg>
 <span data-i18n="settings.box_export_btn">匯出備份 JSON</span>
 </button>
-<label class="settings-backup-btn settings-import-btn" style="cursor:pointer;margin:0;">
+<label class="settings-backup-btn settings-import-btn settings-import-label">
 <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
 <polyline points="17 8 12 3 7 8"></polyline>
@@ -287,12 +287,12 @@
 <input type="file" id="settings-import-box-input" accept=".json" style="display:none;">
 </label>
 </div>
-<div class="app-cloud-sync-card" style="margin-top:12px;padding:10px 14px;background:var(--bg-hover, rgba(255,255,255,0.03));border:1px solid var(--border-color);border-radius:8px;display:flex;justify-content:space-between;align-items:center;">
-<div style="font-size:12px;color:var(--text-secondary);">
-<strong style="color:var(--text-primary);display:block;margin-bottom:2px;" data-i18n="settings.cloud_sync_title">雲端即時同步 (手機與電腦)</strong>
+<div class="app-cloud-sync-card app-cloud-sync-card--desktop">
+<div class="app-cloud-sync-info">
+<strong class="app-cloud-sync-title" data-i18n="settings.cloud_sync_title">雲端即時同步 (手機與電腦)</strong>
 <span data-i18n="settings.cloud_sync_desc">登入帳號即可跨裝置秒級雙向同步個人倉庫</span>
 </div>
-<button type="button" class="box-btn box-btn-cloud-sync is-guest" onclick="window.CloudSync && window.CloudSync.openAuthModal()" style="padding:6px 12px;font-size:12px;">
+<button type="button" class="box-btn box-btn-cloud-sync is-guest app-cloud-sync-btn app-cloud-sync-btn--desktop" onclick="window.CloudSync && window.CloudSync.openAuthModal()">
 <span class="sync-dot dot-guest"></span>
 <span class="sync-text" data-i18n="settings.cloud_sync_btn">登入 / 註冊</span>
 </button>
@@ -307,10 +307,10 @@
 <span data-i18n="settings.telemetry_section">系統健康與診斷</span>
 </div>
 </div>
-<div style="font-size:12px;color:var(--text-secondary);margin-bottom:8px;">
+<div class="settings-diag-desc settings-diag-desc--desktop">
 <span data-i18n="settings.telemetry_desc">監控首屏載入耗時、Web Vitals 與本地快取健康狀態。若遇到功能異常，可一鍵複製診斷報告排查問題。</span>
 </div>
-<button type="button" id="settings-copy-diag-btn" class="settings-backup-btn settings-import-btn" style="width:100%;justify-content:center;" onclick="if(window.TelemetryManager){window.TelemetryManager.copyDiagnosticReport().then(function(ok){var l=(window.I18N&&window.I18N.getLanguage)?window.I18N.getLanguage():'zh-TW';alert(ok?(l==='en-US'?'Diagnostic report copied to clipboard!':(l==='zh-CN'?'诊断报告已复制至剪贴板！':'診斷報告已複製至剪貼簿！')):(l==='en-US'?'Copy failed':(l==='zh-CN'?'复制失败':'複製失敗')));});}">
+<button type="button" id="settings-copy-diag-btn" class="settings-backup-btn settings-import-btn settings-copy-diag-btn" onclick="if(window.TelemetryManager){window.TelemetryManager.copyDiagnosticReport().then(function(ok){var l=(window.I18N&&window.I18N.getLanguage)?window.I18N.getLanguage():'zh-TW';alert(ok?(l==='en-US'?'Diagnostic report copied to clipboard!':(l==='zh-CN'?'诊断报告已复制至剪贴板！':'診斷報告已複製至剪貼簿！')):(l==='en-US'?'Copy failed':(l==='zh-CN'?'复制失败':'複製失敗')));});}">
 <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
 <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
 <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>

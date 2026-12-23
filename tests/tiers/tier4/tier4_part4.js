@@ -478,7 +478,10 @@ function registerTier4Part4() {
     assert(wikiCode.includes('tooltip-dish-icon'), 'wiki.js must render tooltip-dish-icon');
     assert(wikiCode.includes('appleacidyogurt-dressedsalad.png'), 'wiki.js TOP_RECIPES_FOR_INGREDIENTS must include dish icons');
     assert(wikiCode.includes('getLadderDishIcon'), 'wiki.js must define getLadderDishIcon helper');
-    assert(wikiCode.includes('${targetDishIcon ? `<img src="${targetDishIcon}" class="tooltip-dish-icon"'), 'wiki.js must substitute dish name with dish icon in tooltip-dish-title when targetDishIcon exists');
+    assert(
+      wikiCode.includes('window.resolveLocalAssetUrl(targetDishIcon)') && wikiCode.includes('class="tooltip-dish-icon"'),
+      'wiki.js must substitute dish name with dish icon in tooltip-dish-title when targetDishIcon exists'
+    );
 
     // 6. Verify styles.css defines .tooltip-dish-icon and flexible .tooltip-dish-title
     const stylesCode = fs.readFileSync(path.join(WORKSPACE_ROOT, 'css', 'styles.css'), 'utf8');
@@ -969,8 +972,12 @@ function registerTier4Part4() {
     // 4. app.js: 1D Int32Array Levenshtein, cached search metadata, deduplicated capture events
     assert(appCode.includes('new Int32Array(m + 1)') && appCode.includes('_searchMeta'),
       'app.js must use 1D Int32Array rolling buffer in levenshteinDistance and cache Pokemon _searchMeta');
-    assert(appCode.includes('_lastTouchStartEvt') && appCode.includes('_lastScrollEvt'),
-      'app.js initSkillTooltips must deduplicate dual window/document capture event handlers');
+    assert(
+      appCode.includes("document.addEventListener('touchstart', onTouchStart, { capture: true, passive: true })") &&
+      appCode.includes("document.addEventListener('scroll', onScrollDismiss, { capture: true, passive: true })") &&
+      appCode.includes("document.addEventListener('touchmove', onTouchMove, { capture: true, passive: true })"),
+      'app.js initSkillTooltips must register single deduplicated document capture handlers'
+    );
 
     // 5. wiki.js: O(1) _getWikiPkmIndex, hoisted top5Threshold, batched getBoundingClientRect
     assert(wikiCode.includes('_getWikiPkmIndex') && wikiCode.includes('_sleepStyleCache') && wikiCode.includes('_ladderNoteCache'),
@@ -1072,8 +1079,11 @@ function registerTier4Part4() {
     assert(stylesCss.includes('content-visibility: auto;'), 'css/styles.css must enable content-visibility: auto for off-screen cards');
     assert(stylesCss.includes('contain-intrinsic-size: auto 220px;'), 'css/styles.css must define contain-intrinsic-size for virtualized cards');
     assert(stylesCss.includes('.pokemon-card:hover') && stylesCss.includes('content-visibility: visible;'), 'css/styles.css must restore content-visibility: visible on hover/focus');
-    assert(swCode.includes("url.searchParams.has('v') && (pathname.endsWith('.css') || pathname.endsWith('.js'))"), 'sw.js must cache versioned CSS and JS bundles in pksleep-static-cache-v1');
-    assert(swCode.includes("url.hostname.includes('cdn.jsdelivr.net')"), 'sw.js must cache CDN libraries in pksleep-static-cache-v1');
+    assert(swCode.includes("url.searchParams.has('v') && (pathname.endsWith('.css') || pathname.endsWith('.js'))"), 'sw.js must cache versioned CSS and JS bundles in STATIC_CACHE_NAME');
+    assert(
+      swCode.includes('TRUSTED_CDN_HOSTS') && swCode.includes("'cdn.jsdelivr.net'") && swCode.includes('CDN_CACHE_NAME'),
+      'sw.js must cache trusted CDN libraries in separate CDN_CACHE_NAME'
+    );
 
     // Pillar 2: On-Demand Lazy Loading of Tesseract OCR
     assertEquals(typeof domUtils.loadScriptOnce, 'function', 'DOMUtils.loadScriptOnce must be a function');
@@ -2559,8 +2569,9 @@ function registerTier4Part4() {
     assert(!domUtilsJs.includes('fileMeta.count === cachedData.length'),
       'domUtils.js checkFileNeedsUpdate must not bypass update based on identical count when hash mismatches');
 
-    assert(pokedexNavJs.includes('JSON.stringify') || pokedexNavJs.includes('isContentDifferent'),
-      'pokedex_nav.js scheduleDynamicDataSync must check content differences instead of only first/last id');
+    const pokedexDataSyncJs = fs.readFileSync(path.join(WORKSPACE_ROOT, 'js', 'modules', 'pokedex', 'pokedex_data_sync.js'), 'utf8');
+    assert(pokedexDataSyncJs.includes('JSON.stringify') || pokedexDataSyncJs.includes('isContentDifferent'),
+      'pokedex_data_sync.js scheduleDynamicDataSync must check content differences instead of only first/last id');
 
     const gengar = dataJson.find(p => p.id === '94' || p.formatted_no === '094');
     assert(gengar, 'Gengar (#94) must exist in data.json');
@@ -2583,8 +2594,8 @@ function registerTier4Part4() {
     assert(swVerMatch, 'sw.js must define cache version');
     const swVer = swVerMatch[1];
     assert(parseInt(swVer.replace('_', ''), 10) >= 2026110201, `sw.js version ${swVer} must be >= 20261102_01`);
-    assert(/v=2026\d{4}_\d{2}/.test(indexHtml), 'index.html must reference assets with version');
-    assert(/v=2026\d{4}_\d{2}/.test(appIndexHtml), 'app/index.html must reference assets with version');
+    assert(/v=(?:[0-9a-f]{8}|2026\d{4}_\d{2})/.test(indexHtml), 'index.html must reference assets with version');
+    assert(/v=(?:[0-9a-f]{8}|2026\d{4}_\d{2})/.test(appIndexHtml), 'app/index.html must reference assets with version');
   });
 
   // Test 242: Island Tab Desktop & Mobile H5 DOM Rendering, EX Rules, 35-Rank Lookup & Async Sleep Style Refresh

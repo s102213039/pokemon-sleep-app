@@ -3370,10 +3370,10 @@ if (typeof document !== 'undefined') {
         document.addEventListener('click', (e) => {
           const btn = e.target && typeof e.target.closest === 'function' ? e.target.closest(SUBNAV_BTNS) : null;
           if (!btn) return;
-          const bar = btn.closest(SUBNAV_BARS) || null;
+          const bar = btn.closest(SUBNAV_BARS);
+          if (!bar) return;
           if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => scrollActiveSubnavIntoView(bar));
           else scrollActiveSubnavIntoView(bar);
-          setTimeout(() => scrollActiveSubnavIntoView(), 60);
         }, true);
       }
 
@@ -3955,8 +3955,22 @@ if (typeof document !== 'undefined') {
 
     initSpaTabs();
 
+    const types = ['ALL', '一般', '格鬥', '飛行', '毒', '地面', '岩石', '蟲', '幽靈', '鋼', '火', '水', '草', '電', '超能力', '冰', '龍', '惡', '妖精'];
+    const specialties = ['樹果', '食材', '技能'];
+    let uniqueIngredients = [];
+    let baseSkillCounts = {};
+
+
     const CACHE_KEY_DATA_JSON = 'pksleep_cache_data_json';
     const CACHE_KEY_DATA_JSON_TIME = 'pksleep_cache_data_json_time';
+
+    function _getDataSyncStorage() {
+      try {
+        if (typeof window !== 'undefined' && window.localStorage) return window.localStorage;
+        if (typeof localStorage !== 'undefined') return localStorage;
+      } catch (e) {}
+      return null;
+    }
 
     function isDatasetHealthy(data) {
       if (!Array.isArray(data) || data.length < 247) return false;
@@ -3983,7 +3997,7 @@ if (typeof document !== 'undefined') {
           if (window.DataCacheManager && typeof window.DataCacheManager.getCachedJsonAsync === 'function') {
             cachedData = await window.DataCacheManager.getCachedJsonAsync(CACHE_KEY_DATA_JSON);
           } else {
-            const storage = getStorage();
+            const storage = _getDataSyncStorage();
             if (storage) {
               const cachedText = storage.getItem(CACHE_KEY_DATA_JSON);
               if (cachedText) {
@@ -4000,7 +4014,7 @@ if (typeof document !== 'undefined') {
                 if (window.DataCacheManager && typeof window.DataCacheManager.invalidateCache === 'function') {
                   window.DataCacheManager.invalidateCache(CACHE_KEY_DATA_JSON, 'data.json');
                 } else {
-                  const storage = getStorage();
+                  const storage = _getDataSyncStorage();
                   if (storage) storage.removeItem(CACHE_KEY_DATA_JSON);
                   if (window.DataCacheManager && typeof window.DataCacheManager.setFileHash === 'function') {
                     window.DataCacheManager.setFileHash('data.json', '');
@@ -4050,7 +4064,7 @@ if (typeof document !== 'undefined') {
                 if (typeof window !== 'undefined' && window.DataCacheManager && typeof window.DataCacheManager.saveCachedJson === 'function') {
                   window.DataCacheManager.saveCachedJson(CACHE_KEY_DATA_JSON, 'data.json', text, explicitHash);
                 } else {
-                  const storage = getStorage();
+                  const storage = _getDataSyncStorage();
                   if (storage) {
                     storage.setItem(CACHE_KEY_DATA_JSON, text);
                     storage.setItem(CACHE_KEY_DATA_JSON_TIME, String(Date.now()));
@@ -4080,7 +4094,7 @@ if (typeof document !== 'undefined') {
               return cachedData;
             }
           } else {
-            const storage = getStorage();
+            const storage = _getDataSyncStorage();
             if (storage) {
               const cachedText = storage.getItem(CACHE_KEY_DATA_JSON);
               if (cachedText) {
@@ -4156,7 +4170,7 @@ if (typeof document !== 'undefined') {
           if (window.DataCacheManager) {
             window.DataCacheManager.saveCachedJson(CACHE_KEY_DATA_JSON, 'data.json', rawText, remoteHash);
           } else {
-            const storage = getStorage();
+            const storage = _getDataSyncStorage();
             if (storage) {
               try {
                 storage.setItem(CACHE_KEY_DATA_JSON, rawText);
@@ -4272,12 +4286,6 @@ if (typeof document !== 'undefined') {
           contentArea.innerHTML = `<div style="text-align:center; padding: 40px; color: #ef4444;">${window.I18N?.t?.('dex.ui_data_json_load_err') ?? 'dex.ui_data_json_load_err'}${safeMsg}</div>`;
         }
       });
-
-    const types = ['ALL', '一般', '格鬥', '飛行', '毒', '地面', '岩石', '蟲', '幽靈', '鋼', '火', '水', '草', '電', '超能力', '冰', '龍', '惡', '妖精'];
-    const specialties = ['樹果', '食材', '技能'];
-    let uniqueIngredients = [];
-    let baseSkillCounts = {};
-
 
     function renderTypeButtons() {
       if (!typeFilterContainer) return;
@@ -5829,6 +5837,19 @@ if (typeof document !== 'undefined') {
       }
     }
 
+    function _resolveDexAsset(u) {
+      if (!u) return '';
+      return (typeof window !== 'undefined' && typeof window.resolveLocalAssetUrl === 'function')
+        ? window.resolveLocalAssetUrl(u)
+        : u;
+    }
+
+    function _dexAssetFallbackAttr(origUrl) {
+      if (!origUrl) return 'onerror="this.style.display=\'none\';"';
+      const safe = String(origUrl).replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+      return `data-orig="${safe}" onerror="if(!this.dataset.fb&&this.dataset.orig&&this.src!==this.dataset.orig){this.dataset.fb='1';this.src=this.dataset.orig;return;}this.style.display='none';"`;
+    }
+
     function renderGrid(data) {
       const t = (k, def) => window.I18N ? window.I18N.t(k, def) : def;
 
@@ -5858,7 +5879,7 @@ if (typeof document !== 'undefined') {
             return `
             <div class="pokemon-card ${specClass}${isStatsPending ? ' is-stats-pending' : ''}" data-pkm-id="${p.id}">
               <div class="card-header">
-                ${iconUrl ? `<img class="pokemon-icon" src="${iconUrl}" width="44" height="44" alt="${pkmName}" loading="lazy" decoding="async" onerror="handlePokemonIconError(this)" onclick="window.PokemonApp.openPokemonDetailModal('${p.id}')" title="${window.I18N ? window.I18N.t('pokedex.click_appraise', '點擊查看詳細資訊與強度評測') : '點擊查看詳細資訊與強度評測'}">` : ''}
+                ${iconUrl ? `<img class="pokemon-icon" src="${_resolveDexAsset(iconUrl)}" width="44" height="44" alt="${pkmName}" loading="lazy" decoding="async" onerror="handlePokemonIconError(this)" onclick="window.PokemonApp.openPokemonDetailModal('${p.id}')" title="${window.I18N ? window.I18N.t('pokedex.click_appraise', '點擊查看詳細資訊與強度評測') : '點擊查看詳細資訊與強度評測'}">` : ''}
                 <div class="card-title-group" onclick="window.PokemonApp.openPokemonDetailModal('${p.id}')" title="${window.I18N ? window.I18N.t('pokedex.click_appraise', '點擊查看詳細資訊與強度評測') : '點擊查看詳細資訊與強度評測'}">
                   <div class="pokemon-no">No.${p.formatted_no}${pendingBadgeHtml}</div>
                   <div class="pokemon-name">${pkmName}</div>
@@ -5869,7 +5890,7 @@ if (typeof document !== 'undefined') {
                     const ingName = (ing.name && window.I18N) ? window.I18N.getIngredientName(ing.name) : (ing.name || '');
                     return ing.name ? `
                     <div class="card-header-ing-row" title="${ingName}">
-                      ${ing.icon ? `<img class="card-header-ing-icon" src="${ing.icon}" width="15" height="15" alt="${ingName}" loading="lazy" decoding="async" onerror="this.style.display='none';">` : ''}
+                      ${ing.icon ? `<img class="card-header-ing-icon" src="${_resolveDexAsset(ing.icon)}" width="15" height="15" alt="${ingName}" loading="lazy" decoding="async" ${_dexAssetFallbackAttr(ing.icon)}>` : ''}
                       ${ingQtyBadges(ing, i)}
                     </div>
                   ` : '';
@@ -5880,7 +5901,7 @@ if (typeof document !== 'undefined') {
                 <div class="stat-item">
                   <span class="stat-label">${t('th.berry', '樹果')}</span>
                   <span class="stat-value" title="${berryName}">
-                    ${berry && berry.icon ? `<img src="${berry.icon}" width="20" height="20" alt="${berryName}" class="card-berry-icon" loading="lazy" decoding="async" onerror="this.style.display='none';">` : `<span class="berry-name-text">${berryName}</span>`}
+                    ${berry && berry.icon ? `<img src="${_resolveDexAsset(berry.icon)}" width="20" height="20" alt="${berryName}" class="card-berry-icon" loading="lazy" decoding="async" ${_dexAssetFallbackAttr(berry.icon)}>` : `<span class="berry-name-text">${berryName}</span>`}
                   </span>
                 </div>
                 <div class="stat-item">
@@ -5971,15 +5992,15 @@ if (typeof document !== 'undefined') {
                 <tr data-pkm-id="${p.id}"${isStatsPending ? ' class="is-stats-pending"' : ''}>
                   ${isShowNo ? `<td class="td-no">${p.formatted_no}</td>` : ''}
                   <td class="td-icon">
-                    ${iconUrl ? `<img src="${iconUrl}" width="34" height="34" class="table-icon" alt="${pkmName}" title="${window.I18N ? window.I18N.t('pokedex.click_appraise', '點擊查看詳細資訊與強度評測') : '點擊查看詳細資訊與強度評測'}" loading="lazy" decoding="async" onerror="handlePokemonIconError(this)" onclick="window.PokemonApp.openPokemonDetailModal('${p.id}')">` : ''}
+                    ${iconUrl ? `<img src="${_resolveDexAsset(iconUrl)}" width="34" height="34" class="table-icon" alt="${pkmName}" title="${window.I18N ? window.I18N.t('pokedex.click_appraise', '點擊查看詳細資訊與強度評測') : '點擊查看詳細資訊與強度評測'}" loading="lazy" decoding="async" onerror="handlePokemonIconError(this)" onclick="window.PokemonApp.openPokemonDetailModal('${p.id}')">` : ''}
                   </td>
                   <td class="td-name pokemon-name-cell" onclick="window.PokemonApp.openPokemonDetailModal('${p.id}')" title="${window.I18N ? window.I18N.t('pokedex.click_appraise', '點擊查看詳細資訊與強度評測') : '點擊查看詳細資訊與強度評測'}">${pkmName}${pendingBadgeHtml}</td>
-                  <td class="td-berry">${berry.icon ? `<img src="${berry.icon}" width="22" height="22" class="table-berry-icon" alt="${berryName}" title="${berryName}" loading="lazy" decoding="async" onerror="this.style.display='none';">` : `<span class="berry-name-text">${berryName}</span>`}</td>
+                  <td class="td-berry">${berry.icon ? `<img src="${_resolveDexAsset(berry.icon)}" width="22" height="22" class="table-berry-icon" alt="${berryName}" title="${berryName}" loading="lazy" decoding="async" ${_dexAssetFallbackAttr(berry.icon)}>` : `<span class="berry-name-text">${berryName}</span>`}</td>
                   <td class="td-spec">${(window.I18N && window.I18N.getSpecialtyIconHtml) ? window.I18N.getSpecialtyIconHtml(p.specialty, 20) : `<span class="box-spec-tag ${specClass}">${specName}</span>`}</td>
                   <td class="td-carry">${p.carry || '--'}</td>
-                  <td class="td-ing">${p.ingredients && p.ingredients[0] ? `<div class="ing-cell">${p.ingredients[0].icon ? `<img class="ing-icon" width="22" height="22" src="${p.ingredients[0].icon}" alt="${window.I18N ? window.I18N.getIngredientName(p.ingredients[0].name) : p.ingredients[0].name}" loading="lazy" decoding="async" title="${window.I18N ? window.I18N.getIngredientName(p.ingredients[0].name) : p.ingredients[0].name}" onerror="this.style.display='none';">` : ''}${ingQtyBadges(p.ingredients[0],0)}</div>` : '--'}</td>
-                  <td class="td-ing">${p.ingredients && p.ingredients[1] ? `<div class="ing-cell">${p.ingredients[1].icon ? `<img class="ing-icon" width="22" height="22" src="${p.ingredients[1].icon}" alt="${window.I18N ? window.I18N.getIngredientName(p.ingredients[1].name) : p.ingredients[1].name}" loading="lazy" decoding="async" title="${window.I18N ? window.I18N.getIngredientName(p.ingredients[1].name) : p.ingredients[1].name}" onerror="this.style.display='none';">` : ''}${ingQtyBadges(p.ingredients[1],1)}</div>` : '--'}</td>
-                  <td class="td-ing">${p.ingredients && p.ingredients[2] ? `<div class="ing-cell">${p.ingredients[2].icon ? `<img class="ing-icon" width="22" height="22" src="${p.ingredients[2].icon}" alt="${window.I18N ? window.I18N.getIngredientName(p.ingredients[2].name) : p.ingredients[2].name}" loading="lazy" decoding="async" title="${window.I18N ? window.I18N.getIngredientName(p.ingredients[2].name) : p.ingredients[2].name}" onerror="this.style.display='none';">` : ''}${ingQtyBadges(p.ingredients[2],2)}</div>` : '--'}</td>
+                  <td class="td-ing">${p.ingredients && p.ingredients[0] ? `<div class="ing-cell">${p.ingredients[0].icon ? `<img class="ing-icon" width="22" height="22" src="${_resolveDexAsset(p.ingredients[0].icon)}" alt="${window.I18N ? window.I18N.getIngredientName(p.ingredients[0].name) : p.ingredients[0].name}" loading="lazy" decoding="async" title="${window.I18N ? window.I18N.getIngredientName(p.ingredients[0].name) : p.ingredients[0].name}" ${_dexAssetFallbackAttr(p.ingredients[0].icon)}>` : ''}${ingQtyBadges(p.ingredients[0],0)}</div>` : '--'}</td>
+                  <td class="td-ing">${p.ingredients && p.ingredients[1] ? `<div class="ing-cell">${p.ingredients[1].icon ? `<img class="ing-icon" width="22" height="22" src="${_resolveDexAsset(p.ingredients[1].icon)}" alt="${window.I18N ? window.I18N.getIngredientName(p.ingredients[1].name) : p.ingredients[1].name}" loading="lazy" decoding="async" title="${window.I18N ? window.I18N.getIngredientName(p.ingredients[1].name) : p.ingredients[1].name}" ${_dexAssetFallbackAttr(p.ingredients[1].icon)}>` : ''}${ingQtyBadges(p.ingredients[1],1)}</div>` : '--'}</td>
+                  <td class="td-ing">${p.ingredients && p.ingredients[2] ? `<div class="ing-cell">${p.ingredients[2].icon ? `<img class="ing-icon" width="22" height="22" src="${_resolveDexAsset(p.ingredients[2].icon)}" alt="${window.I18N ? window.I18N.getIngredientName(p.ingredients[2].name) : p.ingredients[2].name}" loading="lazy" decoding="async" title="${window.I18N ? window.I18N.getIngredientName(p.ingredients[2].name) : p.ingredients[2].name}" ${_dexAssetFallbackAttr(p.ingredients[2].icon)}>` : ''}${ingQtyBadges(p.ingredients[2],2)}</div>` : '--'}</td>
                   <td class="td-rate">${p.ingredient_rate || '--'}</td>
                   <td class="td-rate">${p.skill_rate || '--'}</td>
                   <td class="td-interval">${formatHelpInterval(p.interval)}</td>
@@ -8371,7 +8392,10 @@ function renderPokedexDetailModalContent() {
   const specName = window.I18N ? window.I18N.getSpecialtyName(pkm.specialty) : pkm.specialty;
   const berry = (typeof getPokemonBerry === 'function') ? getPokemonBerry(pkm) : { name: '', icon: '' };
   const berryName = window.I18N ? window.I18N.getBerryName(berry.name) : berry.name;
-  const iconUrl = (typeof getIconUrl === 'function') ? getIconUrl(pkm) : (pkm.icon_url || '');
+  const rawIconUrl = (typeof getIconUrl === 'function') ? getIconUrl(pkm) : (pkm.icon_url || '');
+  const _resolveModalAsset = (u) => (u && typeof window !== 'undefined' && typeof window.resolveLocalAssetUrl === 'function') ? window.resolveLocalAssetUrl(u) : (u || '');
+  const iconUrl = _resolveModalAsset(rawIconUrl);
+  const resolvedBerryIcon = _resolveModalAsset(berry.icon);
 
   let specClass = 'spec-ingredient';
   if (pkm.specialty && (pkm.specialty.includes('樹果') || pkm.specialty === 'Berries')) {
@@ -8422,7 +8446,7 @@ function renderPokedexDetailModalContent() {
                 <div class="pokedex-header-tags pokedex-header-berry-spec-group">
                   ${renderPokedexEvoItemChipsHTML(pkm)}
                   <span class="pokedex-tag pokedex-tag-berry" title="${escapeHtml(berryName)}">
-                    ${berry.icon ? `<img src="${berry.icon}" class="pokedex-berry-icon-img" width="22" height="22" alt="${escapeHtml(berryName)}" title="${escapeHtml(berryName)}" loading="lazy" decoding="async">` : ''}
+                    ${resolvedBerryIcon ? `<img src="${resolvedBerryIcon}" class="pokedex-berry-icon-img" width="22" height="22" alt="${escapeHtml(berryName)}" title="${escapeHtml(berryName)}" loading="lazy" decoding="async" data-orig="${escapeHtml(berry.icon)}" onerror="if(!this.dataset.fb&&this.dataset.orig&&this.src!==this.dataset.orig){this.dataset.fb='1';this.src=this.dataset.orig;return;}this.style.display='none';">` : ''}
                   </span>
                   ${(window.I18N && window.I18N.getSpecialtyIconHtml) ? window.I18N.getSpecialtyIconHtml(pkm.specialty, 20, 'pokedex-tag pokedex-tag-spec') : `<span class="pokedex-tag pokedex-tag-spec ${specClass}">${escapeHtml(specName)}</span>`}
                 </div>
