@@ -56,6 +56,22 @@ class RecipeParserTests(NoNetworkMixin, unittest.TestCase):
         self.assertEqual(recipes.parse_base_energy(''), 0)
         self.assertEqual(recipes.parse_base_energy('<td>no energy</td>'), 0)
 
+    def test_missing_catalog_headers_return_no_dishes(self):
+        self.assertEqual(recipes.parse_dish_catalog('<html><body>no dish headers</body></html>'), [])
+        self.assertEqual(recipes._html_section('abc', '<h2>List of Curry</h2>'), '')
+
+    def test_recipes_payload_guard_rejects_truncated_or_zero_energy(self):
+        healthy = [{
+            'base_energy': 100,
+            'ingredients': [{'name': '特選蘋果', 'count': 7}],
+        } for _ in range(recipes.MIN_RECIPE_COUNT)]
+        self.assertTrue(recipes.recipes_payload_is_safe(healthy))
+        self.assertFalse(recipes.recipes_payload_is_safe(healthy[:-1]))
+        broken = [dict(item) for item in healthy]
+        broken[0] = {'base_energy': 0, 'ingredients': [{'name': '特選蘋果', 'count': 7}]}
+        self.assertFalse(recipes.recipes_payload_is_safe(broken))
+        self.assertFalse(recipes.recipes_payload_is_safe(None))
+
 
 class LadderParseTests(NoNetworkMixin, unittest.TestCase):
     def test_js_round_matches_math_round_half_up(self):
@@ -69,6 +85,9 @@ class LadderParseTests(NoNetworkMixin, unittest.TestCase):
         self.assertEqual(ladder.parse_interval_sec('bad'), 0)
         self.assertEqual(ladder.parse_interval_sec(None), 0)
         self.assertEqual(ladder.parse_interval_sec(90), 90)
+        self.assertEqual(ladder.parse_interval_sec(-5), 0)
+        self.assertEqual(ladder.parse_interval_sec(float('nan')), 0)
+        self.assertEqual(ladder.parse_interval_sec(float('inf')), 0)
         self.assertAlmostEqual(ladder.parse_ing_rate('25.70%'), 0.257)
         self.assertAlmostEqual(ladder.parse_ing_rate(0.25), 0.25)
         self.assertAlmostEqual(ladder.parse_ing_rate(25.7), 0.257)

@@ -58,7 +58,9 @@ def js_round(x):
 
 
 def parse_interval_sec(raw):
-    if isinstance(raw, (int, float)) and math.isfinite(raw) and raw > 0:
+    if isinstance(raw, (int, float)):
+        if not math.isfinite(raw) or raw <= 0:
+            return 0
         return int(raw)
     if not raw:
         return 0

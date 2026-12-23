@@ -174,7 +174,8 @@
       const cleanUrls = Array.from(new Set(defaultCandidates.filter(Boolean).map(u => u.split('?')[0])));
 
       const maxAttempts = 3;
-      let res = null;
+      let loadedText = '';
+      let loadedData = null;
       let lastErr = null;
 
       for (let attempt = 1; attempt <= maxAttempts; attempt++) {
@@ -183,15 +184,21 @@
         for (const url of uniqueUrls) {
           try {
             const attemptRes = await fetch(url, { cache: attempt === 1 ? 'default' : 'no-store' });
-            if (attemptRes && attemptRes.ok) {
-              res = attemptRes;
-              break;
+            if (!(attemptRes && attemptRes.ok)) continue;
+            const text = await attemptRes.text();
+            const parsed = JSON.parse(text);
+            if (!isNewsHealthy(parsed)) {
+              console.warn('[News Engine] 候選來源返回之公告未通過健全性檢查，跳過：', url);
+              continue;
             }
+            loadedText = text;
+            loadedData = parsed;
+            break;
           } catch (e) {
             lastErr = e;
           }
         }
-        if (res && res.ok) break;
+        if (loadedData) break;
 
         // 若前次嘗試未成功，短暫退避等待後重試 (平滑跨過 GitHub Pages 部署瞬間)
         if (attempt < maxAttempts) {
@@ -199,7 +206,7 @@
         }
       }
 
-      if (!res || !res.ok) {
+      if (!loadedData) {
         // 若網路請求失敗，嘗試自本機快取 (IndexedDB / LocalStorage) 離線載入
         try {
           if (typeof window !== 'undefined') {
@@ -210,7 +217,7 @@
               const cachedText = window.localStorage.getItem(CACHE_KEY_NEWS_JSON);
               if (cachedText) cachedData = JSON.parse(cachedText);
             }
-            if (Array.isArray(cachedData) && cachedData.length > 0) {
+            if (isNewsHealthy(cachedData)) {
               console.warn('[News Engine] 網路請求暫時失敗，已自動自本機離線快取載入 news.json (' + cachedData.length + ' 筆公告)');
               allNews = cachedData;
               applyLoadedNewsUI();
@@ -221,19 +228,18 @@
         } catch (cacheErr) {
           console.warn('[News Engine] 讀取離線快取失敗:', cacheErr);
         }
-        throw lastErr || new Error(`HTTP ${res ? res.status : 'Fetch Failed'}`);
+        throw lastErr || new Error('Fetch Failed');
       }
 
-      const text = await res.text();
-      allNews = JSON.parse(text);
+      allNews = loadedData;
       try {
         if (typeof window !== 'undefined' && window.localStorage) {
           try {
-            window.localStorage.setItem(CACHE_KEY_NEWS_JSON, text);
+            window.localStorage.setItem(CACHE_KEY_NEWS_JSON, loadedText);
           } catch (e) {}
         }
         if (typeof window !== 'undefined' && window.DataCacheManager) {
-          window.DataCacheManager.saveCachedJson(CACHE_KEY_NEWS_JSON, 'news.json', allNews);
+          window.DataCacheManager.saveCachedJson(CACHE_KEY_NEWS_JSON, 'news.json', loadedText);
         }
       } catch (e) {}
       applyLoadedNewsUI();
@@ -263,13 +269,21 @@
     if (!item) return null;
     if (item._cachedSchedule !== undefined) return item._cachedSchedule;
     let texts = [];
-    if (item.sections) {
+    if (Array.isArray(item.sections)) {
       item.sections.forEach(sec => {
-        if (sec.items) texts.push(...sec.items);
+        if (sec && Array.isArray(sec.items)) {
+          sec.items.forEach(entry => {
+            if (entry) texts.push(String(entry));
+          });
+        }
       });
     }
-    if (item.highlights) texts.push(...item.highlights);
-    if (item.content_preview) texts.push(item.content_preview);
+    if (Array.isArray(item.highlights)) {
+      item.highlights.forEach(entry => {
+        if (entry) texts.push(String(entry));
+      });
+    }
+    if (item.content_preview) texts.push(String(item.content_preview));
     const combinedText = texts.join(' ');
 
     const regex = /(?:(\d{4})\/)?(\d{1,2})\/(\d{1,2})(?:\s*\([^\)]+\))?\s*(?:(\d{1,2}):(\d{2}))?\s*[～~-]\s*(?:(\d{4})\/)?(\d{1,2})\/(\d{1,2})(?:\s*\([^\)]+\))?\s*(?:(\d{1,2}):(\d{2}))?/g;

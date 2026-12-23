@@ -29,10 +29,13 @@ const TARGET_FILES = [
 function minifyData() {
   const stats = [];
   let totalSavedBytes = 0;
+  const missing = TARGET_FILES.filter((filename) => !fs.existsSync(path.join(DATA_DIR, filename)));
+  if (missing.length) {
+    throw new Error('[minify_data] missing data files: ' + missing.join(', '));
+  }
 
   for (const filename of TARGET_FILES) {
     const fpath = path.join(DATA_DIR, filename);
-    if (!fs.existsSync(fpath)) continue;
 
     const raw = fs.readFileSync(fpath, 'utf8');
     const originalBytes = Buffer.byteLength(raw, 'utf8');
@@ -53,7 +56,7 @@ function minifyData() {
         savedPercent: originalBytes > 0 ? ((savedBytes / originalBytes) * 100).toFixed(1) : '0.0'
       });
     } catch (e) {
-      console.error(`[minify_data] Failed to parse ${filename}:`, e.message);
+      throw new Error(`[minify_data] Failed to parse ${filename}: ${e.message}`);
     }
   }
 
@@ -63,7 +66,6 @@ function minifyData() {
 
   for (const filename of TARGET_FILES) {
     const fpath = path.join(DATA_DIR, filename);
-    if (!fs.existsSync(fpath)) continue;
 
     const rawBytes = fs.readFileSync(fpath);
     const hash = crypto.createHash('sha256').update(rawBytes).digest('hex').slice(0, 16);

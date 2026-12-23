@@ -175,11 +175,45 @@ def parse_base_energy(detail_html):
         return int(m2.group(1).replace(',', ''))
     return 0
 
+def _html_section(html, start_marker, end_marker=None):
+    """Slice a catalog section. Missing markers yield an empty string, never html[-1:]."""
+    if not html:
+        return ''
+    start = html.find(start_marker)
+    if start < 0:
+        return ''
+    if not end_marker:
+        return html[start:]
+    end = html.find(end_marker)
+    if end < 0 or end < start:
+        return html[start:]
+    return html[start:end]
+
+
+MIN_RECIPE_COUNT = 78
+
+
+def recipes_payload_is_safe(dishes):
+    """Refuse to overwrite recipes.json with a truncated or zero-energy catalog."""
+    if not isinstance(dishes, list) or len(dishes) < MIN_RECIPE_COUNT:
+        return False
+    for dish in dishes:
+        if not isinstance(dish, dict):
+            return False
+        energy = dish.get('base_energy')
+        if not isinstance(energy, (int, float)) or energy <= 0:
+            return False
+        ingredients = dish.get('ingredients')
+        if not isinstance(ingredients, list) or not ingredients:
+            return False
+    return True
+
+
 def parse_dish_catalog(html):
     """Parse a saved Serebii dishes page. base_energy stays 0; _detail_path is the relative detail URL."""
-    curry_part = html[html.find('<h2>List of Curry</h2>'):html.find('<h2>List of Salads</h2>')]
-    salad_part = html[html.find('<h2>List of Salads</h2>'):html.find('<h2>List of Desserts</h2>')]
-    dessert_part = html[html.find('<h2>List of Desserts</h2>'):]
+    curry_part = _html_section(html, '<h2>List of Curry</h2>', '<h2>List of Salads</h2>')
+    salad_part = _html_section(html, '<h2>List of Salads</h2>', '<h2>List of Desserts</h2>')
+    dessert_part = _html_section(html, '<h2>List of Desserts</h2>')
     categories = [('咖哩', curry_part), ('沙拉', salad_part), ('甜點', dessert_part)]
     all_dishes = []
 
@@ -244,6 +278,13 @@ def main():
             dish['base_energy'] = 0
 
     print(f'Total dishes constructed: {len(all_dishes)}')
+
+    if not recipes_payload_is_safe(all_dishes):
+        raise SystemExit(
+            f'[build_recipes] refusing to overwrite data/recipes.json '
+            f'(count={len(all_dishes)}, min={MIN_RECIPE_COUNT}, '
+            f'zero_energy={sum(1 for d in all_dishes if not d.get("base_energy"))})'
+        )
 
     out_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data', 'recipes.json')
     with open(out_path, 'w', encoding='utf-8') as f:

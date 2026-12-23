@@ -755,15 +755,20 @@ if (typeof module !== 'undefined' && module.exports) {
 
 function getItemHelpInterval(p) {
   if (!p) return 0;
-  if (typeof p.helpInterval === 'number') return p.helpInterval;
-  if (typeof p.interval === 'number') return p.interval;
+  if (typeof p.helpInterval === 'number') {
+    return Number.isFinite(p.helpInterval) && p.helpInterval > 0 ? p.helpInterval : 0;
+  }
+  if (typeof p.interval === 'number') {
+    return Number.isFinite(p.interval) && p.interval > 0 ? p.interval : 0;
+  }
   const val = p.interval || p.helpInterval;
   if (typeof val === 'string') {
     const parts = val.split(':').map(Number);
+    if (parts.some(n => !Number.isFinite(n))) return 0;
     if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
     if (parts.length === 2) return parts[0] * 60 + parts[1];
     const parsed = parseFloat(val);
-    return isNaN(parsed) ? 0 : parsed;
+    return isNaN(parsed) || parsed <= 0 ? 0 : parsed;
   }
   return 0;
 }
@@ -5754,11 +5759,12 @@ if (typeof document !== 'undefined') {
 
         // 食材細節篩選 (若開啟「僅初始食材」則只比對 Lv.1 初始食材 p.ingredients[0]，否則比對任意食材)
         if (selectedIngredients.size > 0) {
+          const ingredients = Array.isArray(p.ingredients) ? p.ingredients : [];
           if (onlyInitialIng) {
-            const initialIng = p.ingredients && p.ingredients[0] && p.ingredients[0].name ? p.ingredients[0].name : '';
+            const initialIng = ingredients[0] && ingredients[0].name ? ingredients[0].name : '';
             if (!initialIng || !selectedIngredients.has(initialIng)) return false;
           } else {
-            const hasIng = p.ingredients && p.ingredients.some(ing => ing.name && selectedIngredients.has(ing.name));
+            const hasIng = ingredients.some(ing => ing && ing.name && selectedIngredients.has(ing.name));
             if (!hasIng) return false;
           }
         }
