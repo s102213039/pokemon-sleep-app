@@ -515,6 +515,25 @@ test('Tier 2 - Boundary & Corner Cases', 'Table column sort: carry/ingredient/sk
   assertEquals(PokemonApp.toggleColumnSort('interval'), 'interval-desc', '幫忙間隔 second click should toggle to desc');
 });
 
+test('Tier 2 - Boundary & Corner Cases', 'Help interval parser rejects malformed, negative, and non-finite values', () => {
+  assertEquals(getItemHelpInterval({ interval: '01:13:20' }), 4400, 'HH:MM:SS interval should convert to seconds');
+  assertEquals(getItemHelpInterval({ interval: '55:00' }), 3300, 'MM:SS interval should convert to seconds');
+  assertEquals(getItemHelpInterval({ interval: '01:13:xx' }), 0, 'non-numeric interval parts must not produce NaN');
+  assertEquals(getItemHelpInterval({ interval: 'bad' }), 0, 'unparseable interval must fall back to 0');
+  assertEquals(getItemHelpInterval({ interval: -12 }), 0, 'negative numeric interval must fall back to 0');
+  assertEquals(getItemHelpInterval({ helpInterval: Number.NaN }), 0, 'NaN helpInterval must fall back to 0');
+  assertEquals(getItemHelpInterval(null), 0, 'missing pokemon must fall back to 0');
+});
+
+test('Tier 2 - Boundary & Corner Cases', 'News loader health-checks every candidate payload before replacing the catalog', () => {
+  const newsSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'js', 'modules', 'news', 'news_timeline.js'), 'utf8');
+  assert(newsSrc.includes('if (!isNewsHealthy(parsed))'), 'loadNews must skip unhealthy network payloads');
+  assert(newsSrc.includes('if (isNewsHealthy(cachedData))'), 'offline news fallback must also require a healthy catalog');
+  assert(!newsSrc.includes('allNews = JSON.parse(text);'), 'loadNews must not assign an unchecked JSON.parse result');
+  const renderSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'js', 'modules', 'news', 'news_render.js'), 'utf8');
+  assert(renderSrc.includes("String(h || '').toLowerCase()"), 'news search must tolerate non-string highlight entries');
+});
+
 
 test('Tier 2 - Boundary & Corner Cases', 'Batch OCR & Smart Deduplication: Fingerprint hashing and duplicate rejection', () => {
   const boxCode = fs.readFileSync(path.join(WORKSPACE_ROOT, 'js', 'modules', 'box.js'), 'utf8');

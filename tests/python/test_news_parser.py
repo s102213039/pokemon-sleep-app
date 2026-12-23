@@ -122,6 +122,13 @@ class NewsParserTests(NoNetworkMixin, unittest.TestCase):
             '[Event] "Holiday 2026: Double Dream Shard Research"',
         )
 
+    def test_news_payload_guard_rejects_partial_or_short_catalog(self):
+        articles = [{'title': '公告'} for _ in range(bn.MIN_NEWS_COUNT)]
+        self.assertTrue(bn.news_payload_is_safe(articles, 0))
+        self.assertFalse(bn.news_payload_is_safe(articles, 1))
+        self.assertFalse(bn.news_payload_is_safe(articles[:-1], 0))
+        self.assertFalse(bn.news_payload_is_safe(None, 0))
+
     def test_badge_type_priority(self):
         self.assertEqual(bn.determine_badge_type('維護', '例行')[0], 'maintenance')
         self.assertEqual(bn.determine_badge_type('更新', 'Ver.1')[0], 'update')

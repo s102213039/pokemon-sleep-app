@@ -13,6 +13,7 @@ sys.path.insert(0, str(ROOT / 'scripts'))
 
 import generate_manifest as gm  # noqa: E402
 import form_ids  # noqa: E402
+import build_webapp_data as webapp  # noqa: E402
 
 from net_guard import NoNetworkMixin  # noqa: E402
 
@@ -70,6 +71,9 @@ class ManifestTests(NoNetworkMixin, unittest.TestCase):
                 self.assertNotEqual(third['manifestHash'], first['manifestHash'])
                 self.assertNotEqual(third['updatedAt'], '2000-01-01T00:00:00Z')
                 datetime.strptime(third['updatedAt'], '%Y-%m-%dT%H:%M:%SZ')
+                Path(tmp, 'news.json').unlink()
+                with self.assertRaises(FileNotFoundError):
+                    gm.generate_manifest()
         finally:
             gm.DATA_DIR = original_data
             gm.MANIFEST_PATH = original_path
@@ -188,6 +192,20 @@ class SchemaTests(NoNetworkMixin, unittest.TestCase):
                 for field in ('star', 'name', 'exp', 'shards', 'candy'):
                     self.assertIn(field, star, name)
                 self.assertIsInstance(star['exp'], int)
+
+
+class WebappHelperTests(NoNetworkMixin, unittest.TestCase):
+    def test_import_does_not_fetch_reference_sheet(self):
+        self.assertTrue(callable(webapp.main))
+        self.assertEqual(webapp.format_pct_fixed('16.6'), '16.60%')
+        self.assertEqual(webapp.format_pct_fixed(''), '')
+        self.assertEqual(webapp.format_pct_fixed('--'), '')
+        self.assertEqual(webapp.format_pct_fixed(0.166), '16.60%')
+        self.assertEqual(webapp.normalize_main_skill('（怪力钳）'), '怪力鉗')
+        self.assertTrue(webapp.is_unconfirmed_skill('（能量填充S）'))
+        self.assertFalse(webapp.is_unconfirmed_skill('能量填充S'))
+        self.assertEqual(webapp.get_ing_icon('暖暖薑'), 'https://www.serebii.net/pokemonsleep/ingredients/warmingginger.png')
+        self.assertEqual(webapp.get_ing_icon('不存在的食材'), '')
 
 
 class FormIdTests(unittest.TestCase):
