@@ -714,6 +714,7 @@
         if (isDifferent || !currentLen) {
           allRecipes = freshData;
           if (typeof window !== 'undefined') { window.allRecipes = freshData; window.__RECIPES_CACHE__ = freshData; }
+          if (typeof initIngredientPicker === 'function') initIngredientPicker();
           if (typeof render === 'function') render();
           window.dispatchEvent(new CustomEvent('recipes-data-updated', { detail: freshData }));
         }
@@ -775,6 +776,9 @@
           }
         }
         ensureRecipesControlsInitialized();
+        if (typeof initIngredientPicker === 'function') {
+          initIngredientPicker();
+        }
         if (!isRecipesPanelHidden()) {
           render();
         }

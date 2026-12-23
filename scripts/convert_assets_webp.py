@@ -33,6 +33,7 @@ DIR_SPECS = [
     ("ingredients", (".png",), 128, None, 82),
     ("berries", (".png",), 128, None, 82),
     ("islands/hd", (".jpg", ".jpeg"), None, 1280, 80),
+    ("islands/original", (".jpg", ".jpeg"), 256, None, 82),
 ]
 
 SINGLE_FILES = [

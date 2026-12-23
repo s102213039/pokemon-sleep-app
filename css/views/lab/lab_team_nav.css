@@ -355,13 +355,13 @@
   position: absolute;
   bottom: -3px;
   right: -3px;
-  background: #0f172a;
-  border: 1px solid #334155;
+  background: var(--lvl-badge-bg, #0f172a);
+  border: 1px solid var(--lvl-badge-border, #334155);
   border-radius: 4px;
   padding: 0 3px;
   font-size: 8.5px;
   font-weight: 800;
-  color: #94a3b8;
+  color: var(--lvl-badge-text, #94a3b8);
 }
 
 /* 類型、樹果與食材排版 (左側類型+樹果+個性，右側3食材槽) */
@@ -723,9 +723,9 @@
 [data-theme="emerald"]:not([data-theme-inverted="true"]) .lab-slot-lv-badge,
 [data-theme="midnight"][data-theme-inverted="true"] .lab-slot-lv-badge,
 [data-theme="onyx"][data-theme-inverted="true"] .lab-slot-lv-badge {
-  background: #1e293b;
-  border-color: #334155;
-  color: #f8fafc;
+  background: var(--lvl-badge-bg, #e0f2fe);
+  border-color: var(--lvl-badge-border, #bae6fd);
+  color: var(--lvl-badge-text, #0369a1);
 }
 
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .lab-slot-bottom-row,

@@ -714,6 +714,7 @@
         if (isDifferent || !currentLen) {
           allRecipes = freshData;
           if (typeof window !== 'undefined') { window.allRecipes = freshData; window.__RECIPES_CACHE__ = freshData; }
+          if (typeof initIngredientPicker === 'function') initIngredientPicker();
           if (typeof render === 'function') render();
           window.dispatchEvent(new CustomEvent('recipes-data-updated', { detail: freshData }));
         }
@@ -775,6 +776,9 @@
           }
         }
         ensureRecipesControlsInitialized();
+        if (typeof initIngredientPicker === 'function') {
+          initIngredientPicker();
+        }
         if (!isRecipesPanelHidden()) {
           render();
         }
@@ -1555,9 +1559,16 @@
   function initIngredientPicker() {
     if (!ingredientPickerContainer) return;
     const ingMap = new Map();
+    if (typeof window !== 'undefined' && window.WikiDB && Array.isArray(window.WikiDB.INGREDIENT_VALUES_DATA)) {
+      window.WikiDB.INGREDIENT_VALUES_DATA.forEach(item => {
+        if (item && item.name && item.icon && !ingMap.has(item.name)) {
+          ingMap.set(item.name, item.icon);
+        }
+      });
+    }
     allRecipes.forEach(r => {
       (Array.isArray(r.ingredients) ? r.ingredients : []).forEach(ing => {
-        if (ing && ing.name && !ingMap.has(ing.name)) ingMap.set(ing.name, ing.icon || '');
+        if (ing && ing.name && ing.icon) ingMap.set(ing.name, ing.icon);
       });
     });
 
@@ -1569,11 +1580,13 @@
     const renderPickerButtons = (container, set, activeCls) => {
       if (!container) return;
       container.innerHTML = ingNames.map(name => {
-        const icon = _resolveRecipeAssetUrl(ingMap.get(name));
+        const rawIcon = ingMap.get(name) || '';
+        const icon = _resolveRecipeAssetUrl(rawIcon);
         const active = set.has(name) ? activeCls : '';
         const ingTitle = window.I18N ? window.I18N.getIngredientName(name) : name;
+        const origAttr = rawIcon ? ` data-orig="${rawIcon}"` : '';
         return `<button class="ing-picker-btn ${active}" data-name="${name}" title="${ingTitle}">
-          ${icon ? `<img src="${icon}" class="ing-picker-icon" width="22" height="22" loading="lazy" decoding="async" alt="${ingTitle}">` : ''}
+          ${icon ? `<img src="${icon}" class="ing-picker-icon" width="22" height="22" loading="lazy" decoding="async" alt="${ingTitle}"${origAttr} onerror="if(!this.dataset.fb&&this.dataset.orig&&this.src!==this.dataset.orig){this.dataset.fb='1';this.src=this.dataset.orig;}">` : ''}
         </button>`;
       }).join('');
     };

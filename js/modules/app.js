@@ -3498,13 +3498,24 @@ if (typeof document !== 'undefined') {
             return done;
           }
           const p = new Promise((resolve) => {
+            let settled = false;
+            const finish = (ok) => {
+              if (settled) return;
+              settled = true;
+              clearTimeout(timer);
+              resolve(ok);
+            };
+            const timer = setTimeout(() => {
+              console.warn('[LazyCSS] Stylesheet load timeout:', u);
+              finish(false);
+            }, 3500);
             const link = document.createElement('link');
             link.rel = 'stylesheet';
             link.href = u;
-            link.onload = () => resolve(true);
+            link.onload = () => finish(true);
             link.onerror = () => {
               console.warn('[LazyCSS] Failed to load stylesheet:', u);
-              resolve(false);
+              finish(false);
             };
             document.head.appendChild(link);
           });
@@ -3558,12 +3569,13 @@ if (typeof document !== 'undefined') {
         const needCss = !isTabCssReady(target);
         const needJs = !isTabModuleReady(target);
         if (needCss || needJs) {
-          Promise.all([loadLazyCssForTab(target), ensureTabModules(target)]).then(() => {
-            if (_activeMainTab === target) {
-              switchMainTab(target);
-            }
-          });
-          if (needCss) return;
+          Promise.all([loadLazyCssForTab(target), ensureTabModules(target)])
+            .catch(() => {})
+            .then(() => {
+              if (_activeMainTab === target) {
+                switchMainTab(target);
+              }
+            });
         }
         try {
           const storage = getStorage();
@@ -3613,6 +3625,7 @@ if (typeof document !== 'undefined') {
         }
 
         if (target !== 'box') {
+          if (document.body) document.body.classList.remove('box-active');
           if (document.body) document.body.classList.remove('box-lab-active');
           if (panelBox) panelBox.classList.remove('box-lab-active');
           if (boxBookmarkHandle) boxBookmarkHandle.style.display = 'none';
@@ -3669,13 +3682,22 @@ if (typeof document !== 'undefined') {
         if (target === 'news' && panelNews && tabNews) {
           tabNews.classList.add('active');
           panelNews.style.display = 'block';
+          if (typeof window.hydrateAppShells === 'function' && !document.getElementById('news-list-container')) {
+            try { window.hydrateAppShells(); } catch (e) {}
+          }
           if (window.NewsApp && typeof window.NewsApp.render === 'function') {
             try { window.NewsApp.render(); } catch (e) {}
+          } else if (needJs) {
+            const listEl = document.getElementById('news-list-container');
+            if (listEl && !listEl.children.length) {
+              listEl.innerHTML = `<div class="app-loading-view"><div class="app-loading-spinner"></div><div class="app-loading-text">${window.I18N?.t?.('news.loading') ?? '載入最新公告中...'}</div></div>`;
+            }
           }
           if (window.history && window.history.replaceState) {
             window.history.replaceState(null, '', '#news');
           }
         } else if (target === 'box' && panelBox && tabBox) {
+          if (isMobileH5 && document.body) document.body.classList.add('box-active');
           tabBox.classList.add('active');
           panelBox.style.display = 'block';
           if (window.CloudSync && typeof window.CloudSync.updateBoxAuthOverlay === 'function') {

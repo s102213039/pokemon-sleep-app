@@ -543,7 +543,7 @@
   }
 
   /* ─── 統一本地資產路徑與 WebP 解析器 (Local-First WebP Asset Resolver) ─── */
-  const _WEBP_CONVERTED_DIR_RE = /^(?:\.\.\/|\.\/|\/)?(assets\/(?:pokemon\/icon|meals|items|ingredients|berries|islands\/hd|guide)\/.+?)\.(png|jpg|jpeg)(\?[^#]*)?(#.*)?$/i;
+  const _WEBP_CONVERTED_DIR_RE = /^(?:\.\.\/|\.\/|\/)?(assets\/(?:pokemon\/icon|meals|items|ingredients|berries|islands\/hd|islands\/original|guide)\/.+?)\.(png|jpg|jpeg)(\?[^#]*)?(#.*)?$/i;
 
   function _sanitizeAssetFilename(raw) {
     if (!raw || typeof raw !== 'string') return '';

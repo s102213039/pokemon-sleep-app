@@ -1,4 +1,5 @@
   function initCategoryTags() {
+    ensureNewsDomRefs();
     if (!newsCategoryContainer) return;
     const t = (k, def) => (window.I18N && typeof window.I18N.t === 'function') ? window.I18N.t(k, def) : def;
     const labels = {
@@ -52,6 +53,7 @@
   }
 
   function initSearch() {
+    ensureNewsDomRefs();
     if (!newsSearchInput || newsSearchInput._hasSearchListener) return;
     newsSearchInput._hasSearchListener = true;
     let newsSearchTimer = null;
@@ -133,6 +135,7 @@
   }
 
   function renderNews() {
+    ensureNewsDomRefs();
     if (!newsListContainer) return;
     const filtered = getFilteredNews();
 
@@ -574,19 +577,26 @@
     };
     window.NewsApp = {
       render: function(force) {
+        ensureNewsDomRefs();
         if (!newsLoadStarted) {
           loadNews();
         }
         const lang = (window.I18N && typeof window.I18N.getLang === 'function') ? window.I18N.getLang() : 'zh-TW';
         const nextSig = `${lang}|${currentCategory}|${searchQuery}|${filterOnlyOngoing ? 1 : 0}|${calCurrentYear}-${calCurrentMonth}-${calSelectedDay}|${allNews.length}`;
-        if (!force && _lastNewsTabSig === nextSig && newsListContainer && newsListContainer.firstChild) {
+        if (!force && allNews.length > 0 && _lastNewsTabSig === nextSig && newsListContainer && newsListContainer.firstChild) {
           return;
         }
-        _lastNewsTabSig = nextSig;
+        if (allNews.length > 0) {
+          _lastNewsTabSig = nextSig;
+        }
         initCategoryTags();
         initSearch();
-        renderNews();
-        renderEventTimeline();
+        if (allNews.length > 0) {
+          renderNews();
+          renderEventTimeline();
+        } else if (newsListContainer && !newsListContainer.children.length) {
+          newsListContainer.innerHTML = `<div class="app-loading-view"><div class="app-loading-spinner"></div><div class="app-loading-text">${window.I18N?.t?.('news.loading') ?? '載入最新公告中...'}</div></div>`;
+        }
       }
     };
   }

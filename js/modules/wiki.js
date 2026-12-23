@@ -3947,6 +3947,11 @@
       : (TOP_RECIPES_FOR_INGREDIENTS[ingId] || { name: window.I18N?.t?.('wiki.ui_key_dish') ?? '核心大菜', name_en: 'Key Dish', need: 20 });
     const dishName = window.I18N?.field?.(dishInfo, 'name') ?? dishInfo.name;
     const dishIcon = dishInfo.icon || getLadderDishIcon(dishInfo.name);
+    const _resolveImg = (u) => (u && typeof window !== 'undefined' && typeof window.resolveLocalAssetUrl === 'function')
+      ? (window.resolveLocalAssetUrl(u) || u)
+      : (u || '');
+    const resolvedDishIcon = _resolveImg(dishIcon);
+    const resolvedIngHeaderIcon = _resolveImg(ingData.icon);
 
     // 依當前篩選條件收集並計算所有寶可夢產量排名
     let rankingList = [];
@@ -4058,7 +4063,7 @@
                   #${rank}
                 </div>
                 <div class="ing-rank-avatar-box ${rankClass} ${item.isRibbon2000h ? 'is-ribbon-2000h' : ''}">
-                  <img src="${item.icon}" class="ing-rank-avatar-img" width="32" height="32" alt="${pkmDisplayName}" loading="lazy" decoding="async">
+                  <img src="${_resolveImg(item.icon)}" class="ing-rank-avatar-img" width="32" height="32" alt="${pkmDisplayName}" loading="lazy" decoding="async" data-orig="${item.icon || ''}" onerror="if(!this.dataset.fb&&this.dataset.orig&&this.src!==this.dataset.orig){this.dataset.fb='1';this.src=this.dataset.orig;}">
                 </div>
                 <span class="node-recipe-tag-inline recipe-tag-${item.recipe.toLowerCase()}">${item.recipe}</span>
                 ${item.isRibbon2000h ? `
@@ -4086,10 +4091,10 @@
       <div class="ing-rank-dialog" onclick="event.stopPropagation()">
         <div class="ing-rank-header">
           <div class="ing-rank-title-group">
-            <img src="${ingData.icon}" class="ing-rank-header-icon" width="28" height="28" decoding="async" alt="${ingName}">
+            <img src="${resolvedIngHeaderIcon}" class="ing-rank-header-icon" width="28" height="28" decoding="async" alt="${ingName}" data-orig="${ingData.icon || ''}" onerror="if(!this.dataset.fb&&this.dataset.orig&&this.src!==this.dataset.orig){this.dataset.fb='1';this.src=this.dataset.orig;}">
             <div class="ing-rank-header-text">
               <div class="ing-rank-header-title">${ingName} <span class="ing-rank-header-energy">[${window.I18N?.t?.('wiki.ui_energy_label') ?? '能量'} ${ingData.energy || ''}]</span></div>
-              <div class="ing-rank-header-sub">${dishIcon ? `<img src="${dishIcon}" class="tooltip-dish-icon" width="24" height="24" alt="" loading="lazy" decoding="async">` : ''}<span>${window.I18N?.t?.('wiki.ui_key_dish_colon') ?? '核心大菜：'} ${dishName} (${dishInfo.need}${window.I18N?.t?.('wiki.ui_per_meal') ?? '顆/餐'}) · ${window.I18N?.t?.('wiki.ui_ideal_energy') ?? '滿活力 (0.45x)'} · ${rankingList.length} ${window.I18N?.t?.('wiki.ui_pkm_count_suffix') ?? '隻寶可夢'}</span></div>
+              <div class="ing-rank-header-sub"><span>${window.I18N?.t?.('wiki.ui_key_dish_colon') ?? '核心大菜：'}</span>${resolvedDishIcon ? `<img src="${resolvedDishIcon}" class="ing-rank-dish-icon" width="22" height="22" alt="${dishName}" title="${dishName}" loading="lazy" decoding="async" data-orig="${dishIcon || ''}" onerror="if(!this.dataset.fb&&this.dataset.orig&&this.src!==this.dataset.orig){this.dataset.fb='1';this.src=this.dataset.orig;}">` : `<span>${dishName}</span>`}<span>(${dishInfo.need}${window.I18N?.t?.('wiki.ui_per_meal') ?? '顆/餐'}) · ${window.I18N?.t?.('wiki.ui_ideal_energy') ?? '滿活力 (0.45x)'} · ${rankingList.length} ${window.I18N?.t?.('wiki.ui_pkm_count_suffix') ?? '隻寶可夢'}</span></div>
             </div>
           </div>
           <button type="button" class="ing-rank-close-btn" onclick="window.WikiDB.closeIngredientRankingModal()" title="${window.I18N?.t?.('wiki.ui_close') ?? '關閉'}" aria-label="Close">

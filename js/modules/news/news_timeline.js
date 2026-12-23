@@ -11,13 +11,26 @@
   let searchQuery = '';
   const expandedMap = new Set();
 
-  // DOM 元素
-  const newsCategoryContainer = typeof document !== 'undefined' ? document.getElementById('news-category-tags') : null;
-  const newsSearchInput       = typeof document !== 'undefined' ? document.getElementById('news-search-input') : null;
-  const newsSearchClear       = typeof document !== 'undefined' ? document.getElementById('news-search-clear') : null;
-  const newsCountBadge        = typeof document !== 'undefined' ? document.getElementById('news-count-badge') : null;
-  const newsListContainer     = typeof document !== 'undefined' ? document.getElementById('news-list-container') : null;
-  const newsTimelineContainer = typeof document !== 'undefined' ? document.getElementById('news-event-timeline') : null;
+  // DOM 元素 (支援延遲 hydrate 後動態重抓，避免 null 導致空白頁)
+  let newsCategoryContainer = typeof document !== 'undefined' ? document.getElementById('news-category-tags') : null;
+  let newsSearchInput       = typeof document !== 'undefined' ? document.getElementById('news-search-input') : null;
+  let newsSearchClear       = typeof document !== 'undefined' ? document.getElementById('news-search-clear') : null;
+  let newsCountBadge        = typeof document !== 'undefined' ? document.getElementById('news-count-badge') : null;
+  let newsListContainer     = typeof document !== 'undefined' ? document.getElementById('news-list-container') : null;
+  let newsTimelineContainer = typeof document !== 'undefined' ? document.getElementById('news-event-timeline') : null;
+
+  function ensureNewsDomRefs() {
+    if (typeof document === 'undefined' || !document.getElementById) return;
+    if (!newsListContainer && typeof window !== 'undefined' && typeof window.hydrateAppShells === 'function') {
+      try { window.hydrateAppShells(); } catch (e) {}
+    }
+    newsCategoryContainer = newsCategoryContainer || document.getElementById('news-category-tags');
+    newsSearchInput       = newsSearchInput       || document.getElementById('news-search-input');
+    newsSearchClear       = newsSearchClear       || document.getElementById('news-search-clear');
+    newsCountBadge        = newsCountBadge        || document.getElementById('news-count-badge');
+    newsListContainer     = newsListContainer     || document.getElementById('news-list-container');
+    newsTimelineContainer = newsTimelineContainer || document.getElementById('news-event-timeline');
+  }
 
   const CATEGORY_MAP = [
     { key: 'ALL', label: '全部', label_en: 'All' },
@@ -117,6 +130,7 @@
   }
 
   function applyLoadedNewsUI() {
+    ensureNewsDomRefs();
     initSearch();
     if (!isNewsPanelHidden()) {
       renderEventTimeline();
@@ -225,7 +239,9 @@
       applyLoadedNewsUI();
       scheduleDynamicNewsSync();
     } catch (err) {
+      newsLoadStarted = false;
       console.error('Failed to load news.json:', err);
+      ensureNewsDomRefs();
       if (typeof window.__renderInPlaceError === 'function') {
         window.__renderInPlaceError('news-list-container', window.I18N?.t?.('news.ui_err_load_db') ?? '最新新聞與公告載入失敗 (news.json)', err);
       } else if (newsListContainer) {
@@ -465,6 +481,7 @@
   let filterOnlyOngoing = false; // 是否在下方卡片列表只展示進行中的活動
 
   function renderEventTimeline() {
+    ensureNewsDomRefs();
     if (!newsTimelineContainer) return;
     const ganttData = parseEventTimeline(allNews);
     if (ganttData.length === 0) {

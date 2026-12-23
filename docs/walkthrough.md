@@ -5,6 +5,22 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-23 修復 9 項 H5/Web UI、圖示、開關、版面與公告頁回歸
+
+- **變更摘要**：
+  1. **H5 料理卡色條改左側直條**：[recipes_h5.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/recipes_h5.css) 將 `.h5-recipe-card.cat-{咖哩,沙拉,甜點}` 3px `border-top` 改為 `border-left`（含 4 淺色主題覆寫）。
+  2. **料理側邊欄食材圖示修復**：[recipes_state.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/recipes/recipes_state.js) 在 `fetchRecipesWithFallback` 與同步更新後重呼 `initIngredientPicker()`；[recipes_render.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/recipes/recipes_render.js) 加入 `WikiDB.INGREDIENT_VALUES_DATA` 預設圖示回退與 `data-orig` `onerror` 防護。
+  3. **食材天梯彈窗核心大菜圖示化**：[wiki_calculators.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/wiki/wiki_calculators.js)、[ing_rank_modal.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/components/modals/ing_rank_modal.css) 移除上方重複 `.tooltip-dish-icon`，並將「核心大菜：」後的菜名文字替換為內嵌 `.ing-rank-dish-icon`（22×22px，載入失敗才回退文字）。
+  4. **島嶼縮圖變 Placeholder 修復**：將 7 張 `assets/islands/original/*-location.jpg` 納入 [convert_assets_webp.py](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/scripts/convert_assets_webp.py) 產生 256px `.webp`（212.2 KB -> 38.4 KB，-81.9%），同步更新 [domUtils.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/core/domUtils.js)、[sw.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/sw.js) 與 [stage_pages_dist.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/scripts/stage_pages_dist.js) 將 `islands/original/*.webp` 納入純淨發佈產物。
+  5. **太陽之石官方高解析圖示**：自 Serebii 下載官方 256×256 `assets/items/sunstone.png`（取代原 40×40 DS 小圖），重產 128px `sunstone.webp`（3.7 KB），更新 [items.json](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/data/items.json) `icon_url`。
+  6. **H5 倉庫列表貼合底部導覽列**：[pokedex_nav.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/pokedex/pokedex_nav.js) 切換倉庫時同步 `body.box-active`；[box_list.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/box_list.css) 對 `.mobile-h5-app.box-active:not(.box-lab-active)` 啟用 flex column 填滿視窗高度並讓列表內部捲動（預留 `padding-bottom: 84px` 避開 FAB）。
+  7. **深度研究室淺色主題深灰底色修復**：[lab_team_nav.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/lab/lab_team_nav.css) 與 [lab_pokemon_picker.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/lab/lab_pokemon_picker.css) 將等級徽章改接 `--lvl-badge-*` token；[lab_team.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/lab/lab_team.css) 與 `lab_pokemon_picker.css` 將 `rgba(0,0,0,0.18-0.22)` 深灰底補上 `:root[data-surface="light"]` 淺色樣式。
+  8. **食材/技能天梯 Switch 統一**：將 `.ladder-top15-switch-label` / `.ladder-switch-input` / `.ladder-switch-with-help` / `.ladder-help-icon-btn` 從 [h5_fab_drawer.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/h5_fab_drawer.css)（-104L）移至桌面與 H5 共用的 [wiki_ladder_sidebar.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/wiki/wiki_ladder_sidebar.css)，統一隱藏原生 checkbox 並強化 H5 34×19px 軌道選取高對比色。
+  9. **最新公告分頁空白/卡住上一頁修復**：[pokedex_nav.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/pokedex/pokedex_nav.js) 移除 CSS 未完成前的提早 return、加上 3.5s 載入逾時保護與載入中佔位；[news_timeline.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/news/news_timeline.js) 與 [news_render.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/news/news_render.js) 新增 `ensureNewsDomRefs()` 動態重抓 DOM 節點、失敗重設 `newsLoadStarted = false`、且 `allNews` 為空時不寫入 `_lastNewsTabSig`。
+- **驗證結果**：
+  - `npm run build`（27/27 產物）、`npm run test:fast -- --no-build` **175 / 175 通過**、`test_r1_r5_theme_pwa_css.js` **11 / 11 通過**、`test_security_audit.js` **10 / 10 通過**。
+  - `stage_pages_dist.js` 產出 493 檔（10.01 MB）；`ego-browser` 實測純淨產物：9/9 項皆通過、0 個 404 / Console 錯誤。
+
 ## 交接：2026-12-23 Batch 4 基礎設施升級（Split CSS 按需載入、行動端獨立 PWA Manifest 與純淨 GitHub Pages 部署）
 
 - **變更摘要**：

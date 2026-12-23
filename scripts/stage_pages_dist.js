@@ -153,8 +153,8 @@ function stagePagesDist(outDir) {
   for (const abs of allAssetFiles) {
     const rel = path.relative(ROOT_DIR, abs).split(path.sep).join('/');
     if (rel.startsWith('assets/islands/original/')) {
-      if (literalRefs.has(rel)) {
-        keptLiteralFallbacks++;
+      if (rel.toLowerCase().endsWith('.webp') || literalRefs.has(rel)) {
+        if (!rel.toLowerCase().endsWith('.webp')) keptLiteralFallbacks++;
         totalBytes += copyFilePreservingRel(rel, outDir, seen);
       } else {
         skippedOriginalIslands++;

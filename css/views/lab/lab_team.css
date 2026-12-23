@@ -129,6 +129,15 @@
   border: 1px solid rgba(255, 255, 255, 0.05);
 }
 
+:root[data-surface="light"] .lab-team-pills {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+}
+
+:root[data-surface="light"] .lab-team-pill:hover {
+  background: rgba(15, 23, 42, 0.06);
+}
+
 .lab-team-pill {
   background: transparent;
   border: none;
@@ -187,6 +196,11 @@
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 7px;
   padding: 3px 6px;
+}
+
+:root[data-surface="light"] .lab-greengrass-berry-item {
+  background: #f8fafc;
+  border-color: #cbd5e1;
 }
 
 .lab-berry-mini-icon {
@@ -370,9 +384,19 @@
   transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
+:root[data-surface="light"] .lab-supply-row {
+  background: #f8fafc;
+  border-color: #e2e8f0;
+}
+
 .lab-supply-row:hover {
   background: rgba(0, 0, 0, 0.28);
   border-color: rgba(56, 189, 248, 0.25);
+}
+
+:root[data-surface="light"] .lab-supply-row:hover {
+  background: #f1f5f9;
+  border-color: rgba(2, 132, 199, 0.35);
 }
 
 .lab-supply-row-top {

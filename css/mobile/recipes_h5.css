@@ -1,16 +1,16 @@
-/* H5 料理卡片分類頂部 3px 色條 (覆寫 h5_pull_to_refresh.css 邊框簡寫，維持緊湊單層外框) */
+/* H5 料理卡片分類左側 3px 色條 (覆寫 h5_pull_to_refresh.css 邊框簡寫，維持緊湊單層外框) */
 .h5-recipe-card.cat-咖哩 {
-  border-top: 3px solid #f59e0b !important;
+  border-left: 3px solid #f59e0b !important;
   overflow: hidden !important;
 }
 
 .h5-recipe-card.cat-沙拉 {
-  border-top: 3px solid #22c55e !important;
+  border-left: 3px solid #22c55e !important;
   overflow: hidden !important;
 }
 
 .h5-recipe-card.cat-甜點 {
-  border-top: 3px solid #ec4899 !important;
+  border-left: 3px solid #ec4899 !important;
   overflow: hidden !important;
 }
 
@@ -18,21 +18,21 @@
 [data-theme="emerald"]:not([data-theme-inverted="true"]) .h5-recipe-card.cat-咖哩,
 [data-theme="midnight"][data-theme-inverted="true"] .h5-recipe-card.cat-咖哩,
 [data-theme="onyx"][data-theme-inverted="true"] .h5-recipe-card.cat-咖哩 {
-  border-top-color: #d97706 !important;
+  border-left-color: #d97706 !important;
 }
 
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .h5-recipe-card.cat-沙拉,
 [data-theme="emerald"]:not([data-theme-inverted="true"]) .h5-recipe-card.cat-沙拉,
 [data-theme="midnight"][data-theme-inverted="true"] .h5-recipe-card.cat-沙拉,
 [data-theme="onyx"][data-theme-inverted="true"] .h5-recipe-card.cat-沙拉 {
-  border-top-color: #16a34a !important;
+  border-left-color: #16a34a !important;
 }
 
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .h5-recipe-card.cat-甜點,
 [data-theme="emerald"]:not([data-theme-inverted="true"]) .h5-recipe-card.cat-甜點,
 [data-theme="midnight"][data-theme-inverted="true"] .h5-recipe-card.cat-甜點,
 [data-theme="onyx"][data-theme-inverted="true"] .h5-recipe-card.cat-甜點 {
-  border-top-color: #db2777 !important;
+  border-left-color: #db2777 !important;
 }
 
 .h5-recipe-name {
