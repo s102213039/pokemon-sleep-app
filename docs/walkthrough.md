@@ -5,6 +5,16 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-23 修復 H5 倉庫列表底部留白（完全貼合底部導覽列 `gapPx: 0`）
+
+- **根因**：[box_list.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/box_list.css) 的 `#box-subpanel-list` 殘留 `padding-bottom: 84px !important;`，且 `#box-content-area.box-cards-grid` 誤套用於表格模式，把外層列表容器截斷在底部導覽列上方 84px 處。
+- **修正**：
+  - 移除多餘的 `#box-content-area.box-cards-grid` 覆寫規則，並將 `#box-subpanel-list` 的 `padding-bottom` 歸零（`padding: 0 !important; margin: 0 !important;`）。
+  - 改由表格內部 `.mobile-h5-app #panel-box .table-bottom-spacer` 提供 `96px` 底部捲動墊片，使表格本體 100% 貼齊 `#bottom-dock` 頂邊，同時最後一列仍可捲動超過懸浮按鈕。
+- **驗證**：
+  - `npm run build`（27/27）、`npm run test:fast -- --no-build` **175 / 175**、`test_r1_r5_theme_pwa_css.js` **11 / 11**。
+  - `ego-browser` H5（390×844，20 筆表格列）實測：`dockTop = panelBottom = subBottom = wrapBottom = areaBottom = tableContainerBottom = 782`，**`gapPx = 0`**，`spacerHeight = 96px`。
+
 ## 交接：2026-12-23 修復 9 項 H5/Web UI、圖示、開關、版面與公告頁回歸
 
 - **變更摘要**：

@@ -25,16 +25,8 @@
   display: flex !important;
   flex-direction: column !important;
   overflow: hidden !important;
-}
-
-.mobile-h5-app.box-active:not(.box-lab-active) #box-content-area.box-cards-grid,
-.mobile-h5-app.box-active:not(.box-lab-active) #box-content-area .box-cards-grid {
-  flex: 1 1 0% !important;
-  min-height: 0 !important;
-  overflow-y: auto !important;
-  -webkit-overflow-scrolling: touch !important;
-  padding-bottom: 84px !important;
-  align-content: start;
+  padding: 0 !important;
+  margin: 0 !important;
 }
 
 /* 電腦版 寶可夢倉庫次級分頁切換列 (倉庫 vs 深度研究室) */
@@ -460,12 +452,14 @@ body.box-lab-active #box-subpanel-list {
   display: flex !important;
   flex-direction: column;
   overflow: hidden;
-  padding: 0;
-  margin: 0;
+  padding: 0 !important;
+  margin: 0 !important;
 }
 
-.mobile-h5-app #box-subpanel-list {
-  padding-bottom: 84px !important;
+/* FAB 安全捲動間距改由列表內部底部墊片承擔，確保容器本體完全貼合底部導覽列 */
+.mobile-h5-app #panel-box .table-bottom-spacer {
+  height: 96px !important;
+  min-height: 96px !important;
 }
 
 body:not(.mobile-h5-app) #box-subpanel-list {
