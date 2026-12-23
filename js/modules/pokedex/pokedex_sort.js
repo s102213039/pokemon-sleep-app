@@ -5,15 +5,20 @@
 
 function getItemHelpInterval(p) {
   if (!p) return 0;
-  if (typeof p.helpInterval === 'number') return p.helpInterval;
-  if (typeof p.interval === 'number') return p.interval;
+  if (typeof p.helpInterval === 'number') {
+    return Number.isFinite(p.helpInterval) && p.helpInterval > 0 ? p.helpInterval : 0;
+  }
+  if (typeof p.interval === 'number') {
+    return Number.isFinite(p.interval) && p.interval > 0 ? p.interval : 0;
+  }
   const val = p.interval || p.helpInterval;
   if (typeof val === 'string') {
     const parts = val.split(':').map(Number);
+    if (parts.some(n => !Number.isFinite(n))) return 0;
     if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
     if (parts.length === 2) return parts[0] * 60 + parts[1];
     const parsed = parseFloat(val);
-    return isNaN(parsed) ? 0 : parsed;
+    return isNaN(parsed) || parsed <= 0 ? 0 : parsed;
   }
   return 0;
 }

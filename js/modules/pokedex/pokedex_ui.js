@@ -24,11 +24,12 @@
 
         // 食材細節篩選 (若開啟「僅初始食材」則只比對 Lv.1 初始食材 p.ingredients[0]，否則比對任意食材)
         if (selectedIngredients.size > 0) {
+          const ingredients = Array.isArray(p.ingredients) ? p.ingredients : [];
           if (onlyInitialIng) {
-            const initialIng = p.ingredients && p.ingredients[0] && p.ingredients[0].name ? p.ingredients[0].name : '';
+            const initialIng = ingredients[0] && ingredients[0].name ? ingredients[0].name : '';
             if (!initialIng || !selectedIngredients.has(initialIng)) return false;
           } else {
-            const hasIng = p.ingredients && p.ingredients.some(ing => ing.name && selectedIngredients.has(ing.name));
+            const hasIng = ingredients.some(ing => ing && ing.name && selectedIngredients.has(ing.name));
             if (!hasIng) return false;
           }
         }

@@ -106,7 +106,7 @@
         const titleMatch = (item.title || '').toLowerCase().includes(searchQuery);
         const titleEnMatch = (item.title_en || '').toLowerCase().includes(searchQuery);
         const overviewMatch = (item.overview || '').toLowerCase().includes(searchQuery);
-        const highlightsMatch = (item.highlights || []).some(h => h.toLowerCase().includes(searchQuery));
+        const highlightsMatch = (Array.isArray(item.highlights) ? item.highlights : []).some(h => String(h || '').toLowerCase().includes(searchQuery));
         const dateMatch = (item.date || '').includes(searchQuery);
         const contentMatch = (item.content_preview || '').toLowerCase().includes(searchQuery);
         if (!titleMatch && !titleEnMatch && !overviewMatch && !highlightsMatch && !dateMatch && !contentMatch) {
