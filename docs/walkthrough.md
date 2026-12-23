@@ -5,6 +5,21 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-23 程式碼審查、同步守門與測試補齊（chore/code-audit-tests-perf）
+
+- **基線**：分支自 `origin/main` `8284388` 切出。修改前 Python unittest **21/21**、`npm test` **299/299**。`origin/main` 當時無失敗測試。
+- **Bug／邊界修復**：
+  - `scripts/build_news.py`：任一公告解析失敗或筆數低於 20 時拒絕覆寫 `data/news.json`。
+  - `scripts/build_recipes.py`：缺少分類標題不再誤切 HTML；食譜少於 78 道或基礎能量為 0 時拒絕覆寫。
+  - `scripts/generate_manifest.py`、`scripts/minify_data.js`：缺少目標資料檔或 JSON 無法解析時立即失敗。
+  - `scripts/build_webapp_data.py`：參考表下載改到 `main()`，匯入模組不再觸發網路。
+  - `scripts/build_ingredient_ladder.py`：負值／非有限幫忙間隔回傳 0。
+  - `js/modules/news/news_timeline.js`：主載入路徑逐一解析並以 `isNewsHealthy` 檢查候選來源與離線快取。
+  - `js/modules/pokedex/pokedex_sort.js`：畸形幫忙間隔不再產生 NaN。
+  - `js/modules/news/news_render.js`、`pokedex_ui.js`：搜尋／篩選容忍非字串 highlights 與非陣列 ingredients。
+- **測試**：Python **25/25**、JS **301/301**。本機 `http://127.0.0.1:8877/index.html` 驗證最新公告 25 則、搜尋「好眠日」4 則、圖鑑最終進化 133 隻、搜尋「妙蛙花」1 隻。
+- **未納入本次的較大項**：`sync_all.py` 失敗只警告不中止、`build_news.py` 單檔過長、新聞標題日期徽章未跳脫、`formatAiListItem` 以未跳脫名稱做 replaceAll。
+
 ## 交接：2026-12-23 修復 GitHub Pages 部署競態失敗與 Tier 4 舊測試斷言（使線上站點生效）
 
 - **根因**：
