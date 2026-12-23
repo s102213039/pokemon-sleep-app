@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "manifestHash": "8bc997221328894d",
-  "updatedAt": "2026-12-23T08:17:06.931Z",
+  "manifestHash": "de125ac64a1b41fb",
+  "updatedAt": "2026-12-23T09:40:57Z",
   "files": {
     "data.json": {
       "hash": "9e4d36c9e71c6622",
@@ -9,13 +9,13 @@
       "count": 258
     },
     "recipes.json": {
-      "hash": "4aa529fed73fd3cb",
-      "size": 43851,
+      "hash": "8ae75128f7d96761",
+      "size": 59015,
       "count": 81
     },
     "news.json": {
-      "hash": "7ce0d2dedd405e7b",
-      "size": 229054,
+      "hash": "ee089819b3b4915e",
+      "size": 241774,
       "count": 25
     },
     "sleep_styles.json": {
