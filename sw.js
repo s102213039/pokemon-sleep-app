@@ -11,8 +11,8 @@
  */
 
 // 歷史快取標記：用於 activate 事件自動清理歷史舊版快取 pksleep-img-cache-v1 與 pksleep-static-cache-v1
-const IMG_CACHE_NAME = 'pksleep-img-cache-v20261121_01';
-const STATIC_CACHE_NAME = 'pksleep-static-v20261223_0353';
+const IMG_CACHE_NAME = 'pksleep-img-cache-v20261223_01';
+const STATIC_CACHE_NAME = 'pksleep-static-v20261223_0400';
 const CDN_CACHE_NAME = 'pksleep-cdn-v1';
 const VALID_CACHES = [IMG_CACHE_NAME, STATIC_CACHE_NAME, CDN_CACHE_NAME];
 const TRUSTED_CDN_HOSTS = [
@@ -164,6 +164,24 @@ function mapSerebiiToLocalRelPath(url) {
   return '';
 }
 
+const WEBP_ELIGIBLE_REL_RE = /^assets\/(?:pokemon\/icon|meals|items|ingredients|berries|islands\/hd|guide)\/.+\.(png|jpg|jpeg)$/i;
+
+function getLocalWebpRelPath(localRelPath) {
+  if (!localRelPath || !WEBP_ELIGIBLE_REL_RE.test(localRelPath)) return '';
+  return localRelPath.replace(/\.(png|jpg|jpeg)$/i, '.webp');
+}
+
+function getSameOriginWebpCandidate(url, scopeBase) {
+  if (!url || !scopeBase || url.origin !== self.location.origin) return '';
+  if (!url.pathname) return '';
+  const idx = url.pathname.indexOf('/assets/');
+  if (idx === -1) return '';
+  const rel = url.pathname.slice(idx + 1);
+  const webpRel = getLocalWebpRelPath(rel);
+  if (!webpRel) return '';
+  return new URL(webpRel, scopeBase).href;
+}
+
 function isValidCacheableImageResponse(resp) {
   return !!(resp && resp.ok && resp.status === 200 && resp.type !== 'opaque');
 }
@@ -274,11 +292,32 @@ self.addEventListener('fetch', (event) => {
     const scopeBase = (self.registration && self.registration.scope)
       ? self.registration.scope
       : (self.location.origin + '/');
+    const webpRelPath = getLocalWebpRelPath(localRelPath);
+    const webpAssetUrl = webpRelPath
+      ? new URL(webpRelPath, scopeBase).href
+      : getSameOriginWebpCandidate(url, scopeBase);
     const localAssetUrl = localRelPath ? new URL(localRelPath, scopeBase).href : '';
     const clientId = event.clientId || '';
 
     event.respondWith(
       caches.open(IMG_CACHE_NAME).then(async (cache) => {
+        // A0. 優先讀取已轉換的本地 resize .webp 資產 (含 Serebii 映射與同源 PNG/JPG 自動升級)
+        if (webpAssetUrl) {
+          const cachedWebp = await cache.match(webpAssetUrl);
+          if (isValidCacheableImageResponse(cachedWebp)) {
+            return cachedWebp;
+          }
+          try {
+            const webpResp = await fetch(webpAssetUrl, { cache: 'no-cache' });
+            if (isValidCacheableImageResponse(webpResp)) {
+              cache.put(webpAssetUrl, webpResp.clone()).catch(() => {});
+              return webpResp;
+            }
+          } catch (e) {
+            // 若 .webp 尚未產生則平滑退回 .png/.jpg
+          }
+        }
+
         // A. 若可映射為本地同源圖檔，優先讀取本地快取或同源靜態檔案
         if (localAssetUrl) {
           const cachedLocal = await cache.match(localAssetUrl);

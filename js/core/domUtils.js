@@ -542,6 +542,90 @@
     }
   }
 
+  /* ─── 統一本地資產路徑與 WebP 解析器 (Local-First WebP Asset Resolver) ─── */
+  const _WEBP_CONVERTED_DIR_RE = /^(?:\.\.\/|\.\/|\/)?(assets\/(?:pokemon\/icon|meals|items|ingredients|berries|islands\/hd|guide)\/.+?)\.(png|jpg|jpeg)(\?[^#]*)?(#.*)?$/i;
+
+  function _sanitizeAssetFilename(raw) {
+    if (!raw || typeof raw !== 'string') return '';
+    if (raw.includes('..') || raw.includes('/') || raw.includes('\\') || raw.includes('%')) return '';
+    const clean = raw.trim();
+    if (!/^[a-zA-Z0-9_\-\.]+$/.test(clean)) return '';
+    return clean;
+  }
+
+  function _getAssetBasePath() {
+    if (typeof global !== 'undefined' && global.__DATA_BASE_PATH__) return global.__DATA_BASE_PATH__;
+    if (typeof location !== 'undefined' && location.pathname && location.pathname.includes('/app/')) return '../';
+    return '';
+  }
+
+  function resolveLocalAssetUrl(rawUrl, preferWebp) {
+    if (!rawUrl || typeof rawUrl !== 'string') return rawUrl || '';
+    const trimmed = rawUrl.trim();
+    if (!trimmed || trimmed.startsWith('data:') || trimmed.startsWith('blob:')) return trimmed;
+    const useWebp = preferWebp !== false;
+    const base = _getAssetBasePath();
+
+    // 1. Local relative assets/ path -> upgrade eligible PNG/JPG to resized .webp sibling
+    if (!/^https?:\/\//i.test(trimmed)) {
+      if (useWebp) {
+        const lm = trimmed.match(_WEBP_CONVERTED_DIR_RE);
+        if (lm) {
+          const prefixMatch = trimmed.match(/^(\.\.\/|\.\/|\/)/);
+          const prefix = prefixMatch ? prefixMatch[1] : '';
+          return `${prefix}${lm[1]}.webp${lm[3] || ''}${lm[4] || ''}`;
+        }
+      }
+      return trimmed;
+    }
+
+    // 2. External Serebii URL -> map directly to local assets/ mirror (preferring .webp)
+    if (!trimmed.includes('serebii.net')) return trimmed;
+    let pathname = '';
+    try {
+      pathname = decodeURIComponent(new URL(trimmed).pathname || '');
+    } catch (e) {
+      return trimmed;
+    }
+    if (pathname.includes('..')) return trimmed;
+
+    let rel = '';
+    if (pathname.includes('/pokemonsleep/pokemon/icon/')) {
+      const fn = _sanitizeAssetFilename(pathname.split('/pokemonsleep/pokemon/icon/')[1]);
+      if (fn) rel = 'assets/pokemon/icon/' + fn;
+    } else if (pathname.includes('/pokemonsleep/items/')) {
+      const fn = _sanitizeAssetFilename((pathname.split('/pokemonsleep/items/')[1] || '').replace(/'/g, ''));
+      if (fn) rel = 'assets/items/' + fn;
+    } else if (pathname.includes('/itemdex/sprites/')) {
+      const fn = _sanitizeAssetFilename((pathname.split('/itemdex/sprites/')[1] || '').replace(/'/g, ''));
+      if (fn) rel = 'assets/items/' + fn;
+    } else if (pathname.includes('/pokemonsleep/berries/')) {
+      const fn = _sanitizeAssetFilename(pathname.split('/pokemonsleep/berries/')[1]);
+      if (fn) rel = 'assets/berries/' + fn;
+    } else if (pathname.includes('/pokemonsleep/ingredients/')) {
+      const fn = _sanitizeAssetFilename(pathname.split('/pokemonsleep/ingredients/')[1]);
+      if (fn) rel = 'assets/ingredients/' + fn;
+    } else if (pathname.includes('/pokemonsleep/meals/')) {
+      const fn = _sanitizeAssetFilename((pathname.split('/pokemonsleep/meals/')[1] || '').replace(/'/g, ''));
+      if (fn) rel = 'assets/meals/' + fn;
+    } else if (pathname.includes('/pokemonsleep/locations/')) {
+      const fn = _sanitizeAssetFilename(pathname.split('/pokemonsleep/locations/')[1]);
+      if (fn) {
+        const stem = fn.replace(/\.(jpg|jpeg|png|webp)$/i, '');
+        rel = 'assets/islands/original/' + stem + '-location.jpg';
+      }
+    } else if (pathname.endsWith('/pokemonsleep/star.png')) {
+      rel = 'assets/star.png';
+    }
+
+    if (!rel) return trimmed;
+    if (useWebp && _WEBP_CONVERTED_DIR_RE.test(rel)) {
+      rel = rel.replace(/\.(png|jpg|jpeg)$/i, '.webp');
+    }
+    return base + rel;
+  }
+
+  DOMUtils.resolveLocalAssetUrl = resolveLocalAssetUrl;
   DOMUtils.DataCacheManager = DataCacheManager;
 
   if (typeof module !== 'undefined' && module.exports) {
@@ -550,5 +634,6 @@
   if (typeof global !== 'undefined') {
     global.DOMUtils = DOMUtils;
     global.DataCacheManager = DataCacheManager;
+    global.resolveLocalAssetUrl = resolveLocalAssetUrl;
   }
 })(typeof window !== 'undefined' ? window : (typeof global !== 'undefined' ? global : this));

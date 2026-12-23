@@ -470,7 +470,10 @@ html[data-theme="emerald"][data-theme-inverted="true"] body:not(.mobile-h5-app) 
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
 }
 
-[data-theme-inverted="true"] .island-berries-label {
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .island-berries-label,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .island-berries-label,
+[data-theme="midnight"][data-theme-inverted="true"] .island-berries-label,
+[data-theme="onyx"][data-theme-inverted="true"] .island-berries-label {
   color: var(--text-primary) !important;
 }
 

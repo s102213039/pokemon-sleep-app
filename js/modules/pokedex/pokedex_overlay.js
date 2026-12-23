@@ -552,6 +552,7 @@ if (typeof document !== 'undefined') {
           } else if (typeof document.documentElement.removeAttribute === 'function') {
             document.documentElement.removeAttribute('data-theme-inverted');
           }
+          document.documentElement.setAttribute('data-surface', meta.scheme);
         }
         try {
           if (document.documentElement.style) {

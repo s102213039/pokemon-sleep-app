@@ -550,9 +550,9 @@
           subskills: []
         };
 
+        let compositeCanvas = null;
         try {
           if (!result.name && worker) {
-            let compositeCanvas = null;
             let rgbSlots = [];
             let meta = null;
             if (typeof document !== 'undefined' && typeof document.createElement === 'function') {
@@ -574,6 +574,12 @@
           }
         } catch (ocrErr) {
           console.warn('[OCR Engine Warning]:', ocrErr);
+        } finally {
+          if (compositeCanvas) {
+            compositeCanvas.width = 0;
+            compositeCanvas.height = 0;
+            compositeCanvas = null;
+          }
         }
 
         // 預設填補

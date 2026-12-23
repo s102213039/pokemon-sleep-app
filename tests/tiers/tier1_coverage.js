@@ -1000,16 +1000,23 @@ test('Tier 1 - Feature Coverage', 'Mobile Base Path & Script Load Order: __DATA_
     const minIdx = html.indexOf(name.replace('.js', '.min.js'));
     return minIdx !== -1 ? minIdx : html.indexOf(name);
   };
-  const i18nIdx = getScriptIdx('i18n.js');
+  const i18nPackIdx = html.indexOf('i18n.zh-TW.min.js');
+  const i18nCoreIdx = html.indexOf('i18n.core.min.js');
+  const i18nMonoIdx = getScriptIdx('i18n.js');
+  const i18nIdx = i18nCoreIdx !== -1 ? i18nCoreIdx : i18nMonoIdx;
   const appIdx = getScriptIdx('app.js');
   const recipesIdx = getScriptIdx('recipes.js');
   const boxIdx = getScriptIdx('box.js');
   const appraisalIdx = getScriptIdx('appraisal.js');
 
-  assert(i18nIdx !== -1, 'i18n.js script tag missing in app/index.html');
+  assert(i18nIdx !== -1, 'i18n script tag (i18n.core.min.js or i18n.js) missing in app/index.html');
+  if (i18nCoreIdx !== -1) {
+    assert(i18nPackIdx !== -1, 'i18n.zh-TW.min.js script tag missing in app/index.html');
+    assert(i18nPackIdx < i18nCoreIdx, 'i18n.zh-TW.min.js must be loaded before i18n.core.min.js');
+  }
   assert(appIdx !== -1, 'app.js script tag missing in app/index.html');
-  assert(i18nIdx < appIdx, 'i18n.js must be loaded before app.js');
-  if (recipesIdx !== -1) assert(i18nIdx < recipesIdx, 'i18n.js must be loaded before recipes.js');
+  assert(i18nIdx < appIdx, 'i18n must be loaded before app.js');
+  if (recipesIdx !== -1) assert(i18nIdx < recipesIdx, 'i18n must be loaded before recipes.js');
   if (boxIdx !== -1 && appraisalIdx !== -1) assert(boxIdx < appraisalIdx, 'box.js must be loaded before appraisal.js');
 });
 

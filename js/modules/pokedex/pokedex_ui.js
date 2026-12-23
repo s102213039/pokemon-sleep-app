@@ -81,6 +81,84 @@
       return `<th class="${cls} th-sortable" data-sort="${col}" aria-sort="${aria}" ${titleTip ? `title="${titleTip}"` : ''}>${label}${arrow ? `<span class="sort-arrow" aria-hidden="true">${arrow}</span>` : ''}</th>`;
     }
 
+    let _renderedStructKey = null;
+    let _renderedDatasetRef = null;
+    let _renderedRowEntries = null;
+    let _renderedListWrap = null;
+    let _renderedEmptyEl = null;
+    let _lastDexTabSig = null;
+
+    function _getDexLangKey() {
+      return (typeof window !== 'undefined' && window.I18N && typeof window.I18N.getLang === 'function')
+        ? window.I18N.getLang()
+        : ((typeof window !== 'undefined' && window.I18N && window.I18N.currentLang) || 'zh-TW');
+    }
+
+    function _buildDexTabSig() {
+      return [
+        _getDexLangKey(),
+        viewMode,
+        currentSort,
+        currentSearch,
+        onlyFinal ? 1 : 0,
+        onlyInitialIng ? 1 : 0,
+        ((typeof PokemonApp !== 'undefined' && PokemonApp.showNo) || (typeof showNo !== 'undefined' && showNo)) ? 1 : 0,
+        allPokemons.length,
+        Array.from(selectedTypes).join(','),
+        Array.from(selectedSpecialties).join(','),
+        Array.from(selectedBerries).join(','),
+        Array.from(selectedIngredients).join(','),
+        Array.from(selectedSkills).join(',')
+      ].join('|');
+    }
+
+    function _applyDexRowVisibility(filtered) {
+      if (!_renderedRowEntries) return;
+      const matchSet = new Set();
+      for (let i = 0; i < filtered.length; i++) {
+        matchSet.add(String(filtered[i].id));
+      }
+      let visibleIdx = 0;
+      for (let i = 0; i < _renderedRowEntries.length; i++) {
+        const entry = _renderedRowEntries[i];
+        const show = matchSet.has(entry.id);
+        if (entry.visible !== show) {
+          entry.visible = show;
+          entry.el.hidden = !show;
+          entry.el.style.display = show ? '' : 'none';
+          entry.el.classList.toggle('is-filtered-out', !show);
+        }
+        if (show) {
+          const isAlt = (visibleIdx & 1) === 1;
+          if (entry.isAlt !== isAlt) {
+            entry.isAlt = isAlt;
+            entry.el.classList.toggle('is-alt-row', isAlt);
+          }
+          visibleIdx++;
+        }
+      }
+      const isEmpty = filtered.length === 0;
+      if (_renderedListWrap) _renderedListWrap.style.display = isEmpty ? 'none' : '';
+      if (_renderedEmptyEl) _renderedEmptyEl.style.display = isEmpty ? '' : 'none';
+    }
+
+    function _indexRenderedRows(mode) {
+      if (!contentArea || typeof contentArea.querySelectorAll !== 'function') {
+        _renderedRowEntries = null;
+        return;
+      }
+      const sel = mode === 'grid' ? '.pokemon-card[data-pkm-id]' : '.pokemon-table tbody tr[data-pkm-id]';
+      const nodes = contentArea.querySelectorAll(sel);
+      _renderedRowEntries = Array.from(nodes).map(el => ({
+        id: el.getAttribute('data-pkm-id'),
+        el,
+        visible: true,
+        isAlt: false
+      }));
+      _renderedListWrap = contentArea.querySelector(mode === 'grid' ? '.pokemon-grid' : '.table-container');
+      _renderedEmptyEl = contentArea.querySelector('.pokedex-empty-state');
+    }
+
     function renderUI() {
       if (!contentArea) return;
       try {
@@ -89,18 +167,43 @@
         const t = (k, def) => window.I18N ? window.I18N.t(k, def) : def;
         if (countBadge) countBadge.textContent = window.I18N?.t?.('dex.ui_count_fmt', { count: filtered.length }) ?? String(filtered.length);
 
-        if (filtered.length === 0) {
-          contentArea.innerHTML = `<div class="pokedex-empty-state">${t('pokedex.no_results', '查無符合條件的寶可夢')}</div>`;
-          return;
-        }
-
         const isMobileH5 = typeof document !== 'undefined' && document.body && document.body.classList.contains('mobile-h5-app');
         if (isMobileH5) {
           viewMode = 'table';
         }
+        const isShowNo = (typeof PokemonApp !== 'undefined' && PokemonApp.showNo) || (typeof showNo !== 'undefined' && showNo) || false;
+        const mode = viewMode === 'grid' ? 'grid' : 'table';
+        const structKey = `${mode}|${currentSort}|${isShowNo ? 1 : 0}|${isMobileH5 ? 1 : 0}|${_getDexLangKey()}|${allPokemons.length}`;
 
-        if (viewMode === 'grid') renderGrid(filtered);
-        else renderTable(filtered);
+        if (
+          _renderedStructKey === structKey &&
+          _renderedDatasetRef === allPokemons &&
+          _renderedRowEntries &&
+          _renderedRowEntries.length === allPokemons.length &&
+          _renderedListWrap &&
+          _renderedListWrap.parentNode === contentArea
+        ) {
+          _applyDexRowVisibility(filtered);
+          _lastDexTabSig = _buildDexTabSig();
+          return;
+        }
+
+        if (allPokemons.length === 0) {
+          _renderedStructKey = null;
+          _renderedRowEntries = null;
+          contentArea.innerHTML = `<div class="pokedex-empty-state">${t('pokedex.no_results', '查無符合條件的寶可夢')}</div>`;
+          _lastDexTabSig = _buildDexTabSig();
+          return;
+        }
+
+        const fullSorted = sortPokemonList(allPokemons, currentSort);
+        if (mode === 'grid') renderGrid(fullSorted);
+        else renderTable(fullSorted);
+        _renderedStructKey = structKey;
+        _renderedDatasetRef = allPokemons;
+        _indexRenderedRows(mode);
+        _applyDexRowVisibility(filtered);
+        _lastDexTabSig = _buildDexTabSig();
       } catch (err) {
         console.error('Error in renderUI:', err);
         if (typeof window.__renderInPlaceError === 'function') {
@@ -136,7 +239,7 @@
               : '';
 
             return `
-            <div class="pokemon-card ${specClass}${isStatsPending ? ' is-stats-pending' : ''}">
+            <div class="pokemon-card ${specClass}${isStatsPending ? ' is-stats-pending' : ''}" data-pkm-id="${p.id}">
               <div class="card-header">
                 ${iconUrl ? `<img class="pokemon-icon" src="${iconUrl}" width="44" height="44" alt="${pkmName}" loading="lazy" decoding="async" onerror="handlePokemonIconError(this)" onclick="window.PokemonApp.openPokemonDetailModal('${p.id}')" title="${window.I18N ? window.I18N.t('pokedex.click_appraise', '點擊查看詳細資訊與強度評測') : '點擊查看詳細資訊與強度評測'}">` : ''}
                 <div class="card-title-group" onclick="window.PokemonApp.openPokemonDetailModal('${p.id}')" title="${window.I18N ? window.I18N.t('pokedex.click_appraise', '點擊查看詳細資訊與強度評測') : '點擊查看詳細資訊與強度評測'}">
@@ -192,6 +295,7 @@
           `}).join('')}
           <div class="table-bottom-spacer" aria-hidden="true"></div>
         </div>
+        <div class="pokedex-empty-state" style="display:none;">${t('pokedex.no_results', '查無符合條件的寶可夢')}</div>
       `;
     }
 
@@ -247,7 +351,7 @@
                   : '';
 
                 return `
-                <tr${isStatsPending ? ' class="is-stats-pending"' : ''}>
+                <tr data-pkm-id="${p.id}"${isStatsPending ? ' class="is-stats-pending"' : ''}>
                   ${isShowNo ? `<td class="td-no">${p.formatted_no}</td>` : ''}
                   <td class="td-icon">
                     ${iconUrl ? `<img src="${iconUrl}" width="34" height="34" class="table-icon" alt="${pkmName}" title="${window.I18N ? window.I18N.t('pokedex.click_appraise', '點擊查看詳細資訊與強度評測') : '點擊查看詳細資訊與強度評測'}" loading="lazy" decoding="async" onerror="handlePokemonIconError(this)" onclick="window.PokemonApp.openPokemonDetailModal('${p.id}')">` : ''}
@@ -269,10 +373,15 @@
           </table>
           <div class="table-bottom-spacer" aria-hidden="true"></div>
         </div>
+        <div class="pokedex-empty-state" style="display:none;">${t('pokedex.no_results', '查無符合條件的寶可夢')}</div>
       `;
     }
 
-    PokemonApp.render = function() {
+    PokemonApp.render = function(force) {
+      const nextSig = _buildDexTabSig();
+      if (!force && _lastDexTabSig === nextSig && _renderedListWrap && _renderedListWrap.parentNode === contentArea) {
+        return;
+      }
       if (typeof renderTypeButtons === 'function') renderTypeButtons();
       if (typeof renderSpecialtyButtons === 'function') renderSpecialtyButtons();
       if (typeof renderBerryButtons === 'function') renderBerryButtons();

@@ -21,6 +21,10 @@ const PROD_FILES = [
   { src: 'js/core/domUtils.js', dest: 'js/core/domUtils.min.js', type: 'js' },
   { src: 'js/core/cloudSync.js', dest: 'js/core/cloudSync.min.js', type: 'js' },
   { src: 'js/core/i18n.js', dest: 'js/core/i18n.min.js', type: 'js' },
+  { src: null, dest: 'js/core/i18n.core.min.js', type: 'js', virtualKey: 'core' },
+  { src: null, dest: 'js/core/i18n.zh-TW.min.js', type: 'js', virtualKey: 'zh-TW' },
+  { src: null, dest: 'js/core/i18n.zh-CN.min.js', type: 'js', virtualKey: 'zh-CN' },
+  { src: null, dest: 'js/core/i18n.en-US.min.js', type: 'js', virtualKey: 'en-US' },
   { src: 'js/core/telemetry.js', dest: 'js/core/telemetry.min.js', type: 'js' },
   { src: 'js/components/customSelect.js', dest: 'js/components/customSelect.min.js', type: 'js' },
   { src: 'js/components/popoverCoordinator.js', dest: 'js/components/popoverCoordinator.min.js', type: 'js' },
@@ -41,28 +45,58 @@ async function buildProd() {
   let totalMinBytes = 0;
   let totalGzipBytes = 0;
 
+  const { buildI18nPacks } = require('./build_i18n');
+  let i18nPacksCache = null;
+
   for (const item of PROD_FILES) {
-    const srcPath = path.join(ROOT_DIR, item.src);
     const destPath = path.join(ROOT_DIR, item.dest);
+    let rawSize = 0;
 
-    if (!fs.existsSync(srcPath)) {
-      throw new Error(`[build_prod] Missing source file: ${srcPath}`);
+    if (item.virtualKey) {
+      if (!i18nPacksCache) i18nPacksCache = buildI18nPacks();
+      const contents = item.virtualKey === 'core'
+        ? i18nPacksCache.core
+        : i18nPacksCache.packs[item.virtualKey];
+      if (!contents) {
+        throw new Error(`[build_prod] Missing virtual i18n bundle: ${item.virtualKey}`);
+      }
+      rawSize = Buffer.byteLength(contents, 'utf8');
+      totalRawBytes += rawSize;
+
+      await esbuild.build({
+        stdin: {
+          contents,
+          resolveDir: ROOT_DIR,
+          sourcefile: `js/core/i18n.${item.virtualKey}.virtual.js`,
+          loader: 'js'
+        },
+        outfile: destPath,
+        minify: true,
+        sourcemap: false,
+        legalComments: 'none',
+        charset: 'utf8'
+      });
+    } else {
+      const srcPath = path.join(ROOT_DIR, item.src);
+      if (!fs.existsSync(srcPath)) {
+        throw new Error(`[build_prod] Missing source file: ${srcPath}`);
+      }
+
+      const rawContent = fs.readFileSync(srcPath);
+      rawSize = rawContent.length;
+      totalRawBytes += rawSize;
+
+      // Execute esbuild minification with sourcemap
+      await esbuild.build({
+        entryPoints: [srcPath],
+        outfile: destPath,
+        minify: true,
+        sourcemap: true,
+        legalComments: 'none',
+        charset: 'utf8',
+        loader: { '.css': 'css', '.js': 'js' }
+      });
     }
-
-    const rawContent = fs.readFileSync(srcPath);
-    const rawSize = rawContent.length;
-    totalRawBytes += rawSize;
-
-    // Execute esbuild minification with sourcemap
-    await esbuild.build({
-      entryPoints: [srcPath],
-      outfile: destPath,
-      minify: true,
-      sourcemap: true,
-      legalComments: 'none',
-      charset: 'utf8',
-      loader: { '.css': 'css', '.js': 'js' }
-    });
 
     const minContent = fs.readFileSync(destPath);
     const minSize = minContent.length;

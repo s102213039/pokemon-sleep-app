@@ -128,8 +128,6 @@ body.mobile-h5-app *::-webkit-scrollbar {
   padding-right: 0 !important;
   margin: 0 !important;
   background: var(--bg-header);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--border-color);
   display: flex;
   align-items: center;

@@ -267,12 +267,14 @@
     const body = window.I18N?.t?.('wiki.ldr_ing_help_body') ?? '以 Lv.60 滿活力理想狀態 (活力 ≥ 80%，間隔 0.45x) 試算單日產能。';
 
     if (window.PokemonApp && typeof window.PokemonApp.toggleGlobalTooltip === 'function') {
+      if (typeof window !== 'undefined') window._hasAnyFloatingTooltipOpen = true;
       window.PokemonApp.toggleGlobalTooltip(btn, title, body);
     } else {
       const popover = document.getElementById('ladder-energy-help-popover');
       if (!popover) return;
       const isVisible = popover.style.display === 'block';
       popover.style.display = isVisible ? 'none' : 'block';
+      if (typeof window !== 'undefined') window._hasAnyFloatingTooltipOpen = !isVisible;
     }
   }
 
@@ -280,6 +282,7 @@
     if (event && typeof event.stopPropagation === 'function') {
       event.stopPropagation();
     }
+    if (typeof window !== 'undefined') window._hasAnyFloatingTooltipOpen = false;
     if (window.PokemonApp && typeof window.PokemonApp.hideGlobalTooltip === 'function') {
       window.PokemonApp.hideGlobalTooltip();
     }

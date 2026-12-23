@@ -45,7 +45,7 @@
 <div id="box-guide-body" class="box-guide-body" style="display:none;">
 <div class="box-guide-thumb-col">
 <div class="box-guide-thumb-wrap" id="box-guide-thumb-wrap">
-<img src="../assets/guide/standard_screenshot_guide.png" alt="標準截圖示範例" class="box-guide-thumb-img" loading="lazy" decoding="async">
+<img src="../assets/guide/standard_screenshot_guide.webp" alt="標準截圖示範例" class="box-guide-thumb-img" loading="lazy" decoding="async">
 </div>
 </div>
 </div>` : `<div class="box-guide-header">
@@ -62,7 +62,7 @@
 <div id="box-guide-body" class="box-guide-body">
 <div class="box-guide-thumb-col">
 <div class="box-guide-thumb-wrap" id="box-guide-thumb-wrap" title="點擊放大查看標準截圖範例" data-i18n-title="box.guide_click_zoom">
-<img src="assets/guide/standard_screenshot_guide.png" alt="標準截圖示範例" class="box-guide-thumb-img" loading="lazy" decoding="async">
+<img src="assets/guide/standard_screenshot_guide.webp" alt="標準截圖示範例" class="box-guide-thumb-img" loading="lazy" decoding="async">
 <div class="box-guide-thumb-overlay">
 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
 <circle cx="11" cy="11" r="8"></circle>
@@ -126,10 +126,10 @@
     if (guideLightbox && (!guideLightbox.children || guideLightbox.children.length === 0)) {
       guideLightbox.innerHTML = isMobileH5 ? `<div class="box-guide-lightbox-dialog">
 <button type="button" id="box-guide-lightbox-close" class="box-guide-lightbox-close" aria-label="關閉大圖" data-i18n-aria="common.close" data-i18n-title="common.close">✕</button>
-<img src="../assets/guide/standard_screenshot_guide.png" alt="標準截圖完整大圖" class="box-guide-lightbox-img" loading="lazy" decoding="async">
+<img src="../assets/guide/standard_screenshot_guide.webp" alt="標準截圖完整大圖" class="box-guide-lightbox-img" loading="lazy" decoding="async">
 </div>` : `<div class="box-guide-lightbox-dialog">
 <button type="button" id="box-guide-lightbox-close" class="box-guide-lightbox-close" aria-label="關閉大圖" data-i18n-aria="common.close" data-i18n-title="common.close">✕</button>
-<img src="assets/guide/standard_screenshot_guide.png" alt="標準截圖完整大圖" class="box-guide-lightbox-img" loading="lazy" decoding="async">
+<img src="assets/guide/standard_screenshot_guide.webp" alt="標準截圖完整大圖" class="box-guide-lightbox-img" loading="lazy" decoding="async">
 </div>`;
     }
 

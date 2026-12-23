@@ -926,12 +926,15 @@
 
   /* ─── 篩選新聞清單 ───────────────────────────────────── */
   function getFilteredNews() {
-    const ganttData = parseEventTimeline(allNews);
-    const selectedDayStart = new Date(calCurrentYear, calCurrentMonth, calSelectedDay, 0, 0, 0);
-    const selectedDayEnd = new Date(calCurrentYear, calCurrentMonth, calSelectedDay, 23, 59, 59);
-    const ongoingEventIds = new Set(
-      ganttData.filter(ev => ev.startDate <= selectedDayEnd && ev.endDate >= selectedDayStart).map(ev => ev.id)
-    );
+    let ongoingEventIds = null;
+    if (filterOnlyOngoing) {
+      const ganttData = parseEventTimeline(allNews);
+      const selectedDayStart = new Date(calCurrentYear, calCurrentMonth, calSelectedDay, 0, 0, 0);
+      const selectedDayEnd = new Date(calCurrentYear, calCurrentMonth, calSelectedDay, 23, 59, 59);
+      ongoingEventIds = new Set(
+        ganttData.filter(ev => ev.startDate <= selectedDayEnd && ev.endDate >= selectedDayStart).map(ev => ev.id)
+      );
+    }
 
     return allNews.filter(item => {
       // 0. 若啟用了「只在下方展示進行中活動」
@@ -1238,7 +1241,33 @@
     [/的糖果/g, ' Candy']
   ];
 
-  /* ─── 關鍵字高亮與雙語格式化 ─────────────────────────────────── */
+  /* ─── 關鍵字高亮與雙語格式化 (編譯單一 Alternation RegExp + Per-Item 快取) ─── */
+  let _enNewsReplaceRe = null;
+  let _enNewsReplaceMap = null;
+  let _enNewsPkmRef = null;
+  const _formattedNewsItemCache = new Map();
+
+  function _ensureEnNewsRegex() {
+    const pkmMap = (window.I18N && window.I18N.POKEMON_NAMES) || null;
+    if (_enNewsReplaceRe && _enNewsPkmRef === pkmMap) return;
+    _enNewsPkmRef = pkmMap;
+    const dict = Object.create(null);
+    for (let i = 0; i < ISLAND_MAP_ENTRIES.length; i++) dict[ISLAND_MAP_ENTRIES[i][0]] = ISLAND_MAP_ENTRIES[i][1];
+    for (let i = 0; i < GAME_ITEM_ENTRIES.length; i++) dict[GAME_ITEM_ENTRIES[i][0]] = GAME_ITEM_ENTRIES[i][1];
+    if (pkmMap) {
+      if (!_sortedNewsPkmNames) {
+        _sortedNewsPkmNames = Object.keys(pkmMap).sort((a, b) => b.length - a.length);
+      }
+      for (let i = 0; i < _sortedNewsPkmNames.length; i++) {
+        const cn = _sortedNewsPkmNames[i];
+        if (dict[cn] === undefined) dict[cn] = pkmMap[cn];
+      }
+    }
+    const keys = Object.keys(dict).sort((a, b) => b.length - a.length);
+    _enNewsReplaceMap = dict;
+    _enNewsReplaceRe = keys.length > 0 ? new RegExp(keys.map(escapeRegExp).join('|'), 'g') : null;
+  }
+
   function _applyEnNewsFormatting(str) {
     let processed = str;
 
@@ -1247,34 +1276,10 @@
       processed = processed.replace(GAME_PHRASE_RULES[i][0], GAME_PHRASE_RULES[i][1]);
     }
 
-    // 2. 翻譯營地 / 島嶼名稱
-    for (let i = 0; i < ISLAND_MAP_ENTRIES.length; i++) {
-      const cn = ISLAND_MAP_ENTRIES[i][0];
-      if (processed.includes(cn)) {
-        processed = processed.replaceAll(cn, ISLAND_MAP_ENTRIES[i][1]);
-      }
-    }
-
-    // 3. 翻譯遊戲道具與單位
-    for (let i = 0; i < GAME_ITEM_ENTRIES.length; i++) {
-      const cn = GAME_ITEM_ENTRIES[i][0];
-      if (processed.includes(cn)) {
-        processed = processed.replaceAll(cn, GAME_ITEM_ENTRIES[i][1]);
-      }
-    }
-
-    // 4. 翻譯寶可夢名稱 (長度由長至短依序取代，避免部分覆蓋)
-    if (window.I18N && window.I18N.POKEMON_NAMES) {
-      if (!_sortedNewsPkmNames) {
-        _sortedNewsPkmNames = Object.keys(window.I18N.POKEMON_NAMES).sort((a, b) => b.length - a.length);
-      }
-      const pkmMap = window.I18N.POKEMON_NAMES;
-      for (let i = 0; i < _sortedNewsPkmNames.length; i++) {
-        const cn = _sortedNewsPkmNames[i];
-        if (processed.includes(cn)) {
-          processed = processed.replaceAll(cn, pkmMap[cn]);
-        }
-      }
+    // 2-4. 單次編譯 RegExp 同步取代島嶼、道具與寶可夢名稱
+    _ensureEnNewsRegex();
+    if (_enNewsReplaceRe && _enNewsReplaceMap) {
+      processed = processed.replace(_enNewsReplaceRe, (m) => _enNewsReplaceMap[m] ?? m);
     }
 
     // 5. 標點符號與常見標籤規格化 (無 Emoji)
@@ -1309,6 +1314,13 @@
 
   function formatAiListItem(text, item) {
     if (!text) return '';
+    const langKey = (typeof window !== 'undefined' && window.I18N && typeof window.I18N.getLang === 'function')
+      ? window.I18N.getLang()
+      : 'zh-TW';
+    const cacheKey = `${langKey}|${item && item.id ? item.id : ''}|${text}`;
+    if (_formattedNewsItemCache.has(cacheKey)) {
+      return _formattedNewsItemCache.get(cacheKey);
+    }
     let processed = String(text);
 
     // 移除所有 Emoji 字符
@@ -1362,6 +1374,8 @@
     // 5. 島嶼 / 營地名稱高亮 (無 Emoji)
     formatted = formatted.replace(/(Greengrass Isle EX|Greengrass Isle|Cyan Beach EX|Cyan Beach|Taupe Hollow|Snowdrop Tundra|Lapis Lakeside|Old Gold Power Plant|Amber Canyon|萌綠之島EX|萌绿之岛EX|天青沙灘EX|天青沙滩EX|萌綠之島|萌绿之岛|天青沙灘|天青沙滩|灰褐洞窟|白花雪原|拉碧絲湖畔|拉碧丝湖畔|寶藍湖畔|宝蓝湖畔|黃金舊發電廠|黄金旧发电厂|琥褐溪谷)/g, '<span class="hl-island">$1</span>');
 
+    if (_formattedNewsItemCache.size > 1500) _formattedNewsItemCache.clear();
+    _formattedNewsItemCache.set(cacheKey, formatted);
     return formatted;
   }
 
@@ -1396,6 +1410,8 @@
     }
   }
 
+  let _lastNewsTabSig = null;
+
   // 暴露全域刷新介面（如從同步完成後觸發）
   if (typeof window !== 'undefined') {
     window.PokemonNewsApp = {
@@ -1403,10 +1419,16 @@
       parseEventTimeline
     };
     window.NewsApp = {
-      render: function() {
+      render: function(force) {
         if (!newsLoadStarted) {
           loadNews();
         }
+        const lang = (window.I18N && typeof window.I18N.getLang === 'function') ? window.I18N.getLang() : 'zh-TW';
+        const nextSig = `${lang}|${currentCategory}|${searchQuery}|${filterOnlyOngoing ? 1 : 0}|${calCurrentYear}-${calCurrentMonth}-${calSelectedDay}|${allNews.length}`;
+        if (!force && _lastNewsTabSig === nextSig && newsListContainer && newsListContainer.firstChild) {
+          return;
+        }
+        _lastNewsTabSig = nextSig;
         initCategoryTags();
         initSearch();
         renderNews();

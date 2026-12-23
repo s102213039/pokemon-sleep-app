@@ -373,8 +373,12 @@
 }
 
 /* Reserve desktop height during async sidebar filter tag hydration (prevents CLS) */
+html:not(.mobile-h5-html) #specialty-filter-tags {
+  min-height: 28px;
+}
+
 html:not(.mobile-h5-html) #detail-subfilters-container {
-  min-height: 480px;
+  min-height: 540px;
 }
 
 /* 類型標籤（一行 3 等分鋪滿整行） */

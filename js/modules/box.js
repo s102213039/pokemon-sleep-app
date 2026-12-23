@@ -2095,107 +2095,75 @@
   }
 
   function bindCardActions(container) {
-    if (!container || typeof container.querySelectorAll !== 'function') return;
-    container.querySelectorAll('.btn-appraise').forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const uid = btn.getAttribute('data-uid');
-        const item = userBox.find(p => p.uid === uid);
-        if (item && window.AppraisalLab) {
-          const base = findPokemonBase(item.pokemonId || item.name);
-          const prInfo = calculatePokemonPR(item, base);
-          window.AppraisalLab.openModal({
-            pkm: base,
-            level: item.level || 30,
-            nature: item.nature || '坦率',
-            subskills: item.subskills || [],
-            ingredients: [item.ing1, item.ing2, item.ing3],
-            ribbon: item.ribbon || 0,
-            nickname: item.nickname || '',
-            summaryNote: (prInfo && prInfo.summaryNote) || '',
-            cleanseMint: !!(item.cleanseMint || item.mint),
-            rawItem: item
-          });
-        }
-      });
-    });
+    if (!container || typeof container.addEventListener !== 'function') return;
+    if (container._boxActionsDelegated) return;
+    container._boxActionsDelegated = true;
 
-    container.querySelectorAll('.btn-edit').forEach(btn => {
-      btn.addEventListener('click', (e) => {
+    const openAppraisalForItem = (item, shouldLoadBoxItem) => {
+      if (!item || !window.AppraisalLab) return;
+      if (shouldLoadBoxItem && typeof window.AppraisalLab.loadBoxItem === 'function') {
+        window.AppraisalLab.loadBoxItem(item);
+      }
+      const base = findPokemonBase(item.pokemonId || item.name);
+      const prInfo = calculatePokemonPR(item, base);
+      window.AppraisalLab.openModal({
+        pkm: base,
+        level: item.level || 30,
+        nature: item.nature || '坦率',
+        subskills: item.subskills || [],
+        ingredients: [item.ing1, item.ing2, item.ing3],
+        ribbon: item.ribbon || 0,
+        nickname: item.nickname || '',
+        summaryNote: (prInfo && prInfo.summaryNote) || '',
+        cleanseMint: !!(item.cleanseMint || item.mint),
+        rawItem: item
+      });
+    };
+
+    container.addEventListener('click', (e) => {
+      const target = e.target;
+      if (!target || typeof target.closest !== 'function') return;
+
+      const appraiseBtn = target.closest('.btn-appraise');
+      if (appraiseBtn) {
         e.stopPropagation();
-        const uid = btn.getAttribute('data-uid');
-        const item = userBox.find(p => p.uid === uid);
+        const item = userBox.find(p => p.uid === appraiseBtn.getAttribute('data-uid'));
+        openAppraisalForItem(item, false);
+        return;
+      }
+
+      const editBtn = target.closest('.btn-edit');
+      if (editBtn) {
+        e.stopPropagation();
+        const item = userBox.find(p => p.uid === editBtn.getAttribute('data-uid'));
         if (item) openBoxEditModal(item);
-      });
-    });
+        return;
+      }
 
-    container.querySelectorAll('.btn-delete').forEach(btn => {
-      btn.addEventListener('click', (e) => {
+      const delBtn = target.closest('.btn-delete');
+      if (delBtn) {
         e.stopPropagation();
-        const uid = btn.getAttribute('data-uid');
-        const item = userBox.find(p => p.uid === uid);
-        if (item) {
-          openDeleteConfirmModal(item);
-        }
-      });
-    });
+        const item = userBox.find(p => p.uid === delBtn.getAttribute('data-uid'));
+        if (item) openDeleteConfirmModal(item);
+        return;
+      }
 
-    // 點擊表格整行開啟寶可夢深度診斷評測彈窗
-    container.querySelectorAll('.box-table tbody tr[data-uid]').forEach(row => {
-      row.style.cursor = 'pointer';
-      row.addEventListener('click', (e) => {
-        if (e.target.closest('.box-action-btn') || e.target.closest('button')) return;
-        const uid = row.getAttribute('data-uid');
-        const item = userBox.find(p => p.uid === uid);
-        if (item && window.AppraisalLab) {
-          if (typeof window.AppraisalLab.loadBoxItem === 'function') {
-            window.AppraisalLab.loadBoxItem(item);
-          }
-          const base = findPokemonBase(item.pokemonId || item.name);
-          const prInfo = calculatePokemonPR(item, base);
-          window.AppraisalLab.openModal({
-            pkm: base,
-            level: item.level || 30,
-            nature: item.nature || '坦率',
-            subskills: item.subskills || [],
-            ingredients: [item.ing1, item.ing2, item.ing3],
-            ribbon: item.ribbon || 0,
-            nickname: item.nickname || '',
-            summaryNote: (prInfo && prInfo.summaryNote) || '',
-            cleanseMint: !!(item.cleanseMint || item.mint),
-            rawItem: item
-          });
-        }
-      });
-    });
+      if (target.closest('.box-action-btn') || target.closest('.box-card-actions') || target.closest('button')) {
+        return;
+      }
 
-    // 點擊卡片開啟寶可夢深度診斷評測彈窗
-    container.querySelectorAll('.box-card[data-uid]').forEach(card => {
-      card.style.cursor = 'pointer';
-      card.addEventListener('click', (e) => {
-        if (e.target.closest('.box-card-actions') || e.target.closest('button')) return;
-        const uid = card.getAttribute('data-uid');
-        const item = userBox.find(p => p.uid === uid);
-        if (item && window.AppraisalLab) {
-          if (typeof window.AppraisalLab.loadBoxItem === 'function') {
-            window.AppraisalLab.loadBoxItem(item);
-          }
-          const base = findPokemonBase(item.pokemonId || item.name);
-          const prInfo = calculatePokemonPR(item, base);
-          window.AppraisalLab.openModal({
-            pkm: base,
-            level: item.level || 30,
-            nature: item.nature || '坦率',
-            subskills: item.subskills || [],
-            ingredients: [item.ing1, item.ing2, item.ing3],
-            ribbon: item.ribbon || 0,
-            nickname: item.nickname || '',
-            summaryNote: (prInfo && prInfo.summaryNote) || '',
-            cleanseMint: !!(item.cleanseMint || item.mint),
-            rawItem: item
-          });
-        }
-      });
+      const row = target.closest('.box-table tbody tr[data-uid]');
+      if (row) {
+        const item = userBox.find(p => p.uid === row.getAttribute('data-uid'));
+        openAppraisalForItem(item, true);
+        return;
+      }
+
+      const card = target.closest('.box-card[data-uid]');
+      if (card) {
+        const item = userBox.find(p => p.uid === card.getAttribute('data-uid'));
+        openAppraisalForItem(item, true);
+      }
     });
   }
 
@@ -4733,9 +4701,9 @@
           subskills: []
         };
 
+        let compositeCanvas = null;
         try {
           if (!result.name && worker) {
-            let compositeCanvas = null;
             let rgbSlots = [];
             let meta = null;
             if (typeof document !== 'undefined' && typeof document.createElement === 'function') {
@@ -4757,6 +4725,12 @@
           }
         } catch (ocrErr) {
           console.warn('[OCR Engine Warning]:', ocrErr);
+        } finally {
+          if (compositeCanvas) {
+            compositeCanvas.width = 0;
+            compositeCanvas.height = 0;
+            compositeCanvas = null;
+          }
         }
 
         // 預設填補

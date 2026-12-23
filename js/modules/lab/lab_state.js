@@ -97,15 +97,34 @@
   }
 
   const BERRY_VALUES_DATA = _getLabBerryValuesData();
+  let _labBerryDataMapRef = null;
+  let _labBerryDataMap = null;
+
+  function _ensureLabBerryMap() {
+    const gc = _getLabGameConfig();
+    const srcRef = (gc && gc.CANONICAL_BERRIES) || _FALLBACK_BERRY_VALUES_DATA;
+    if (_labBerryDataMap && _labBerryDataMapRef === srcRef) return _labBerryDataMap;
+    _labBerryDataMapRef = srcRef;
+    const map = new Map();
+    const list = _getLabBerryValuesData();
+    for (let i = 0; i < list.length; i++) {
+      const b = list[i];
+      if (!b) continue;
+      if (b.id && !map.has(b.id)) map.set(b.id, b);
+      if (b.name && !map.has(b.name)) map.set(b.name, b);
+    }
+    _labBerryDataMap = map;
+    return map;
+  }
 
   function _findLabBerryData(nameOrType) {
     if (!nameOrType) return null;
-    const list = _getLabBerryValuesData();
-    const direct = list.find((b) => b.name === nameOrType || b.id === nameOrType);
+    const map = _ensureLabBerryMap();
+    const direct = map.get(nameOrType);
     if (direct) return direct;
     const cid = _resolveLabBerryCanonicalId(nameOrType);
     if (!cid) return null;
-    return list.find((b) => b.id === cid) || null;
+    return map.get(cid) || null;
   }
 
   function _isLabFavoredBerryOrType(berryName, berryType, favBerries, favTypes) {

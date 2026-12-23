@@ -420,8 +420,6 @@ body.box-lab-active .box-fab-container,
   justify-content: space-between !important;
   border-bottom: 1px solid var(--border-color) !important;
   background: var(--bg-sidebar-header, #0f172a) !important;
-  backdrop-filter: blur(6px) !important;
-  -webkit-backdrop-filter: blur(6px) !important;
   flex-shrink: 0 !important;
   box-sizing: border-box !important;
   gap: 8px !important;

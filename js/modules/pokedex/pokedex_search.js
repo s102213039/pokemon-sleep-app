@@ -84,19 +84,24 @@ function matchesPokemonSearch(p, query) {
     );
   }
 
-  // 2. 文字精確比對 (快取寶可夢名稱正規化、簡繁互通與拼音)
+  // 2. 文字精確比對 (快取寶可夢名稱正規化、簡繁互通與拼音，依語系快取避免每次搜尋重算 toSimplified / getPokemonName)
   const rawCN = String((p.name && p.name.cn) || p.name_cn || '');
   const rawEN = String((p.name && p.name.en) || p.name_en || '');
   const rawJP = String((p.name && p.name.jp) || p.name_jp || '');
-  const toSimp = (typeof window !== 'undefined' && window.I18N && typeof window.I18N.toSimplified === 'function')
-    ? window.I18N.toSimplified
-    : null;
-  const rawSimp = toSimp ? toSimp(rawCN) : rawCN;
-  const rawI18n = (typeof window !== 'undefined' && window.I18N && typeof window.I18N.getPokemonName === 'function')
-    ? String(window.I18N.getPokemonName(p) || '')
-    : '';
+  const curLang = (typeof window !== 'undefined' && window.I18N && typeof window.I18N.getLang === 'function')
+    ? window.I18N.getLang()
+    : ((typeof window !== 'undefined' && window.I18N && window.I18N.currentLang) || 'zh-TW');
   let meta = p._searchMeta;
-  if (!meta || meta.rawCN !== rawCN || meta.rawEN !== rawEN || meta.rawJP !== rawJP || meta.rawI18n !== rawI18n) {
+  if (!meta || meta.lang !== curLang || meta.rawCN !== rawCN || meta.rawEN !== rawEN || meta.rawJP !== rawJP) {
+    const toSimp = (typeof window !== 'undefined' && window.I18N && typeof window.I18N.toSimplified === 'function')
+      ? window.I18N.toSimplified
+      : null;
+    const rawSimp = (meta && meta.rawCN === rawCN && meta.rawSimp !== undefined)
+      ? meta.rawSimp
+      : (toSimp ? toSimp(rawCN) : rawCN);
+    const rawI18n = (typeof window !== 'undefined' && window.I18N && typeof window.I18N.getPokemonName === 'function')
+      ? String(window.I18N.getPokemonName(p) || '')
+      : '';
     const nameCN = rawCN.toLowerCase();
     const nameSimp = rawSimp.toLowerCase();
     const nameEN = rawEN.toLowerCase();
@@ -110,7 +115,8 @@ function matchesPokemonSearch(p, query) {
     const pinyin = p._pinyin || toPinyin(nameCNClean);
     p._pinyin = pinyin;
     meta = {
-      rawCN, rawEN, rawJP, rawI18n,
+      lang: curLang,
+      rawCN, rawEN, rawJP, rawSimp, rawI18n,
       nameCN, nameSimp, nameEN, nameJP, nameI18n,
       nameCNClean, nameSimpClean, nameENClean, nameJPClean, nameI18nClean,
       pinyin,

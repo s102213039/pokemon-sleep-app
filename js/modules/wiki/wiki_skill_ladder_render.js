@@ -12,13 +12,34 @@
       .replace(/'/g, '&#39;');
   };
 
+  const _skillLadderRenderCache = { key: '', html: '' };
+
   function renderSkillCoordinateLadder() {
     const allPkm = getAllSkillPokemonList();
+    const langKey = (typeof window !== 'undefined' && window.I18N && (typeof window.I18N.getLang === 'function' ? window.I18N.getLang() : window.I18N.currentLang)) || 'zh-TW';
+    const q = skillLadderSearchQuery ? skillLadderSearchQuery.toLowerCase().trim() : '';
+    const cacheKey = [
+      langKey,
+      q,
+      skillLadderTop15Only ? 1 : 0,
+      (typeof skillLadderFinalOnly !== 'undefined' && skillLadderFinalOnly) ? 1 : 0,
+      skillLadderSortOrder,
+      skillLadderSpecialtyFilter,
+      isSkillLadderSpeedM ? 1 : 0,
+      isSkillLadderSpeedS ? 1 : 0,
+      isSkillLadderSkillM ? 1 : 0,
+      isSkillLadderSkillS ? 1 : 0,
+      skillLadderNatureSpeed ? 1 : 0,
+      skillLadderNatureSkill ? 1 : 0,
+      allPkm ? allPkm.length : 0
+    ].join('|');
+    if (_skillLadderRenderCache.key === cacheKey && _skillLadderRenderCache.html) {
+      return _skillLadderRenderCache.html;
+    }
 
     let globalMinProcs = Infinity;
     let globalMaxProcs = -Infinity;
     const trackEntriesMap = new Map();
-    const q = skillLadderSearchQuery ? skillLadderSearchQuery.toLowerCase().trim() : '';
     const isNum = q ? (/^\d+$/).test(q) : false;
     const qNum = isNum ? parseInt(q, 10) : NaN;
     const qPad = isNum ? q.padStart(3, '0') : '';
@@ -161,7 +182,7 @@
       return lo + ((total - 1 - idx) / (total - 1)) * (hi - lo);
     }
 
-    return `
+    const html = `
       <div class="wiki-coordinate-ladder-wrapper">
         <div class="wiki-coordinate-ladder wiki-skill-coordinate-ladder"
              onmouseover="window.WikiDB && window.WikiDB.handleLadderGroupHover && window.WikiDB.handleLadderGroupHover(event)"
@@ -251,6 +272,9 @@
         </div>
       </div>
     `;
+    _skillLadderRenderCache.key = cacheKey;
+    _skillLadderRenderCache.html = html;
+    return html;
   }
 
   function refreshSkillCoordinateLadder() {

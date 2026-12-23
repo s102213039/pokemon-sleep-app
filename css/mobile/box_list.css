@@ -67,8 +67,6 @@ body:not(.mobile-h5-app) .box-subnav-item.active {
   position: sticky !important;
   top: 0 !important;
   z-index: 90 !important;
-  backdrop-filter: blur(8px) !important;
-  -webkit-backdrop-filter: blur(8px) !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08) !important;
   margin: 0 !important;
   padding: 0 !important;

@@ -131,6 +131,7 @@ check('R1-2: Synchronous head boot script applies all 8 theme/inverted combinati
 
       assert.strictEqual(attrs['data-theme'], c.expTheme);
       assert.strictEqual(attrs['data-theme-inverted'] || null, c.expInv);
+      assert.strictEqual(attrs['data-surface'], c.expScheme, 'head boot script must set data-surface matching colorScheme');
       assert.strictEqual(sb.document.documentElement.style.colorScheme, c.expScheme);
       assert.strictEqual(classes.has('pwa-standalone'), false, 'Regular browser must not get pwa-standalone');
       assert.strictEqual(themeMeta.content, '#0a0f1d', 'Regular browser must not mutate theme-color');
@@ -203,7 +204,7 @@ check('R1+R5 CSS Sync: color-scheme tokens and html.pwa-standalone rules exist i
     assert(css.includes('html.pwa-standalone .mobile-app-header::before'), `${label} missing standalone safe-area fill`);
   }
 
-  assert(pokedexOverlayJs.includes('syncStandaloneStatusBar') && pokedexOverlayJs.includes('colorScheme'), 'pokedex_overlay.js syncs standalone status bar and colorScheme');
+  assert(pokedexOverlayJs.includes('syncStandaloneStatusBar') && pokedexOverlayJs.includes('colorScheme') && pokedexOverlayJs.includes("setAttribute('data-surface', meta.scheme)"), 'pokedex_overlay.js syncs standalone status bar, colorScheme, and data-surface');
 });
 
 check('R2+R3+R4 CSS Sync: track header z-index, aligned margins, badge-ing-select styles, and H5/Desktop grid separation', () => {
@@ -327,30 +328,21 @@ check('R3+8-Theme WCAG AA CSS Sync: inverted theme isolation, light/dark tooltip
     ['css/views/wiki/wiki_values_grid.css', wikiValuesGridCss],
     ['css/styles.css', stylesCss]
   ]) {
-    assert(css.includes('[data-theme="dawn"]:not([data-theme-inverted="true"]) .ladder-node-tooltip'), `${label} guards dawn tooltip rule`);
-    assert(css.includes('[data-theme="emerald"]:not([data-theme-inverted="true"]) .ladder-node-tooltip'), `${label} guards emerald tooltip rule`);
+    assert(css.includes(':root[data-surface="light"] .ladder-node-tooltip'), `${label} styles light tooltip via data-surface`);
     assert(css.includes('[data-theme="onyx"]:not([data-theme-inverted="true"]) .ladder-node-tooltip'), `${label} guards onyx tooltip rule`);
-    assert(css.includes('[data-theme="midnight"][data-theme-inverted="true"] .ladder-node-tooltip'), `${label} styles midnight+inverted tooltip`);
-    assert(css.includes('[data-theme="onyx"][data-theme-inverted="true"] .ladder-node-tooltip'), `${label} styles onyx+inverted tooltip`);
     assert(css.includes('[data-theme="dawn"][data-theme-inverted="true"] .ladder-node-tooltip'), `${label} styles dawn+inverted tooltip`);
     assert(css.includes('[data-theme="emerald"][data-theme-inverted="true"] .ladder-node-tooltip'), `${label} styles emerald+inverted tooltip`);
-
-    assert(css.includes('[data-theme="dawn"]:not([data-theme-inverted="true"]) .tooltip-yield-breakdown'), `${label} guards dawn breakdown rule`);
-    assert(css.includes('[data-theme="midnight"][data-theme-inverted="true"] .tooltip-yield-breakdown'), `${label} styles midnight+inverted breakdown`);
-    assert(css.includes('[data-theme="onyx"][data-theme-inverted="true"] .tooltip-yield-breakdown'), `${label} styles onyx+inverted breakdown`);
+    assert(css.includes(':root[data-surface="light"] .tooltip-yield-breakdown'), `${label} styles light breakdown via data-surface`);
     assert(css.includes('[data-theme="dawn"][data-theme-inverted="true"] .tooltip-yield-breakdown'), `${label} styles dawn+inverted breakdown`);
     assert(css.includes('[data-theme="emerald"][data-theme-inverted="true"] .tooltip-yield-breakdown'), `${label} styles emerald+inverted breakdown`);
-
-    assert(css.includes('[data-theme="dawn"]:not([data-theme-inverted="true"]) .node-count-badge.badge-ing-select'), `${label} guards dawn badge-ing-select`);
-    assert(css.includes('[data-theme="emerald"]:not([data-theme-inverted="true"]) .node-count-badge.badge-ing-select'), `${label} guards emerald badge-ing-select`);
+    assert(css.includes(':root[data-surface="light"] .node-count-badge.badge-ing-select'), `${label} styles light badge-ing-select via data-surface`);
     assert(css.includes('[data-theme="dawn"][data-theme-inverted="true"] .node-count-badge.badge-ing-select'), `${label} styles dawn+inverted badge-ing-select`);
     assert(css.includes('[data-theme="emerald"][data-theme-inverted="true"] .node-count-badge.badge-ing-select'), `${label} styles emerald+inverted badge-ing-select`);
-    assert(css.includes('[data-theme="dawn"]:not([data-theme-inverted="true"]) .node-count-badge.badge-ribbon-2000h'), `${label} guards dawn badge-ribbon-2000h`);
-    assert(css.includes('[data-theme="midnight"][data-theme-inverted="true"] .tooltip-ribbon-banner'), `${label} styles midnight+inv tooltip-ribbon-banner`);
+    assert(css.includes(':root[data-surface="light"] .node-count-badge.badge-ribbon-2000h'), `${label} styles light badge-ribbon-2000h via data-surface`);
+    assert(css.includes(':root[data-surface="light"] .tooltip-ribbon-banner'), `${label} styles light tooltip-ribbon-banner via data-surface`);
     assert(css.includes('[data-theme="dawn"][data-theme-inverted="true"] .node-count-badge.badge-ribbon-2000h'), `${label} styles dawn+inv badge-ribbon-2000h`);
     assert(css.includes('[data-theme="emerald"][data-theme-inverted="true"] .tooltip-ribbon-banner'), `${label} styles emerald+inv tooltip-ribbon-banner`);
-    assert(css.includes('[data-theme="midnight"][data-theme-inverted="true"] .ing-rank-split-line .split-skill'), `${label} styles midnight+inverted split-skill`);
-    assert(css.includes('[data-theme="onyx"][data-theme-inverted="true"] .ing-rank-split-line .split-skill'), `${label} styles onyx+inverted split-skill`);
+    assert(css.includes(':root[data-surface="light"] .ing-rank-split-line .split-skill'), `${label} styles light split-skill via data-surface`);
     assert(css.includes('color: #92400e;') && css.includes('.value-compact-energy.ing-val'), `${label} updates light .value-compact-energy.ing-val to #92400e`);
   }
 
@@ -383,8 +375,8 @@ check('R3+8-Theme WCAG AA CSS Sync: inverted theme isolation, light/dark tooltip
     ['css/mobile/wiki_ladder_meals_h5.css', wikiLadderMealsH5Css],
     ['css/styles.css', stylesCss]
   ]) {
-    assert(css.includes('[data-theme="dawn"]:not([data-theme-inverted="true"]) .ladder-node-tooltip .tooltip-detail .text-success'), `${label} fixes light tooltip .text-success`);
-    assert(css.includes('[data-theme="midnight"][data-theme-inverted="true"] .ladder-node-tooltip .tooltip-note'), `${label} fixes midnight+inv .tooltip-note`);
+    assert(css.includes(':root[data-surface="light"] .ladder-node-tooltip .tooltip-detail .text-success'), `${label} fixes light tooltip .text-success via data-surface`);
+    assert(css.includes(':root[data-surface="light"] .ladder-node-tooltip .tooltip-note'), `${label} fixes light .tooltip-note via data-surface`);
     assert(css.includes('var(--ladder-passing-color-light'), `${label} uses --ladder-passing-color-light on light passing badge`);
     assert(css.includes('.mobile-app-header .mobile-brand-title'), `${label} enforces high-contrast .mobile-brand-title`);
   }
@@ -427,8 +419,8 @@ check('R3+8-Theme WCAG AA CSS Sync: inverted theme isolation, light/dark tooltip
     ['css/views/wiki/wiki_ladder_overrides.css', wikiLadderOverridesCss],
     ['css/styles.css', stylesCss]
   ]) {
-    assert(css.includes('[data-theme="dawn"]:not([data-theme-inverted="true"]) .ladder-node.node-has-ribbon-2000h .node-avatar-img'), `${label} styles light 2000h ribbon avatar ring`);
-    assert(css.includes('[data-theme="onyx"][data-theme-inverted="true"] .ladder-node.node-top1.node-has-ribbon-2000h .node-avatar-img'), `${label} styles light top1 2000h ribbon avatar ring`);
+    assert(css.includes(':root[data-surface="light"] .ladder-node.node-has-ribbon-2000h .node-avatar-img'), `${label} styles light 2000h ribbon avatar ring via data-surface`);
+    assert(css.includes(':root[data-surface="light"] .ladder-node.node-top1.node-has-ribbon-2000h .node-avatar-img'), `${label} styles light top1 2000h ribbon avatar ring via data-surface`);
   }
 
   for (const [label, css] of [

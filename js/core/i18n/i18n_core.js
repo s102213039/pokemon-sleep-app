@@ -1,5 +1,44 @@
   const SUPPORTED_LANGS = ['zh-TW', 'zh-CN', 'en-US'];
 
+  function _getLocalePackUrl(lang) {
+    let base = (typeof window !== 'undefined' && window.__DATA_BASE_PATH__) ? window.__DATA_BASE_PATH__ : '';
+    let ver = '';
+    if (typeof document !== 'undefined' && typeof document.querySelector === 'function') {
+      const coreScript = document.querySelector('script[src*="i18n.core.min.js"]');
+      if (coreScript && coreScript.src) {
+        const vm = coreScript.src.match(/\?v=([0-9A-Za-z_]+)/);
+        if (vm) ver = `?v=${vm[1]}`;
+      }
+      if (!base && typeof location !== 'undefined' && location.pathname && location.pathname.includes('/app/')) {
+        base = '../';
+      }
+    }
+    return `${base}js/core/i18n.${lang}.min.js${ver}`;
+  }
+
+  function _hydrateLoadedLocalePack(lang) {
+    if (typeof window === 'undefined' || !window.__I18N_PACKS__ || !window.__I18N_PACKS__[lang]) return false;
+    const pack = window.__I18N_PACKS__[lang];
+    if (pack.dict) {
+      DICTIONARY[lang] = pack.dict;
+      RESOLVED_BUNDLES[lang] = pack.dict;
+      if (LOCALE_STRATEGIES[lang]) {
+        LOCALE_STRATEGIES[lang].dict = pack.dict;
+      }
+    }
+    return true;
+  }
+
+  function _ensureLocalePackLoaded(lang) {
+    if (typeof window === 'undefined' || !window.__I18N_SPLIT__) return Promise.resolve(true);
+    if (_hydrateLoadedLocalePack(lang)) return Promise.resolve(true);
+    const url = _getLocalePackUrl(lang);
+    const loader = (window.DOMUtils && typeof window.DOMUtils.loadScriptOnce === 'function')
+      ? window.DOMUtils.loadScriptOnce(url)
+      : Promise.resolve(false);
+    return loader.then((ok) => ok ? _hydrateLoadedLocalePack(lang) : false);
+  }
+
   function initLanguage() {
     let initialLang = DEFAULT_LANG;
     try {
@@ -8,6 +47,15 @@
         initialLang = saved;
       }
     } catch (e) {}
+
+    let pendingLang = '';
+    if (typeof window !== 'undefined' && window.__I18N_SPLIT__) {
+      _hydrateLoadedLocalePack(DEFAULT_LANG);
+      if (!_hydrateLoadedLocalePack(initialLang)) {
+        pendingLang = initialLang;
+        initialLang = DEFAULT_LANG;
+      }
+    }
 
     syncActiveLocale(initialLang);
 
@@ -30,6 +78,12 @@
         onReady();
       }
     }
+
+    if (pendingLang) {
+      _ensureLocalePackLoaded(pendingLang).then((ok) => {
+        if (ok) setLanguage(pendingLang);
+      }).catch(() => {});
+    }
   }
 
   function getLanguage() {
@@ -38,6 +92,12 @@
 
   function setLanguage(lang) {
     if (!SUPPORTED_LANGS.includes(lang)) return;
+    if (typeof window !== 'undefined' && window.__I18N_SPLIT__ && !_hydrateLoadedLocalePack(lang)) {
+      _ensureLocalePackLoaded(lang).then((ok) => {
+        if (ok) setLanguage(lang);
+      }).catch(() => {});
+      return;
+    }
     syncActiveLocale(lang);
     try {
       localStorage.setItem(STORAGE_KEY_LANG, activeStrategy.lang);
@@ -239,6 +299,27 @@
     return lookupBilingualDict(INGREDIENT_NAMES, raw, lang) || raw;
   }
 
+  let _recipesCacheRef = null;
+  let _recipesCacheIndex = null;
+
+  function _ensureRecipesIndex() {
+    const cache = (typeof window !== 'undefined' && Array.isArray(window.__RECIPES_CACHE__)) ? window.__RECIPES_CACHE__ : null;
+    if (!cache) return null;
+    if (_recipesCacheRef === cache && _recipesCacheIndex) return _recipesCacheIndex;
+    _recipesCacheRef = cache;
+    const idx = new Map();
+    for (let i = 0; i < cache.length; i++) {
+      const r = cache[i];
+      if (!r) continue;
+      if (r.name_cn && !idx.has(r.name_cn)) idx.set(r.name_cn, r);
+      if (r.name_tw && !idx.has(r.name_tw)) idx.set(r.name_tw, r);
+      if (r.name && !idx.has(r.name)) idx.set(r.name, r);
+      if (r.name_en && !idx.has(r.name_en)) idx.set(r.name_en, r);
+    }
+    _recipesCacheIndex = idx;
+    return idx;
+  }
+
   function getRecipeName(rec, lang) {
     if (!rec) return '';
     const strategy = _getStrategy(lang);
@@ -252,11 +333,9 @@
     }
     if (!name_cn && !name_en) return '';
 
-    if (typeof window !== 'undefined' && Array.isArray(window.__RECIPES_CACHE__)) {
-      const match = window.__RECIPES_CACHE__.find(r =>
-        (name_cn && (r.name_cn === name_cn || r.name_tw === name_cn || r.name === name_cn || r.name_en === name_cn)) ||
-        (name_en && (r.name_en === name_en || r.name_cn === name_en))
-      );
+    const idx = _ensureRecipesIndex();
+    if (idx) {
+      const match = (name_cn && idx.get(name_cn)) || (name_en && idx.get(name_en));
       if (match) {
         name_cn = match.name_cn || match.name_tw || name_cn;
         name_en = match.name_en || name_en;

@@ -35,7 +35,6 @@
   padding: 8px 12px;
   box-shadow: var(--shadow-sm);
   margin-bottom: 14px;
-  backdrop-filter: blur(6px);
 }
 
 .wiki-main-title,

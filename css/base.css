@@ -532,6 +532,7 @@ body::-webkit-scrollbar,
 
 .pokemon-table tbody tr,
 .box-table tbody tr,
+.recipe-table tbody tr,
 .island-spawns-compact-table tbody tr,
 .island-spawns-table tbody tr {
   content-visibility: auto;
@@ -553,6 +554,9 @@ body::-webkit-scrollbar,
 .box-table tbody tr:hover,
 .box-table tbody tr:focus-within,
 .box-table tbody tr.has-active-tooltip,
+.recipe-table tbody tr:hover,
+.recipe-table tbody tr:focus-within,
+.recipe-table tbody tr.has-active-tooltip,
 .island-spawns-compact-table tbody tr:hover,
 .island-spawns-compact-table tbody tr:focus-within,
 .island-spawns-compact-table tbody tr.has-active-tooltip,

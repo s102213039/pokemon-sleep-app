@@ -296,31 +296,23 @@
   padding: 0 2px !important;
 }
 
-/*  今日日期黃色圓點心跳動態 (Today Dot Heartbeat Pulse Animation) */
+/*  今日日期黃色圓點心跳動態 (Today Dot Heartbeat Pulse Animation — GPU transform/opacity only) */
 @keyframes todayHeartbeat {
-  0% {
+  0%, 70%, 100% {
     transform: translateX(-50%) scale(1);
-    box-shadow: 0 0 3px rgba(250, 204, 21, 0.7);
+    opacity: 0.85;
   }
   14% {
     transform: translateX(-50%) scale(1.45);
-    box-shadow: 0 0 8px rgba(250, 204, 21, 0.95), 0 0 0 2px rgba(250, 204, 21, 0.4);
+    opacity: 1;
   }
   28% {
     transform: translateX(-50%) scale(1.1);
-    box-shadow: 0 0 4px rgba(250, 204, 21, 0.7);
+    opacity: 0.88;
   }
   42% {
     transform: translateX(-50%) scale(1.5);
-    box-shadow: 0 0 10px rgba(250, 204, 21, 1), 0 0 0 3px rgba(250, 204, 21, 0.25);
-  }
-  70% {
-    transform: translateX(-50%) scale(1);
-    box-shadow: 0 0 3px rgba(250, 204, 21, 0.7);
-  }
-  100% {
-    transform: translateX(-50%) scale(1);
-    box-shadow: 0 0 3px rgba(250, 204, 21, 0.7);
+    opacity: 1;
   }
 }
 

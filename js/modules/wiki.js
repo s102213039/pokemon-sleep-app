@@ -1690,12 +1690,14 @@
     const body = window.I18N?.t?.('wiki.ldr_ing_help_body') ?? '以 Lv.60 滿活力理想狀態 (活力 ≥ 80%，間隔 0.45x) 試算單日產能。';
 
     if (window.PokemonApp && typeof window.PokemonApp.toggleGlobalTooltip === 'function') {
+      if (typeof window !== 'undefined') window._hasAnyFloatingTooltipOpen = true;
       window.PokemonApp.toggleGlobalTooltip(btn, title, body);
     } else {
       const popover = document.getElementById('ladder-energy-help-popover');
       if (!popover) return;
       const isVisible = popover.style.display === 'block';
       popover.style.display = isVisible ? 'none' : 'block';
+      if (typeof window !== 'undefined') window._hasAnyFloatingTooltipOpen = !isVisible;
     }
   }
 
@@ -1703,6 +1705,7 @@
     if (event && typeof event.stopPropagation === 'function') {
       event.stopPropagation();
     }
+    if (typeof window !== 'undefined') window._hasAnyFloatingTooltipOpen = false;
     if (window.PokemonApp && typeof window.PokemonApp.hideGlobalTooltip === 'function') {
       window.PokemonApp.hideGlobalTooltip();
     }
@@ -3349,6 +3352,7 @@
     const body = window.I18N?.t?.('wiki.ldr_skill_draw_help_body') ?? '所有專長皆以 1.0 倍發動機率為基準。<br>請用技能機率M/S與技能機率▲模擬補正。';
 
     if (window.PokemonApp && typeof window.PokemonApp.toggleGlobalTooltip === 'function') {
+      if (typeof window !== 'undefined') window._hasAnyFloatingTooltipOpen = true;
       window.PokemonApp.toggleGlobalTooltip(btn, title, body);
     } else {
       const modal = document.getElementById('ladder-skill-help-modal');
@@ -3358,12 +3362,14 @@
           closeSkillDrawHelpModal();
         } else {
           modal.style.display = 'block';
+          if (typeof window !== 'undefined') window._hasAnyFloatingTooltipOpen = true;
         }
       }
     }
   }
 
   function closeSkillDrawHelpModal() {
+    if (typeof window !== 'undefined') window._hasAnyFloatingTooltipOpen = false;
     if (window.PokemonApp && typeof window.PokemonApp.hideGlobalTooltip === 'function') {
       window.PokemonApp.hideGlobalTooltip();
     }
@@ -5026,6 +5032,7 @@
   }
 
   function closeSleepStylePopover() {
+    if (typeof window !== 'undefined') window._hasAnyFloatingTooltipOpen = false;
     const pop = document.getElementById('island-sleep-popover');
     if (pop && pop.parentNode) pop.parentNode.removeChild(pop);
     const backdrop = document.getElementById('island-sleep-popover-backdrop');
@@ -5038,6 +5045,7 @@
 
     const style = getSleepStyleData(pkmName, star);
     if (!style) return;
+    if (typeof window !== 'undefined') window._hasAnyFloatingTooltipOpen = true;
 
     if (!anchorEl && event && event.target) {
       anchorEl = event.target.closest('.island-sleep-cell-wrap') || event.target;
@@ -8079,24 +8087,21 @@
       };
     });
 
-    // 依天梯軌道排序選項排序 processedMainTracks (Track Sorting)
-    processedMainTracks.sort((a, b) => {
-      if (ladderSortOrder === 'ENERGY_DESC') {
-        return (b.ing.energy || 0) - (a.ing.energy || 0);
-      } else if (ladderSortOrder === 'YIELD_DESC') {
-        const getTrackMax = (track) => {
-          if (track.filteredPokemonList && track.filteredPokemonList.length > 0) {
-            let m = 0;
-            track.filteredPokemonList.forEach(p => {
-              const skillBonus = getPokemonSkillDrawBonus(p.name, track.ing.id, track.ing.name);
-              p.variants.forEach(v => {
-                const scaled = Math.round(v.count * mult) + skillBonus;
-                if (scaled > m) m = scaled;
-              });
+    // 預先計算各軌道最高產量，避免 YIELD_DESC sort comparator 內重複計算 O(T log T * P * V)
+    if (ladderSortOrder === 'YIELD_DESC') {
+      for (let i = 0; i < processedMainTracks.length; i++) {
+        const track = processedMainTracks[i];
+        let m = 0;
+        if (track.filteredPokemonList && track.filteredPokemonList.length > 0) {
+          track.filteredPokemonList.forEach(p => {
+            const skillBonus = getPokemonSkillDrawBonus(p.name, track.ing.id, track.ing.name);
+            p.variants.forEach(v => {
+              const scaled = Math.round(v.count * mult) + skillBonus;
+              if (scaled > m) m = scaled;
             });
-            return m;
-          }
-          let m = 0;
+          });
+          track._precomputedTrackMax = m;
+        } else {
           if (track.ing && track.ing.pokemon) {
             track.ing.pokemon.forEach(p => {
               const skillBonus = getPokemonSkillDrawBonus(p.name, track.ing.id, track.ing.name);
@@ -8106,10 +8111,18 @@
               });
             });
           }
-          return m * 0.001;
-        };
-        const maxA = getTrackMax(a);
-        const maxB = getTrackMax(b);
+          track._precomputedTrackMax = m * 0.001;
+        }
+      }
+    }
+
+    // 依天梯軌道排序選項排序 processedMainTracks (Track Sorting)
+    processedMainTracks.sort((a, b) => {
+      if (ladderSortOrder === 'ENERGY_DESC') {
+        return (b.ing.energy || 0) - (a.ing.energy || 0);
+      } else if (ladderSortOrder === 'YIELD_DESC') {
+        const maxA = a._precomputedTrackMax || 0;
+        const maxB = b._precomputedTrackMax || 0;
         if (maxB !== maxA) return maxB - maxA;
         return (b.ing.energy || 0) - (a.ing.energy || 0);
       } else if (ladderSortOrder === 'DEMAND_DESC') {
@@ -9409,11 +9422,52 @@
     return skillLadderTop15Only;
   }
 
+  let _skillLadderDbRef = null;
+  let _skillLadderDbById = null;
+  let _skillLadderDbByName = null;
+  let _skillLadderBaseRef = null;
+  let _skillLadderBaseById = null;
+  let _skillLadderBaseByName = null;
+
+  function _ensureSkillLadderIndexes() {
+    const db = (typeof window !== 'undefined' && Array.isArray(window.POKEMON_DB)) ? window.POKEMON_DB : null;
+    if (db !== _skillLadderDbRef) {
+      _skillLadderDbRef = db;
+      _skillLadderDbById = new Map();
+      _skillLadderDbByName = new Map();
+      if (db) {
+        for (let i = 0; i < db.length; i++) {
+          const x = db[i];
+          if (!x) continue;
+          if (x.id !== undefined && x.id !== null) _skillLadderDbById.set(String(x.id), x);
+          if (x.name_cn) _skillLadderDbByName.set(x.name_cn, x);
+        }
+      }
+    }
+    const baseline = (typeof window !== 'undefined' && window.POKEMON_SKILLS_BASELINE_DATA)
+      ? window.POKEMON_SKILLS_BASELINE_DATA
+      : (typeof POKEMON_SKILLS_BASELINE_DATA !== 'undefined' ? POKEMON_SKILLS_BASELINE_DATA : null);
+    if (baseline !== _skillLadderBaseRef) {
+      _skillLadderBaseRef = baseline;
+      _skillLadderBaseById = new Map();
+      _skillLadderBaseByName = new Map();
+      if (Array.isArray(baseline)) {
+        for (let i = 0; i < baseline.length; i++) {
+          const item = baseline[i];
+          if (!item) continue;
+          if (item.id !== undefined && item.id !== null) _skillLadderBaseById.set(String(item.id), item);
+          if (item.name_cn) _skillLadderBaseByName.set(item.name_cn, item);
+        }
+      }
+    }
+  }
+
   function isPokemonSkillLadderFinalEvo(p) {
     if (!p) return false;
+    _ensureSkillLadderIndexes();
     let fullPkm = p;
-    if (typeof window !== 'undefined' && Array.isArray(window.POKEMON_DB)) {
-      const found = window.POKEMON_DB.find(x => x && ((p.id && String(x.id) === String(p.id)) || (x.name_cn && x.name_cn === (p.name_cn || p.name))));
+    if (_skillLadderDbRef) {
+      const found = (p.id && _skillLadderDbById.get(String(p.id))) || _skillLadderDbByName.get(p.name_cn || p.name);
       if (found) fullPkm = found;
     }
     if (typeof window !== 'undefined' && typeof window.isFinalEvolution === 'function') {
@@ -9435,13 +9489,11 @@
     const nameEn = String((fullPkm && fullPkm.name_en) || p.name_en || (p.name && p.name.en ? p.name.en : '')).toLowerCase();
     if (nameEn === 'mismagius') return true;
 
-    const baseline = (typeof window !== 'undefined' && window.POKEMON_SKILLS_BASELINE_DATA)
-      ? window.POKEMON_SKILLS_BASELINE_DATA
-      : (typeof POKEMON_SKILLS_BASELINE_DATA !== 'undefined' ? POKEMON_SKILLS_BASELINE_DATA : null);
+    const baseline = _skillLadderBaseRef;
     if (baseline) {
       let base = null;
       if (Array.isArray(baseline)) {
-        base = baseline.find(item => (item.id && String(item.id) === String(p.id)) || (item.name_cn && item.name_cn === (p.name_cn || p.name)));
+        base = (p.id && _skillLadderBaseById.get(String(p.id))) || _skillLadderBaseByName.get(p.name_cn || p.name);
       } else if (typeof baseline === 'object') {
         base = baseline[String(p.id)] || baseline[String(Number(p.id) + 1)];
       }
@@ -9730,12 +9782,14 @@
     if (!popover) return;
     const isVisible = popover.style.display !== 'none';
     popover.style.display = isVisible ? 'none' : 'block';
+    if (typeof window !== 'undefined') window._hasAnyFloatingTooltipOpen = !isVisible;
   }
 
   function closeSkillLadderEnergyHelp(e) {
     if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
     const popover = document.getElementById('skill-ladder-energy-help-popover');
     if (popover) popover.style.display = 'none';
+    if (typeof window !== 'undefined') window._hasAnyFloatingTooltipOpen = false;
   }
 
   let _activeSkillRankEscHandler = null;
@@ -10028,13 +10082,34 @@
       .replace(/'/g, '&#39;');
   };
 
+  const _skillLadderRenderCache = { key: '', html: '' };
+
   function renderSkillCoordinateLadder() {
     const allPkm = getAllSkillPokemonList();
+    const langKey = (typeof window !== 'undefined' && window.I18N && (typeof window.I18N.getLang === 'function' ? window.I18N.getLang() : window.I18N.currentLang)) || 'zh-TW';
+    const q = skillLadderSearchQuery ? skillLadderSearchQuery.toLowerCase().trim() : '';
+    const cacheKey = [
+      langKey,
+      q,
+      skillLadderTop15Only ? 1 : 0,
+      (typeof skillLadderFinalOnly !== 'undefined' && skillLadderFinalOnly) ? 1 : 0,
+      skillLadderSortOrder,
+      skillLadderSpecialtyFilter,
+      isSkillLadderSpeedM ? 1 : 0,
+      isSkillLadderSpeedS ? 1 : 0,
+      isSkillLadderSkillM ? 1 : 0,
+      isSkillLadderSkillS ? 1 : 0,
+      skillLadderNatureSpeed ? 1 : 0,
+      skillLadderNatureSkill ? 1 : 0,
+      allPkm ? allPkm.length : 0
+    ].join('|');
+    if (_skillLadderRenderCache.key === cacheKey && _skillLadderRenderCache.html) {
+      return _skillLadderRenderCache.html;
+    }
 
     let globalMinProcs = Infinity;
     let globalMaxProcs = -Infinity;
     const trackEntriesMap = new Map();
-    const q = skillLadderSearchQuery ? skillLadderSearchQuery.toLowerCase().trim() : '';
     const isNum = q ? (/^\d+$/).test(q) : false;
     const qNum = isNum ? parseInt(q, 10) : NaN;
     const qPad = isNum ? q.padStart(3, '0') : '';
@@ -10177,7 +10252,7 @@
       return lo + ((total - 1 - idx) / (total - 1)) * (hi - lo);
     }
 
-    return `
+    const html = `
       <div class="wiki-coordinate-ladder-wrapper">
         <div class="wiki-coordinate-ladder wiki-skill-coordinate-ladder"
              onmouseover="window.WikiDB && window.WikiDB.handleLadderGroupHover && window.WikiDB.handleLadderGroupHover(event)"
@@ -10267,6 +10342,9 @@
         </div>
       </div>
     `;
+    _skillLadderRenderCache.key = cacheKey;
+    _skillLadderRenderCache.html = html;
+    return html;
   }
 
   function refreshSkillCoordinateLadder() {

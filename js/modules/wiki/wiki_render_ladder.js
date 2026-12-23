@@ -271,24 +271,21 @@
       };
     });
 
-    // 依天梯軌道排序選項排序 processedMainTracks (Track Sorting)
-    processedMainTracks.sort((a, b) => {
-      if (ladderSortOrder === 'ENERGY_DESC') {
-        return (b.ing.energy || 0) - (a.ing.energy || 0);
-      } else if (ladderSortOrder === 'YIELD_DESC') {
-        const getTrackMax = (track) => {
-          if (track.filteredPokemonList && track.filteredPokemonList.length > 0) {
-            let m = 0;
-            track.filteredPokemonList.forEach(p => {
-              const skillBonus = getPokemonSkillDrawBonus(p.name, track.ing.id, track.ing.name);
-              p.variants.forEach(v => {
-                const scaled = Math.round(v.count * mult) + skillBonus;
-                if (scaled > m) m = scaled;
-              });
+    // 預先計算各軌道最高產量，避免 YIELD_DESC sort comparator 內重複計算 O(T log T * P * V)
+    if (ladderSortOrder === 'YIELD_DESC') {
+      for (let i = 0; i < processedMainTracks.length; i++) {
+        const track = processedMainTracks[i];
+        let m = 0;
+        if (track.filteredPokemonList && track.filteredPokemonList.length > 0) {
+          track.filteredPokemonList.forEach(p => {
+            const skillBonus = getPokemonSkillDrawBonus(p.name, track.ing.id, track.ing.name);
+            p.variants.forEach(v => {
+              const scaled = Math.round(v.count * mult) + skillBonus;
+              if (scaled > m) m = scaled;
             });
-            return m;
-          }
-          let m = 0;
+          });
+          track._precomputedTrackMax = m;
+        } else {
           if (track.ing && track.ing.pokemon) {
             track.ing.pokemon.forEach(p => {
               const skillBonus = getPokemonSkillDrawBonus(p.name, track.ing.id, track.ing.name);
@@ -298,10 +295,18 @@
               });
             });
           }
-          return m * 0.001;
-        };
-        const maxA = getTrackMax(a);
-        const maxB = getTrackMax(b);
+          track._precomputedTrackMax = m * 0.001;
+        }
+      }
+    }
+
+    // 依天梯軌道排序選項排序 processedMainTracks (Track Sorting)
+    processedMainTracks.sort((a, b) => {
+      if (ladderSortOrder === 'ENERGY_DESC') {
+        return (b.ing.energy || 0) - (a.ing.energy || 0);
+      } else if (ladderSortOrder === 'YIELD_DESC') {
+        const maxA = a._precomputedTrackMax || 0;
+        const maxB = b._precomputedTrackMax || 0;
         if (maxB !== maxA) return maxB - maxA;
         return (b.ing.energy || 0) - (a.ing.energy || 0);
       } else if (ladderSortOrder === 'DEMAND_DESC') {

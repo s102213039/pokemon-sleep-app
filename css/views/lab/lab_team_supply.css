@@ -176,8 +176,7 @@ body:not(.mobile-h5-app) .lab-island-scene-fade {
 body:not(.mobile-h5-app) .lab-team-view-container.has-lab-island-scene .lab-team-slot-card,
 body:not(.mobile-h5-app) .lab-team-view-container.has-lab-island-scene .lab-recipe-supply-board,
 body:not(.mobile-h5-app) .lab-team-view-container.has-lab-island-scene .lab-metric-card {
-  background: color-mix(in srgb, var(--bg-card) 92%, transparent);
-  backdrop-filter: blur(8px);
+  background: color-mix(in srgb, var(--bg-card) 96%, transparent);
 }
 
 /* ─── 食材產出膠囊與供需數值（暗／淺色全主題清晰對比） ─── */

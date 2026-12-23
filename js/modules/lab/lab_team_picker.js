@@ -346,8 +346,13 @@
 
       const searchInput = modal.querySelector('#lab-picker-recipe-search');
       if (searchInput) {
+        let recipeSearchTimer = null;
         searchInput.addEventListener('input', () => {
-          renderRecipeItems(searchInput.value);
+          if (recipeSearchTimer) clearTimeout(recipeSearchTimer);
+          recipeSearchTimer = setTimeout(() => {
+            recipeSearchTimer = null;
+            renderRecipeItems(searchInput.value);
+          }, 150);
         });
       }
 
@@ -626,9 +631,14 @@
 
     const searchInput = modal.querySelector('#lab-picker-search-input');
     if (searchInput) {
+      let pickerSearchTimer = null;
       searchInput.addEventListener('input', () => {
         currentQuery = searchInput.value;
-        renderPickerItems();
+        if (pickerSearchTimer) clearTimeout(pickerSearchTimer);
+        pickerSearchTimer = setTimeout(() => {
+          pickerSearchTimer = null;
+          renderPickerItems();
+        }, 150);
       });
     }
 

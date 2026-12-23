@@ -317,6 +317,7 @@
     const body = window.I18N?.t?.('wiki.ldr_skill_draw_help_body') ?? '所有專長皆以 1.0 倍發動機率為基準。<br>請用技能機率M/S與技能機率▲模擬補正。';
 
     if (window.PokemonApp && typeof window.PokemonApp.toggleGlobalTooltip === 'function') {
+      if (typeof window !== 'undefined') window._hasAnyFloatingTooltipOpen = true;
       window.PokemonApp.toggleGlobalTooltip(btn, title, body);
     } else {
       const modal = document.getElementById('ladder-skill-help-modal');
@@ -326,12 +327,14 @@
           closeSkillDrawHelpModal();
         } else {
           modal.style.display = 'block';
+          if (typeof window !== 'undefined') window._hasAnyFloatingTooltipOpen = true;
         }
       }
     }
   }
 
   function closeSkillDrawHelpModal() {
+    if (typeof window !== 'undefined') window._hasAnyFloatingTooltipOpen = false;
     if (window.PokemonApp && typeof window.PokemonApp.hideGlobalTooltip === 'function') {
       window.PokemonApp.hideGlobalTooltip();
     }

@@ -242,11 +242,52 @@
     return skillLadderTop15Only;
   }
 
+  let _skillLadderDbRef = null;
+  let _skillLadderDbById = null;
+  let _skillLadderDbByName = null;
+  let _skillLadderBaseRef = null;
+  let _skillLadderBaseById = null;
+  let _skillLadderBaseByName = null;
+
+  function _ensureSkillLadderIndexes() {
+    const db = (typeof window !== 'undefined' && Array.isArray(window.POKEMON_DB)) ? window.POKEMON_DB : null;
+    if (db !== _skillLadderDbRef) {
+      _skillLadderDbRef = db;
+      _skillLadderDbById = new Map();
+      _skillLadderDbByName = new Map();
+      if (db) {
+        for (let i = 0; i < db.length; i++) {
+          const x = db[i];
+          if (!x) continue;
+          if (x.id !== undefined && x.id !== null) _skillLadderDbById.set(String(x.id), x);
+          if (x.name_cn) _skillLadderDbByName.set(x.name_cn, x);
+        }
+      }
+    }
+    const baseline = (typeof window !== 'undefined' && window.POKEMON_SKILLS_BASELINE_DATA)
+      ? window.POKEMON_SKILLS_BASELINE_DATA
+      : (typeof POKEMON_SKILLS_BASELINE_DATA !== 'undefined' ? POKEMON_SKILLS_BASELINE_DATA : null);
+    if (baseline !== _skillLadderBaseRef) {
+      _skillLadderBaseRef = baseline;
+      _skillLadderBaseById = new Map();
+      _skillLadderBaseByName = new Map();
+      if (Array.isArray(baseline)) {
+        for (let i = 0; i < baseline.length; i++) {
+          const item = baseline[i];
+          if (!item) continue;
+          if (item.id !== undefined && item.id !== null) _skillLadderBaseById.set(String(item.id), item);
+          if (item.name_cn) _skillLadderBaseByName.set(item.name_cn, item);
+        }
+      }
+    }
+  }
+
   function isPokemonSkillLadderFinalEvo(p) {
     if (!p) return false;
+    _ensureSkillLadderIndexes();
     let fullPkm = p;
-    if (typeof window !== 'undefined' && Array.isArray(window.POKEMON_DB)) {
-      const found = window.POKEMON_DB.find(x => x && ((p.id && String(x.id) === String(p.id)) || (x.name_cn && x.name_cn === (p.name_cn || p.name))));
+    if (_skillLadderDbRef) {
+      const found = (p.id && _skillLadderDbById.get(String(p.id))) || _skillLadderDbByName.get(p.name_cn || p.name);
       if (found) fullPkm = found;
     }
     if (typeof window !== 'undefined' && typeof window.isFinalEvolution === 'function') {
@@ -268,13 +309,11 @@
     const nameEn = String((fullPkm && fullPkm.name_en) || p.name_en || (p.name && p.name.en ? p.name.en : '')).toLowerCase();
     if (nameEn === 'mismagius') return true;
 
-    const baseline = (typeof window !== 'undefined' && window.POKEMON_SKILLS_BASELINE_DATA)
-      ? window.POKEMON_SKILLS_BASELINE_DATA
-      : (typeof POKEMON_SKILLS_BASELINE_DATA !== 'undefined' ? POKEMON_SKILLS_BASELINE_DATA : null);
+    const baseline = _skillLadderBaseRef;
     if (baseline) {
       let base = null;
       if (Array.isArray(baseline)) {
-        base = baseline.find(item => (item.id && String(item.id) === String(p.id)) || (item.name_cn && item.name_cn === (p.name_cn || p.name)));
+        base = (p.id && _skillLadderBaseById.get(String(p.id))) || _skillLadderBaseByName.get(p.name_cn || p.name);
       } else if (typeof baseline === 'object') {
         base = baseline[String(p.id)] || baseline[String(Number(p.id) + 1)];
       }
@@ -563,12 +602,14 @@
     if (!popover) return;
     const isVisible = popover.style.display !== 'none';
     popover.style.display = isVisible ? 'none' : 'block';
+    if (typeof window !== 'undefined') window._hasAnyFloatingTooltipOpen = !isVisible;
   }
 
   function closeSkillLadderEnergyHelp(e) {
     if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
     const popover = document.getElementById('skill-ladder-energy-help-popover');
     if (popover) popover.style.display = 'none';
+    if (typeof window !== 'undefined') window._hasAnyFloatingTooltipOpen = false;
   }
 
   let _activeSkillRankEscHandler = null;

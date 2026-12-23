@@ -215,6 +215,7 @@
   }
 
   function closeSleepStylePopover() {
+    if (typeof window !== 'undefined') window._hasAnyFloatingTooltipOpen = false;
     const pop = document.getElementById('island-sleep-popover');
     if (pop && pop.parentNode) pop.parentNode.removeChild(pop);
     const backdrop = document.getElementById('island-sleep-popover-backdrop');
@@ -227,6 +228,7 @@
 
     const style = getSleepStyleData(pkmName, star);
     if (!style) return;
+    if (typeof window !== 'undefined') window._hasAnyFloatingTooltipOpen = true;
 
     if (!anchorEl && event && event.target) {
       anchorEl = event.target.closest('.island-sleep-cell-wrap') || event.target;

@@ -1717,9 +1717,29 @@
     }
   }
 
+  let _lastRecipesRenderSig = null;
+
+  function _getRecipesRenderSig() {
+    const lang = (typeof window !== 'undefined' && window.I18N && typeof window.I18N.getLang === 'function')
+      ? window.I18N.getLang()
+      : ((typeof window !== 'undefined' && window.I18N && window.I18N.currentLang) || 'zh-TW');
+    const isH5 = typeof document !== 'undefined' && document.body && document.body.classList.contains('mobile-h5-app');
+    return [
+      lang, isH5 ? 1 : 0, viewMode, selectedCategory, matchMode, currentSearch, sortOption,
+      minBonus, minPot, recipeLevel, islandBonus, eventBonus, potExpansion,
+      showTasty ? 1 : 0, filterCookableOnly ? 1 : 0, allRecipes.length,
+      Array.from(selectedIngredients).join(','),
+      Array.from(excludedIngredients).join(','),
+      JSON.stringify(pantryInventory)
+    ].join('|');
+  }
+
   /* ─── 渲染主入口 ────────────────────────────────────── */
-  function render() {
+  function render(force) {
     if (!contentArea || !countBadge) return;
+    const nextSig = _getRecipesRenderSig();
+    if (!force && _lastRecipesRenderSig === nextSig && contentArea.firstChild) return;
+    _lastRecipesRenderSig = nextSig;
     syncPotExpansionUI();
     initCategoryFilters();
     updateRecipeActiveFilterBadge();
@@ -1951,17 +1971,21 @@
   }
 
   window.RecipesApp = {
-    render: function() {
+    render: function(force) {
       if (typeof ensureRecipesControlsInitialized === 'function') {
         ensureRecipesControlsInitialized();
       }
       if (typeof startRecipesFetch === 'function' && !_recipesFetchStarted) {
         startRecipesFetch();
       }
+      const nextSig = _getRecipesRenderSig();
+      if (!force && _lastRecipesRenderSig === nextSig && contentArea && contentArea.firstChild) {
+        return;
+      }
       initCategoryFilters();
       initIngredientPicker();
       initPantryUI();
-      render();
+      render(force);
     },
     calcEnergy: calcEnergy,
     getLevelBonus: getLevelBonus,

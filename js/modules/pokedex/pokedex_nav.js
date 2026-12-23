@@ -574,8 +574,9 @@
               bookmarkHandle.style.visibility = 'hidden';
             }
           }
-          if (window.PokemonApp && typeof window.PokemonApp.render === 'function') {
+          if (window.PokemonApp && typeof window.PokemonApp.render === 'function' && (!panelPokemon.dataset || panelPokemon.dataset.lastTabSig !== ((window.I18N && window.I18N.getLang && window.I18N.getLang()) || ''))) {
             try { window.PokemonApp.render(); } catch (e) {}
+            if (panelPokemon.dataset) panelPokemon.dataset.lastTabSig = (window.I18N && window.I18N.getLang && window.I18N.getLang()) || '';
           }
           if (window.history && window.history.replaceState) {
             window.history.replaceState(null, '', '#pokemon');

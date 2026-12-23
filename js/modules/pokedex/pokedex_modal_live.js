@@ -142,6 +142,7 @@ function togglePokedexEnergyHelp(event) {
   const title = window.I18N?.t?.('dex.ui_energy_help_title') ?? 'dex.ui_energy_help_title';
   const body = window.I18N?.t?.('dex.ui_energy_help_body') ?? 'dex.ui_energy_help_body';
 
+  if (typeof window !== 'undefined') window._hasAnyFloatingTooltipOpen = true;
   if (PokemonApp && typeof PokemonApp.toggleGlobalTooltip === 'function') {
     PokemonApp.toggleGlobalTooltip(btn, title, body);
   }
@@ -151,6 +152,7 @@ function closePokedexEnergyHelp(event) {
   if (event && typeof event.stopPropagation === 'function') {
     event.stopPropagation();
   }
+  if (typeof window !== 'undefined') window._hasAnyFloatingTooltipOpen = false;
   const popover = document.getElementById('pokedex-energy-help-popover');
   if (popover) popover.style.display = 'none';
   if (PokemonApp && typeof PokemonApp.hideGlobalTooltip === 'function') {
