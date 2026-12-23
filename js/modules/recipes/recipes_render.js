@@ -395,6 +395,8 @@
 
     document.querySelectorAll('input[name="ingredient-match-mode"]').forEach(radio => {
       if (radio.value === matchMode) radio.checked = true;
+      if (radio._hasListener) return;
+      radio._hasListener = true;
       radio.addEventListener('change', e => {
         matchMode = e.target.value;
         savePrefs();
@@ -717,6 +719,9 @@
 
   window.RecipesApp = {
     render: function() {
+      if (typeof ensureRecipesControlsInitialized === 'function') {
+        ensureRecipesControlsInitialized();
+      }
       if (typeof startRecipesFetch === 'function' && !_recipesFetchStarted) {
         startRecipesFetch();
       }

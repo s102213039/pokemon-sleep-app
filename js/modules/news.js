@@ -1380,18 +1380,12 @@
       .replace(/'/g, '&#39;');
   }
 
-  // 初始化載入新聞（若新聞分頁處於隱藏狀態則延後至首幀繪製後載入）
+  // 初始化載入新聞（僅於新聞分頁可見時載入；隱藏分頁交由 switchMainTab 按需觸發）
   function scheduleNewsInit() {
     if (isNewsPanelHidden()) {
-      const deferNews = (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function')
-        ? (fn) => window.requestAnimationFrame(() => setTimeout(fn, 0))
-        : (fn) => setTimeout(fn, 0);
-      deferNews(() => {
-        if (!newsLoadStarted) loadNews();
-      });
-    } else {
-      loadNews();
+      return;
     }
+    loadNews();
   }
 
   if (typeof document !== 'undefined') {

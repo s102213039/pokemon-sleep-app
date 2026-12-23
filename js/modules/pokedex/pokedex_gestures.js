@@ -21,6 +21,14 @@
       function updateBackToTopVisibility() {
         if (!btn) return;
         const scrollY = window.pageYOffset || (document.documentElement ? document.documentElement.scrollTop : 0) || (document.body ? document.body.scrollTop : 0) || 0;
+        if (scrollY <= 280) {
+          if (btn.classList.contains('visible')) {
+            btn.classList.remove('visible');
+          }
+          return;
+        }
+
+        // 所有佈局讀取先集中執行，避免讀寫交錯觸發 Forced Reflow
         const docHeight = Math.max(
           document.body ? document.body.scrollHeight : 0,
           document.documentElement ? document.documentElement.scrollHeight : 0,
@@ -28,18 +36,9 @@
           document.documentElement ? document.documentElement.offsetHeight : 0
         );
         const winHeight = window.innerHeight || (document.documentElement ? document.documentElement.clientHeight : 0) || 0;
-
-        // 判定內容高度是否明顯超過螢幕視窗（至少多出 150px），且向下滑動超過 280px
         const isLongContent = docHeight > winHeight + 150;
-        const shouldShow = isLongContent && scrollY > 280;
 
-        if (shouldShow) {
-          btn.classList.add('visible');
-        } else {
-          btn.classList.remove('visible');
-        }
-
-        // 行動端 H5 避讓檢測：若右下有篩選按鈕 (FAB)，自動向上避讓 138px，防止互相覆蓋
+        let hasFilterFab = false;
         const isMobileH5 = typeof document !== 'undefined' && document.body && document.body.classList.contains('mobile-h5-app');
         if (isMobileH5) {
           const f1 = document.getElementById('sidebar-bookmark-handle');
@@ -47,23 +46,36 @@
           const f3 = document.getElementById('ladder-sidebar-bookmark-handle');
           const f4 = document.getElementById('box-sidebar-bookmark-handle');
           const f5 = document.getElementById('skill-ladder-sidebar-bookmark-handle');
-
-          const isVis = (el) => {
-            if (!el || el.style.display === 'none') return false;
+          const fabs = [f1, f2, f3, f4, f5];
+          for (let i = 0; i < fabs.length; i++) {
+            const el = fabs[i];
+            if (!el || el.style.display === 'none') continue;
             if (typeof window !== 'undefined' && typeof window.getComputedStyle === 'function') {
               try {
                 const s = window.getComputedStyle(el);
-                return s.display !== 'none' && s.visibility !== 'hidden' && s.opacity !== '0';
-              } catch (e) { return true; }
+                if (s.display !== 'none' && s.visibility !== 'hidden' && s.opacity !== '0') {
+                  hasFilterFab = true;
+                  break;
+                }
+              } catch (e) {
+                hasFilterFab = true;
+                break;
+              }
+            } else {
+              hasFilterFab = true;
+              break;
             }
-            return true;
-          };
-
-          if (isVis(f1) || isVis(f2) || isVis(f3) || isVis(f4) || isVis(f5)) {
-            btn.classList.add('has-filter-fab');
-          } else {
-            btn.classList.remove('has-filter-fab');
           }
+        }
+
+        // 所有 DOM 寫入集中執行
+        if (isLongContent) {
+          btn.classList.add('visible');
+        } else {
+          btn.classList.remove('visible');
+        }
+        if (isMobileH5) {
+          btn.classList.toggle('has-filter-fab', hasFilterFab);
         }
       }
 
@@ -234,14 +246,17 @@
         return 0;
       }
 
-      function updatePtrUI(dist) {
+      const ptrIcon = ptrEl ? ptrEl.querySelector('.ptr-icon') : null;
+      let ptrRafId = null;
+      let pendingPtrDist = 0;
+
+      function applyPtrUI(dist) {
         if (!ptrEl) return;
         if (dist <= 0) {
           ptrEl.style.transform = 'translate(-50%, -64px)';
           ptrEl.style.opacity = '0';
           ptrEl.classList.remove('ptr-active');
-          const icon = ptrEl.querySelector('.ptr-icon');
-          if (icon) icon.style.transform = 'rotate(0deg)';
+          if (ptrIcon) ptrIcon.style.transform = 'rotate(0deg)';
           return;
         }
 
@@ -249,9 +264,29 @@
         const progress = Math.min(1, dist / PULL_THRESHOLD);
         ptrEl.style.opacity = `${Math.min(1, progress * 1.3)}`;
         ptrEl.style.transform = `translate(-50%, ${dist - 44}px) scale(${0.72 + progress * 0.28})`;
-        const icon = ptrEl.querySelector('.ptr-icon');
-        if (icon) {
-          icon.style.transform = `rotate(${progress * 280}deg)`;
+        if (ptrIcon) {
+          ptrIcon.style.transform = `rotate(${progress * 280}deg)`;
+        }
+      }
+
+      function updatePtrUI(dist) {
+        pendingPtrDist = dist;
+        if (dist <= 0) {
+          if (ptrRafId !== null && typeof cancelAnimationFrame === 'function') {
+            cancelAnimationFrame(ptrRafId);
+            ptrRafId = null;
+          }
+          applyPtrUI(0);
+          return;
+        }
+        if (ptrRafId !== null) return;
+        if (typeof requestAnimationFrame === 'function') {
+          ptrRafId = requestAnimationFrame(() => {
+            ptrRafId = null;
+            applyPtrUI(pendingPtrDist);
+          });
+        } else {
+          applyPtrUI(pendingPtrDist);
         }
       }
 
@@ -273,8 +308,6 @@
         if (pokedexModal && (pokedexModal.style.display === 'flex' || pokedexModal.style.display === 'block')) {
           return true;
         }
-        const activeModal = document.querySelector('.sidebar-backdrop.active, .modal-overlay.active, .subskill-sheet-modal.active, .appraisal-modal-overlay.active, .appraisal-modal-backdrop, .pokedex-modal-backdrop:not([style*="display: none"]):not([style*="display:none"]), #settings-modal:not([style*="display: none"]):not([style*="display:none"]), #box-edit-modal:not([style*="display: none"]):not([style*="display:none"]), #box-delete-confirm-modal:not([style*="display: none"]):not([style*="display:none"]), #ladder-recipe-modal:not([style*="display: none"]):not([style*="display:none"]), #box-guide-lightbox-modal:not([style*="display: none"]):not([style*="display:none"]), #wiki-ingredient-ranking-modal:not([style*="display: none"]):not([style*="display:none"]), #wiki-skill-ranking-modal:not([style*="display: none"]):not([style*="display:none"]), #lab-picker-modal:not([style*="display: none"]):not([style*="display:none"]), #lab-recipe-picker-modal:not([style*="display: none"]):not([style*="display:none"])');
-        if (activeModal) return true;
         if (document.querySelector('#pokemon-filter-sidebar:not(.collapsed), #recipe-filter-sidebar:not(.collapsed), #ladder-filter-sidebar:not(.collapsed), .ladder-fixed-sidebar:not(.collapsed)')) return true;
         return false;
       }

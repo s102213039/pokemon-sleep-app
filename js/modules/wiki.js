@@ -4627,46 +4627,17 @@
       };
     });
 
-    // 7. 綁定主技能發動機率計算機表單
-    const subskillSelect = document.getElementById('calc-subskill-select');
-    if (subskillSelect) {
-      subskillSelect.onchange = recalcTriggerChance;
-      subskillSelect.addEventListener('change', recalcTriggerChance);
-    }
+    // 7. 主技能發動機率計算機表單改由 bindGlobalDelegationFallback 統一委派處理，避免重複觸發
 
-    const natureSelect = document.getElementById('calc-nature-select');
-    if (natureSelect) {
-      natureSelect.onchange = recalcTriggerChance;
-      natureSelect.addEventListener('change', recalcTriggerChance);
-    }
-
-    // 8. 綁定睡眠天數升級計算器表單
+    // 8. 綁定睡眠天數升級計算器表單的選取體驗（input/change 由 bindGlobalDelegationFallback 統一委派）
     const curLvInput = document.getElementById('calc-sleep-cur-lv');
     if (curLvInput) {
-      curLvInput.oninput = handleSleepCurLvInput;
-      curLvInput.onchange = handleSleepCurLvInput;
       curLvInput.addEventListener('focus', function () {
         if (typeof this.select === 'function') this.select();
       });
       curLvInput.addEventListener('click', function () {
         if (typeof this.select === 'function') this.select();
       });
-    }
-
-    const targetLvInput = document.getElementById('calc-sleep-target-lv');
-    if (targetLvInput) {
-      targetLvInput.oninput = recalcSleepDays;
-      targetLvInput.onchange = recalcSleepDays;
-    }
-
-    const expSubskill = document.getElementById('calc-sleep-exp-subskill');
-    if (expSubskill) {
-      expSubskill.onchange = recalcSleepDays;
-    }
-
-    const sleepNatureSelect = document.getElementById('calc-sleep-nature-select');
-    if (sleepNatureSelect) {
-      sleepNatureSelect.onchange = recalcSleepDays;
     }
 
     // 9. 綁定天梯篩選側邊欄手勢右滑關閉 (Swipe Right to Close)
@@ -12732,19 +12703,13 @@
     getLadderRecipeCategory: () => ladderRecipeCategory, getLadderHighlightRecipe: () => ladderHighlightRecipe
   });
 
-  // 當 DOM 準備完成時自動初始化（若百科分頁處於隱藏狀態則延後至首幀繪製後初始化）
+  // 當 DOM 準備完成時，僅於百科分頁可見時自動初始化（隱藏分頁交由 switchMainTab 按需載入）
   function scheduleWikiInit() {
     const wikiPanel = typeof document !== 'undefined' && document.getElementById ? document.getElementById('panel-wiki') : null;
     if (wikiPanel && wikiPanel.style && wikiPanel.style.display === 'none') {
-      const deferWiki = (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function')
-        ? (fn) => window.requestAnimationFrame(() => setTimeout(fn, 0))
-        : (fn) => setTimeout(fn, 0);
-      deferWiki(() => {
-        if (!_wikiModuleInitialized) initWikiModule();
-      });
-    } else {
-      initWikiModule();
+      return;
     }
+    initWikiModule();
   }
 
   if (document.readyState === 'loading') {

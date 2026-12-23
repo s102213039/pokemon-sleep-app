@@ -140,8 +140,8 @@
               _lazyTabPromises.delete(tab);
               return false;
             }
-            if (window.I18N && typeof window.I18N.applyDomTranslations === 'function') {
-              try { window.I18N.applyDomTranslations(); } catch (e) {}
+            if (window.I18N && typeof window.I18N.updatePageTranslations === 'function') {
+              try { window.I18N.updatePageTranslations(); } catch (e) {}
             }
             return true;
           });
@@ -165,23 +165,25 @@
       if (typeof window !== 'undefined') window.retryPendingTabModules = retryPendingTabModules;
 
       function scheduleIdleModulePreload() {
-        if (typeof window === 'undefined' || !window.__LAZY_BUNDLES__) return;
-        const queue = ['recipes', 'news', 'box', 'wiki'];
-        const runNext = (idx) => {
-          if (idx >= queue.length) return;
-          const tab = queue[idx];
-          const step = () => ensureTabModules(tab).then(() => runNext(idx + 1));
-          if (typeof window.requestIdleCallback === 'function') {
-            window.requestIdleCallback(() => step(), { timeout: 3500 });
-          } else {
-            setTimeout(step, 900);
-          }
+        if (typeof window === 'undefined' || !window.__LAZY_BUNDLES__ || typeof document === 'undefined' || !document.head) return;
+        const conn = typeof navigator !== 'undefined' ? navigator.connection : null;
+        if (conn && conn.saveData) return;
+        const prefetch = () => {
+          ['recipes', 'news', 'box', 'wiki'].forEach((tab) => {
+            const urls = window.__LAZY_BUNDLES__[tab];
+            if (!Array.isArray(urls)) return;
+            urls.forEach((u) => {
+              if (!u || document.querySelector(`link[rel="prefetch"][href="${u}"]`)) return;
+              const link = document.createElement('link');
+              link.rel = 'prefetch';
+              link.as = 'script';
+              link.href = u;
+              document.head.appendChild(link);
+            });
+          });
         };
-        if (typeof window.requestIdleCallback === 'function') {
-          window.requestIdleCallback(() => runNext(0), { timeout: 2500 });
-        } else {
-          setTimeout(() => runNext(0), 1500);
-        }
+        if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(prefetch, { timeout: 3500 });
+        else setTimeout(prefetch, 1500);
       }
 
       function switchMainTab(target) {
@@ -734,6 +736,9 @@
 
       const maxAttempts = 3;
       let lastErr = null;
+      const manifestPromise = (typeof window !== 'undefined' && window.DataCacheManager && typeof window.DataCacheManager.fetchManifest === 'function')
+        ? Promise.resolve(window.DataCacheManager.fetchManifest(false)).catch(() => null)
+        : Promise.resolve(null);
 
       for (let attempt = 1; attempt <= maxAttempts; attempt++) {
         const uniqueUrls = attempt === 1 ? cleanUrls : cleanUrls.map(u => `${u}?t=${Date.now()}`);
@@ -749,15 +754,16 @@
                 continue;
               }
               try {
-                const storage = getStorage();
-                if (storage) {
-                  try {
+                const manifest = await manifestPromise;
+                const explicitHash = (manifest && manifest.files && manifest.files['data.json'] && manifest.files['data.json'].hash) || '';
+                if (typeof window !== 'undefined' && window.DataCacheManager && typeof window.DataCacheManager.saveCachedJson === 'function') {
+                  window.DataCacheManager.saveCachedJson(CACHE_KEY_DATA_JSON, 'data.json', text, explicitHash);
+                } else {
+                  const storage = getStorage();
+                  if (storage) {
                     storage.setItem(CACHE_KEY_DATA_JSON, text);
                     storage.setItem(CACHE_KEY_DATA_JSON_TIME, String(Date.now()));
-                  } catch (e) {}
-                }
-                if (typeof window !== 'undefined' && window.DataCacheManager) {
-                  window.DataCacheManager.saveCachedJson(CACHE_KEY_DATA_JSON, 'data.json', parsed);
+                  }
                 }
               } catch (e) {}
               return parsed;
@@ -813,9 +819,10 @@
         try {
           let remoteHash = '';
           if (window.DataCacheManager && typeof window.DataCacheManager.checkFileNeedsUpdate === 'function') {
-            const check = await window.DataCacheManager.checkFileNeedsUpdate('data.json', CACHE_KEY_DATA_JSON, forceManifest);
             const isCurrentHealthy = isDatasetHealthy(allPokemons);
-            if (!check.needsUpdate && isCurrentHealthy && Array.isArray(allPokemons) && allPokemons.length > 0) {
+            const hasInMem = Array.isArray(allPokemons) && allPokemons.length > 0 && isCurrentHealthy;
+            const check = await window.DataCacheManager.checkFileNeedsUpdate('data.json', CACHE_KEY_DATA_JSON, forceManifest, hasInMem);
+            if (!check.needsUpdate && hasInMem) {
               return;
             }
             remoteHash = check.remoteHash || '';

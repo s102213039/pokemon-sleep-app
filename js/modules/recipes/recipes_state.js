@@ -484,82 +484,10 @@
     if (typeof window !== 'undefined' && window.CustomSelect && typeof window.CustomSelect.setup === 'function') {
       return window.CustomSelect.setup(selectElement);
     }
-    if (!selectElement || selectElement._customized || !selectElement.parentNode) return;
-    selectElement._customized = true;
-    selectElement.style.display = 'none';
-
-    const container = document.createElement('div');
-    container.className = 'custom-select-container' + (selectElement.classList.contains('sort-select') ? ' custom-select-sort' : ' custom-select-rf');
-
-    const triggerBtn = document.createElement('button');
-    triggerBtn.type = 'button'; triggerBtn.className = 'custom-select-trigger';
-    triggerBtn.setAttribute('aria-haspopup', 'listbox'); triggerBtn.setAttribute('aria-expanded', 'false');
-
-    const labelSpan = document.createElement('span');
-    labelSpan.className = 'custom-select-label';
-    const arrowSpan = document.createElement('span');
-    arrowSpan.className = 'custom-select-arrow';
-    arrowSpan.innerHTML = `<svg viewBox="0 0 12 8" width="7" height="4.5"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M1 1.5L6 6.5L11 1.5"/></svg>`;
-
-    triggerBtn.appendChild(labelSpan); triggerBtn.appendChild(arrowSpan);
-    const menuDiv = document.createElement('div');
-    menuDiv.className = 'custom-select-menu'; menuDiv.setAttribute('role', 'listbox');
-
-    function syncUI() {
-      const options = selectElement.options ? Array.from(selectElement.options) : [];
-      const selected = (selectElement.selectedIndex >= 0 && options[selectElement.selectedIndex]) || options[0] || null;
-      labelSpan.textContent = selected ? selected.text : '';
-      menuDiv.innerHTML = '';
-      options.forEach(opt => {
-        const item = document.createElement('div');
-        item.className = 'custom-select-item' + (opt.value === selectElement.value ? ' active' : '');
-        item.setAttribute('role', 'option'); item.setAttribute('data-value', opt.value);
-        item.innerHTML = `<div class="custom-select-item-content"><span class="custom-select-item-text">${opt.text}</span></div>`;
-        item.addEventListener('click', (e) => {
-          e.stopPropagation(); selectElement.value = opt.value;
-          container.classList.remove('open'); triggerBtn.setAttribute('aria-expanded', 'false');
-          syncUI(); selectElement.dispatchEvent(new Event('change', { bubbles: true }));
-        });
-        menuDiv.appendChild(item);
-      });
+    if (typeof window !== 'undefined' && typeof window.setupCustomSelect === 'function' && window.setupCustomSelect !== setupCustomSelect) {
+      return window.setupCustomSelect(selectElement);
     }
-
-    syncUI();
-    triggerBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const isOpen = container.classList.contains('open');
-      document.querySelectorAll('.custom-select-container.open').forEach(c => {
-        c.classList.remove('open');
-        const btn = c.querySelector('.custom-select-trigger');
-        if (btn) btn.setAttribute('aria-expanded', 'false');
-      });
-      if (!isOpen) { container.classList.add('open'); triggerBtn.setAttribute('aria-expanded', 'true'); }
-    });
-
-    selectElement.addEventListener('sync-ui', syncUI);
-    container.appendChild(triggerBtn); container.appendChild(menuDiv);
-    if (selectElement.parentNode) selectElement.parentNode.insertBefore(container, selectElement.nextSibling);
   }
-
-  window.setupCustomSelect = setupCustomSelect;
-
-  document.addEventListener('click', () => {
-    document.querySelectorAll('.custom-select-container.open').forEach(c => {
-      c.classList.remove('open');
-      const btn = c.querySelector('.custom-select-trigger');
-      if (btn) btn.setAttribute('aria-expanded', 'false');
-    });
-  });
-
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') {
-      document.querySelectorAll('.custom-select-container.open').forEach(c => {
-        c.classList.remove('open');
-        const btn = c.querySelector('.custom-select-trigger');
-        if (btn) btn.setAttribute('aria-expanded', 'false');
-      });
-    }
-  });
 
   function initSelectFilters() {
     if (bonusSelect) {
@@ -575,6 +503,7 @@
   }
 
   let _recipesSliderRafId = null;
+  let _recipesSaveTimer = null;
   function scheduleRecipesSliderRender() {
     if (_recipesSliderRafId !== null) return;
     const raf = (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function')
@@ -582,9 +511,22 @@
       : (fn) => setTimeout(fn, 0);
     _recipesSliderRafId = raf(() => {
       _recipesSliderRafId = null;
-      savePrefs();
       render();
     });
+  }
+  function scheduleRecipesSavePrefs() {
+    if (_recipesSaveTimer) clearTimeout(_recipesSaveTimer);
+    _recipesSaveTimer = setTimeout(() => {
+      _recipesSaveTimer = null;
+      savePrefs();
+    }, 300);
+  }
+  function flushRecipesSavePrefs() {
+    if (_recipesSaveTimer) {
+      clearTimeout(_recipesSaveTimer);
+      _recipesSaveTimer = null;
+    }
+    savePrefs();
   }
 
   function initSliders() {
@@ -595,7 +537,9 @@
         recipeLevel = Math.min(Math.max(isNaN(parsed) ? 1 : parsed, 1), caps.RECIPE_LEVEL_CAP || 70);
         syncLevelUI();
         scheduleRecipesSliderRender();
+        scheduleRecipesSavePrefs();
       });
+      levelSlider.addEventListener('change', flushRecipesSavePrefs);
     }
     if (islandSlider) {
       syncIslandUI();
@@ -604,7 +548,9 @@
         islandBonus = Math.min(Math.max(isNaN(parsed) ? 0 : parsed, 0), caps.ISLAND_BONUS_CAP !== undefined ? caps.ISLAND_BONUS_CAP : _RECIPES_FALLBACK_CAPS.ISLAND_BONUS_CAP);
         syncIslandUI();
         scheduleRecipesSliderRender();
+        scheduleRecipesSavePrefs();
       });
+      islandSlider.addEventListener('change', flushRecipesSavePrefs);
     }
     if (eventSlider) {
       syncEventUI();
@@ -612,7 +558,9 @@
         eventBonus = parseFloat(eventSlider.value);
         syncEventUI();
         scheduleRecipesSliderRender();
+        scheduleRecipesSavePrefs();
       });
+      eventSlider.addEventListener('change', flushRecipesSavePrefs);
     }
     if (potExpansionSlider) {
       syncPotExpansionUI();
@@ -620,7 +568,9 @@
         potExpansion = parseInt(potExpansionSlider.value, 10) || 0;
         syncPotExpansionUI();
         scheduleRecipesSliderRender();
+        scheduleRecipesSavePrefs();
       });
+      potExpansionSlider.addEventListener('change', flushRecipesSavePrefs);
     }
   }
 
@@ -667,6 +617,9 @@
     const rawUrls = customUrls.length > 0 ? customUrls : defaultCandidates;
     const cleanUrls = Array.from(new Set(rawUrls.filter(Boolean).map(u => u.split('?')[0])));
     let lastErr = null;
+    const manifestPromise = (typeof window !== 'undefined' && window.DataCacheManager && typeof window.DataCacheManager.fetchManifest === 'function')
+      ? Promise.resolve(window.DataCacheManager.fetchManifest(false)).catch(() => null)
+      : Promise.resolve(null);
 
     for (let attempt = 1; attempt <= 3; attempt++) {
       const uniqueUrls = attempt === 1 ? cleanUrls : cleanUrls.map(u => `${u}?t=${Date.now()}`);
@@ -677,12 +630,13 @@
             const text = await res.text(), parsed = JSON.parse(text);
             if (!isRecipesHealthy(parsed)) continue;
             try {
-              if (typeof window !== 'undefined' && window.localStorage) {
+              const manifest = await manifestPromise;
+              const explicitHash = (manifest && manifest.files && manifest.files['recipes.json'] && manifest.files['recipes.json'].hash) || '';
+              if (typeof window !== 'undefined' && window.DataCacheManager && typeof window.DataCacheManager.saveCachedJson === 'function') {
+                window.DataCacheManager.saveCachedJson(CACHE_KEY_RECIPES_JSON, 'recipes.json', text, explicitHash);
+              } else if (typeof window !== 'undefined' && window.localStorage) {
                 window.localStorage.setItem(CACHE_KEY_RECIPES_JSON, text);
                 window.localStorage.setItem(CACHE_KEY_RECIPES_JSON_TIME, String(Date.now()));
-              }
-              if (typeof window !== 'undefined' && window.DataCacheManager) {
-                window.DataCacheManager.saveCachedJson(CACHE_KEY_RECIPES_JSON, 'recipes.json', parsed);
               }
             } catch (e) {}
             return parsed;
@@ -715,8 +669,9 @@
       try {
         let remoteHash = '';
         if (window.DataCacheManager && typeof window.DataCacheManager.checkFileNeedsUpdate === 'function') {
-          const check = await window.DataCacheManager.checkFileNeedsUpdate('recipes.json', CACHE_KEY_RECIPES_JSON, forceManifest);
-          if (!check.needsUpdate && Array.isArray(allRecipes) && allRecipes.length >= 78) return;
+          const hasInMem = Array.isArray(allRecipes) && allRecipes.length >= 78;
+          const check = await window.DataCacheManager.checkFileNeedsUpdate('recipes.json', CACHE_KEY_RECIPES_JSON, forceManifest, hasInMem);
+          if (!check.needsUpdate && hasInMem) return;
           remoteHash = check.remoteHash || '';
         }
 
@@ -820,9 +775,6 @@
           }
         }
         ensureRecipesControlsInitialized();
-        initCategoryFilters();
-        initIngredientPicker();
-        initPantryUI();
         if (!isRecipesPanelHidden()) {
           render();
         }
@@ -841,13 +793,8 @@
       });
   }
 
-  ensureRecipesControlsInitialized();
-  if (isRecipesPanelHidden()) {
-    const deferRecipes = (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function')
-      ? (fn) => window.requestAnimationFrame(() => setTimeout(fn, 0))
-      : (fn) => setTimeout(fn, 0);
-    deferRecipes(() => startRecipesFetch());
-  } else {
+  if (!isRecipesPanelHidden()) {
+    ensureRecipesControlsInitialized();
     startRecipesFetch();
   }
 

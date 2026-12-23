@@ -927,6 +927,27 @@ check('8-Theme Dropdown, Modal, Tooltip & Popover Isolation Guard (Zero Bare/Bog
     assert(!/\[data-theme="(?:midnight|onyx)"\]\s+#pokedex-detail-modal\s+\.calc-color-/.test(css),
       `${label} must guard [data-theme="midnight|onyx"] with :not([data-theme-inverted="true"]) on #pokedex-detail-modal .calc-color-*`);
   }
+
+  // Global scan across all 77 modular CSS files (excluding root token definitions in css/tokens.css)
+  const bareThemeRe = /\[data-theme="(dawn|emerald|midnight|onyx)"\](?!\s*:not\(\[data-theme-inverted="true"\]\)|\[data-theme-inverted="true"\])/g;
+  const globalViolations = [];
+  let scannedCount = 0;
+  for (const rel of CSS_MODULES) {
+    scannedCount++;
+    if (rel === 'tokens.css') continue;
+    const raw = readMod(rel);
+    const stripped = raw.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '));
+    const lines = stripped.split(/\r?\n/);
+    for (let i = 0; i < lines.length; i++) {
+      bareThemeRe.lastIndex = 0;
+      if (bareThemeRe.test(lines[i])) {
+        globalViolations.push(`css/${rel}:${i + 1}: ${lines[i].trim()}`);
+      }
+    }
+  }
+  assert(scannedCount >= 75, `Expected >= 75 CSS modules in global theme scan, got ${scannedCount}`);
+  assert(globalViolations.length === 0,
+    `Bare [data-theme="..."] selector(s) without inversion guard found:\n  ${globalViolations.join('\n  ')}`);
 });
 
 check('Zero Emoji & Zero Decorative Glyphs compliance in all modified R1-R5 & M2 files', () => {

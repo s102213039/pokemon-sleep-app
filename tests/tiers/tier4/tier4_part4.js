@@ -1751,10 +1751,13 @@ function registerTier4Part4() {
     assert(indexHtml.includes('rel="apple-touch-icon"'), 'index.html must link apple-touch-icon');
     assert(appIndexHtml.includes('rel="apple-touch-icon"'), 'app/index.html must link apple-touch-icon');
 
-    // Subresource Integrity (SRI) on external Supabase CDN
-    assert(indexHtml.includes('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0'), 'index.html must pin Supabase CDN version');
-    assert(indexHtml.includes('integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp"'), 'index.html must specify valid SRI integrity attribute for Supabase');
-    assert(appIndexHtml.includes('integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp"'), 'app/index.html must specify valid SRI integrity attribute for Supabase');
+    // Subresource Integrity (SRI) on lazy-loaded external Supabase CDN
+    const cloudSyncDataJs = fs.readFileSync(path.resolve(WORKSPACE_ROOT, 'js/core/cloudSync/cloudSync_data.js'), 'utf8');
+    assert(!indexHtml.includes('cdn.jsdelivr.net/npm/@supabase/supabase-js'), 'index.html must not eagerly load Supabase CDN');
+    assert(!appIndexHtml.includes('cdn.jsdelivr.net/npm/@supabase/supabase-js'), 'app/index.html must not eagerly load Supabase CDN');
+    assert(cloudSyncDataJs.includes('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0'), 'cloudSync_data.js must pin Supabase CDN version');
+    assert(cloudSyncDataJs.includes('sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp'), 'cloudSync_data.js must specify valid SRI integrity attribute for Supabase');
+    assert(cloudSyncDataJs.includes("script.crossOrigin = 'anonymous'"), 'cloudSync_data.js must set crossOrigin anonymous for SRI');
 
     // Production minified JS scripts referenced
     assert(indexHtml.includes('app.min.js'), 'index.html must reference app.min.js');

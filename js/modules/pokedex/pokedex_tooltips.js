@@ -19,6 +19,8 @@
 
         // 若當前有任何浮窗顯示中，檢查觸控目標是否在浮窗或觸發按鈕內
         if (isAnyFloatingTooltipVisible()) {
+          hasAnyFloatingTooltipOpen = true;
+          if (typeof window !== 'undefined') window._hasAnyFloatingTooltipOpen = true;
           const target = e.target;
           const isInsideTooltip = target && target.closest && target.closest(
             '.global-skill-tooltip, .pokedex-energy-help-bubble, .ladder-energy-help-bubble, .ladder-skill-tooltip-bubble, .island-sleep-hover-tooltip, .ladder-node-tooltip'
@@ -33,15 +35,7 @@
         }
       };
 
-      let _lastTouchStartEvt = null;
-      const origOnTouchStart = onTouchStart;
-      const dedupTouchStart = (e) => {
-        if (e && e === _lastTouchStartEvt) return;
-        _lastTouchStartEvt = e;
-        origOnTouchStart(e);
-      };
       document.addEventListener('touchstart', onTouchStart, { capture: true, passive: true });
-      window.addEventListener('touchstart', dedupTouchStart, { capture: true, passive: true });
 
       // 2. 觸控釋放 (輕觸手勢開關浮窗)
       document.addEventListener('touchend', (e) => {
@@ -200,7 +194,9 @@
             }
             return;
           }
-          // 若有自帶 onclick，由自身控制，不執行外部關閉
+          // 若有自帶 onclick，由自身控制，不執行外部關閉；標記浮窗狀態以利滾動關閉快路徑
+          hasAnyFloatingTooltipOpen = true;
+          if (typeof window !== 'undefined') window._hasAnyFloatingTooltipOpen = true;
           return;
         }
 
@@ -213,38 +209,26 @@
         dismissAllFloatingTooltips();
       });
 
-      // 5. 頁面或任何容器滾動時即時關閉所有浮窗 (若當前無開啟中的浮窗則極速跳過，避免滾動開銷與 Forced Reflow)
-      let _lastScrollEvt = null;
-      const onScrollDismiss = (e) => {
-        if (e && e === _lastScrollEvt) return;
-        _lastScrollEvt = e;
-        if (!currentGlobalTooltipAnchor) {
-          if (!hasAnyFloatingTooltipOpen && !(typeof window !== 'undefined' && window._hasAnyFloatingTooltipOpen) && !isAnyFloatingTooltipVisible()) return;
-        }
+      // 5. 頁面或任何容器滾動時即時關閉所有浮窗 (僅檢查狀態旗標，避免滾動時執行 DOM 查詢與 Forced Reflow)
+      const onScrollDismiss = () => {
+        if (!currentGlobalTooltipAnchor && !hasAnyFloatingTooltipOpen && !(typeof window !== 'undefined' && window._hasAnyFloatingTooltipOpen)) return;
         dismissAllFloatingTooltips();
       };
 
       document.addEventListener('scroll', onScrollDismiss, { capture: true, passive: true });
-      window.addEventListener('scroll', onScrollDismiss, { capture: true, passive: true });
       window.addEventListener('wheel', onScrollDismiss, { capture: true, passive: true });
 
       // 6. 手指滑動位移時關閉所有浮窗 (H5 App 移動超過 3px 即判定為滑動瀏覽，立即關閉浮窗)
-      let _lastTouchMoveEvt = null;
       const onTouchMove = (e) => {
-        if (e && e === _lastTouchMoveEvt) return;
-        _lastTouchMoveEvt = e;
-        if (!currentGlobalTooltipAnchor) {
-          if (!hasAnyFloatingTooltipOpen && !(typeof window !== 'undefined' && window._hasAnyFloatingTooltipOpen) && !isAnyFloatingTooltipVisible()) return;
-        }
+        if (!currentGlobalTooltipAnchor && !hasAnyFloatingTooltipOpen && !(typeof window !== 'undefined' && window._hasAnyFloatingTooltipOpen)) return;
         if (e.touches && e.touches[0]) {
           const dx = Math.abs(e.touches[0].clientX - touchStartX);
           const dy = Math.abs(e.touches[0].clientY - touchStartY);
-          if (dx > 3 || dy > 3 || (dx > 10 || dy > 10)) {
+          if (dx > 3 || dy > 3) {
             dismissAllFloatingTooltips();
           }
         }
       };
 
       document.addEventListener('touchmove', onTouchMove, { capture: true, passive: true });
-      window.addEventListener('touchmove', onTouchMove, { capture: true, passive: true });
     }

@@ -16,6 +16,76 @@
   const STORAGE_KEY_REMEMBER = 'PKMSLEEP_REMEMBER_AUTH_V1';
   const STORAGE_KEY_BOX_UPDATED_AT = 'PKMSLEEP_USER_BOX_UPDATED_AT_V1';
   const INITIAL_SYNC_COOLDOWN_MS = 5 * 60 * 1000; // 5 分鐘冷卻，避免分頁切換與重複 Auth 事件頻繁拉取
+  const SUPABASE_SDK_URL = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0';
+  const SUPABASE_SDK_INTEGRITY = 'sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp';
+  let _supabaseSdkPromise = null;
+
+  function hasPersistedSupabaseSession() {
+    try {
+      if (typeof localStorage === 'undefined') return false;
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key && /^sb-.+-auth-token$/.test(key)) {
+          return true;
+        }
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  function ensureSupabaseSdkLoaded() {
+    if (typeof window !== 'undefined' && window.supabase && typeof window.supabase.createClient === 'function') {
+      return Promise.resolve(true);
+    }
+    if (_supabaseSdkPromise) {
+      return _supabaseSdkPromise;
+    }
+    if (typeof document === 'undefined' || typeof document.createElement !== 'function') {
+      return Promise.resolve(false);
+    }
+    _supabaseSdkPromise = new Promise((resolve) => {
+      try {
+        const existing = typeof document.querySelector === 'function'
+          ? document.querySelector(`script[src="${SUPABASE_SDK_URL}"]`)
+          : null;
+        if (existing) {
+          if (window.supabase && typeof window.supabase.createClient === 'function') {
+            resolve(true);
+            return;
+          }
+          existing.addEventListener('load', () => resolve(!!(window.supabase && typeof window.supabase.createClient === 'function')), { once: true });
+          existing.addEventListener('error', () => { _supabaseSdkPromise = null; resolve(false); }, { once: true });
+          return;
+        }
+        const script = document.createElement('script');
+        script.src = SUPABASE_SDK_URL;
+        script.integrity = SUPABASE_SDK_INTEGRITY;
+        script.crossOrigin = 'anonymous';
+        script.async = true;
+        script.onload = () => {
+          resolve(!!(window.supabase && typeof window.supabase.createClient === 'function'));
+        };
+        script.onerror = () => {
+          _supabaseSdkPromise = null;
+          if (script.parentNode) {
+            try { script.parentNode.removeChild(script); } catch (e) {}
+          }
+          resolve(false);
+        };
+        const target = document.head || document.body || document.documentElement;
+        if (target && typeof target.appendChild === 'function') {
+          target.appendChild(script);
+        } else {
+          _supabaseSdkPromise = null;
+          resolve(false);
+        }
+      } catch (e) {
+        _supabaseSdkPromise = null;
+        resolve(false);
+      }
+    });
+    return _supabaseSdkPromise;
+  }
 
   // 預設全域中央雲端資料庫配置 (Supabase BaaS - 全使用者統一共享)
   const DEFAULT_CONFIG = {
@@ -232,6 +302,10 @@
   /* ─── 帳號密碼註冊與登入 ───────────────────────────────────── */
   async function signUpWithPassword(accountInput, password) {
     if (!supabaseClient) {
+      const loaded = await ensureSupabaseSdkLoaded();
+      if (loaded) initClient();
+    }
+    if (!supabaseClient) {
       return { success: false, error: (typeof window !== 'undefined' ? window.I18N?.t?.('cloud.err_not_initialized') : undefined) ?? '雲端同步服務未初始化，請稍後再試！' };
     }
 
@@ -287,6 +361,10 @@
   }
 
   async function signInWithPassword(accountInput, password) {
+    if (!supabaseClient) {
+      const loaded = await ensureSupabaseSdkLoaded();
+      if (loaded) initClient();
+    }
     if (!supabaseClient) {
       return { success: false, error: (typeof window !== 'undefined' ? window.I18N?.t?.('cloud.err_not_initialized') : undefined) ?? '雲端同步服務未初始化，請稍後再試！' };
     }

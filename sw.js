@@ -12,13 +12,25 @@
 
 // 歷史快取標記：用於 activate 事件自動清理歷史舊版快取 pksleep-img-cache-v1 與 pksleep-static-cache-v1
 const IMG_CACHE_NAME = 'pksleep-img-cache-v20261121_01';
-const STATIC_CACHE_NAME = 'pksleep-static-v20261222_1500';
-const VALID_CACHES = [IMG_CACHE_NAME, STATIC_CACHE_NAME];
+const STATIC_CACHE_NAME = 'pksleep-static-v20261223_0353';
+const CDN_CACHE_NAME = 'pksleep-cdn-v1';
+const VALID_CACHES = [IMG_CACHE_NAME, STATIC_CACHE_NAME, CDN_CACHE_NAME];
+const TRUSTED_CDN_HOSTS = [
+  'cdn.jsdelivr.net',
+  'fonts.googleapis.com',
+  'fonts.gstatic.com',
+  'tessdata.projectnaptha.com'
+];
 
 const FALLBACK_SVG_BODY = '<svg xmlns="http://www.w3.org/2000/svg" width="137" height="137" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#38bdf8"/></svg>';
 
 self.addEventListener('install', (event) => {
-  self.skipWaiting();
+  event.waitUntil(
+    caches.open(STATIC_CACHE_NAME)
+      .then((cache) => cache.addAll(['./index.html', './app/index.html']))
+      .catch(() => {})
+      .then(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener('activate', (event) => {
@@ -51,12 +63,23 @@ function isImageRequest(request, url) {
   );
 }
 
+function isTrustedCdnHost(hostname) {
+  if (!hostname) return false;
+  return TRUSTED_CDN_HOSTS.includes(hostname.toLowerCase());
+}
+
 function isStaticHeavyAsset(url) {
   if (!url || !url.pathname) return false;
   const isSameOrigin = (typeof self !== 'undefined' && self.location && url.origin === self.location.origin);
-  const isTrustedCdn = !!(url.hostname && url.hostname.includes('cdn.jsdelivr.net'));
+  const host = (url.hostname || '').toLowerCase();
+  const isTrustedCdn = isTrustedCdnHost(host);
   if (!isSameOrigin && !isTrustedCdn) {
     return false;
+  }
+
+  // Google Fonts CSS endpoint (/css2?...) has no file extension
+  if (host === 'fonts.googleapis.com') {
+    return true;
   }
 
   const pathname = url.pathname.toLowerCase();
@@ -73,7 +96,7 @@ function isStaticHeavyAsset(url) {
   if (isSameOrigin && url.searchParams && url.searchParams.has('v') && (pathname.endsWith('.css') || pathname.endsWith('.js'))) {
     return true;
   }
-  // 針對受信任 CDN (cdn.jsdelivr.net) 的 JS / WASM 函式庫啟用持久化快取
+  // 針對受信任 CDN 的 JS / WASM 函式庫啟用持久化快取
   if (isTrustedCdn && (pathname.endsWith('.js') || pathname.endsWith('.wasm'))) {
     return true;
   }
@@ -132,7 +155,7 @@ function mapSerebiiToLocalRelPath(url) {
     if (fn) return 'assets/ingredients/' + fn;
   }
   if (pathname.includes('/pokemonsleep/meals/')) {
-    const fn = sanitizePathFilename(pathname.split('/pokemonsleep/meals/')[1]);
+    const fn = sanitizePathFilename((pathname.split('/pokemonsleep/meals/')[1] || '').replace(/'/g, ''));
     if (fn) return 'assets/meals/' + fn;
   }
   if (pathname.endsWith('/pokemonsleep/star.png')) {
@@ -210,10 +233,35 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 0. 頁面導航 (HTML)：一律向網路重新驗證，確保推送新版本後立即取得帶有新 ?v= 的入口頁
+  // 0. 頁面導航 (HTML)：Network-First 確保推送新版本後立即取得最新入口頁，離線時回退至 CacheStorage
   if (request.mode === 'navigate' && url.origin === self.location.origin) {
     event.respondWith(
-      fetch(new Request(request, { cache: 'no-cache' })).catch(() => fetch(request))
+      fetch(new Request(request, { cache: 'no-cache' }))
+        .then((networkResponse) => {
+          if (networkResponse && networkResponse.status === 200 && networkResponse.type !== 'opaque') {
+            const copy = networkResponse.clone();
+            caches.open(STATIC_CACHE_NAME).then((cache) => {
+              cache.put(request, copy).catch(() => {});
+            }).catch(() => {});
+          }
+          return networkResponse;
+        })
+        .catch(async () => {
+          const cache = await caches.open(STATIC_CACHE_NAME);
+          const cached = await cache.match(request);
+          if (cached) return cached;
+          const isAppPath = !!(url.pathname && url.pathname.includes('/app/'));
+          const scopeBase = (self.registration && self.registration.scope)
+            ? self.registration.scope
+            : (self.location.origin + '/');
+          const fallbackUrl = new URL(isAppPath ? 'app/index.html' : 'index.html', scopeBase).href;
+          const fallback = await cache.match(fallbackUrl);
+          if (fallback) return fallback;
+          return new Response('Offline — cached page unavailable.', {
+            status: 503,
+            headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+          });
+        })
     );
     return;
   }
@@ -281,10 +329,12 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 2. OCR 模型、字型檔、版本化靜態程式碼 (?v=...) 與 CDN 函式庫快取 (Cache-First 0ms 秒開)
+  // 2. OCR 模型、字型檔、版本化靜態程式碼 (?v=...) 與 CDN 函式庫快取 (Cache-First 0ms 秒開，第三方 CDN 獨立快取桶避免發版清空)
   if (isStaticHeavyAsset(url)) {
+    const isSameOrigin = (typeof self !== 'undefined' && self.location && url.origin === self.location.origin);
+    const targetCacheName = isSameOrigin ? STATIC_CACHE_NAME : CDN_CACHE_NAME;
     event.respondWith(
-      caches.open(STATIC_CACHE_NAME).then((cache) =>
+      caches.open(targetCacheName).then((cache) =>
         cache.match(request).then((cachedResponse) => {
           if (cachedResponse && cachedResponse.status === 200) {
             return cachedResponse;

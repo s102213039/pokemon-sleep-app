@@ -5660,11 +5660,11 @@
     window.getCurrentBoxSubtab = getSavedBoxSubtab;
     window.initUserBox = function (pokemons) {
       allPokemonsRef = pokemons || [];
-      initBoxEvents();
-      initBoxFilters();
       const boxPanel = typeof document !== 'undefined' && document.getElementById ? document.getElementById('panel-box') : null;
       const isBoxHidden = !!(boxPanel && boxPanel.style && boxPanel.style.display === 'none');
       if (isBoxHidden) return;
+      initBoxEvents();
+      initBoxFilters();
       const initialSubtab = getSavedBoxSubtab();
       if (initialSubtab === 'lab') {
         switchBoxSubtab('lab');
@@ -5686,9 +5686,12 @@
       loadUserBox();
     } catch (e) {}
     try {
-      if (typeof document !== 'undefined' && document.readyState !== 'loading' && typeof document.getElementById === 'function' && document.getElementById('panel-box')) {
-        initBoxEvents();
-        initBoxFilters();
+      if (typeof document !== 'undefined' && document.readyState !== 'loading' && typeof document.getElementById === 'function') {
+        const boxPanel = document.getElementById('panel-box');
+        if (boxPanel && (!boxPanel.style || boxPanel.style.display !== 'none')) {
+          initBoxEvents();
+          initBoxFilters();
+        }
       }
     } catch (e) {}
     if (typeof window.addEventListener === 'function') {

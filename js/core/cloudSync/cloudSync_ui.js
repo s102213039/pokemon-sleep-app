@@ -284,6 +284,9 @@
   }
 
   function openAuthModal(mode = 'signin') {
+    ensureSupabaseSdkLoaded().then((loaded) => {
+      if (loaded && !supabaseClient) initClient();
+    }).catch(() => {});
     let modal = document.getElementById('cloud-auth-modal');
     const currentLocale = (typeof window !== 'undefined' && window.I18N?.getDateLocale?.()) || 'zh-TW';
     if (modal && modal.getAttribute('data-cloud-lang') !== currentLocale) {
@@ -674,13 +677,28 @@
     });
   }
 
-  /* ─── 頁面載入完成後自動初始化 ───────────────────────────── */
+  /* ─── 頁面載入完成後自動初始化 (訪客略過外部 SDK 下載) ──────── */
+  function bootCloudSync() {
+    if (typeof window !== 'undefined' && window.supabase && typeof window.supabase.createClient === 'function') {
+      initClient();
+      return;
+    }
+    if (hasPersistedSupabaseSession()) {
+      ensureSupabaseSdkLoaded().then((loaded) => {
+        if (loaded && !supabaseClient) initClient();
+      }).catch(() => {});
+      return;
+    }
+    syncStatus = 'guest';
+    updateSyncUI();
+  }
+
   if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
     if (typeof document !== 'undefined' && document.readyState && document.readyState !== 'loading') {
-      initClient();
+      bootCloudSync();
     } else {
       window.addEventListener('DOMContentLoaded', () => {
-        initClient();
+        bootCloudSync();
       });
     }
   }
@@ -688,6 +706,8 @@
   /* ─── 全域命名空間匯出 ───────────────────────────────────── */
   const CloudSyncModule = {
     init: initClient,
+    ensureSupabaseSdkLoaded,
+    hasPersistedSupabaseSession,
     signInWithPassword,
     signUpWithPassword,
     signOut,

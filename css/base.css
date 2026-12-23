@@ -587,8 +587,8 @@ body::-webkit-scrollbar,
   border: 1px solid rgba(251, 191, 36, 0.45);
 }
 
-[data-theme="dawn"] .stats-pending-badge,
-[data-theme="emerald"] .stats-pending-badge,
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .stats-pending-badge,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .stats-pending-badge,
 [data-theme="midnight"][data-theme-inverted="true"] .stats-pending-badge,
 [data-theme="onyx"][data-theme-inverted="true"] .stats-pending-badge {
   background: rgba(180, 83, 9, 0.12);

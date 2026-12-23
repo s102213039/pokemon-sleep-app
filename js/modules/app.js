@@ -953,6 +953,11 @@ function makeFloatingDraggable(el, onClick) {
   let startY = 0;
   let initialLeft = 0;
   let initialTop = 0;
+  let cachedBtnW = 50;
+  let cachedBtnH = 50;
+  let dragRafId = null;
+  let pendingLeft = 0;
+  let pendingTop = 0;
   let isDragging = false;
   let isPointerDown = false;
   let pointerId = null;
@@ -969,6 +974,10 @@ function makeFloatingDraggable(el, onClick) {
     const rect = el.getBoundingClientRect();
     initialLeft = rect.left;
     initialTop = rect.top;
+    cachedBtnW = el.offsetWidth || rect.width || 50;
+    cachedBtnH = el.offsetHeight || rect.height || 50;
+    pendingLeft = initialLeft;
+    pendingTop = initialTop;
 
     el.style.transition = 'none';
 
@@ -983,6 +992,13 @@ function makeFloatingDraggable(el, onClick) {
     window.addEventListener('pointercancel', onPointerUp);
   }
 
+  function flushDragTransform() {
+    dragRafId = null;
+    const tx = pendingLeft - initialLeft;
+    const ty = pendingTop - initialTop;
+    el.style.transform = `translate3d(${tx}px, ${ty}px, 0)`;
+  }
+
   function onPointerMove(e) {
     if (!isPointerDown) return;
     const dx = e.clientX - startX;
@@ -992,30 +1008,40 @@ function makeFloatingDraggable(el, onClick) {
     if (!isDragging && Math.hypot(dx, dy) > 6) {
       isDragging = true;
       el.style.cursor = 'grabbing';
+      el.style.setProperty('left', `${initialLeft}px`, 'important');
+      el.style.setProperty('top', `${initialTop}px`, 'important');
+      el.style.setProperty('right', 'auto', 'important');
+      el.style.setProperty('bottom', 'auto', 'important');
     }
 
     if (isDragging) {
       if (e.cancelable) e.preventDefault();
-      const btnW = el.offsetWidth || 50;
-      const btnH = el.offsetHeight || 50;
       const minX = 8;
-      const maxX = window.innerWidth - btnW - 8;
+      const maxX = window.innerWidth - cachedBtnW - 8;
       const minY = 50;
-      const maxY = window.innerHeight - 68 - btnH;
+      const maxY = window.innerHeight - 68 - cachedBtnH;
 
-      let newLeft = Math.max(minX, Math.min(maxX, initialLeft + dx));
-      let newTop = Math.max(minY, Math.min(maxY, initialTop + dy));
+      pendingLeft = Math.max(minX, Math.min(maxX, initialLeft + dx));
+      pendingTop = Math.max(minY, Math.min(maxY, initialTop + dy));
 
-      el.style.setProperty('left', `${newLeft}px`, 'important');
-      el.style.setProperty('top', `${newTop}px`, 'important');
-      el.style.setProperty('right', 'auto', 'important');
-      el.style.setProperty('bottom', 'auto', 'important');
+      if (dragRafId === null) {
+        if (typeof requestAnimationFrame === 'function') {
+          dragRafId = requestAnimationFrame(flushDragTransform);
+        } else {
+          flushDragTransform();
+        }
+      }
     }
   }
 
   function onPointerUp(e) {
     if (!isPointerDown) return;
     isPointerDown = false;
+
+    if (dragRafId !== null) {
+      if (typeof cancelAnimationFrame === 'function') cancelAnimationFrame(dragRafId);
+      dragRafId = null;
+    }
 
     window.removeEventListener('pointermove', onPointerMove);
     window.removeEventListener('pointerup', onPointerUp);
@@ -1035,17 +1061,18 @@ function makeFloatingDraggable(el, onClick) {
 
       // 左右側邊緣智慧磁吸吸附 (Magnetic edge snapping to left or right)
       const screenW = window.innerWidth;
-      const btnW = el.offsetWidth || 50;
       const minX = 14;
-      const maxX = screenW - btnW - 14;
+      const maxX = screenW - cachedBtnW - 14;
       const midX = screenW / 2;
-      const curLeft = el.getBoundingClientRect().left;
 
-      const snapLeft = (curLeft + btnW / 2 < midX) ? minX : maxX;
+      const snapLeft = (pendingLeft + cachedBtnW / 2 < midX) ? minX : maxX;
 
+      el.style.transform = '';
+      el.style.setProperty('top', `${pendingTop}px`, 'important');
       el.style.transition = 'left 0.25s cubic-bezier(0.2, 0.9, 0.3, 1), top 0.25s cubic-bezier(0.2, 0.9, 0.3, 1), transform 0.15s ease';
       el.style.setProperty('left', `${snapLeft}px`, 'important');
     } else {
+      el.style.transform = '';
       el.style.transition = 'transform 0.15s ease';
     }
   }
@@ -3396,8 +3423,8 @@ if (typeof document !== 'undefined') {
               _lazyTabPromises.delete(tab);
               return false;
             }
-            if (window.I18N && typeof window.I18N.applyDomTranslations === 'function') {
-              try { window.I18N.applyDomTranslations(); } catch (e) {}
+            if (window.I18N && typeof window.I18N.updatePageTranslations === 'function') {
+              try { window.I18N.updatePageTranslations(); } catch (e) {}
             }
             return true;
           });
@@ -3421,23 +3448,25 @@ if (typeof document !== 'undefined') {
       if (typeof window !== 'undefined') window.retryPendingTabModules = retryPendingTabModules;
 
       function scheduleIdleModulePreload() {
-        if (typeof window === 'undefined' || !window.__LAZY_BUNDLES__) return;
-        const queue = ['recipes', 'news', 'box', 'wiki'];
-        const runNext = (idx) => {
-          if (idx >= queue.length) return;
-          const tab = queue[idx];
-          const step = () => ensureTabModules(tab).then(() => runNext(idx + 1));
-          if (typeof window.requestIdleCallback === 'function') {
-            window.requestIdleCallback(() => step(), { timeout: 3500 });
-          } else {
-            setTimeout(step, 900);
-          }
+        if (typeof window === 'undefined' || !window.__LAZY_BUNDLES__ || typeof document === 'undefined' || !document.head) return;
+        const conn = typeof navigator !== 'undefined' ? navigator.connection : null;
+        if (conn && conn.saveData) return;
+        const prefetch = () => {
+          ['recipes', 'news', 'box', 'wiki'].forEach((tab) => {
+            const urls = window.__LAZY_BUNDLES__[tab];
+            if (!Array.isArray(urls)) return;
+            urls.forEach((u) => {
+              if (!u || document.querySelector(`link[rel="prefetch"][href="${u}"]`)) return;
+              const link = document.createElement('link');
+              link.rel = 'prefetch';
+              link.as = 'script';
+              link.href = u;
+              document.head.appendChild(link);
+            });
+          });
         };
-        if (typeof window.requestIdleCallback === 'function') {
-          window.requestIdleCallback(() => runNext(0), { timeout: 2500 });
-        } else {
-          setTimeout(() => runNext(0), 1500);
-        }
+        if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(prefetch, { timeout: 3500 });
+        else setTimeout(prefetch, 1500);
       }
 
       function switchMainTab(target) {
@@ -3990,6 +4019,9 @@ if (typeof document !== 'undefined') {
 
       const maxAttempts = 3;
       let lastErr = null;
+      const manifestPromise = (typeof window !== 'undefined' && window.DataCacheManager && typeof window.DataCacheManager.fetchManifest === 'function')
+        ? Promise.resolve(window.DataCacheManager.fetchManifest(false)).catch(() => null)
+        : Promise.resolve(null);
 
       for (let attempt = 1; attempt <= maxAttempts; attempt++) {
         const uniqueUrls = attempt === 1 ? cleanUrls : cleanUrls.map(u => `${u}?t=${Date.now()}`);
@@ -4005,15 +4037,16 @@ if (typeof document !== 'undefined') {
                 continue;
               }
               try {
-                const storage = getStorage();
-                if (storage) {
-                  try {
+                const manifest = await manifestPromise;
+                const explicitHash = (manifest && manifest.files && manifest.files['data.json'] && manifest.files['data.json'].hash) || '';
+                if (typeof window !== 'undefined' && window.DataCacheManager && typeof window.DataCacheManager.saveCachedJson === 'function') {
+                  window.DataCacheManager.saveCachedJson(CACHE_KEY_DATA_JSON, 'data.json', text, explicitHash);
+                } else {
+                  const storage = getStorage();
+                  if (storage) {
                     storage.setItem(CACHE_KEY_DATA_JSON, text);
                     storage.setItem(CACHE_KEY_DATA_JSON_TIME, String(Date.now()));
-                  } catch (e) {}
-                }
-                if (typeof window !== 'undefined' && window.DataCacheManager) {
-                  window.DataCacheManager.saveCachedJson(CACHE_KEY_DATA_JSON, 'data.json', parsed);
+                  }
                 }
               } catch (e) {}
               return parsed;
@@ -4069,9 +4102,10 @@ if (typeof document !== 'undefined') {
         try {
           let remoteHash = '';
           if (window.DataCacheManager && typeof window.DataCacheManager.checkFileNeedsUpdate === 'function') {
-            const check = await window.DataCacheManager.checkFileNeedsUpdate('data.json', CACHE_KEY_DATA_JSON, forceManifest);
             const isCurrentHealthy = isDatasetHealthy(allPokemons);
-            if (!check.needsUpdate && isCurrentHealthy && Array.isArray(allPokemons) && allPokemons.length > 0) {
+            const hasInMem = Array.isArray(allPokemons) && allPokemons.length > 0 && isCurrentHealthy;
+            const check = await window.DataCacheManager.checkFileNeedsUpdate('data.json', CACHE_KEY_DATA_JSON, forceManifest, hasInMem);
+            if (!check.needsUpdate && hasInMem) {
               return;
             }
             remoteHash = check.remoteHash || '';
@@ -4910,6 +4944,8 @@ if (typeof document !== 'undefined') {
 
         // 若當前有任何浮窗顯示中，檢查觸控目標是否在浮窗或觸發按鈕內
         if (isAnyFloatingTooltipVisible()) {
+          hasAnyFloatingTooltipOpen = true;
+          if (typeof window !== 'undefined') window._hasAnyFloatingTooltipOpen = true;
           const target = e.target;
           const isInsideTooltip = target && target.closest && target.closest(
             '.global-skill-tooltip, .pokedex-energy-help-bubble, .ladder-energy-help-bubble, .ladder-skill-tooltip-bubble, .island-sleep-hover-tooltip, .ladder-node-tooltip'
@@ -4924,15 +4960,7 @@ if (typeof document !== 'undefined') {
         }
       };
 
-      let _lastTouchStartEvt = null;
-      const origOnTouchStart = onTouchStart;
-      const dedupTouchStart = (e) => {
-        if (e && e === _lastTouchStartEvt) return;
-        _lastTouchStartEvt = e;
-        origOnTouchStart(e);
-      };
       document.addEventListener('touchstart', onTouchStart, { capture: true, passive: true });
-      window.addEventListener('touchstart', dedupTouchStart, { capture: true, passive: true });
 
       // 2. 觸控釋放 (輕觸手勢開關浮窗)
       document.addEventListener('touchend', (e) => {
@@ -5091,7 +5119,9 @@ if (typeof document !== 'undefined') {
             }
             return;
           }
-          // 若有自帶 onclick，由自身控制，不執行外部關閉
+          // 若有自帶 onclick，由自身控制，不執行外部關閉；標記浮窗狀態以利滾動關閉快路徑
+          hasAnyFloatingTooltipOpen = true;
+          if (typeof window !== 'undefined') window._hasAnyFloatingTooltipOpen = true;
           return;
         }
 
@@ -5104,40 +5134,28 @@ if (typeof document !== 'undefined') {
         dismissAllFloatingTooltips();
       });
 
-      // 5. 頁面或任何容器滾動時即時關閉所有浮窗 (若當前無開啟中的浮窗則極速跳過，避免滾動開銷與 Forced Reflow)
-      let _lastScrollEvt = null;
-      const onScrollDismiss = (e) => {
-        if (e && e === _lastScrollEvt) return;
-        _lastScrollEvt = e;
-        if (!currentGlobalTooltipAnchor) {
-          if (!hasAnyFloatingTooltipOpen && !(typeof window !== 'undefined' && window._hasAnyFloatingTooltipOpen) && !isAnyFloatingTooltipVisible()) return;
-        }
+      // 5. 頁面或任何容器滾動時即時關閉所有浮窗 (僅檢查狀態旗標，避免滾動時執行 DOM 查詢與 Forced Reflow)
+      const onScrollDismiss = () => {
+        if (!currentGlobalTooltipAnchor && !hasAnyFloatingTooltipOpen && !(typeof window !== 'undefined' && window._hasAnyFloatingTooltipOpen)) return;
         dismissAllFloatingTooltips();
       };
 
       document.addEventListener('scroll', onScrollDismiss, { capture: true, passive: true });
-      window.addEventListener('scroll', onScrollDismiss, { capture: true, passive: true });
       window.addEventListener('wheel', onScrollDismiss, { capture: true, passive: true });
 
       // 6. 手指滑動位移時關閉所有浮窗 (H5 App 移動超過 3px 即判定為滑動瀏覽，立即關閉浮窗)
-      let _lastTouchMoveEvt = null;
       const onTouchMove = (e) => {
-        if (e && e === _lastTouchMoveEvt) return;
-        _lastTouchMoveEvt = e;
-        if (!currentGlobalTooltipAnchor) {
-          if (!hasAnyFloatingTooltipOpen && !(typeof window !== 'undefined' && window._hasAnyFloatingTooltipOpen) && !isAnyFloatingTooltipVisible()) return;
-        }
+        if (!currentGlobalTooltipAnchor && !hasAnyFloatingTooltipOpen && !(typeof window !== 'undefined' && window._hasAnyFloatingTooltipOpen)) return;
         if (e.touches && e.touches[0]) {
           const dx = Math.abs(e.touches[0].clientX - touchStartX);
           const dy = Math.abs(e.touches[0].clientY - touchStartY);
-          if (dx > 3 || dy > 3 || (dx > 10 || dy > 10)) {
+          if (dx > 3 || dy > 3) {
             dismissAllFloatingTooltips();
           }
         }
       };
 
       document.addEventListener('touchmove', onTouchMove, { capture: true, passive: true });
-      window.addEventListener('touchmove', onTouchMove, { capture: true, passive: true });
     }
 
     function initBackToTop() {
@@ -5163,6 +5181,14 @@ if (typeof document !== 'undefined') {
       function updateBackToTopVisibility() {
         if (!btn) return;
         const scrollY = window.pageYOffset || (document.documentElement ? document.documentElement.scrollTop : 0) || (document.body ? document.body.scrollTop : 0) || 0;
+        if (scrollY <= 280) {
+          if (btn.classList.contains('visible')) {
+            btn.classList.remove('visible');
+          }
+          return;
+        }
+
+        // 所有佈局讀取先集中執行，避免讀寫交錯觸發 Forced Reflow
         const docHeight = Math.max(
           document.body ? document.body.scrollHeight : 0,
           document.documentElement ? document.documentElement.scrollHeight : 0,
@@ -5170,18 +5196,9 @@ if (typeof document !== 'undefined') {
           document.documentElement ? document.documentElement.offsetHeight : 0
         );
         const winHeight = window.innerHeight || (document.documentElement ? document.documentElement.clientHeight : 0) || 0;
-
-        // 判定內容高度是否明顯超過螢幕視窗（至少多出 150px），且向下滑動超過 280px
         const isLongContent = docHeight > winHeight + 150;
-        const shouldShow = isLongContent && scrollY > 280;
 
-        if (shouldShow) {
-          btn.classList.add('visible');
-        } else {
-          btn.classList.remove('visible');
-        }
-
-        // 行動端 H5 避讓檢測：若右下有篩選按鈕 (FAB)，自動向上避讓 138px，防止互相覆蓋
+        let hasFilterFab = false;
         const isMobileH5 = typeof document !== 'undefined' && document.body && document.body.classList.contains('mobile-h5-app');
         if (isMobileH5) {
           const f1 = document.getElementById('sidebar-bookmark-handle');
@@ -5189,23 +5206,36 @@ if (typeof document !== 'undefined') {
           const f3 = document.getElementById('ladder-sidebar-bookmark-handle');
           const f4 = document.getElementById('box-sidebar-bookmark-handle');
           const f5 = document.getElementById('skill-ladder-sidebar-bookmark-handle');
-
-          const isVis = (el) => {
-            if (!el || el.style.display === 'none') return false;
+          const fabs = [f1, f2, f3, f4, f5];
+          for (let i = 0; i < fabs.length; i++) {
+            const el = fabs[i];
+            if (!el || el.style.display === 'none') continue;
             if (typeof window !== 'undefined' && typeof window.getComputedStyle === 'function') {
               try {
                 const s = window.getComputedStyle(el);
-                return s.display !== 'none' && s.visibility !== 'hidden' && s.opacity !== '0';
-              } catch (e) { return true; }
+                if (s.display !== 'none' && s.visibility !== 'hidden' && s.opacity !== '0') {
+                  hasFilterFab = true;
+                  break;
+                }
+              } catch (e) {
+                hasFilterFab = true;
+                break;
+              }
+            } else {
+              hasFilterFab = true;
+              break;
             }
-            return true;
-          };
-
-          if (isVis(f1) || isVis(f2) || isVis(f3) || isVis(f4) || isVis(f5)) {
-            btn.classList.add('has-filter-fab');
-          } else {
-            btn.classList.remove('has-filter-fab');
           }
+        }
+
+        // 所有 DOM 寫入集中執行
+        if (isLongContent) {
+          btn.classList.add('visible');
+        } else {
+          btn.classList.remove('visible');
+        }
+        if (isMobileH5) {
+          btn.classList.toggle('has-filter-fab', hasFilterFab);
         }
       }
 
@@ -5376,14 +5406,17 @@ if (typeof document !== 'undefined') {
         return 0;
       }
 
-      function updatePtrUI(dist) {
+      const ptrIcon = ptrEl ? ptrEl.querySelector('.ptr-icon') : null;
+      let ptrRafId = null;
+      let pendingPtrDist = 0;
+
+      function applyPtrUI(dist) {
         if (!ptrEl) return;
         if (dist <= 0) {
           ptrEl.style.transform = 'translate(-50%, -64px)';
           ptrEl.style.opacity = '0';
           ptrEl.classList.remove('ptr-active');
-          const icon = ptrEl.querySelector('.ptr-icon');
-          if (icon) icon.style.transform = 'rotate(0deg)';
+          if (ptrIcon) ptrIcon.style.transform = 'rotate(0deg)';
           return;
         }
 
@@ -5391,9 +5424,29 @@ if (typeof document !== 'undefined') {
         const progress = Math.min(1, dist / PULL_THRESHOLD);
         ptrEl.style.opacity = `${Math.min(1, progress * 1.3)}`;
         ptrEl.style.transform = `translate(-50%, ${dist - 44}px) scale(${0.72 + progress * 0.28})`;
-        const icon = ptrEl.querySelector('.ptr-icon');
-        if (icon) {
-          icon.style.transform = `rotate(${progress * 280}deg)`;
+        if (ptrIcon) {
+          ptrIcon.style.transform = `rotate(${progress * 280}deg)`;
+        }
+      }
+
+      function updatePtrUI(dist) {
+        pendingPtrDist = dist;
+        if (dist <= 0) {
+          if (ptrRafId !== null && typeof cancelAnimationFrame === 'function') {
+            cancelAnimationFrame(ptrRafId);
+            ptrRafId = null;
+          }
+          applyPtrUI(0);
+          return;
+        }
+        if (ptrRafId !== null) return;
+        if (typeof requestAnimationFrame === 'function') {
+          ptrRafId = requestAnimationFrame(() => {
+            ptrRafId = null;
+            applyPtrUI(pendingPtrDist);
+          });
+        } else {
+          applyPtrUI(pendingPtrDist);
         }
       }
 
@@ -5415,8 +5468,6 @@ if (typeof document !== 'undefined') {
         if (pokedexModal && (pokedexModal.style.display === 'flex' || pokedexModal.style.display === 'block')) {
           return true;
         }
-        const activeModal = document.querySelector('.sidebar-backdrop.active, .modal-overlay.active, .subskill-sheet-modal.active, .appraisal-modal-overlay.active, .appraisal-modal-backdrop, .pokedex-modal-backdrop:not([style*="display: none"]):not([style*="display:none"]), #settings-modal:not([style*="display: none"]):not([style*="display:none"]), #box-edit-modal:not([style*="display: none"]):not([style*="display:none"]), #box-delete-confirm-modal:not([style*="display: none"]):not([style*="display:none"]), #ladder-recipe-modal:not([style*="display: none"]):not([style*="display:none"]), #box-guide-lightbox-modal:not([style*="display: none"]):not([style*="display:none"]), #wiki-ingredient-ranking-modal:not([style*="display: none"]):not([style*="display:none"]), #wiki-skill-ranking-modal:not([style*="display: none"]):not([style*="display:none"]), #lab-picker-modal:not([style*="display: none"]):not([style*="display:none"]), #lab-recipe-picker-modal:not([style*="display: none"]):not([style*="display:none"])');
-        if (activeModal) return true;
         if (document.querySelector('#pokemon-filter-sidebar:not(.collapsed), #recipe-filter-sidebar:not(.collapsed), #ladder-filter-sidebar:not(.collapsed), .ladder-fixed-sidebar:not(.collapsed)')) return true;
         return false;
       }

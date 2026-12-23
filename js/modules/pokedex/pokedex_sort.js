@@ -222,6 +222,11 @@ function makeFloatingDraggable(el, onClick) {
   let startY = 0;
   let initialLeft = 0;
   let initialTop = 0;
+  let cachedBtnW = 50;
+  let cachedBtnH = 50;
+  let dragRafId = null;
+  let pendingLeft = 0;
+  let pendingTop = 0;
   let isDragging = false;
   let isPointerDown = false;
   let pointerId = null;
@@ -238,6 +243,10 @@ function makeFloatingDraggable(el, onClick) {
     const rect = el.getBoundingClientRect();
     initialLeft = rect.left;
     initialTop = rect.top;
+    cachedBtnW = el.offsetWidth || rect.width || 50;
+    cachedBtnH = el.offsetHeight || rect.height || 50;
+    pendingLeft = initialLeft;
+    pendingTop = initialTop;
 
     el.style.transition = 'none';
 
@@ -252,6 +261,13 @@ function makeFloatingDraggable(el, onClick) {
     window.addEventListener('pointercancel', onPointerUp);
   }
 
+  function flushDragTransform() {
+    dragRafId = null;
+    const tx = pendingLeft - initialLeft;
+    const ty = pendingTop - initialTop;
+    el.style.transform = `translate3d(${tx}px, ${ty}px, 0)`;
+  }
+
   function onPointerMove(e) {
     if (!isPointerDown) return;
     const dx = e.clientX - startX;
@@ -261,30 +277,40 @@ function makeFloatingDraggable(el, onClick) {
     if (!isDragging && Math.hypot(dx, dy) > 6) {
       isDragging = true;
       el.style.cursor = 'grabbing';
+      el.style.setProperty('left', `${initialLeft}px`, 'important');
+      el.style.setProperty('top', `${initialTop}px`, 'important');
+      el.style.setProperty('right', 'auto', 'important');
+      el.style.setProperty('bottom', 'auto', 'important');
     }
 
     if (isDragging) {
       if (e.cancelable) e.preventDefault();
-      const btnW = el.offsetWidth || 50;
-      const btnH = el.offsetHeight || 50;
       const minX = 8;
-      const maxX = window.innerWidth - btnW - 8;
+      const maxX = window.innerWidth - cachedBtnW - 8;
       const minY = 50;
-      const maxY = window.innerHeight - 68 - btnH;
+      const maxY = window.innerHeight - 68 - cachedBtnH;
 
-      let newLeft = Math.max(minX, Math.min(maxX, initialLeft + dx));
-      let newTop = Math.max(minY, Math.min(maxY, initialTop + dy));
+      pendingLeft = Math.max(minX, Math.min(maxX, initialLeft + dx));
+      pendingTop = Math.max(minY, Math.min(maxY, initialTop + dy));
 
-      el.style.setProperty('left', `${newLeft}px`, 'important');
-      el.style.setProperty('top', `${newTop}px`, 'important');
-      el.style.setProperty('right', 'auto', 'important');
-      el.style.setProperty('bottom', 'auto', 'important');
+      if (dragRafId === null) {
+        if (typeof requestAnimationFrame === 'function') {
+          dragRafId = requestAnimationFrame(flushDragTransform);
+        } else {
+          flushDragTransform();
+        }
+      }
     }
   }
 
   function onPointerUp(e) {
     if (!isPointerDown) return;
     isPointerDown = false;
+
+    if (dragRafId !== null) {
+      if (typeof cancelAnimationFrame === 'function') cancelAnimationFrame(dragRafId);
+      dragRafId = null;
+    }
 
     window.removeEventListener('pointermove', onPointerMove);
     window.removeEventListener('pointerup', onPointerUp);
@@ -304,17 +330,18 @@ function makeFloatingDraggable(el, onClick) {
 
       // 左右側邊緣智慧磁吸吸附 (Magnetic edge snapping to left or right)
       const screenW = window.innerWidth;
-      const btnW = el.offsetWidth || 50;
       const minX = 14;
-      const maxX = screenW - btnW - 14;
+      const maxX = screenW - cachedBtnW - 14;
       const midX = screenW / 2;
-      const curLeft = el.getBoundingClientRect().left;
 
-      const snapLeft = (curLeft + btnW / 2 < midX) ? minX : maxX;
+      const snapLeft = (pendingLeft + cachedBtnW / 2 < midX) ? minX : maxX;
 
+      el.style.transform = '';
+      el.style.setProperty('top', `${pendingTop}px`, 'important');
       el.style.transition = 'left 0.25s cubic-bezier(0.2, 0.9, 0.3, 1), top 0.25s cubic-bezier(0.2, 0.9, 0.3, 1), transform 0.15s ease';
       el.style.setProperty('left', `${snapLeft}px`, 'important');
     } else {
+      el.style.transform = '';
       el.style.transition = 'transform 0.15s ease';
     }
   }

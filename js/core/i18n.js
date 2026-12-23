@@ -5263,6 +5263,7 @@ registerResources({
   // ─── 靜態 Shell 動態掛載引擎 (Static HTML Shell Hydration Engine) ───
   let _shellsHydrated = false;
   function hydrateAppShells() {
+    if (_shellsHydrated) return;
     if (typeof document === "undefined" || typeof document.getElementById !== "function") return;
     const isMobileH5 = !!(document.body && document.body.classList && typeof document.body.classList.contains === "function" && document.body.classList.contains("mobile-h5-app"));
 
@@ -5306,7 +5307,7 @@ registerResources({
 <div id="box-guide-body" class="box-guide-body" style="display:none;">
 <div class="box-guide-thumb-col">
 <div class="box-guide-thumb-wrap" id="box-guide-thumb-wrap">
-<img src="../assets/guide/standard_screenshot_guide.png" alt="標準截圖示範例" class="box-guide-thumb-img" decoding="async">
+<img src="../assets/guide/standard_screenshot_guide.png" alt="標準截圖示範例" class="box-guide-thumb-img" loading="lazy" decoding="async">
 </div>
 </div>
 </div>` : `<div class="box-guide-header">
@@ -5323,7 +5324,7 @@ registerResources({
 <div id="box-guide-body" class="box-guide-body">
 <div class="box-guide-thumb-col">
 <div class="box-guide-thumb-wrap" id="box-guide-thumb-wrap" title="點擊放大查看標準截圖範例" data-i18n-title="box.guide_click_zoom">
-<img src="assets/guide/standard_screenshot_guide.png" alt="標準截圖示範例" class="box-guide-thumb-img" decoding="async">
+<img src="assets/guide/standard_screenshot_guide.png" alt="標準截圖示範例" class="box-guide-thumb-img" loading="lazy" decoding="async">
 <div class="box-guide-thumb-overlay">
 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
 <circle cx="11" cy="11" r="8"></circle>
@@ -5387,10 +5388,10 @@ registerResources({
     if (guideLightbox && (!guideLightbox.children || guideLightbox.children.length === 0)) {
       guideLightbox.innerHTML = isMobileH5 ? `<div class="box-guide-lightbox-dialog">
 <button type="button" id="box-guide-lightbox-close" class="box-guide-lightbox-close" aria-label="關閉大圖" data-i18n-aria="common.close" data-i18n-title="common.close">✕</button>
-<img src="../assets/guide/standard_screenshot_guide.png" alt="標準截圖完整大圖" class="box-guide-lightbox-img" decoding="async">
+<img src="../assets/guide/standard_screenshot_guide.png" alt="標準截圖完整大圖" class="box-guide-lightbox-img" loading="lazy" decoding="async">
 </div>` : `<div class="box-guide-lightbox-dialog">
 <button type="button" id="box-guide-lightbox-close" class="box-guide-lightbox-close" aria-label="關閉大圖" data-i18n-aria="common.close" data-i18n-title="common.close">✕</button>
-<img src="assets/guide/standard_screenshot_guide.png" alt="標準截圖完整大圖" class="box-guide-lightbox-img" decoding="async">
+<img src="assets/guide/standard_screenshot_guide.png" alt="標準截圖完整大圖" class="box-guide-lightbox-img" loading="lazy" decoding="async">
 </div>`;
     }
 
@@ -5727,7 +5728,9 @@ aria-label="搜尋料理">
         if (cSvgs[key] && (!el.children || el.children.length === 0)) el.innerHTML = cSvgs[key];
       });
     }
-    _shellsHydrated = true;
+    if (settingsModal || boxAuthOverlay || guideCard || newsPanel) {
+      _shellsHydrated = true;
+    }
   }
   const SUPPORTED_LANGS = ['zh-TW', 'zh-CN', 'en-US'];
 

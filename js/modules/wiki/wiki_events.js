@@ -60,46 +60,17 @@
       };
     });
 
-    // 7. 綁定主技能發動機率計算機表單
-    const subskillSelect = document.getElementById('calc-subskill-select');
-    if (subskillSelect) {
-      subskillSelect.onchange = recalcTriggerChance;
-      subskillSelect.addEventListener('change', recalcTriggerChance);
-    }
+    // 7. 主技能發動機率計算機表單改由 bindGlobalDelegationFallback 統一委派處理，避免重複觸發
 
-    const natureSelect = document.getElementById('calc-nature-select');
-    if (natureSelect) {
-      natureSelect.onchange = recalcTriggerChance;
-      natureSelect.addEventListener('change', recalcTriggerChance);
-    }
-
-    // 8. 綁定睡眠天數升級計算器表單
+    // 8. 綁定睡眠天數升級計算器表單的選取體驗（input/change 由 bindGlobalDelegationFallback 統一委派）
     const curLvInput = document.getElementById('calc-sleep-cur-lv');
     if (curLvInput) {
-      curLvInput.oninput = handleSleepCurLvInput;
-      curLvInput.onchange = handleSleepCurLvInput;
       curLvInput.addEventListener('focus', function () {
         if (typeof this.select === 'function') this.select();
       });
       curLvInput.addEventListener('click', function () {
         if (typeof this.select === 'function') this.select();
       });
-    }
-
-    const targetLvInput = document.getElementById('calc-sleep-target-lv');
-    if (targetLvInput) {
-      targetLvInput.oninput = recalcSleepDays;
-      targetLvInput.onchange = recalcSleepDays;
-    }
-
-    const expSubskill = document.getElementById('calc-sleep-exp-subskill');
-    if (expSubskill) {
-      expSubskill.onchange = recalcSleepDays;
-    }
-
-    const sleepNatureSelect = document.getElementById('calc-sleep-nature-select');
-    if (sleepNatureSelect) {
-      sleepNatureSelect.onchange = recalcSleepDays;
     }
 
     // 9. 綁定天梯篩選側邊欄手勢右滑關閉 (Swipe Right to Close)

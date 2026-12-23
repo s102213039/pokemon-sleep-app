@@ -34,16 +34,16 @@ jobs:
       - name: Run Production Asset Build
         run: npm run build
 
-      - name: Verify Git Working Tree Cleanliness After Build
-        run: |
-          if [ -n "$(git status --porcelain js/ css/ index.html app/index.html sw.js scripts/.build_stamp.json)" ]; then
-            echo "[!] Uncommitted build artifacts or outdated version stamps detected. Please run 'npm run build' before pushing."
-            git status --porcelain js/ css/ index.html app/index.html sw.js scripts/.build_stamp.json
-            exit 1
-          fi
-
       - name: Verify Minified Data Integrity & Manifest Hashes
         run: npm run data:minify
+
+      - name: Verify Git Working Tree Cleanliness After Build
+        run: |
+          if [ -n "$(git status --porcelain js/ css/ data/ index.html app/index.html sw.js scripts/.build_stamp.json)" ]; then
+            echo "[!] Uncommitted build artifacts, unminified data, or outdated version stamps detected. Please run 'npm run build' before pushing."
+            git status --porcelain js/ css/ data/ index.html app/index.html sw.js scripts/.build_stamp.json
+            exit 1
+          fi
 
       - name: Execute Full Automated Test Suite (All Tiers)
         run: npm test

@@ -1610,8 +1610,8 @@ body::-webkit-scrollbar,
   border: 1px solid rgba(251, 191, 36, 0.45);
 }
 
-[data-theme="dawn"] .stats-pending-badge,
-[data-theme="emerald"] .stats-pending-badge,
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .stats-pending-badge,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .stats-pending-badge,
 [data-theme="midnight"][data-theme-inverted="true"] .stats-pending-badge,
 [data-theme="onyx"][data-theme-inverted="true"] .stats-pending-badge {
   background: rgba(180, 83, 9, 0.12);
@@ -2027,22 +2027,31 @@ html[data-theme="emerald"][data-theme-inverted="true"] .search-filtering-badge {
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
 }
 
-.switch-checkbox:checked + .switch-slider {
+.switch-checkbox:checked + .switch-slider,
+[data-theme="midnight"]:not([data-theme-inverted="true"]) .switch-checkbox:checked + .switch-slider {
   background: var(--accent-gradient, linear-gradient(135deg, #0284c7, #38bdf8));
   box-shadow: 0 0 8px rgba(56, 189, 248, 0.4);
 }
 
-[data-theme="onyx"] .switch-checkbox:checked + .switch-slider {
+[data-theme="onyx"]:not([data-theme-inverted="true"]) .switch-checkbox:checked + .switch-slider,
+[data-theme="emerald"][data-theme-inverted="true"] .switch-checkbox:checked + .switch-slider {
   background: linear-gradient(135deg, #475569, #94a3b8);
   box-shadow: 0 0 8px rgba(148, 163, 184, 0.4);
 }
 
-[data-theme="dawn"] .switch-checkbox:checked + .switch-slider {
+[data-theme="dawn"][data-theme-inverted="true"] .switch-checkbox:checked + .switch-slider {
+  background: linear-gradient(135deg, #f59e0b, #fbbf24);
+  box-shadow: 0 0 8px rgba(251, 191, 36, 0.4);
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .switch-checkbox:checked + .switch-slider,
+[data-theme="midnight"][data-theme-inverted="true"] .switch-checkbox:checked + .switch-slider {
   background: linear-gradient(135deg, #0284c7, #38bdf8);
   box-shadow: 0 0 8px rgba(2, 132, 199, 0.35);
 }
 
-[data-theme="emerald"] .switch-checkbox:checked + .switch-slider {
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .switch-checkbox:checked + .switch-slider,
+[data-theme="onyx"][data-theme-inverted="true"] .switch-checkbox:checked + .switch-slider {
   background: linear-gradient(135deg, #334155, #475569);
   box-shadow: 0 0 8px rgba(71, 85, 105, 0.35);
 }
@@ -2551,6 +2560,11 @@ html[data-theme="emerald"][data-theme-inverted="true"] .search-filtering-badge {
 
 .sidebar-section-clear-btn:hover {
   color: #ef4444;
+}
+
+/* Reserve desktop height during async sidebar filter tag hydration (prevents CLS) */
+html:not(.mobile-h5-html) #detail-subfilters-container {
+  min-height: 480px;
 }
 
 /* 類型標籤（一行 3 等分鋪滿整行） */
@@ -30615,37 +30629,41 @@ body:not(.mobile-h5-app) #wiki-subpanel-islands .island-sleep-filters {
   box-shadow: 0 1px 5px rgba(168, 85, 247, 0.4);
 }
 
-/* 淺色主題 (Dawn / Emerald / 反轉主題)：採用低飽和度、清爽柔和之粉彩底色，避免刺眼且層次分明 */
-[data-theme="dawn"] .rank-basic,
-[data-theme="emerald"] .rank-basic,
-[data-theme-inverted="true"] .rank-basic {
+/* 淺色主題 (4-light parity: Dawn / Emerald / Midnight Inverted / Onyx Inverted)：低飽和度清爽柔和粉彩底色 */
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .rank-basic,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .rank-basic,
+[data-theme="midnight"][data-theme-inverted="true"] .rank-basic,
+[data-theme="onyx"][data-theme-inverted="true"] .rank-basic {
   background: #fee2e2;
   border: 1px solid #fca5a5;
   box-shadow: none;
   color: var(--text-primary) !important;
 }
 
-[data-theme="dawn"] .rank-great,
-[data-theme="emerald"] .rank-great,
-[data-theme-inverted="true"] .rank-great {
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .rank-great,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .rank-great,
+[data-theme="midnight"][data-theme-inverted="true"] .rank-great,
+[data-theme="onyx"][data-theme-inverted="true"] .rank-great {
   background: #dbeafe;
   border: 1px solid #93c5fd;
   box-shadow: none;
   color: var(--text-primary) !important;
 }
 
-[data-theme="dawn"] .rank-ultra,
-[data-theme="emerald"] .rank-ultra,
-[data-theme-inverted="true"] .rank-ultra {
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .rank-ultra,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .rank-ultra,
+[data-theme="midnight"][data-theme-inverted="true"] .rank-ultra,
+[data-theme="onyx"][data-theme-inverted="true"] .rank-ultra {
   background: #fef3c7;
   border: 1px solid #fcd34d;
   box-shadow: none;
   color: var(--text-primary) !important;
 }
 
-[data-theme="dawn"] .rank-master,
-[data-theme="emerald"] .rank-master,
-[data-theme-inverted="true"] .rank-master {
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .rank-master,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .rank-master,
+[data-theme="midnight"][data-theme-inverted="true"] .rank-master,
+[data-theme="onyx"][data-theme-inverted="true"] .rank-master {
   background: #f3e8ff;
   border: 1px solid #d8b4fe;
   box-shadow: none;
@@ -30674,9 +30692,10 @@ body:not(.mobile-h5-app) #wiki-subpanel-islands .island-sleep-filters {
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
 }
 
-[data-theme="dawn"] .rank-num,
-[data-theme="emerald"] .rank-num,
-[data-theme-inverted="true"] .rank-num {
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .rank-num,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .rank-num,
+[data-theme="midnight"][data-theme-inverted="true"] .rank-num,
+[data-theme="onyx"][data-theme-inverted="true"] .rank-num {
   text-shadow: none !important;
 }
 
@@ -37650,26 +37669,6 @@ body:not(.mobile-h5-app) #pokedex-detail-modal .pokedex-calc-unified-box {
   background: #f1f5f9 !important;
   border-color: #cbd5e1 !important;
   color: #0f172a !important;
-}
-
-
-/* Universal final safeguard: Ensure zero scrollbars anywhere in H5 App mode */
-html.mobile-h5-html,
-html.mobile-h5-html *,
-body.mobile-h5-app,
-body.mobile-h5-app * {
-  scrollbar-width: none !important;
-  -ms-overflow-style: none !important;
-}
-
-html.mobile-h5-html::-webkit-scrollbar,
-html.mobile-h5-html *::-webkit-scrollbar,
-body.mobile-h5-app::-webkit-scrollbar,
-body.mobile-h5-app *::-webkit-scrollbar {
-  display: none !important;
-  width: 0 !important;
-  height: 0 !important;
-  background: transparent !important;
 }
 /* ==========================================================================
    Wiki Subpanel: Items & Incense Encyclopedia (#wiki-subpanel-items)

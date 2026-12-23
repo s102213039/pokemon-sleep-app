@@ -292,19 +292,13 @@
     getLadderRecipeCategory: () => ladderRecipeCategory, getLadderHighlightRecipe: () => ladderHighlightRecipe
   });
 
-  // 當 DOM 準備完成時自動初始化（若百科分頁處於隱藏狀態則延後至首幀繪製後初始化）
+  // 當 DOM 準備完成時，僅於百科分頁可見時自動初始化（隱藏分頁交由 switchMainTab 按需載入）
   function scheduleWikiInit() {
     const wikiPanel = typeof document !== 'undefined' && document.getElementById ? document.getElementById('panel-wiki') : null;
     if (wikiPanel && wikiPanel.style && wikiPanel.style.display === 'none') {
-      const deferWiki = (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function')
-        ? (fn) => window.requestAnimationFrame(() => setTimeout(fn, 0))
-        : (fn) => setTimeout(fn, 0);
-      deferWiki(() => {
-        if (!_wikiModuleInitialized) initWikiModule();
-      });
-    } else {
-      initWikiModule();
+      return;
     }
+    initWikiModule();
   }
 
   if (document.readyState === 'loading') {

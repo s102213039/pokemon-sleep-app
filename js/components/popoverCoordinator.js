@@ -5,6 +5,10 @@
 (function (global) {
   'use strict';
 
+  let _lastClampedNode = null;
+  let _lastClampedPadding = null;
+  let _lastClampedVw = null;
+
   const PopoverCoordinator = {
     /**
      * 檢查當前是否有任何開啟中的浮動視窗
@@ -27,6 +31,9 @@
      * 一鍵安全關閉並清理所有浮窗與氣泡
      */
     dismissAll: function () {
+      _lastClampedNode = null;
+      _lastClampedPadding = null;
+      _lastClampedVw = null;
       if (typeof global !== 'undefined') {
         global._hasAnyFloatingTooltipOpen = false;
       }
@@ -116,13 +123,17 @@
      */
     clampTooltipToViewport: function (nodeEl, padding) {
       if (!nodeEl || typeof global.window === 'undefined' || typeof nodeEl.querySelector !== 'function') return;
-      const tip = nodeEl.querySelector('.ladder-node-tooltip');
-      if (!tip || typeof tip.getBoundingClientRect !== 'function') return;
       const pad = typeof padding === 'number' ? padding : 10;
-      tip.style.marginLeft = '';
-      tip.style.removeProperty('--tooltip-shift-x');
       const vw = global.window.innerWidth || (global.document && global.document.documentElement ? global.document.documentElement.clientWidth : 0);
       if (!vw || vw <= 0) return;
+      if (nodeEl === _lastClampedNode && pad === _lastClampedPadding && vw === _lastClampedVw) return;
+      const tip = nodeEl.querySelector('.ladder-node-tooltip');
+      if (!tip || typeof tip.getBoundingClientRect !== 'function') return;
+      _lastClampedNode = nodeEl;
+      _lastClampedPadding = pad;
+      _lastClampedVw = vw;
+      tip.style.marginLeft = '';
+      tip.style.removeProperty('--tooltip-shift-x');
       const rect = tip.getBoundingClientRect();
       if (!rect || rect.width === 0) return;
       let shiftX = 0;

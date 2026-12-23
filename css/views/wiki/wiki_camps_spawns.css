@@ -362,37 +362,41 @@
   box-shadow: 0 1px 5px rgba(168, 85, 247, 0.4);
 }
 
-/* 淺色主題 (Dawn / Emerald / 反轉主題)：採用低飽和度、清爽柔和之粉彩底色，避免刺眼且層次分明 */
-[data-theme="dawn"] .rank-basic,
-[data-theme="emerald"] .rank-basic,
-[data-theme-inverted="true"] .rank-basic {
+/* 淺色主題 (4-light parity: Dawn / Emerald / Midnight Inverted / Onyx Inverted)：低飽和度清爽柔和粉彩底色 */
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .rank-basic,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .rank-basic,
+[data-theme="midnight"][data-theme-inverted="true"] .rank-basic,
+[data-theme="onyx"][data-theme-inverted="true"] .rank-basic {
   background: #fee2e2;
   border: 1px solid #fca5a5;
   box-shadow: none;
   color: var(--text-primary) !important;
 }
 
-[data-theme="dawn"] .rank-great,
-[data-theme="emerald"] .rank-great,
-[data-theme-inverted="true"] .rank-great {
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .rank-great,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .rank-great,
+[data-theme="midnight"][data-theme-inverted="true"] .rank-great,
+[data-theme="onyx"][data-theme-inverted="true"] .rank-great {
   background: #dbeafe;
   border: 1px solid #93c5fd;
   box-shadow: none;
   color: var(--text-primary) !important;
 }
 
-[data-theme="dawn"] .rank-ultra,
-[data-theme="emerald"] .rank-ultra,
-[data-theme-inverted="true"] .rank-ultra {
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .rank-ultra,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .rank-ultra,
+[data-theme="midnight"][data-theme-inverted="true"] .rank-ultra,
+[data-theme="onyx"][data-theme-inverted="true"] .rank-ultra {
   background: #fef3c7;
   border: 1px solid #fcd34d;
   box-shadow: none;
   color: var(--text-primary) !important;
 }
 
-[data-theme="dawn"] .rank-master,
-[data-theme="emerald"] .rank-master,
-[data-theme-inverted="true"] .rank-master {
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .rank-master,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .rank-master,
+[data-theme="midnight"][data-theme-inverted="true"] .rank-master,
+[data-theme="onyx"][data-theme-inverted="true"] .rank-master {
   background: #f3e8ff;
   border: 1px solid #d8b4fe;
   box-shadow: none;
@@ -421,9 +425,10 @@
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
 }
 
-[data-theme="dawn"] .rank-num,
-[data-theme="emerald"] .rank-num,
-[data-theme-inverted="true"] .rank-num {
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .rank-num,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .rank-num,
+[data-theme="midnight"][data-theme-inverted="true"] .rank-num,
+[data-theme="onyx"][data-theme-inverted="true"] .rank-num {
   text-shadow: none !important;
 }
 

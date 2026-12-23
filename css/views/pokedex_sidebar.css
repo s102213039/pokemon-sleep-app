@@ -372,6 +372,11 @@
   color: #ef4444;
 }
 
+/* Reserve desktop height during async sidebar filter tag hydration (prevents CLS) */
+html:not(.mobile-h5-html) #detail-subfilters-container {
+  min-height: 480px;
+}
+
 /* 類型標籤（一行 3 等分鋪滿整行） */
 .sidebar-specialty-tags {
   display: grid;

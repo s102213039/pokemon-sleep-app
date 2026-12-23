@@ -584,23 +584,3 @@ body:not(.mobile-h5-app) #pokedex-detail-modal .pokedex-calc-unified-box {
   border-color: #cbd5e1 !important;
   color: #0f172a !important;
 }
-
-
-/* Universal final safeguard: Ensure zero scrollbars anywhere in H5 App mode */
-html.mobile-h5-html,
-html.mobile-h5-html *,
-body.mobile-h5-app,
-body.mobile-h5-app * {
-  scrollbar-width: none !important;
-  -ms-overflow-style: none !important;
-}
-
-html.mobile-h5-html::-webkit-scrollbar,
-html.mobile-h5-html *::-webkit-scrollbar,
-body.mobile-h5-app::-webkit-scrollbar,
-body.mobile-h5-app *::-webkit-scrollbar {
-  display: none !important;
-  width: 0 !important;
-  height: 0 !important;
-  background: transparent !important;
-}

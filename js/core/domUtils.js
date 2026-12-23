@@ -163,6 +163,7 @@
   const CACHE_SCHEMA_KEY = 'pksleep_cache_schema_ver';
   const CACHE_SCHEMA_VERSION = '20261116_01';
   const CHECK_COOLDOWN_MS = 60 * 1000; // 60 秒內同分頁不重複發起網路檢查，確保刷新時能即刻檢測最新 manifest
+  const FORCE_DEDUPE_MS = 2000; // 2 秒內多個啟動模組同時傳入 force=true 時共用單次 manifest 結果
 
   let _inFlightManifestPromise = null;
   let _memoryManifest = null;
@@ -308,11 +309,13 @@
       return this.getCachedJson(cacheKey);
     },
 
-    saveCachedJson: function (cacheKey, fileName, rawTextOrObj, explicitHash) {
+    saveCachedJson: function (cacheKey, fileName, rawTextOrObj, explicitHash, preSerializedText) {
       const store = getStorage();
       if (!store || !cacheKey) return;
       try {
-        const text = typeof rawTextOrObj === 'string' ? rawTextOrObj : JSON.stringify(rawTextOrObj);
+        const text = typeof preSerializedText === 'string'
+          ? preSerializedText
+          : (typeof rawTextOrObj === 'string' ? rawTextOrObj : JSON.stringify(rawTextOrObj));
         try {
           store.setItem(cacheKey, text);
         } catch (quotaErr) {
@@ -355,6 +358,9 @@
 
     fetchManifest: async function (force) {
       if (typeof fetch === 'undefined') return null;
+      if (_inFlightManifestPromise) {
+        return _inFlightManifestPromise;
+      }
       const now = Date.now();
       const store = getStorage();
 
@@ -373,10 +379,8 @@
             }
           } catch (e) {}
         }
-      }
-
-      if (_inFlightManifestPromise) {
-        return _inFlightManifestPromise;
+      } else if (force !== 'hard' && _memoryManifest && (now - _lastManifestFetchTs < FORCE_DEDUPE_MS)) {
+        return _memoryManifest;
       }
 
       _inFlightManifestPromise = (async () => {
@@ -432,16 +436,21 @@
      * @param {string} fileName - 例如 'data.json', 'recipes.json', 'news.json', 'sleep_styles.json'
      * @param {string} cacheKey - LocalStorage 快取鍵名
      * @param {boolean} [force=false] - 是否強制忽略冷卻時間檢查 manifest
+     * @param {boolean} [hasInMemoryData=false] - 呼叫端若已持有有效記憶體資料，可跳過同步 localStorage JSON 反序列化
      */
-    checkFileNeedsUpdate: async function (fileName, cacheKey, force) {
-      let cachedData = this.getCachedJson(cacheKey);
-      if (!cachedData) {
-        cachedData = await this.getCachedJsonAsync(cacheKey);
+    checkFileNeedsUpdate: async function (fileName, cacheKey, force, hasInMemoryData) {
+      let cachedData = null;
+      let hasValidCache = !!hasInMemoryData;
+      if (!hasValidCache) {
+        cachedData = this.getCachedJson(cacheKey);
+        if (!cachedData) {
+          cachedData = await this.getCachedJsonAsync(cacheKey);
+        }
+        hasValidCache = !!(cachedData && getRecordCount(cachedData) > 0);
       }
-      const hasValidCache = cachedData && getRecordCount(cachedData) > 0;
       const localHash = this.getFileHash(fileName);
 
-      const manifest = await this.fetchManifest(!!force);
+      const manifest = await this.fetchManifest(force === 'hard' ? 'hard' : !!force);
       const fileMeta = manifest && manifest.files ? manifest.files[fileName] : null;
       const remoteHash = fileMeta ? fileMeta.hash : '';
 
@@ -512,7 +521,7 @@
   if (typeof global !== 'undefined' && typeof global.addEventListener === 'function' && !global.__PK_ONLINE_RECOVERY_BOUND__) {
     global.__PK_ONLINE_RECOVERY_BOUND__ = true;
     global.addEventListener('online', function () {
-      DataCacheManager.fetchManifest(true).catch(function () {});
+      DataCacheManager.fetchManifest('hard').catch(function () {});
       if (typeof global.recoverFailedAssets === 'function') {
         try { global.recoverFailedAssets('online'); } catch (e) {}
       }

@@ -223,11 +223,11 @@
               </div>
             </div>
             <div class="filler-effective-banner">
-              <span>${window.I18N?.t?.('recipes.ui_effective_pot') ?? '有效總容量'}: <strong>${effPot}</strong></span>
+              <span>${window.I18N?.t?.('recipes.ui_effective_pot') ?? '有效總容量'}: <strong id="filler-eff-pot-val">${effPot}</strong></span>
               <span class="filler-effective-divider">·</span>
               <span>${window.I18N?.t?.('recipes.ui_base_required') ?? '料理基礎需求'}: <strong>${reqPot}</strong></span>
               <span class="filler-effective-divider">·</span>
-              <span>${window.I18N?.t?.('recipes.ui_filler_slots') ?? '剩餘填鍋格數'}: <strong class="filler-highlight-slots">${fillerSlots}</strong></span>
+              <span>${window.I18N?.t?.('recipes.ui_filler_slots') ?? '剩餘填鍋格數'}: <strong class="filler-highlight-slots" id="filler-slots-val">${fillerSlots}</strong></span>
             </div>
           </div>
 
@@ -300,11 +300,68 @@
     const potSlider = modal.querySelector('#filler-pot-slider');
     const potVal = modal.querySelector('#filler-pot-cap-val');
     if (potSlider) {
+      const updateFillerInPlace = () => {
+        const nextReqPot = Number(recipe.pot_size) || 0;
+        const nextEffPot = getEffectivePotCapacity(potCapacity, campTicketActive, sundayExpansionActive);
+        const nextFillerSlots = Math.max(0, nextEffPot - nextReqPot);
+        const nextFromPantry = potFillerMode === 'pantry';
+        const nextRes = getRecommendedFillers(recipe, nextEffPot, nextFromPantry, pantryInventory);
+        const nextEnergy = calculateMealEnergyWithFillers(recipe, nextRes.totalFillerEnergy, recipeLevel, islandBonus, eventBonus);
+        if (potVal) potVal.textContent = potCapacity;
+        const effEl = modal.querySelector('#filler-eff-pot-val');
+        if (effEl) effEl.textContent = nextEffPot;
+        const slotsEl = modal.querySelector('#filler-slots-val');
+        if (slotsEl) slotsEl.textContent = nextFillerSlots;
+        const totalEl = modal.querySelector('.filler-summary-value');
+        if (totalEl) totalEl.textContent = nextEnergy.toLocaleString();
+        modal.querySelectorAll('.filler-preset-pill').forEach(btn => {
+          btn.classList.toggle('active', parseInt(btn.getAttribute('data-val'), 10) === potCapacity);
+        });
+        const tableWrap = modal.querySelector('.filler-table-wrapper');
+        if (tableWrap) {
+          if (nextFillerSlots === 0) {
+            tableWrap.innerHTML = `<div class="filler-empty-hint">${window.I18N?.t?.('recipes.ui_filler_zero_hint') ?? '有效鍋容量等於料理基礎需求，無需追加多餘食材。'}</div>`;
+          } else if (nextRes.recommendations.length === 0) {
+            tableWrap.innerHTML = `<div class="filler-empty-hint">${window.I18N?.t?.('recipes.ui_filler_empty_pantry') ?? '目前食材庫存已無剩餘多餘食材可供加料。可切換為「理論最高能量」。'}</div>`;
+          } else {
+            tableWrap.innerHTML = `
+              <table class="pokemon-table filler-recommend-table">
+                <thead>
+                  <tr>
+                    <th class="filler-th-ing">${window.I18N?.t?.('recipes.ui_filler_th_ing') ?? '推薦食材'}</th>
+                    <th class="filler-th-unit">${window.I18N?.t?.('recipes.ui_filler_th_unit') ?? '單個能量'}</th>
+                    <th class="filler-th-count">${window.I18N?.t?.('recipes.ui_filler_th_count') ?? '填入數量'}</th>
+                    <th class="filler-th-added">${window.I18N?.t?.('recipes.ui_filler_th_added') ?? '追加基礎分'}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${nextRes.recommendations.map(r => `
+                    <tr>
+                      <td><strong>${window.I18N && typeof window.I18N.getIngredientName === 'function' ? window.I18N.getIngredientName(r.name) : (window.I18N?.field?.({ name_tw: r.name, name_en: r.enName }, 'name') ?? r.name)}</strong></td>
+                      <td class="filler-td-num">+${r.unitEnergy}</td>
+                      <td class="filler-td-num filler-td-count">×${r.count}</td>
+                      <td class="filler-td-num filler-td-bold">+${r.totalEnergy.toLocaleString()}</td>
+                    </tr>
+                  `).join('')}
+                  ${nextRes.remainingSlots > 0 ? `
+                    <tr class="filler-unfilled-row">
+                      <td colspan="2" class="filler-td-muted">${window.I18N?.t?.('recipes.ui_filler_unfilled') ?? '庫存已耗盡之未填格數'}</td>
+                      <td class="filler-td-num filler-td-unfilled">×${nextRes.remainingSlots}</td>
+                      <td class="filler-td-num filler-td-muted">+0</td>
+                    </tr>
+                  ` : ''}
+                </tbody>
+              </table>
+            `;
+          }
+        }
+      };
       potSlider.addEventListener('input', () => {
         potCapacity = parseInt(potSlider.value, 10) || 57;
-        if (potVal) potVal.textContent = potCapacity;
+        updateFillerInPlace();
+      });
+      potSlider.addEventListener('change', () => {
         savePrefs();
-        renderPotFillerModalContent(modal, recipe);
       });
     }
 

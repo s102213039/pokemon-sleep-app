@@ -5,6 +5,45 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-23 Batch 1 效能快贏與 P0 阻斷項修復（Lazy Supabase、非阻塞字型、快取去重、隱藏分頁延遲與捲動節流）
+
+- **變更摘要**：
+  1. **啟動路徑與 PWA / SW（boot-pwa）**：
+     - [index.html](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/index.html)、[app/index.html](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/app/index.html)：移除訪客模式同步阻斷的 `@supabase/supabase-js@2.118.0` `<script defer>` 與失配的 `data.json` preload；Google Fonts 改為 `media="print" onload="this.media='all'"` 並附 `<noscript>` 備援；移除無效的 `Cache-Control`/`Pragma`/`Expires` meta 與 `maximum-scale=1.0, user-scalable=no`；`app/index.html` 將桌面重導向腳本移至同步主題啟動腳本後、樣式表前。
+     - [cloudSync_data.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/core/cloudSync/cloudSync_data.js)（817L）、[cloudSync_ui.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/core/cloudSync/cloudSync_ui.js)（752L）、[tier4_part4.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/tiers/tier4/tier4_part4.js)：新增單飛 `ensureSupabaseSdkLoaded()`（含 exact SRI `sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp`），僅在偵測到 `sb-*-auth-token` 或使用者點擊登入/註冊時按需載入。
+     - [domUtils.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/core/domUtils.js)（554L）、[i18n_shell_hydrate.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/core/i18n/i18n_shell_hydrate.js)（472L）：`fetchManifest()` 併發去重並加 2s 節流（4x -> 1x）；`saveCachedJson()` 支援預序列化文字與顯式 hash、`checkFileNeedsUpdate()` 支援跳過記憶體已有資料的重複 `localStorage` 解析；補齊 `_shellsHydrated` 守衛並對隱藏 `#panel-box` 的 4 張 `standard_screenshot_guide.png` 加上 `loading="lazy"`。
+     - [sw.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/sw.js)（359L）：修正 `/pokemonsleep/meals/` 撇號檔名映射（`.replace(/'/g, '')`）；獨立 `CDN_CACHE_NAME` 避免發版清掉字型與 OCR 快取；擴充 `TRUSTED_CDN_HOSTS` 白名單；HTML `navigate` 升級為 Network-First 附 CacheStorage 離線回退，安裝時盡力預快取 `index.html` 與 `app/index.html`。
+  2. **執行期、隱藏分頁與捲動效能（runtime-opt）**：
+     - [pokedex_nav.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/pokedex/pokedex_nav.js)（989L）、[recipes_state.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/recipes/recipes_state.js)（810L）、[wiki_main.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/wiki/wiki_main.js)（310L）、[box_main.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/box/box_main.js)（616L）、[news_render.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/news/news_render.js)（578L）：修正 `applyDomTranslations()` -> `updatePageTranslations()`；`scheduleIdleModulePreload()` 改採 `<link rel="prefetch" as="script">`（尊重 `saveData`）；隱藏分頁不再於 `#pokemon` 啟動時強制執行 `init()` / JSON fetch / 隱藏 DOM 渲染；保留 `loadUserBox()` 同步水合與 `switchMainTab()` 即時載入。
+     - [pokedex_tooltips.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/pokedex/pokedex_tooltips.js)（234L）、[pokedex_gestures.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/pokedex/pokedex_gestures.js)（448L）、[pokedex_sort.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/pokedex/pokedex_sort.js)（382L）、[popoverCoordinator.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/components/popoverCoordinator.js)（204L）：捲動／滑動監聽以旗標短路（零 DOM 查詢）並去重；`updateBackToTopVisibility()` 在 `scrollY <= 280` 短路並集中讀寫（保留 `f1..f5` 契約）；PTR 移除 16 條件選擇器並以 rAF 節流；拖曳快取尺寸並改用 `translate3d`；`clampTooltipToViewport()` 快取前次節點避免子節點重複 `getBoundingClientRect()`。
+     - [wiki_events.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/wiki/wiki_events.js)（243L）、[recipes_render.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/recipes/recipes_render.js)（830L）、[recipes_pantry.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/recipes/recipes_pantry.js)（423L）：移除重複事件綁定；刪除 `recipes_state.js` 重複的 `setupCustomSelect`；滑桿 `savePrefs()` 改 debounce / `change`；`potSlider` `input` 改為局部就地更新取代 `innerHTML` 重建。
+  3. **資料漂移、8 主題隔離守衛與建置管線（css-data）**：
+     - [wiki_camps_config.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/wiki/wiki_camps_config.js)（206L）、[wiki_camps_islands_ex.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/wiki/wiki_camps_islands_ex.js)（190L）、[wiki_camps_islands_std.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/wiki/wiki_camps_islands_std.js)（281L）：配合 `origin/main` PR #2（`1f68a5a`）官方 `淺淺入夢`（`dozing`）基準，保持 `雪吞蟲`、`雪绒蛾` 與 `data/data.json` 一致（`checkIslandsDataDrift` 0 漂移）。
+     - [search_controls.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/components/search_controls.css)（540L）、[wiki_camps_spawns.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/wiki/wiki_camps_spawns.css)（694L）、[base.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/base.css)（627L）、[pokedex_sidebar.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/pokedex_sidebar.css)（658L）、[modal_overrides.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/modal_overrides.css)（586L）、[test_r1_r5_theme_pwa_css.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/test_r1_r5_theme_pwa_css.js)（999L）：修復 3 處裸 `[data-theme=...]` 洩漏並將測試守衛升級為全量掃描 77 個 CSS 模組；刪除 `modal_overrides.css` 重複萬用捲軸區塊；桌面 `#detail-subfilters-container` 預留 `min-height: 480px`。
+     - [package.json](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/package.json)、[ci.yml](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/.github/workflows/ci.yml)、[sync.yml](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/.github/workflows/sync.yml)：`build` 串接 `minify_data.js`（縮減 JSON 160.3 KB，manifest hash `833835b418e3677c`）；CI 將 `data:minify` 移至工作樹乾淨度檢查前；sync workflow 補齊 `npm run build` 同步 `ladder_data.min.js`。
+- **Before vs After 冷載入實測（`ego-browser`，停用快取與 SW）**：
+  - Desktop (`1440x900`, `index.html#pokemon`)：
+    - `domInteractive`: 986.0 ms -> **50.7 ms** (-94.9%)
+    - `domContentLoadedEventEnd`: 1,072.5 ms -> **64.7 ms** (-94.0%)
+    - `loadEventEnd`: 1,077.7 ms -> **718.8 ms** (-33.3%)
+    - `FP / FCP / LCP`: 1,020.0 ms -> **88.0 ms** (-91.4%)
+    - Long Tasks: 1 (TBT 12 ms, max 62 ms) -> **0 (TBT 0 ms, max 0 ms)**
+    - Requests / Transfer KB / DOM Nodes: 64 / 4,750.3 KB / 8,360 -> **38 / 3,361.6 KB / 5,602**
+    - CLS: 0.01333 -> 0.01333（後續批次再微調 `#detail-subfilters-container` 高度預留）
+  - H5 (`390x844 DPR=2`, `app/index.html#pokemon`)：
+    - `domInteractive`: 1,232.6 ms -> **16.1 ms** (-98.7%)
+    - `domContentLoadedEventEnd`: 8,944.0 ms -> **31.9 ms** (-99.6%)
+    - `loadEventEnd`: 8,949.9 ms -> **607.9 ms** (-93.2%)
+    - `FP / FCP / LCP`: 1,264.0 ms -> **52.0 ms** (-95.9%)
+    - Long Tasks: 1 (TBT 27 ms, max 77 ms) -> **0 (TBT 0 ms, max 0 ms)**
+    - Transfer KB / DOM Nodes: 4,093.8 KB / 10,625 -> **3,106.6 KB / 5,568**
+    - CLS: 0.00006 -> **0**
+    - 面板 DOM：`#panel-wiki` 6,652 -> **0**、`#panel-recipes` 2,482 -> **112**、`#panel-news` 1,078 -> **20**、`#panel-box` 249 -> **110**
+- **驗證結果**：
+  - `npm run build` 通過（77 CSS 模組零違規括號平衡 <= 800L；107 JS 模組零違規 <= 1,000L；stamp `20261223_0351`）。
+  - `npm run test:fast`：**174 / 174 Passed (0 Failed)**；`test_r1_r5_theme_pwa_css.js`：**10 / 10 Passed**；`test_systemic_hardening.js`：**8 / 8 Passed**；`test_security_audit.js`：**10 / 10 Passed**。
+  - `ego-browser` 實測：訪客冷載入 0 Supabase 請求，點擊登入按鈕後動態載入且具完整 SRI；`data.json` 與 `manifest.json` 各僅抓 1 次；`standard_screenshot_guide.png` 初始 0 請求；切換 `#recipes`（82 筆）、`#wiki`（22 區塊）、`#news`（25 卡片）皆正常載入；`sw.js` 註冊成功（active）；零 console error/warning、零 4xx/5xx。
+
 ## 交接：2026-12-22 P5 H5 行動端人體工學、Bottom Sheet、子導覽自動捲動與全站 8 主題最終收尾
 
 - **變更摘要**：
