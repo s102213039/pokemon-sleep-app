@@ -5,6 +5,12 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-23 壓縮 auto-sync 未壓縮的 news/recipes 以修復 PR CI 工作樹檢查
+
+- **根因**：`origin/main` auto-sync `8284388` 推送了未壓縮的 `data/news.json` 與 `data/recipes.json`。PR #3 CI「Verify Git Working Tree Cleanliness After Build」在 `npm run build` / `npm run data:minify` 後出現 `M data/manifest.json`、`M data/news.json`、`M data/recipes.json`。
+- **修正**：執行 `npm run build && npm run data:minify`，將兩份資料壓成生產格式（節省 27.2 KB），並更新 `data/manifest.json` 雜湊為 `8bc997221328894d`。
+- **驗證**：Python unittest **25/25**、`npm test` **301/301**；再跑一次 build+minify 後僅保留這三個資料檔變更，第二次壓縮節省 0 KB。
+
 ## 交接：2026-12-23 程式碼審查、同步守門與測試補齊（chore/code-audit-tests-perf）
 
 - **基線**：分支自 `origin/main` `8284388` 切出。修改前 Python unittest **21/21**、`npm test` **299/299**。`origin/main` 當時無失敗測試。
