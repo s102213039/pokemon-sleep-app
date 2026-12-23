@@ -21951,8 +21951,7 @@ body.box-lab-active .box-fab-container,
 }
 
 .mobile-h5-app .pokemon-filter-sidebar .sidebar-scrollable-content,
-.mobile-h5-app .recipe-filter-sidebar .sidebar-scrollable-content,
-.mobile-h5-app .ladder-fixed-sidebar .sidebar-scrollable-content {
+.mobile-h5-app .recipe-filter-sidebar .sidebar-scrollable-content {
   flex: 1 1 auto !important;
   width: 100% !important;
   box-sizing: border-box !important;
@@ -22358,6 +22357,7 @@ html.overlay-open,
   overflow-y: auto !important;
   overflow-x: hidden !important;
   -webkit-overflow-scrolling: touch !important;
+  overscroll-behavior: contain !important;
   padding: 8px 12px calc(24px + env(safe-area-inset-bottom, 0px)) !important;
   display: flex !important;
   flex-direction: column !important;

@@ -177,6 +177,10 @@ for idx, r in enumerate(rows_ref):
         ing_rate = '16.60%'
     if str(no) in ('329', '330') or name_cn in ('超音波幼蟲', '沙漠蜻蜓'):
         sleep_type = '深深入眠'
+    # Official debut notes and island spawn buckets list Snom/Frosmoth as 淺淺入夢.
+    # The reference sheet currently stores 深深入眠, which would reintroduce islands drift.
+    if str(no) in ('872', '873') or name_cn in ('雪吞蟲', '雪绒蛾', '雪絨蛾'):
+        sleep_type = '淺淺入夢'
 
     icon_no = sync.format_no(no)
     release_date = r[50].strip() if len(r) > 50 else ""

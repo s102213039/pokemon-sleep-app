@@ -1612,7 +1612,8 @@ test('Tier 4 - Real-World Application Scenarios', 'Fast Floating Tooltips, Pull-
     assert(formulaHtml.includes('12-16') && formulaHtml.includes('8.5'), 'Popover must explain 12-16 waking hours and 8.5 sleep hours rationale');
 
     // 3. Sidebar Filter Icon Grid Clipped Outline Comprehensive Check
-    assert(stylesCss.includes('.sidebar-icon-grid {\n  display: grid !important;\n  grid-template-columns: repeat(7, minmax(0, 1fr)) !important;\n  gap: 3px !important;\n  width: 100% !important;\n  max-width: 100% !important;\n  box-sizing: border-box !important;\n  padding: 4px 3px !important;\n  overflow: visible !important;'), 'styles.css must allow sidebar-icon-grid visible overflow and padding');
+    // P4 dropped redundant !important on gap/width/padding/overflow; keep the unclipped padding contract.
+    assert(stylesCss.includes('.sidebar-icon-grid {\n  display: grid !important;\n  grid-template-columns: repeat(7, minmax(0, 1fr)) !important;\n  gap: 3px;\n  width: 100%;\n  max-width: 100%;\n  box-sizing: border-box;\n  padding: 4px 3px;\n  overflow: visible;'), 'styles.css must allow sidebar-icon-grid visible overflow and padding');
     assert(stylesCss.includes('.subfilter-icon-btn.active {\n  background: rgba(56, 189, 248, 0.18) !important;\n  border-color: var(--accent-blue, #38bdf8) !important;\n  box-shadow: 0 0 8px rgba(56, 189, 248, 0.4) !important;\n  position: relative !important;\n  z-index: 2 !important;'), 'styles.css active subfilter buttons must have z-index: 2');
     assert(stylesCss.includes('.mobile-h5-app .recipe-filter-sidebar .sidebar-icon-grid {\n  display: grid !important;\n  grid-template-columns: repeat(7, 1fr) !important;\n  gap: 3px !important;\n  width: 100% !important;\n  box-sizing: border-box !important;\n  padding: 4px 3px !important;\n  overflow: visible !important;'), 'recipe sidebar grid must also have overflow: visible and padding');
 
