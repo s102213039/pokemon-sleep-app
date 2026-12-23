@@ -16,6 +16,12 @@ const ROOT_DIR = path.resolve(__dirname, '..');
 
 const PROD_FILES = [
   { src: 'css/styles.css', dest: 'css/styles.min.css', type: 'css' },
+  { src: null, dest: 'css/core-desktop.min.css', type: 'css', cssSplitKey: 'core-desktop' },
+  { src: null, dest: 'css/core-mobile.min.css', type: 'css', cssSplitKey: 'core-mobile' },
+  { src: null, dest: 'css/tab-recipes.min.css', type: 'css', cssSplitKey: 'tab-recipes' },
+  { src: null, dest: 'css/tab-wiki.min.css', type: 'css', cssSplitKey: 'tab-wiki' },
+  { src: null, dest: 'css/tab-box.min.css', type: 'css', cssSplitKey: 'tab-box' },
+  { src: null, dest: 'css/tab-news.min.css', type: 'css', cssSplitKey: 'tab-news' },
   { src: 'js/core/idbStorage.js', dest: 'js/core/idbStorage.min.js', type: 'js' },
   { src: 'js/core/gameConfig.js', dest: 'js/core/gameConfig.min.js', type: 'js' },
   { src: 'js/core/domUtils.js', dest: 'js/core/domUtils.min.js', type: 'js' },
@@ -46,13 +52,37 @@ async function buildProd() {
   let totalGzipBytes = 0;
 
   const { buildI18nPacks } = require('./build_i18n');
+  const { buildSplitCss } = require('./build_css');
   let i18nPacksCache = null;
+  let splitCssCache = null;
 
   for (const item of PROD_FILES) {
     const destPath = path.join(ROOT_DIR, item.dest);
     let rawSize = 0;
 
-    if (item.virtualKey) {
+    if (item.cssSplitKey) {
+      if (!splitCssCache) splitCssCache = buildSplitCss();
+      const contents = splitCssCache[item.cssSplitKey];
+      if (!contents) {
+        throw new Error(`[build_prod] Missing virtual split CSS bundle: ${item.cssSplitKey}`);
+      }
+      rawSize = Buffer.byteLength(contents, 'utf8');
+      totalRawBytes += rawSize;
+
+      await esbuild.build({
+        stdin: {
+          contents,
+          resolveDir: ROOT_DIR,
+          sourcefile: `css/${item.cssSplitKey}.virtual.css`,
+          loader: 'css'
+        },
+        outfile: destPath,
+        minify: true,
+        sourcemap: false,
+        legalComments: 'none',
+        charset: 'utf8'
+      });
+    } else if (item.virtualKey) {
       if (!i18nPacksCache) i18nPacksCache = buildI18nPacks();
       const contents = item.virtualKey === 'core'
         ? i18nPacksCache.core

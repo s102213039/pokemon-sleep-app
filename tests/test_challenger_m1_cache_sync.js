@@ -99,16 +99,21 @@ function restoreAll() {
 
     const appHash = stampData.fileHashes['js/modules/app.min.js'];
     const cssHash = stampData.fileHashes['css/styles.min.css'];
+    const coreDesktopCssHash = stampData.fileHashes['css/core-desktop.min.css'];
+    const coreMobileCssHash = stampData.fileHashes['css/core-mobile.min.css'];
     assert.ok(/^[0-9a-f]{8}$/.test(appHash), 'app.min.js hash must be 8-char hex');
     assert.ok(/^[0-9a-f]{8}$/.test(cssHash), 'styles.min.css hash must be 8-char hex');
-    assert.notStrictEqual(appHash, cssHash, 'Per-file hashes must differ across distinct bundles');
+    assert.ok(/^[0-9a-f]{8}$/.test(coreDesktopCssHash), 'core-desktop.min.css hash must be 8-char hex');
+    assert.ok(/^[0-9a-f]{8}$/.test(coreMobileCssHash), 'core-mobile.min.css hash must be 8-char hex');
+    assert.notStrictEqual(appHash, coreDesktopCssHash, 'Per-file hashes must differ across distinct bundles');
+    assert.notStrictEqual(coreDesktopCssHash, coreMobileCssHash, 'Desktop and mobile core CSS hashes must differ');
 
     assert.ok(
-      indexContent.includes(`css/styles.min.css?v=${cssHash}`) && indexContent.includes(`js/modules/app.min.js?v=${appHash}`),
+      indexContent.includes(`css/core-desktop.min.css?v=${coreDesktopCssHash}`) && indexContent.includes(`js/modules/app.min.js?v=${appHash}`),
       'index.html must contain per-file 8-char SHA-256 ?v= hashes'
     );
     assert.ok(
-      appIndexContent.includes(`../css/styles.min.css?v=${cssHash}`) && appIndexContent.includes(`../js/modules/app.min.js?v=${appHash}`),
+      appIndexContent.includes(`../css/core-mobile.min.css?v=${coreMobileCssHash}`) && appIndexContent.includes(`../js/modules/app.min.js?v=${appHash}`),
       'app/index.html must contain per-file 8-char SHA-256 ?v= hashes'
     );
     assert.ok(
@@ -174,7 +179,7 @@ function restoreAll() {
   test('Group 1.6: Entry files out-of-sync repair with identical bundle hash', () => {
     try {
       const stampData = JSON.parse(fs.readFileSync(STATE_FILE, 'utf8'));
-      const cssHash = stampData.fileHashes['css/styles.min.css'];
+      const coreDesktopCssHash = stampData.fileHashes['css/core-desktop.min.css'];
       const tamperedIndex = backupIndex.replace(
         /\?v=[0-9A-Za-z_]+/g,
         '?v=19990101_0000'
@@ -187,7 +192,7 @@ function restoreAll() {
 
       const repairedIndex = fs.readFileSync(INDEX_HTML, 'utf8');
       assert.ok(
-        repairedIndex.includes(`css/styles.min.css?v=${cssHash}`),
+        repairedIndex.includes(`css/core-desktop.min.css?v=${coreDesktopCssHash}`),
         'applyVersion must repair out-of-sync index.html per-file hash even when changed = false'
       );
     } finally {

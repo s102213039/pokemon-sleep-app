@@ -831,9 +831,9 @@ test('Tier 4 - Real-World Application Scenarios', 'Wiki Ratings Guide Colors and
 
   // 5. Verify cache busters (per-file 8-hex SHA-256 hash or legacy timestamp)
   const vRe = '(?:[0-9a-f]{8}|20260917_[345678]|2026091[89]_\\d+|202609[23]\\d_\\d+|2026(?:1[0-2]|\\d{2})\\d{2}_\\d+)';
-  assert(new RegExp(`css\\/styles(\\.min)?\\.css\\?v=${vRe}`).test(indexHtml), 'index.html styles.css must have current cache buster');
+  assert(new RegExp(`css\\/(?:core-desktop|core-mobile|styles)(\\.min)?\\.css\\?v=${vRe}`).test(indexHtml), 'index.html primary CSS must have current cache buster');
   assert(new RegExp(`js\\/modules\\/wiki(\\.min)?\\.js\\?v=${vRe}`).test(indexHtml), 'index.html wiki.js must have valid cache buster');
-  assert(new RegExp(`css\\/styles(\\.min)?\\.css\\?v=${vRe}`).test(appIndexHtml), 'app/index.html styles.css must have current cache buster');
+  assert(new RegExp(`css\\/(?:core-desktop|core-mobile|styles)(\\.min)?\\.css\\?v=${vRe}`).test(appIndexHtml), 'app/index.html primary CSS must have current cache buster');
   assert(new RegExp(`js\\/modules\\/wiki(\\.min)?\\.js\\?v=${vRe}`).test(appIndexHtml), 'app/index.html wiki.js must have valid cache buster');
 });
 
@@ -904,7 +904,7 @@ test('Tier 4 - Real-World Application Scenarios', 'Wiki Ratings Guide Borderless
 
   // 9. Verify Pokédex bottom dead space removal and milestone responsive layout
   assert(stylesCss.includes('.mobile-h5-app.pokemon-active .pokemon-table tbody tr:last-child td {\n  padding-bottom: 6px !important;\n}'), 'Pokédex table must not have redundant bottom blank space');
-  assert(stylesCss.includes('.mobile-h5-app .milestone-table {\n  width: 100% !important;\n  table-layout: auto !important;\n}'), 'Mobile milestone table must adapt without scrolling');
+  assert(/\.mobile-h5-app \.milestone-table\s*\{\s*width:\s*100%(?:\s*!important)?;\s*table-layout:\s*auto(?:\s*!important)?;\s*\}/.test(stylesCss), 'Mobile milestone table must adapt without scrolling');
   assert(stylesCss.includes('.mobile-h5-app .wiki-calc-card {\n  padding: 10px 8px !important;\n}'), 'Mobile wiki-calc-card must have compact outer padding');
 
   // 10. Verify subskills table tags column streamlined to 45% and effect column to 55%

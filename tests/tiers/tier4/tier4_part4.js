@@ -1756,7 +1756,7 @@ function registerTier4Part4() {
 
     // PWA & Favicon links
     assert(indexHtml.includes('rel="manifest" href="manifest.webmanifest"'), 'index.html must link manifest.webmanifest');
-    assert(appIndexHtml.includes('rel="manifest" href="../manifest.webmanifest"'), 'app/index.html must link ../manifest.webmanifest');
+    assert(appIndexHtml.includes('rel="manifest" href="manifest.webmanifest"'), 'app/index.html must link manifest.webmanifest');
     assert(indexHtml.includes('rel="icon"') && indexHtml.includes('assets/icons/favicon.svg'), 'index.html must link favicon.svg');
     assert(indexHtml.includes('rel="apple-touch-icon"'), 'index.html must link apple-touch-icon');
     assert(appIndexHtml.includes('rel="apple-touch-icon"'), 'app/index.html must link apple-touch-icon');

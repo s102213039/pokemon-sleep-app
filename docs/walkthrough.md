@@ -5,6 +5,30 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-23 Batch 4 基礎設施升級（Split CSS 按需載入、行動端獨立 PWA Manifest 與純淨 GitHub Pages 部署）
+
+- **變更摘要**：
+  1. **CSS 拆分、`@layer tokens` 安全基礎與 `!important` 減量（css-data）**：
+     - [build_css.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/scripts/build_css.js)（321L）、[build_prod.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/scripts/build_prod.js)（198L）：保留 `css/styles.css` 與 `css/styles.min.css` 相容產物，新增 `CSS_SPLIT_BUNDLES`（100% 覆蓋 77/77 模組，缺漏即拋錯）產出 6 支獨立 minified CSS（總產物 27 支）。僅將純變數宣告（`tokens.css` 與 `tokens_inverted.css` 純 token 區，0 `!important`）包裹於 `@layer tokens`，避免 CSS `!important` 圖層反轉。
+     - 關鍵 CSS 體積大幅縮減（vs 單體 `styles.min.css` 911.2 KB / 122.7 KB gz）：
+       - `core-desktop.min.css`：241.3 KB / **33.7 KB gz（-72.5%）**
+       - `core-mobile.min.css`：329.4 KB / **44.2 KB gz（-64.0%）**
+       - 按需載入：`tab-recipes.min.css` 4.8 KB gz、`tab-wiki.min.css` 34.9 KB gz、`tab-box.min.css` 32.8 KB gz、`tab-news.min.css` 8.8 KB gz。
+     - 保守移除 95 處無競爭 `!important`：`wiki_ladder_h5.css`（387 -> 351 `-36`）、`box_edit.css`（387 -> 328 `-59`）。
+  2. **按需懶載入 CSS 與非寶可夢圖示回退保護（runtime-opt）**：
+     - [pokedex_nav.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/pokedex/pokedex_nav.js)（729L < 750L）：新增 `loadLazyCssForTab()` 讀取 `window.__LAZY_CSS_BUNDLES__`（含去重、錯誤容忍），於 `switchMainTab()` 以 `Promise.all` 等待 CSS 與 JS 就緒後再渲染（零 FOUC）；`scheduleIdleModulePreload()` 同步發送 `rel="prefetch" as="style"`。
+     - [pokedex_base.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/pokedex/pokedex_base.js)（738L）：修正 `handleAssetImageError` 僅針對寶可夢頭像猜測 `assets/pokemon/icon/`，防止道具／樹果等非寶可夢資產錯誤改寫（實測 `#wiki` 1,140 張圖 0 broken）。
+  3. **行動端獨立 Manifest、純淨部署暫存腳本與 Actions Pages Workflow（boot-pwa）**：
+     - [index.html](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/index.html)、[app/index.html](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/app/index.html)：改載 `core-desktop.min.css` / `core-mobile.min.css` 並宣告 `window.__LAZY_CSS_BUNDLES__`（均帶獨立 8 碼 SHA-256 `?v=<8hex>`）；`app/index.html` 改指 `manifest.webmanifest`。
+     - [app/manifest.webmanifest](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/app/manifest.webmanifest)：行動端獨立 PWA manifest（`start_url: "./index.html"`, `scope: "./"`，5 張圖示全 HTTP 200），消除行動版冷啟動雙重跳轉。
+     - [stage_pages_dist.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/scripts/stage_pages_dist.js)（215L，無遞迴刪除）、[deploy-pages.yml](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/.github/workflows/deploy-pages.yml)、[.gitignore](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/.gitignore)：純淨部署包僅含 **481 個執行期檔案（9.94 MB）**，相較專案根目錄 30.89 MB 縮減 **-67.8%**（跳過 404 張已被 WebP 取代的 PNG/JPG 與 `islands/original/`，自動保留 7 張程式碼仍引用的 HD 島嶼 JPG 備援）。
+     - 同步測試：[test_r1_r5_theme_pwa_css.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/test_r1_r5_theme_pwa_css.js)（新增 `B4-1` -> **11/11**）、[test_challenger_m1_cache_sync.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/test_challenger_m1_cache_sync.js)（18/18）、[tier4_part1.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/tiers/tier4/tier4_part1.js)、[tier4_part4.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/tiers/tier4/tier4_part4.js)。
+- **驗證結果**：
+  - `npm run build`：27/27 產物成功（77 CSS 模組零違規；108 JS 模組零違規；stamp `20261223_0529`）。
+  - `npm test`：**299 / 299 Passed**；`npm run test:fast -- --no-build`：**175 / 175 Passed**；`test_r1_r5_theme_pwa_css.js`：**11 / 11**；`test_systemic_hardening.js`：**8 / 8**；`test_security_audit.js`：**10 / 10**；`test_challenger_m1_cache_sync.js`：**18 / 18**。
+  - `ego-browser` 實測純淨 `_site/`（481 檔 / 9.94 MB）：Desktop `#wiki` 1,140 張圖 **0 broken / 0 item rewrite**；H5 `dcl 35.1 ms / fcp 68 ms / overflow 0px`、`app/manifest.webmanifest` HTTP 200（5 張圖示皆 200）；零 console error/warning。
+  - 後續備註：`assets/pokemon/icon/059-hisuianarcanine.webp` 尚無本地原圖（`onerror` 已安全回退至 Serebii）。
+
 ## 交接：2026-12-23 Batch 3 工程與部署架構衛生（逐檔 Content-Hash、零 Serebii 冷載入、導覽模組化、平行測試與 Inline Style 清零）
 
 - **變更摘要**：

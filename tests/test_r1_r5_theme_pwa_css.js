@@ -75,16 +75,30 @@ function extractHeadBootScript(html) {
   return m ? m[1] : null;
 }
 
-check('R1-1: Both index.html and app/index.html execute synchronous theme boot script BEFORE styles.min.css', () => {
-  for (const [label, html, cssNeedle] of [
-    ['index.html', indexHtml, 'css/styles.min.css'],
-    ['app/index.html', appHtml, '../css/styles.min.css']
+check('R1-1: Both index.html and app/index.html execute synchronous theme boot script BEFORE core CSS bundle', () => {
+  for (const [label, html, cands] of [
+    ['index.html', indexHtml, ['css/core-desktop.min.css', 'css/styles.min.css']],
+    ['app/index.html', appHtml, ['../css/core-mobile.min.css', '../css/styles.min.css']]
   ]) {
     const bootIdx = html.indexOf('同步主題初始化與 Standalone 狀態欄融合引擎');
-    const cssIdx = html.indexOf(cssNeedle);
-    assert(bootIdx > 0, `${label} missing theme boot script`);
-    assert(cssIdx > bootIdx, `${label} must place theme boot script before ${cssNeedle}`);
+    const matched = cands.find(c => html.includes(c));
+    assert(matched && bootIdx > 0 && html.indexOf(matched) > bootIdx, `${label} must run theme boot before ${matched || cands.join('/')}`);
   }
+});
+
+check('B4-1: Split CSS bundles cover 100% of CSS_MODULES, keep @layer tokens free of !important, and app/manifest.webmanifest is valid', () => {
+  const { buildSplitCss, CSS_SPLIT_BUNDLES } = require(path.join(ROOT_DIR, 'scripts', 'build_css.js'));
+  const covered = new Set(Object.values(CSS_SPLIT_BUNDLES).flat());
+  assert.strictEqual(CSS_MODULES.filter(m => !covered.has(m)).length, 0, 'CSS_SPLIT_BUNDLES must cover all CSS_MODULES');
+  const split = buildSplitCss();
+  for (const k of ['core-desktop', 'core-mobile', 'tab-recipes', 'tab-wiki', 'tab-box', 'tab-news']) {
+    assert(split[k] && split[k].length > 0, `Split CSS ${k} empty`); assertBalancedBraces(split[k], `split:${k}`);
+  }
+  const tok = split['core-desktop'].match(/@layer tokens \{([\s\S]*?)\n\}/);
+  assert(tok && !tok[1].includes('!important'), '@layer tokens must have zero !important');
+  const m = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'app', 'manifest.webmanifest'), 'utf8'));
+  assert(m.start_url === './index.html' && m.scope === './' && Array.isArray(m.icons) && m.icons.length > 0, 'app/manifest.webmanifest invalid');
+  for (const ic of m.icons) assert(fs.existsSync(path.resolve(ROOT_DIR, 'app', ic.src)), `icon missing: ${ic.src}`);
 });
 
 check('R1-2: Synchronous head boot script applies all 8 theme/inverted combinations & colorScheme synchronously', () => {
@@ -920,26 +934,18 @@ check('8-Theme Dropdown, Modal, Tooltip & Popover Isolation Guard (Zero Bare/Bog
       `${label} must guard [data-theme="midnight|onyx"] with :not([data-theme-inverted="true"]) on #pokedex-detail-modal .calc-color-*`);
   }
 
-  // Global scan across all 77 modular CSS files (excluding root token definitions in css/tokens.css)
   const bareThemeRe = /\[data-theme="(dawn|emerald|midnight|onyx)"\](?!\s*:not\(\[data-theme-inverted="true"\]\)|\[data-theme-inverted="true"\])/g;
   const globalViolations = [];
-  let scannedCount = 0;
   for (const rel of CSS_MODULES) {
-    scannedCount++;
     if (rel === 'tokens.css') continue;
-    const raw = readMod(rel);
-    const stripped = raw.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '));
-    const lines = stripped.split(/\r?\n/);
+    const lines = readMod(rel).replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' ')).split(/\r?\n/);
     for (let i = 0; i < lines.length; i++) {
       bareThemeRe.lastIndex = 0;
-      if (bareThemeRe.test(lines[i])) {
-        globalViolations.push(`css/${rel}:${i + 1}: ${lines[i].trim()}`);
-      }
+      if (bareThemeRe.test(lines[i])) globalViolations.push(`css/${rel}:${i + 1}: ${lines[i].trim()}`);
     }
   }
-  assert(scannedCount >= 75, `Expected >= 75 CSS modules in global theme scan, got ${scannedCount}`);
-  assert(globalViolations.length === 0,
-    `Bare [data-theme="..."] selector(s) without inversion guard found:\n  ${globalViolations.join('\n  ')}`);
+  assert(CSS_MODULES.length >= 75, `Expected >= 75 CSS modules, got ${CSS_MODULES.length}`);
+  assert(globalViolations.length === 0, `Bare [data-theme="..."] selector(s):\n  ${globalViolations.join('\n  ')}`);
 });
 
 check('Zero Emoji & Zero Decorative Glyphs compliance in all modified R1-R5 & M2 files', () => {

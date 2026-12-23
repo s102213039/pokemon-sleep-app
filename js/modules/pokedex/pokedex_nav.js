@@ -56,6 +56,8 @@
       let _activeMainTab = 'pokemon';
       const _lazyScriptPromises = new Map();
       const _lazyTabPromises = new Map();
+      const _lazyCssPromises = new Map();
+      const _lazyCssReady = new Set();
 
       const SUBNAV_BARS = '.wiki-subnav-tabs, .wiki-filter-pills, .box-subnav-bar, .lab-subnav-bar, .news-category-tags, .subtab-pills, .mobile-segmented-bar';
       const SUBNAV_BTNS = '.wiki-subtab-btn, .wiki-pill-btn, .box-subnav-item, .lab-subtab-btn, .news-tag-btn, .subtab-pill, .segmented-item';
@@ -164,23 +166,74 @@
       }
       if (typeof window !== 'undefined') window.retryPendingTabModules = retryPendingTabModules;
 
+      function isTabCssReady(tab) {
+        if (tab === 'pokemon' || _lazyCssReady.has(tab)) return true;
+        const cssMap = (typeof window !== 'undefined' && window.__LAZY_CSS_BUNDLES__) ? window.__LAZY_CSS_BUNDLES__ : null;
+        const urls = cssMap && Array.isArray(cssMap[tab]) ? cssMap[tab] : null;
+        return !urls || urls.length === 0;
+      }
+
+      function loadLazyCssForTab(tabName) {
+        if (isTabCssReady(tabName)) return Promise.resolve(true);
+        if (typeof document === 'undefined' || !document.head) {
+          _lazyCssReady.add(tabName);
+          return Promise.resolve(true);
+        }
+        const urls = window.__LAZY_CSS_BUNDLES__[tabName];
+        const jobs = urls.map((u) => {
+          if (!u) return Promise.resolve(true);
+          if (_lazyCssPromises.has(u)) return _lazyCssPromises.get(u);
+          if (document.querySelector(`link[rel="stylesheet"][href="${u}"]`)) {
+            const done = Promise.resolve(true);
+            _lazyCssPromises.set(u, done);
+            return done;
+          }
+          const p = new Promise((resolve) => {
+            const link = document.createElement('link');
+            link.rel = 'stylesheet';
+            link.href = u;
+            link.onload = () => resolve(true);
+            link.onerror = () => {
+              console.warn('[LazyCSS] Failed to load stylesheet:', u);
+              resolve(false);
+            };
+            document.head.appendChild(link);
+          });
+          _lazyCssPromises.set(u, p);
+          return p;
+        });
+        return Promise.all(jobs).then((results) => {
+          _lazyCssReady.add(tabName);
+          return results.every(Boolean);
+        });
+      }
+      if (typeof window !== 'undefined') window.loadLazyCssForTab = loadLazyCssForTab;
+
       function scheduleIdleModulePreload() {
-        if (typeof window === 'undefined' || !window.__LAZY_BUNDLES__ || typeof document === 'undefined' || !document.head) return;
+        if (typeof window === 'undefined' || typeof document === 'undefined' || !document.head) return;
         const conn = typeof navigator !== 'undefined' ? navigator.connection : null;
         if (conn && conn.saveData) return;
-        const prefetch = () => {
+        const jsMap = window.__LAZY_BUNDLES__ || null;
+        const cssMap = window.__LAZY_CSS_BUNDLES__ || null;
+        if (!jsMap && !cssMap) return;
+        const emitPrefetch = (map, asType) => {
+          if (!map) return;
           ['recipes', 'news', 'box', 'wiki'].forEach((tab) => {
-            const urls = window.__LAZY_BUNDLES__[tab];
+            const urls = map[tab];
             if (!Array.isArray(urls)) return;
             urls.forEach((u) => {
               if (!u || document.querySelector(`link[rel="prefetch"][href="${u}"]`)) return;
               const link = document.createElement('link');
               link.rel = 'prefetch';
-              link.as = 'script';
+              link.as = asType;
               link.href = u;
               document.head.appendChild(link);
             });
           });
+        };
+        const prefetch = () => {
+          emitPrefetch(cssMap, 'style');
+          emitPrefetch(jsMap, 'script');
         };
         if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(prefetch, { timeout: 3500 });
         else setTimeout(prefetch, 1500);
@@ -193,12 +246,15 @@
         if (target === 'pokedex') target = 'pokemon';
         if (!VALID_MAIN_TABS.includes(target)) target = 'pokemon';
         _activeMainTab = target;
-        if (!isTabModuleReady(target)) {
-          ensureTabModules(target).then(() => {
+        const needCss = !isTabCssReady(target);
+        const needJs = !isTabModuleReady(target);
+        if (needCss || needJs) {
+          Promise.all([loadLazyCssForTab(target), ensureTabModules(target)]).then(() => {
             if (_activeMainTab === target) {
               switchMainTab(target);
             }
           });
+          if (needCss) return;
         }
         try {
           const storage = getStorage();

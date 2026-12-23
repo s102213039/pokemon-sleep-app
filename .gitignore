@@ -17,6 +17,7 @@ __pycache__/
 
 # Deploy temp dirs
 deploy_gh_pages*/
+_site/
 
 # Node & OCR dependencies
 node_modules/

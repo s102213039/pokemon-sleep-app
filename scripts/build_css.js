@@ -146,21 +146,158 @@ function validateBraceBalance(cssText, label) {
   }
 }
 
-function buildCss() {
-  const chunks = [];
+// Split CSS bundles covering 100% of CSS_MODULES (preserving exact CSS_MODULES cascade order)
+const _CORE_DESKTOP_MODULES = [
+  'tokens.css',
+  'tokens_inverted.css',
+  'base.css',
+  'components/search_controls.css',
+  'components/custom_select.css',
+  'components/modals/settings_modal.css',
+  'components/diagnostics.css',
+  'components/back_to_top.css',
+  'views/pokedex_sidebar.css',
+  'views/pokedex_cards.css',
+  'views/pokedex_table.css',
+  'views/pokedex_filters.css',
+  'components/modals/pokedex_modal_hero.css',
+  'components/modals/pokedex_modal_slots.css',
+  'components/modals/pokedex_modal_formulas.css',
+  'components/modals/pokedex_modal_themes.css',
+  'components/modals/pokedex_modal_light.css',
+  'views/box/box_cloud_auth.css',
+  'mobile/responsive_panels.css',
+  'mobile/responsive_modals.css'
+];
 
-  for (const mod of CSS_MODULES) {
+const _CORE_MOBILE_EXTRA = [
+  'components/modals/settings_h5.css',
+  'mobile/h5_pokedex_viewport.css',
+  'mobile/h5_fab_drawer.css',
+  'mobile/h5_pull_to_refresh.css',
+  'mobile/dock_nav.css',
+  'mobile/modal_pokedex_sheet.css',
+  'mobile/modal_overrides.css'
+];
+
+const _TAB_RECIPES_MODULES = [
+  'views/recipes_cards.css',
+  'mobile/recipes_h5.css',
+  'views/recipes_pantry.css'
+];
+
+const _TAB_WIKI_MODULES = CSS_MODULES.filter(m =>
+  m.startsWith('views/wiki/') ||
+  m.startsWith('mobile/wiki_') ||
+  m === 'components/modals/ing_rank_modal.css' ||
+  m === 'components/item_categories.css' ||
+  m === 'mobile/items.css' ||
+  m === 'components/modals/wiki_item_modal.css'
+);
+
+const _TAB_BOX_MODULES = CSS_MODULES.filter(m =>
+  (m.startsWith('views/box/') && m !== 'views/box/box_cloud_auth.css') ||
+  m.startsWith('views/lab/') ||
+  m === 'mobile/box_list.css' ||
+  m === 'mobile/box_fab_themes.css' ||
+  m === 'mobile/box_edit.css' ||
+  m === 'mobile/box_sheet_controls.css'
+);
+
+const _TAB_NEWS_MODULES = [
+  'views/news/news_cards.css',
+  'views/news/news_calendar.css',
+  'mobile/news_h5.css',
+  'views/news/news_cal_grid.css',
+  'views/news/news_timeline.css'
+];
+
+function _orderByCascade(list) {
+  const indexMap = new Map(CSS_MODULES.map((m, idx) => [m, idx]));
+  const uniq = [...new Set(list)];
+  for (const m of uniq) {
+    if (!indexMap.has(m)) {
+      throw new Error(`[build_css] Unknown module in CSS_SPLIT_BUNDLES: ${m}`);
+    }
+  }
+  return uniq.sort((a, b) => indexMap.get(a) - indexMap.get(b));
+}
+
+const CSS_SPLIT_BUNDLES = {
+  'core-desktop': _orderByCascade(_CORE_DESKTOP_MODULES),
+  'core-mobile': _orderByCascade([..._CORE_DESKTOP_MODULES, ..._CORE_MOBILE_EXTRA]),
+  'tab-recipes': _orderByCascade(_TAB_RECIPES_MODULES),
+  'tab-wiki': _orderByCascade(_TAB_WIKI_MODULES),
+  'tab-box': _orderByCascade(_TAB_BOX_MODULES),
+  'tab-news': _orderByCascade(_TAB_NEWS_MODULES)
+};
+
+function validateSplitCoverage() {
+  const covered = new Set();
+  for (const list of Object.values(CSS_SPLIT_BUNDLES)) {
+    for (const m of list) covered.add(m);
+  }
+  const missing = CSS_MODULES.filter(m => !covered.has(m));
+  if (missing.length > 0) {
+    throw new Error(`[build_css] CSS_SPLIT_BUNDLES missing module(s): ${missing.join(', ')}`);
+  }
+}
+
+function wrapTokenModuleSafely(mod, content) {
+  const trimmed = content.replace(/(?:\r?\n)+$/, '');
+  if (mod === 'tokens.css') {
+    if (trimmed.includes('!important')) {
+      throw new Error(`[build_css] tokens.css must not contain !important inside @layer tokens`);
+    }
+    return `@layer tokens {\n${trimmed}\n}`;
+  }
+  if (mod === 'tokens_inverted.css') {
+    const marker = '/*  主題反色切換控制';
+    const splitIdx = trimmed.indexOf(marker);
+    const tokenPart = splitIdx >= 0 ? trimmed.slice(0, splitIdx).replace(/(?:\r?\n)+$/, '') : trimmed;
+    const componentPart = splitIdx >= 0 ? trimmed.slice(splitIdx) : '';
+    if (tokenPart.includes('!important')) {
+      throw new Error(`[build_css] tokens_inverted.css token section must not contain !important inside @layer tokens`);
+    }
+    return componentPart
+      ? `@layer tokens {\n${tokenPart}\n}\n\n${componentPart}`
+      : `@layer tokens {\n${tokenPart}\n}`;
+  }
+  return trimmed;
+}
+
+function assembleModules(moduleList, label, includeLayerDecl) {
+  const chunks = [];
+  if (includeLayerDecl) {
+    chunks.push('@layer tokens;');
+  }
+  for (const mod of moduleList) {
     const modPath = path.join(CSS_DIR, mod);
     if (!fs.existsSync(modPath)) {
       throw new Error(`[build_css] Missing module: ${modPath}`);
     }
     const content = fs.readFileSync(modPath, 'utf8');
     validateBraceBalance(content, `css/${mod}`);
-    chunks.push(content.replace(/(?:\r?\n)+$/, ''));
+    chunks.push(wrapTokenModuleSafely(mod, content));
   }
-
   const bundledCss = chunks.join('\n') + '\n';
-  validateBraceBalance(bundledCss, 'css/styles.css');
+  validateBraceBalance(bundledCss, label);
+  return bundledCss;
+}
+
+function buildSplitCss() {
+  validateSplitCoverage();
+  const bundles = {};
+  for (const [key, list] of Object.entries(CSS_SPLIT_BUNDLES)) {
+    const hasTokens = list.includes('tokens.css') || list.includes('tokens_inverted.css');
+    bundles[key] = assembleModules(list, `split:${key}`, hasTokens);
+  }
+  return bundles;
+}
+
+function buildCss() {
+  validateSplitCoverage();
+  const bundledCss = assembleModules(CSS_MODULES, 'css/styles.css', true);
 
   const existing = fs.existsSync(OUTPUT_FILE) ? fs.readFileSync(OUTPUT_FILE, 'utf8') : null;
   if (existing !== bundledCss) {
@@ -181,4 +318,4 @@ if (require.main === module) {
   console.log(`[build_css] Successfully validated & bundled ${result.modulesCount} modules into css/styles.css (${result.totalLines} lines, ${(result.totalBytes / 1024).toFixed(1)} KB) in ${elapsed}ms`);
 }
 
-module.exports = { buildCss, CSS_MODULES };
+module.exports = { buildCss, buildSplitCss, CSS_MODULES, CSS_SPLIT_BUNDLES };

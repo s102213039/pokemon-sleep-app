@@ -462,10 +462,17 @@ function handleAssetImageError(img) {
     const rawFilename = srcParts[srcParts.length - 1] || '';
     const cleanFn = rawFilename.split('?')[0] || '';
     if (cleanFn) {
-      const localGuess = `${base}assets/pokemon/icon/${cleanFn}`;
-      if (localGuess !== cleanCurrent) {
-        img.src = localGuess;
-        return;
+      const isNonPokemonAsset = /(?:^|\/)(?:assets\/(?:items|berries|ingredients|meals|islands|icons|ribbons|guide)\/|pokemonsleep\/(?:items|berries|ingredients|meals|islands)\/|itemdex\/)/i.test(cleanCurrent);
+      const isPokemonIconPath = !isNonPokemonAsset && (
+        /pokemon\/icon\//i.test(cleanCurrent) ||
+        /^\d+(?:-[a-z0-9_-]+)?\.(?:png|webp)$/i.test(cleanFn)
+      );
+      if (isPokemonIconPath) {
+        const localGuess = `${base}assets/pokemon/icon/${cleanFn}`;
+        if (localGuess !== cleanCurrent) {
+          img.src = localGuess;
+          return;
+        }
       }
     }
   }
