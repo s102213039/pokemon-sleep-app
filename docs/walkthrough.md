@@ -5,6 +5,11 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-25 修復 H5 挑選隊員多寶可夢卡片被垂直壓扁
+
+- **根因**：前次為 `.lab-picker-card` 加上 `overflow: hidden;` 後，CSS Grid item 的自動最小高度由 `min-content` 退化為 `0`，加上 `.lab-picker-list` 未指定 `grid-auto-rows: max-content;`，導致 109 隻（37 列）時被壓進視窗高度，每張卡片僅剩約 15px。
+- **修正**：於 [lab_pokemon_picker.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/lab/lab_pokemon_picker.css) 為 `.lab-picker-list` 加上 `grid-auto-rows: max-content;`，並移除 `@media (max-width: 640px)` 與 `.mobile-h5-app` `.lab-picker-card` 的 `overflow: hidden;`（改為 `min-height: max-content;`）；同步於 [test_r1_r5_theme_pwa_css.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/test_r1_r5_theme_pwa_css.js) 新增防退化斷言。
+
 ## 交接：2026-12-25 修復深色主題高亮按鈕白字、美味尾巴浮窗 z-index 層級、H5 組隊挑選隊員食材圖示越界
 
 - **變更摘要**：

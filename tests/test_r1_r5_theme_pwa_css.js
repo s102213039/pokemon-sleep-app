@@ -116,6 +116,7 @@ check('B4-1: Split CSS bundles cover 100% of CSS_MODULES, keep @layer tokens fre
   assert(wikiLadderCss.includes('.ladder-tail-standalone-container.has-active-tooltip') && wikiLadderCss.includes('z-index: 120 !important;'), 'wiki_ladder.css must elevate active tail container z-index');
   const pickerCssMod = readMod('views/lab/lab_pokemon_picker.css');
   assert(pickerCssMod.includes('.mobile-h5-app .lab-picker-ing-chip') && pickerCssMod.includes('border: none !important;'), 'lab_pokemon_picker.css must remove .lab-picker-ing-chip frame on H5');
+  assert(pickerCssMod.includes('grid-auto-rows: max-content;') && !/\.lab-picker-card\s*\{[^}]*overflow:\s*hidden/.test(pickerCssMod), 'lab_pokemon_picker.css must prevent vertical grid squish on .lab-picker-card');
   const m = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'app', 'manifest.webmanifest'), 'utf8'));
   assert(m.start_url === './index.html' && m.scope === './' && Array.isArray(m.icons) && m.icons.length > 0, 'app/manifest.webmanifest invalid');
   for (const ic of m.icons) assert(fs.existsSync(path.resolve(ROOT_DIR, 'app', ic.src)), `icon missing: ${ic.src}`);
