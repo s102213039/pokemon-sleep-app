@@ -4865,11 +4865,22 @@ const TARGET_TOP_RECIPES = [
 
     const berriesList = _getLabBerryValuesData();
 
-    let filterFavoredOnly = false;
     const selectedSpecialties = new Set();
     const selectedBerries = new Set();
     const selectedIngredients = new Set();
     let currentQuery = '';
+
+    const favCanonicalList = [];
+    const _favSeen = new Set();
+    (Array.isArray(favBerries) ? favBerries : []).forEach(fb => {
+      const fCid = _resolveLabBerryCanonicalId(fb);
+      const matched = berriesList.find(b => (fCid && b.id && _resolveLabBerryCanonicalId(b.name) === fCid) || b.name === fb);
+      const canonical = matched ? matched.name : fb;
+      if (canonical && !_favSeen.has(canonical)) {
+        _favSeen.add(canonical);
+        favCanonicalList.push(canonical);
+      }
+    });
 
     function generatePickerItemsHtml() {
       const q = (currentQuery || '').trim().toLowerCase();
@@ -4886,11 +4897,8 @@ const TARGET_TOP_RECIPES = [
 
         const berry = (typeof window.getPokemonBerry === 'function' && base) ? window.getPokemonBerry(base) : (base && base.berry ? base.berry : {});
         const bName = berry.name || '';
-        const bType = berry.type || (base ? base.type : '') || '';
-        const isFav = _isLabFavoredBerryOrType(bName, bType, favBerries, favTypes);
 
         const spec = (base && base.specialty) || '';
-        if (filterFavoredOnly && !isFav) return false;
         if (selectedSpecialties.size > 0) {
           let pSpecKey = 'all';
           if (spec.includes('樹果') || spec === 'Berries') pSpecKey = 'berry';
@@ -5024,13 +5032,24 @@ const TARGET_TOP_RECIPES = [
       return `<button type="button" class="box-btn box-btn-secondary lab-picker-chip-btn lab-picker-spec-icon-btn" data-filter="${filterKey}" aria-pressed="false" title="${label}" aria-label="${label}">${inner}</button>`;
     };
 
-    const berryChipsHtml = berriesList.map(b => {
+    const assetBasePath = (typeof window !== 'undefined' && window.__DATA_BASE_PATH__) || '';
+    const favBtnTitle = window.I18N?.t?.('lab.t_filter_fav') ?? 'lab.t_filter_fav';
+    const favIslandImg = (currentIsland && currentIsland.image) ? (assetBasePath + currentIsland.image) : '';
+    const favBerriesBtnHtml = `
+      <button type="button" class="lab-picker-fav-berries-btn" data-action="fav-berries" aria-pressed="false" title="${escapeHtml(favBtnTitle)}" aria-label="${escapeHtml(favBtnTitle)}">
+        ${favIslandImg
+          ? `<img src="${escapeHtml(favIslandImg)}" class="lab-picker-fav-berries-img" alt="${escapeHtml(favBtnTitle)}" width="22" height="22" loading="lazy" decoding="async">`
+          : `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="14" r="4"></circle><circle cx="15" cy="14" r="4"></circle><circle cx="12" cy="9" r="4"></circle></svg>`}
+      </button>
+    `;
+
+    const berryChipsHtml = favBerriesBtnHtml + berriesList.map(b => {
       const bDisp = window.I18N?.getBerryName?.(b.name) ?? b.name;
       const tDisp = window.I18N?.getTypeName?.(b.type) ?? b.type;
       const bIcon = b.icon || '';
       return `
         <button type="button" class="lab-picker-berry-chip-btn" data-berry="${escapeHtml(b.name)}" aria-pressed="false" title="${escapeHtml(bDisp)} (${escapeHtml(tDisp)})" aria-label="${escapeHtml(bDisp)}">
-          ${bIcon ? `<img src="${bIcon}" class="lab-picker-filter-berry-img" alt="${escapeHtml(bDisp)}" width="18" height="18" loading="lazy" decoding="async">` : `<span>${escapeHtml(bDisp)}</span>`}
+          ${bIcon ? `<img src="${bIcon}" class="lab-picker-filter-berry-img" alt="${escapeHtml(bDisp)}" width="22" height="22" loading="lazy" decoding="async">` : `<span>${escapeHtml(bDisp)}</span>`}
         </button>
       `;
     }).join('');
@@ -5040,7 +5059,7 @@ const TARGET_TOP_RECIPES = [
       const icon = window.I18N && typeof window.I18N.getIngredientIcon === 'function' ? window.I18N.getIngredientIcon(iName) : '';
       return `
         <button type="button" class="lab-picker-ing-chip-btn" data-ing="${escapeHtml(iName)}" aria-pressed="false" title="${escapeHtml(iDisp)}" aria-label="${escapeHtml(iDisp)}">
-          ${icon ? `<img src="${icon}" class="lab-picker-filter-ing-img" alt="${escapeHtml(iDisp)}" width="18" height="18" loading="lazy" decoding="async">` : `<span>${escapeHtml(iDisp)}</span>`}
+          ${icon ? `<img src="${icon}" class="lab-picker-filter-ing-img" alt="${escapeHtml(iDisp)}" width="22" height="22" loading="lazy" decoding="async">` : `<span>${escapeHtml(iDisp)}</span>`}
         </button>
       `;
     }).join('');
@@ -5061,7 +5080,6 @@ const TARGET_TOP_RECIPES = [
           <div class="lab-picker-search-bar">
             <input type="text" id="lab-picker-search-input" class="box-form-input lab-picker-search-input is-wide" placeholder="${window.I18N?.t?.('lab.t_picker_pkm_search_ph') ?? 'lab.t_picker_pkm_search_ph'}">
             <div class="lab-picker-filter-chips">
-              <button type="button" class="box-btn box-btn-secondary lab-picker-chip-btn" data-filter="fav" aria-pressed="false">${window.I18N?.t?.('lab.t_filter_fav') ?? 'lab.t_filter_fav'}</button>
               ${renderSpecFilterBtn('berry', '樹果', window.I18N?.t?.('lab.t_filter_berries') ?? 'lab.t_filter_berries')}
               ${renderSpecFilterBtn('ingredient', '食材', window.I18N?.t?.('lab.t_filter_ings') ?? 'lab.t_filter_ings')}
               ${renderSpecFilterBtn('skill', '技能', window.I18N?.t?.('lab.t_filter_skills') ?? 'lab.t_filter_skills')}
@@ -5070,13 +5088,11 @@ const TARGET_TOP_RECIPES = [
 
           <div class="lab-picker-secondary-filters">
             <div class="lab-picker-berry-filter-group lab-picker-filter-group-full">
-              <span class="lab-picker-filter-label">${window.I18N?.t?.('lab.t_berry_colon') ?? 'lab.t_berry_colon'}</span>
               <div class="lab-picker-berry-chips-scroll" id="lab-picker-berry-scroll">
                 ${berryChipsHtml}
               </div>
             </div>
             <div class="lab-picker-ing-filter-group lab-picker-filter-group-full">
-              <span class="lab-picker-filter-label">${window.I18N?.t?.('lab.t_ingr_colon') ?? 'lab.t_ingr_colon'}</span>
               <div class="lab-picker-ing-chips-scroll" id="lab-picker-ing-scroll">
                 ${ingChipsHtml}
               </div>
@@ -5104,32 +5120,55 @@ const TARGET_TOP_RECIPES = [
     modal.querySelectorAll('.lab-picker-filter-chips button').forEach(btn => {
       btn.addEventListener('click', () => {
         const key = btn.getAttribute('data-filter') || '';
-        let isActive = false;
-        if (key === 'fav') {
-          filterFavoredOnly = !filterFavoredOnly;
-          isActive = filterFavoredOnly;
-        } else if (key === 'berry' || key === 'ingredient' || key === 'skill') {
+        if (key === 'berry' || key === 'ingredient' || key === 'skill') {
           if (selectedSpecialties.has(key)) selectedSpecialties.delete(key);
           else selectedSpecialties.add(key);
-          isActive = selectedSpecialties.has(key);
+          const isActive = selectedSpecialties.has(key);
+          btn.classList.toggle('active', isActive);
+          btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+          renderPickerItems();
         }
-        btn.classList.toggle('active', isActive);
-        btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
-        renderPickerItems();
       });
     });
 
     const berryScroll = modal.querySelector('#lab-picker-berry-scroll');
     if (berryScroll) {
+      const favBerriesBtn = typeof berryScroll.querySelector === 'function' ? berryScroll.querySelector('.lab-picker-fav-berries-btn') : null;
+      const syncBerryChipUi = () => {
+        berryScroll.querySelectorAll('.lab-picker-berry-chip-btn').forEach(b => {
+          const name = b.getAttribute('data-berry') || '';
+          const active = selectedBerries.has(name);
+          b.classList.toggle('active', active);
+          if (typeof b.setAttribute === 'function') b.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+        if (favBerriesBtn) {
+          const allFavSelected = favCanonicalList.length > 0 && favCanonicalList.every(b => selectedBerries.has(b));
+          favBerriesBtn.classList.toggle('active', allFavSelected);
+          if (typeof favBerriesBtn.setAttribute === 'function') favBerriesBtn.setAttribute('aria-pressed', allFavSelected ? 'true' : 'false');
+        }
+      };
+
+      if (favBerriesBtn) {
+        favBerriesBtn.addEventListener('click', () => {
+          const allFavSelected = favCanonicalList.length > 0 && favCanonicalList.every(b => selectedBerries.has(b));
+          if (allFavSelected) {
+            favCanonicalList.forEach(b => selectedBerries.delete(b));
+          } else {
+            selectedBerries.clear();
+            favCanonicalList.forEach(b => selectedBerries.add(b));
+          }
+          syncBerryChipUi();
+          renderPickerItems();
+        });
+      }
+
       berryScroll.querySelectorAll('.lab-picker-berry-chip-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const targetBerry = btn.getAttribute('data-berry') || '';
           if (!targetBerry) return;
           if (selectedBerries.has(targetBerry)) selectedBerries.delete(targetBerry);
           else selectedBerries.add(targetBerry);
-          const isActive = selectedBerries.has(targetBerry);
-          btn.classList.toggle('active', isActive);
-          btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+          syncBerryChipUi();
           renderPickerItems();
         });
       });

@@ -5,6 +5,17 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-25 挑選隊員進階精簡（10 顆/列無框平鋪、當週喜愛樹果快捷按鈕、固定 bottom sheet 高度）
+
+- [lab_team_picker.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/lab/lab_team_picker.js)：
+  - 移除專長列文字「喜愛樹果」按鈕與 `樹果:` / `食材:` 文字 label，搜尋輸入框撐滿剩餘寬度。
+  - 樹果列最前方新增當週喜愛樹果快捷圖示按鈕 `.lab-picker-fav-berries-btn`（`data-action="fav-berries"`），一鍵選中／取消當週 3 種喜愛樹果，並與個別樹果按鈕雙向同步。
+- [lab_pokemon_picker.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/lab/lab_pokemon_picker.css)：
+  - 類型、樹果與食材圖示按鈕全面去框去底（選中僅以圓形光暈標示）。
+  - `#lab-picker-berry-scroll`（19 顆：10+9）與 `#lab-picker-ing-scroll`（20 顆：10+10）統一改為 `repeat(10, minmax(0, 1fr))` 兩行平鋪網格。
+  - H5 bottom sheet `.mobile-h5-app .lab-picker-container` 固定為 `height: 84dvh`，篩選筆數變少時不再跳動縮小。
+- 測試更新：[test_r6_canonical_energy_sort.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/test_r6_canonical_energy_sort.js)、[test_r1_r5_theme_pwa_css.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/test_r1_r5_theme_pwa_css.js)。
+
 ## 交接：2026-12-25 萌綠之島 2 行無框純樹果圖示與組隊挑選器移除「全部」改多選圖示篩選
 
 - **萌綠之島喜愛樹果**：

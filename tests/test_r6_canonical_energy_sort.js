@@ -515,6 +515,9 @@ check('Test 2: GAME_CONFIG.CANONICAL_BERRIES frozen, 18 items (24..35), tie-brea
     assert.deepStrictEqual(teamBerryChips, EXPECTED_BERRY_NAMES_CANONICAL, 'Lab team picker berry chips must be canonical energy-asc without all button');
     assert.deepStrictEqual(teamIngChips, EXPECTED_ING_NAMES, 'Lab team picker ing chips must be canonical energy-asc without all button');
     assert(!pickerModalEl.innerHTML.includes('data-filter="all"'), 'Lab team picker must not render data-filter="all"');
+    assert(!pickerModalEl.innerHTML.includes('data-filter="fav"'), 'Lab team picker must not render text data-filter="fav" button');
+    assert(pickerModalEl.innerHTML.includes('data-action="fav-berries"'), 'Lab team picker must render weekly favored berries icon button');
+    assert(!pickerModalEl.innerHTML.includes('lab-picker-filter-label'), 'Lab team picker must omit berry and ingredient labels');
 
     // Alias-safe multi-select berry filtering: clicking '榴石果' toggles ON (matches Grass), clicking again toggles OFF (shows all)
     const berryChipHandlers = [];
