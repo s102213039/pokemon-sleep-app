@@ -235,8 +235,8 @@
   --accent-purple: #f59e0b;
   --accent-color: #fbbf24;
   --accent-gradient: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%);
-  --accent-btn-bg: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%);
-  --accent-btn-text: #1c1917;
+  --accent-btn-bg: linear-gradient(135deg, #b45309 0%, #c2410c 100%);
+  --accent-btn-text: #ffffff;
   --color-accent-blue: #fbbf24;
   --color-accent-gold: #fbbf24;
   --color-accent-green: #34d399;

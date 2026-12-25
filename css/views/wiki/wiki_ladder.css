@@ -126,6 +126,8 @@ body.ing-rank-modal-open .ladder-track-row:hover,
 body.ing-rank-modal-open .ladder-track-row:has(.ladder-node:hover),
 body.ing-rank-modal-open .ladder-track-row:has(.ladder-node.tooltip-active),
 body.ing-rank-modal-open .ladder-track-row.has-active-tooltip,
+body.ing-rank-modal-open .ladder-tail-standalone-container,
+body.ing-rank-modal-open .ladder-tail-standalone-box,
 body.ing-rank-modal-open .ladder-tail-track-row,
 body.ing-rank-modal-open .ladder-tail-track-row:hover,
 body.ing-rank-modal-open .ladder-tail-track-row:has(.ladder-node:hover),
@@ -277,6 +279,20 @@ body.skill-ranking-modal-open .ladder-node-tooltip {
   padding-right: 0;
   width: 100%;
   flex-shrink: 0;
+  position: relative;
+  z-index: 2;
+}
+
+.ladder-tail-standalone-container:hover,
+.ladder-tail-standalone-container:has(.ladder-node:hover),
+.ladder-tail-standalone-container:has(.ladder-node.tooltip-active),
+.ladder-tail-standalone-container:has(.has-active-tooltip),
+.ladder-tail-standalone-container.has-active-tooltip,
+.ladder-tail-standalone-box:hover,
+.ladder-tail-standalone-box:has(.ladder-node:hover),
+.ladder-tail-standalone-box:has(.ladder-node.tooltip-active),
+.ladder-tail-standalone-box:has(.has-active-tooltip) {
+  z-index: 120 !important;
 }
 
 .ladder-tail-standalone-box {
@@ -289,7 +305,6 @@ body.skill-ranking-modal-open .ladder-node-tooltip {
   box-shadow: var(--shadow-sm, 0 1px 4px rgba(0, 0, 0, 0.08));
   margin-left: 0;
   position: relative;
-  isolation: isolate;
 }
 
 .ladder-tail-ruler {
@@ -660,6 +675,7 @@ body.skill-ranking-modal-open .ladder-node-tooltip {
   opacity: 1 !important;
   pointer-events: auto !important;
   visibility: visible !important;
+  z-index: 300 !important;
 }
 
 .mobile-h5-app .ladder-node:not(.tooltip-active) .ladder-node-tooltip {

@@ -1,16 +1,16 @@
 {
-  "hash": "70e9dfcff7734f3df188191a14a0d766178772eeb463b05a5fca85e605c6a808",
-  "version": "20261223_1540",
+  "hash": "8f96905088e427000a76a3e9a412e5c74e108aa818d275eb26baac8b6c36e1be",
+  "version": "20261225_0158",
   "fileHashes": {
-    "css/core-desktop.min.css": "eb4c71c0",
-    "css/core-mobile.min.css": "23d9b753",
-    "css/styles.min.css": "1dab0608",
-    "css/tab-box.min.css": "70b9106a",
+    "css/core-desktop.min.css": "0d0374d0",
+    "css/core-mobile.min.css": "56168cc6",
+    "css/styles.min.css": "387972fa",
+    "css/tab-box.min.css": "fee1ad63",
     "css/tab-news.min.css": "57bd1059",
     "css/tab-recipes.min.css": "be3751c9",
-    "css/tab-wiki.min.css": "3ccd6593",
+    "css/tab-wiki.min.css": "9ac93ff8",
     "js/components/customSelect.min.js": "fdbf08c2",
-    "js/components/popoverCoordinator.min.js": "a7196542",
+    "js/components/popoverCoordinator.min.js": "af856f89",
     "js/core/cloudSync.min.js": "eead570a",
     "js/core/domUtils.min.js": "3c5829bc",
     "js/core/gameConfig.min.js": "04a82efc",
@@ -23,11 +23,11 @@
     "js/core/telemetry.min.js": "4693dd77",
     "js/data/items.min.js": "6d3b5133",
     "js/data/ladder_data.min.js": "9f2b429b",
-    "js/modules/app.min.js": "a445c0ce",
+    "js/modules/app.min.js": "e35e87ac",
     "js/modules/appraisal.min.js": "5dd27b4d",
     "js/modules/box.min.js": "66ca74f7",
     "js/modules/news.min.js": "ee5b9b24",
     "js/modules/recipes.min.js": "73d5ccbc",
-    "js/modules/wiki.min.js": "6f045d4d"
+    "js/modules/wiki.min.js": "0c147a93"
   }
 }

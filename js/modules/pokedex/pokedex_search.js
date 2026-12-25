@@ -431,7 +431,7 @@ function dismissAllFloatingTooltips() {
       const activeNodes = document.querySelectorAll('.ladder-node.tooltip-active');
       activeNodes.forEach(node => node.classList.remove('tooltip-active'));
       document.querySelectorAll('.group-selected').forEach(el => el.classList.remove('group-selected'));
-      const activeTrackRows = document.querySelectorAll('.ladder-track-row.has-active-tooltip, .ladder-tail-track-row.has-active-tooltip');
+      const activeTrackRows = document.querySelectorAll('.ladder-track-row.has-active-tooltip, .ladder-tail-track-row.has-active-tooltip, .ladder-tail-standalone-container.has-active-tooltip');
       activeTrackRows.forEach(row => row.classList.remove('has-active-tooltip'));
     }
 

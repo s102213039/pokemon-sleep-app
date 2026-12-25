@@ -65,6 +65,8 @@
                 markLadderGroupSelected(ladderNode);
                 const trackRow = ladderNode.closest('.ladder-track-row, .ladder-tail-track-row');
                 if (trackRow) trackRow.classList.add('has-active-tooltip');
+                const tailContainer = ladderNode.closest('.ladder-tail-standalone-container');
+                if (tailContainer) tailContainer.classList.add('has-active-tooltip');
                 if (typeof window !== 'undefined' && window.PopoverCoordinator && typeof window.PopoverCoordinator.clampTooltipToViewport === 'function') {
                   window.PopoverCoordinator.clampTooltipToViewport(ladderNode, 10);
                 }
@@ -164,6 +166,8 @@
             markLadderGroupSelected(ladderNode);
             const trackRow = ladderNode.closest('.ladder-track-row, .ladder-tail-track-row');
             if (trackRow) trackRow.classList.add('has-active-tooltip');
+            const tailContainer = ladderNode.closest('.ladder-tail-standalone-container');
+            if (tailContainer) tailContainer.classList.add('has-active-tooltip');
             if (typeof window !== 'undefined' && window.PopoverCoordinator && typeof window.PopoverCoordinator.clampTooltipToViewport === 'function') {
               window.PopoverCoordinator.clampTooltipToViewport(ladderNode, 10);
             }

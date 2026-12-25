@@ -20,7 +20,7 @@
     }
     if (typeof document !== 'undefined') {
       if (typeof document.querySelectorAll === 'function') {
-        document.querySelectorAll('.ladder-track-row.has-active-tooltip, .ladder-tail-track-row.has-active-tooltip')
+        document.querySelectorAll('.ladder-track-row.has-active-tooltip, .ladder-tail-track-row.has-active-tooltip, .ladder-tail-standalone-container.has-active-tooltip')
           .forEach(el => el.classList.remove('has-active-tooltip'));
         document.querySelectorAll('.ladder-node.tooltip-active')
           .forEach(el => el.classList.remove('tooltip-active'));

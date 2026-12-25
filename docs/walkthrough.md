@@ -5,6 +5,21 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-25 修復深色主題高亮按鈕白字、美味尾巴浮窗 z-index 層級、H5 組隊挑選隊員食材圖示越界
+
+- **變更摘要**：
+  1. **深色主題高亮按鈕文字統一為純白 `#ffffff`**：
+     - [tokens.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/tokens.css)（`midnight`）與 [tokens_inverted.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/tokens_inverted.css)（`dawn` 反轉深色）將 `--accent-btn-text` 由 `#0f172a` / `#1c1917` 改為 `#ffffff`，並同步加深 `--accent-btn-bg`（`#0369a1 -> #4f46e5` / `#b45309 -> #c2410c`）確保對比度 >= 4.5:1。
+     - 將 [lab_team.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/lab/lab_team.css)（`.lab-team-pill.active`）、[lab_team_nav.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/lab/lab_team_nav.css)（`.lab-subtab-btn.active`）、[lab_appraisal_edit.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/lab/lab_appraisal_edit.css)（`.btn-lab-edit-toggle`）與 [pokedex_modal_slots.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/components/modals/pokedex_modal_slots.css)（`.pokedex-level-pin-btn.active`）改接 `var(--accent-btn-bg)` / `var(--accent-btn-text, #ffffff)`。
+  2. **美味尾巴浮窗 z-index 層級修復與點擊外部關閉**：
+     - 根因：[wiki_ladder.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/wiki/wiki_ladder.css) `.ladder-tail-standalone-box` 設定 `isolation: isolate;`，將美味尾巴節點浮窗鎖死在獨立堆疊環境內，被上方食材軌道蓋住。
+     - 修正：移除 `.ladder-tail-standalone-box` 的 `isolation: isolate;`，為 `.ladder-tail-standalone-container` 補上 `position: relative; z-index: 2;`，啟動/hover 時抬升至 `z-index: 120 !important;`，並將 `.ladder-node.tooltip-active .ladder-node-tooltip` 設為 `z-index: 300 !important;`；於 `body.ing-rank-modal-open` 下重置為 `z-index: 1 !important;` 避免蓋過排行榜彈窗。同步更新 [pokedex_tooltips.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/pokedex/pokedex_tooltips.js)、[popoverCoordinator.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/components/popoverCoordinator.js)、[pokedex_search.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/pokedex/pokedex_search.js)、[wiki_calculators.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/wiki/wiki_calculators.js) 與 [wiki_skill_ladder.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/wiki/wiki_skill_ladder.js) 同步增刪 `.ladder-tail-standalone-container.has-active-tooltip`。
+  3. **H5 App 組隊「挑選隊員」食材圖示去框與防越界**：
+     - 於 [lab_pokemon_picker.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/lab/lab_pokemon_picker.css) 保留桌面版 `26px`/`20px` 規格不變，於 `@media (max-width: 640px)` 與 `.mobile-h5-app` 移除 `.lab-picker-ing-chip` 背景/邊框/圓角/內距，縮小頭像至 `40px`、縮小食材圖示至 `16px`，並以 `flex: 1 1 0; min-width: 0;` 讓 3 個食材圖示均勻貼合卡片剩餘寬度（留邊距不越界）。
+- **驗證**：
+  - [test_r1_r5_theme_pwa_css.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/test_r1_r5_theme_pwa_css.js) 新增 3 項回歸斷言。
+  - `npm run build`、`npm test`（**301 / 301 通過**）、`test_r1_r5_theme_pwa_css.js`（**11 / 11 通過**）。
+
 ## 交接：2026-12-23 修復圖鑑詳情彈窗專長圖示外框與評級卡死 `A 75/100`
 
 - **根因**：

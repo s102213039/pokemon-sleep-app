@@ -3924,7 +3924,7 @@
     }
     if (typeof document !== 'undefined') {
       if (typeof document.querySelectorAll === 'function') {
-        document.querySelectorAll('.ladder-track-row.has-active-tooltip, .ladder-tail-track-row.has-active-tooltip')
+        document.querySelectorAll('.ladder-track-row.has-active-tooltip, .ladder-tail-track-row.has-active-tooltip, .ladder-tail-standalone-container.has-active-tooltip')
           .forEach(el => el.classList.remove('has-active-tooltip'));
         document.querySelectorAll('.ladder-node.tooltip-active')
           .forEach(el => el.classList.remove('tooltip-active'));
@@ -9821,7 +9821,7 @@
       try { window.PopoverCoordinator.dismissAll(); } catch (e) {}
     }
     if (typeof document !== 'undefined') {
-      const activeRows = document.querySelectorAll('.ladder-track-row.has-active-tooltip, .ladder-tail-track-row.has-active-tooltip');
+      const activeRows = document.querySelectorAll('.ladder-track-row.has-active-tooltip, .ladder-tail-track-row.has-active-tooltip, .ladder-tail-standalone-container.has-active-tooltip');
       activeRows.forEach(el => el.classList.remove('has-active-tooltip'));
       const activeNodes = document.querySelectorAll('.ladder-node.tooltip-active');
       activeNodes.forEach(el => el.classList.remove('tooltip-active'));

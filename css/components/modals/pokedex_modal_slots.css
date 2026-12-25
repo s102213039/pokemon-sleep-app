@@ -64,8 +64,8 @@
 }
 
 .pokedex-level-pin-btn.active {
-  background: #38bdf8 !important;
-  color: #0f172a !important;
+  background: var(--accent-btn-bg, #0369a1) !important;
+  color: var(--accent-btn-text, #ffffff) !important;
   border-color: #38bdf8 !important;
   font-weight: 900;
   box-shadow: 0 0 8px rgba(56, 189, 248, 0.4);

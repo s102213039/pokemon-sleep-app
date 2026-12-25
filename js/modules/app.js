@@ -2502,7 +2502,7 @@ function dismissAllFloatingTooltips() {
       const activeNodes = document.querySelectorAll('.ladder-node.tooltip-active');
       activeNodes.forEach(node => node.classList.remove('tooltip-active'));
       document.querySelectorAll('.group-selected').forEach(el => el.classList.remove('group-selected'));
-      const activeTrackRows = document.querySelectorAll('.ladder-track-row.has-active-tooltip, .ladder-tail-track-row.has-active-tooltip');
+      const activeTrackRows = document.querySelectorAll('.ladder-track-row.has-active-tooltip, .ladder-tail-track-row.has-active-tooltip, .ladder-tail-standalone-container.has-active-tooltip');
       activeTrackRows.forEach(row => row.classList.remove('has-active-tooltip'));
     }
 
@@ -5116,6 +5116,8 @@ if (typeof document !== 'undefined') {
                 markLadderGroupSelected(ladderNode);
                 const trackRow = ladderNode.closest('.ladder-track-row, .ladder-tail-track-row');
                 if (trackRow) trackRow.classList.add('has-active-tooltip');
+                const tailContainer = ladderNode.closest('.ladder-tail-standalone-container');
+                if (tailContainer) tailContainer.classList.add('has-active-tooltip');
                 if (typeof window !== 'undefined' && window.PopoverCoordinator && typeof window.PopoverCoordinator.clampTooltipToViewport === 'function') {
                   window.PopoverCoordinator.clampTooltipToViewport(ladderNode, 10);
                 }
@@ -5215,6 +5217,8 @@ if (typeof document !== 'undefined') {
             markLadderGroupSelected(ladderNode);
             const trackRow = ladderNode.closest('.ladder-track-row, .ladder-tail-track-row');
             if (trackRow) trackRow.classList.add('has-active-tooltip');
+            const tailContainer = ladderNode.closest('.ladder-tail-standalone-container');
+            if (tailContainer) tailContainer.classList.add('has-active-tooltip');
             if (typeof window !== 'undefined' && window.PopoverCoordinator && typeof window.PopoverCoordinator.clampTooltipToViewport === 'function') {
               window.PopoverCoordinator.clampTooltipToViewport(ladderNode, 10);
             }

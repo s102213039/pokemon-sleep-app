@@ -109,6 +109,13 @@ check('B4-1: Split CSS bundles cover 100% of CSS_MODULES, keep @layer tokens fre
   assert(dexHeroCss.includes('.pokedex-tag-spec.specialty-icon-wrap') && dexHeroCss.includes('background: transparent !important;') && dexHeroCss.includes('border: none !important;'), 'pokedex_modal_hero.css must keep specialty icon borderless');
   const dexModalJs = fs.readFileSync(path.join(ROOT_DIR, 'js', 'modules', 'pokedex', 'pokedex_modal.js'), 'utf8');
   assert(dexModalJs.includes("window.ensureTabModules('box')") && dexModalJs.includes('updatePokedexModalAppraisalLive()'), 'pokedex_modal.js must lazy-load AppraisalLab via ensureTabModules and refresh rating live');
+  // Dark themes keep pure white --accent-btn-text; Slowpoke Tail tooltip escapes stacking context; H5 picker ingredients borderless
+  assert(!/--accent-btn-text:\s*#(0f172a|1c1917)/i.test(tokensCss + '\n' + tokensInvCss), 'All 8 themes must use white --accent-btn-text');
+  const tailBoxBlock = (wikiLadderCss.match(/\.ladder-tail-standalone-box\s*\{[^}]*\}/) || [''])[0];
+  assert(!tailBoxBlock.includes('isolation: isolate'), '.ladder-tail-standalone-box must not trap tooltip in isolated stacking context');
+  assert(wikiLadderCss.includes('.ladder-tail-standalone-container.has-active-tooltip') && wikiLadderCss.includes('z-index: 120 !important;'), 'wiki_ladder.css must elevate active tail container z-index');
+  const pickerCssMod = readMod('views/lab/lab_pokemon_picker.css');
+  assert(pickerCssMod.includes('.mobile-h5-app .lab-picker-ing-chip') && pickerCssMod.includes('border: none !important;'), 'lab_pokemon_picker.css must remove .lab-picker-ing-chip frame on H5');
   const m = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'app', 'manifest.webmanifest'), 'utf8'));
   assert(m.start_url === './index.html' && m.scope === './' && Array.isArray(m.icons) && m.icons.length > 0, 'app/manifest.webmanifest invalid');
   for (const ic of m.icons) assert(fs.existsSync(path.resolve(ROOT_DIR, 'app', ic.src)), `icon missing: ${ic.src}`);
