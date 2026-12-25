@@ -300,3 +300,85 @@ body:not(.mobile-h5-app) .lab-team-view-container.has-lab-island-scene .lab-metr
 [data-theme="onyx"][data-theme-inverted="true"] .lab-supply-row {
   border-color: rgba(15, 23, 42, 0.15);
 }
+
+/* ─── 深度研究室排版可讀性強化（Web 與 H5 分離最佳字級） ─── */
+body:not(.mobile-h5-app) .lab-subtab-btn { font-size: 14px; }
+body:not(.mobile-h5-app) .lab-team-pills-label,
+body:not(.mobile-h5-app) .lab-team-pill,
+body:not(.mobile-h5-app) .lab-team-fav-label,
+body:not(.mobile-h5-app) .lab-team-aura-label { font-size: 13px; }
+body:not(.mobile-h5-app) .lab-team-aura-chip { font-size: 12.5px; }
+body:not(.mobile-h5-app) .lab-gg-title { font-size: 13.5px; }
+body:not(.mobile-h5-app) .lab-gg-sub,
+body:not(.mobile-h5-app) .lab-gg-action-btn { font-size: 12px; }
+body:not(.mobile-h5-app) .lab-slot-name { font-size: 14.5px; }
+body:not(.mobile-h5-app) .lab-slot-nickname,
+body:not(.mobile-h5-app) .lab-slot-nature-name { font-size: 12px; }
+body:not(.mobile-h5-app) .lab-slot-lv-badge { font-size: 10px; }
+body:not(.mobile-h5-app) .lab-slot-skill-name { font-size: 12.5px; }
+body:not(.mobile-h5-app) .lab-slot-aura-badge,
+body:not(.mobile-h5-app) .lab-slot-aura-badge.aura-none { font-size: 11.5px; }
+body:not(.mobile-h5-app) .lab-slot-berry-pts,
+body:not(.mobile-h5-app) .lab-slot-empty-text { font-size: 13px; }
+body:not(.mobile-h5-app) .lab-slot-energy-unit { font-size: 11px; }
+body:not(.mobile-h5-app) .lab-supply-dish-badge,
+body:not(.mobile-h5-app) .lab-supply-dish-meta,
+body:not(.mobile-h5-app) .lab-supply-diff-badge,
+body:not(.mobile-h5-app) .lab-supply-row-mid,
+body:not(.mobile-h5-app) .lab-supply-progress-pct { font-size: 12.5px; }
+body:not(.mobile-h5-app) .lab-supply-dish-sub { font-size: 12px; }
+body:not(.mobile-h5-app) .lab-supply-ing-name { font-size: 13.5px; }
+body:not(.mobile-h5-app) .lab-metric-title,
+body:not(.mobile-h5-app) .lab-metric-unit { font-size: 13.5px; }
+body:not(.mobile-h5-app) .lab-metric-val { font-size: 24px; }
+body:not(.mobile-h5-app) .lab-metric-sub,
+body:not(.mobile-h5-app) .lab-no-ings-hint { font-size: 12.5px; }
+body:not(.mobile-h5-app) .lab-top-ing-chip { font-size: 13px; }
+
+.mobile-h5-app .lab-team-pills-label,
+.mobile-h5-app .lab-team-pill,
+.mobile-h5-app .lab-team-fav-label,
+.mobile-h5-app .lab-team-aura-label,
+.mobile-h5-app .lab-team-aura-chip,
+.mobile-h5-app .lab-slot-nature-name,
+.mobile-h5-app .lab-supply-dish-badge,
+.mobile-h5-app .lab-supply-dish-meta,
+.mobile-h5-app .lab-supply-diff-badge,
+.mobile-h5-app .lab-supply-row-mid,
+.mobile-h5-app .lab-supply-progress-pct,
+.mobile-h5-app .lab-metric-sub { font-size: 11.5px; }
+.mobile-h5-app .lab-slot-name { font-size: 13.5px; }
+.mobile-h5-app .lab-slot-lv-badge { font-size: 9.5px; }
+.mobile-h5-app .lab-slot-skill-name,
+.mobile-h5-app .lab-top-ing-chip { font-size: 12px; }
+.mobile-h5-app .lab-slot-aura-badge,
+.mobile-h5-app .lab-supply-dish-sub { font-size: 11px; }
+.mobile-h5-app .lab-slot-berry-pts,
+.mobile-h5-app .lab-supply-ing-name,
+.mobile-h5-app .lab-metric-title { font-size: 12.5px; }
+.mobile-h5-app .lab-slot-energy-unit { font-size: 10.5px; }
+
+@media (max-width: 640px) {
+  .lab-team-pills-label,
+  .lab-team-pill,
+  .lab-team-fav-label,
+  .lab-team-aura-label,
+  .lab-team-aura-chip,
+  .lab-slot-nature-name,
+  .lab-supply-dish-badge,
+  .lab-supply-dish-meta,
+  .lab-supply-diff-badge,
+  .lab-supply-row-mid,
+  .lab-supply-progress-pct,
+  .lab-metric-sub { font-size: 11.5px; }
+  .lab-slot-name { font-size: 13.5px; }
+  .lab-slot-lv-badge { font-size: 9.5px; }
+  .lab-slot-skill-name,
+  .lab-top-ing-chip { font-size: 12px; }
+  .lab-slot-aura-badge,
+  .lab-supply-dish-sub { font-size: 11px; }
+  .lab-slot-berry-pts,
+  .lab-supply-ing-name,
+  .lab-metric-title { font-size: 12.5px; }
+  .lab-slot-energy-unit { font-size: 10.5px; }
+}

@@ -5,6 +5,14 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-26 Web 隊伍卡更換鈕對齊食材列右側、挑選彈窗固定高度與無框放大食材、移除多餘達標標籤、深度研究室 Web/H5 字級強化
+
+- **Web 隊伍卡更換按鈕重排**：[lab_team_nav.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/lab/lab_team_nav.css) 在桌面版（`>= 901px`）改用 CSS Grid 兩欄排版，`.lab-slot-spec-row` 置於 `grid-column: 1; grid-row: 2;`，`.lab-slot-replace-top-btn` 置於 `grid-column: 2; grid-row: 2;` 貼齊食材列最右側，移除底部獨立留白列。
+- **挑選隊員彈窗固定高度與無框放大食材**：[lab_pokemon_picker.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/lab/lab_pokemon_picker.css) 桌面 `.lab-picker-container` 固定為 `height: min(760px, 84vh)` 並讓 `.lab-picker-list` `flex: 1 1 0; overflow-y: auto;`，避免篩選數量變少時高度跳動；全版本移除 `.lab-picker-ing-chip` 外框／底色並以 `flex: 1 1 0` 填滿卡片寬度，食材圖示放大至桌面 `25px`／H5 `21px`（H5 卡片高 `76px` 微幅調整）。
+- **移除目標料理旁多餘達標評論**：[lab_team_ui.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/lab/lab_team_ui.js) 移除 `[OK] 100% 達成 · 可完全自給自足`（`.lab-supply-overall-badge`），保留右側乾淨的料理更換圖示按鈕。
+- **深度研究室字級強化（Web 與 H5 分離調校）**：[lab_team_supply.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/lab/lab_team_supply.css)、[lab_compare.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/lab/lab_compare.css)、[lab_pokemon_picker.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/lab/lab_pokemon_picker.css)、[lab_growth.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/lab/lab_growth.css) 全面拉升原本過小的 `8.5px–11.5px` 文字至桌面與 H5 各自舒適的閱讀字級。
+- **測試**：更新 [tier4_part4.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/tiers/tier4/tier4_part4.js) 與 [test_r1_r5_theme_pwa_css.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/test_r1_r5_theme_pwa_css.js)。
+
 ## 交接：2026-12-26 徹底移除全主題與 H5 專長類型圖示外框
 
 - **根因**：`getSpecialtyIconHtml()` 輸出 `<span class="box-spec-tag spec-* specialty-icon-wrap">`，但 [lab_appraisal_cards.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/lab/lab_appraisal_cards.css)（4 個淺色主題高優先度規則 + 深色 `.appraisal-spec-tag`）、[box_list.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/box_list.css)（H5 圓角與內距）及 [box_cards.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/box/box_cards.css) 未排除 `:not(.specialty-icon-wrap)`，且 `box_cards.css` 使用舊選擇器 `[data-theme="light"]`。

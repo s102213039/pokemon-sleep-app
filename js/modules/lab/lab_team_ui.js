@@ -538,10 +538,6 @@
         `;
       }).join('');
 
-      const overallStatusBadge = targetAnalysis.isFullySatisfied
-        ? `<span class="lab-supply-overall-badge satisfied">[OK] ${window.I18N?.t?.('lab.t_supply_satisfied') ?? 'lab.t_supply_satisfied'}</span>`
-        : `<span class="lab-supply-overall-badge pending">${window.I18N?.t?.('lab.t_supply_overall', { pct: targetAnalysis.overallFulfillmentPct }) ?? 'lab.t_supply_overall'}</span>`;
-
       const changeRecipeLabel = window.I18N?.t?.('lab.t_change_recipe_btn') ?? 'lab.t_change_recipe_btn';
 
       supplyDemandBoardHtml = `
@@ -562,7 +558,6 @@
               </div>
             </div>
             <div class="lab-supply-board-actions">
-              ${overallStatusBadge}
               <button type="button" class="lab-supply-change-btn lab-icon-action-btn" title="${escapeHtml(changeRecipeLabel)}" aria-label="${escapeHtml(changeRecipeLabel)}" onclick="window.AppraisalLab.openPicker({ type: 'recipe' })">
                 <svg class="lab-replace-icon-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M16 3l4 4-4 4"></path>

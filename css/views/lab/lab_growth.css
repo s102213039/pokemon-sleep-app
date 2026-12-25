@@ -61,13 +61,13 @@
 }
 
 .lab-growth-target-name {
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 700;
   color: var(--text-primary, #f8fafc);
 }
 
 .lab-growth-target-badge {
-  font-size: 11px;
+  font-size: 12.5px;
   padding: 2px 7px;
   border-radius: 4px;
   background: var(--semantic-info-bg);
@@ -77,7 +77,7 @@
 }
 
 .lab-growth-target-specs {
-  font-size: 12px;
+  font-size: 13.5px;
   color: var(--text-secondary, #94a3b8);
   display: flex;
   align-items: center;
@@ -144,7 +144,7 @@
 }
 
 .lab-growth-card-title {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
   color: var(--text-primary);
   margin-bottom: 14px;
@@ -157,7 +157,7 @@
 }
 
 .lab-growth-card-subtitle {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-secondary);
   font-weight: 500;
 }
@@ -183,7 +183,7 @@
 }
 
 .lab-growth-range-label {
-  font-size: 13px;
+  font-size: 13.5px;
   color: var(--text-secondary);
 }
 
@@ -277,13 +277,13 @@
 }
 
 .lab-growth-cost-label {
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--text-secondary);
   margin-bottom: 4px;
 }
 
 .lab-growth-cost-val {
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 700;
   color: var(--text-primary);
   font-variant-numeric: tabular-nums;
@@ -320,12 +320,12 @@
 }
 
 .lab-growth-handy-name {
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--text-secondary, #94a3b8);
 }
 
 .lab-growth-handy-count {
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 700;
   color: #f59e0b;
   font-variant-numeric: tabular-nums;
@@ -341,7 +341,7 @@
 }
 
 .lab-growth-seed-heading {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--text-primary);
 }
@@ -354,7 +354,7 @@
 }
 
 .lab-growth-seed-badge {
-  font-size: 11px;
+  font-size: 12px;
   padding: 2px 8px;
   border-radius: 4px;
   font-weight: 700;
@@ -387,7 +387,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .lab-growth-subskill-left {
@@ -402,7 +402,7 @@
 
 .lab-growth-arrow {
   color: var(--text-muted);
-  font-size: 10px;
+  font-size: 11.5px;
 }
 
 .lab-growth-subskill-to {
@@ -419,7 +419,7 @@
   padding: 12px;
   text-align: center;
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: 13px;
   background: var(--bg-card-inner);
   border: 1px solid var(--border-color-subtle, var(--border-color));
   border-radius: 8px;
@@ -443,13 +443,13 @@
 }
 
 .lab-growth-mainskill-name {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--text-primary, #f8fafc);
 }
 
 .lab-growth-roi-pill {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   padding: 2px 8px;
   border-radius: 4px;
@@ -483,7 +483,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-secondary, #94a3b8);
 }
 
@@ -494,7 +494,7 @@
 }
 
 .lab-growth-recommendation-box {
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.55;
   padding: 9px 11px;
   border-radius: 8px;
@@ -647,4 +647,37 @@
 [data-theme="midnight"][data-theme-inverted="true"] .lab-growth-card.is-seeds,
 [data-theme="onyx"][data-theme-inverted="true"] .lab-growth-card.is-seeds {
   border-top: 3px solid var(--color-accent-gold, #b45309);
+}
+
+/* H5 培育精算最佳字級 */
+.mobile-h5-app .lab-growth-target-name { font-size: 15px; }
+.mobile-h5-app .lab-growth-target-specs,
+.mobile-h5-app .lab-growth-range-label { font-size: 12.5px; }
+.mobile-h5-app .lab-growth-card-title { font-size: 14.5px; }
+.mobile-h5-app .lab-growth-card-subtitle,
+.mobile-h5-app .lab-growth-cost-label,
+.mobile-h5-app .lab-growth-handy-name,
+.mobile-h5-app .lab-growth-subskill-row,
+.mobile-h5-app .lab-growth-mainskill-detail,
+.mobile-h5-app .lab-growth-recommendation-box,
+.mobile-h5-app .lab-growth-no-subskills { font-size: 12px; }
+.mobile-h5-app .lab-growth-target-badge,
+.mobile-h5-app .lab-growth-seed-badge,
+.mobile-h5-app .lab-growth-roi-pill { font-size: 11px; }
+
+@media (max-width: 640px) {
+  .lab-growth-target-name { font-size: 15px; }
+  .lab-growth-target-specs,
+  .lab-growth-range-label { font-size: 12.5px; }
+  .lab-growth-card-title { font-size: 14.5px; }
+  .lab-growth-card-subtitle,
+  .lab-growth-cost-label,
+  .lab-growth-handy-name,
+  .lab-growth-subskill-row,
+  .lab-growth-mainskill-detail,
+  .lab-growth-recommendation-box,
+  .lab-growth-no-subskills { font-size: 12px; }
+  .lab-growth-target-badge,
+  .lab-growth-seed-badge,
+  .lab-growth-roi-pill { font-size: 11px; }
 }

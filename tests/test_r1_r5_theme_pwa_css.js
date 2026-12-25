@@ -125,7 +125,7 @@ check('B4-1: Split CSS bundles cover 100% of CSS_MODULES, keep @layer tokens fre
   assert(labTeamPickerJs.includes('let selectedSpecialty = ') && labTeamPickerJs.includes('animateOverlayClose(modal'), 'lab_team_picker.js must use single-select specialty toggle and animateOverlayClose');
   assert(pickerCssMod.includes('repeat(10, minmax(0, 1fr))') && pickerCssMod.includes('height: 84dvh;') && pickerCssMod.includes('#lab-picker-berry-scroll .lab-picker-fav-berries-btn'), 'lab_pokemon_picker.css must use 10-per-row flat borderless icon grids and fixed 84dvh sheet height');
   assert(pickerCssMod.includes('.lab-picker-berry-filter-group') && pickerCssMod.includes('.lab-picker-ing-filter-group') && pickerCssMod.includes('border-left: 3px solid #22c55e;') && pickerCssMod.includes('border-left: 3px solid #f59e0b;'), 'lab_pokemon_picker.css must visually separate berry and ingredient filter groups');
-  assert(pickerCssMod.includes('.lab-picker-list:not(.lab-recipe-picker-list)') && pickerCssMod.includes('gap: 0;') && pickerCssMod.includes('height: 74px;') && pickerCssMod.includes('border-radius: 0;'), 'lab_pokemon_picker.css must render flush edge-to-edge 3-column grid on H5');
+  assert(pickerCssMod.includes('.lab-picker-list:not(.lab-recipe-picker-list)') && pickerCssMod.includes('gap: 0;') && pickerCssMod.includes('height: 76px;') && pickerCssMod.includes('border-radius: 0;'), 'lab_pokemon_picker.css must render flush edge-to-edge 3-column grid on H5');
   // Borderless tactile swap icon buttons across Lab views
   const labTeamUiJs = fs.readFileSync(path.join(ROOT_DIR, 'js', 'modules', 'lab', 'lab_team_ui.js'), 'utf8');
   const labGrowthJs = fs.readFileSync(path.join(ROOT_DIR, 'js', 'modules', 'lab', 'lab_growth.js'), 'utf8');
@@ -145,6 +145,14 @@ check('B4-1: Split CSS bundles cover 100% of CSS_MODULES, keep @layer tokens fre
   assert(boxListCss.includes('.mobile-h5-app .box-spec-tag:not(.specialty-icon-wrap)'), 'box_list.css must exclude .specialty-icon-wrap from H5 spec tag padding/radius');
   assert(boxCardsCss.includes('.box-spec-tag:not(.specialty-icon-wrap)') && boxCardsCss.includes(':root[data-surface="light"] .box-spec-tag.specialty-icon-wrap'), 'box_cards.css must exclude .specialty-icon-wrap and use data-surface light selector');
   assert(!pkmPickerSection.includes('box-btn box-btn-secondary lab-picker-chip-btn lab-picker-spec-icon-btn'), 'lab_team_picker.js specialty icon buttons must not carry box-btn-secondary');
+  // Web slot swap aligned with ingredient row, fixed desktop picker height, borderless enlarged ings, no supply status pill, and Lab typography upgrade
+  assert(labTeamNavCss.includes('grid-column: 2;') && labTeamNavCss.includes('grid-row: 2;'), 'lab_team_nav.css must place desktop swap button at far right of ingredient row');
+  assert(pickerCssMod.includes('height: min(760px, 84vh);') && pickerCssMod.includes('width: 25px;') && pickerCssMod.includes('width: 21px;'), 'lab_pokemon_picker.css must fix desktop picker height and enlarge borderless ingredient icons');
+  assert(!labTeamUiJs.includes('lab-supply-overall-badge') && !labTeamUiJs.includes('overallStatusBadge'), 'lab_team_ui.js must omit redundant overall fulfillment status pill next to target recipe swap button');
+  const labSupplyCss = readMod('views/lab/lab_team_supply.css');
+  const labCompareCss = readMod('views/lab/lab_compare.css');
+  assert(labSupplyCss.includes('body:not(.mobile-h5-app) .lab-slot-name { font-size: 14.5px; }') && labSupplyCss.includes('.mobile-h5-app .lab-slot-name { font-size: 13.5px; }'), 'lab_team_supply.css must separate Web and H5 typography scales');
+  assert(labCompareCss.includes('font-size: 14px;') && labGrowthCss.includes('font-size: 17px;'), 'lab_compare.css and lab_growth.css must upgrade readable font sizes');
   const m = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'app', 'manifest.webmanifest'), 'utf8'));
   assert(m.start_url === './index.html' && m.scope === './' && Array.isArray(m.icons) && m.icons.length > 0, 'app/manifest.webmanifest invalid');
   for (const ic of m.icons) assert(fs.existsSync(path.resolve(ROOT_DIR, 'app', ic.src)), `icon missing: ${ic.src}`);

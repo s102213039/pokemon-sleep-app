@@ -2126,8 +2126,8 @@ function registerTier4Part4() {
 
     // 5. CSS enlargement & berry chips styling
     const pickerCss = fs.readFileSync(path.join(WORKSPACE_ROOT, 'css', 'views', 'lab', 'lab_pokemon_picker.css'), 'utf8');
-    assert(pickerCss.includes('width: 26px') && pickerCss.includes('height: 26px'), 'lab_pokemon_picker.css must enlarge .lab-picker-ing-chip to 26px');
-    assert(pickerCss.includes('width: 20px') && pickerCss.includes('height: 20px'), 'lab_pokemon_picker.css must enlarge .lab-picker-ing-icon to 20px');
+    assert(pickerCss.includes('height: 26px') && pickerCss.includes('border: none !important'), 'lab_pokemon_picker.css must keep borderless full-width .lab-picker-ing-chip');
+    assert(pickerCss.includes('width: 25px') && pickerCss.includes('height: 25px') && pickerCss.includes('width: 21px') && pickerCss.includes('height: 21px'), 'lab_pokemon_picker.css must enlarge .lab-picker-ing-icon to 25px desktop / 21px H5');
     assert(pickerCss.includes('.lab-picker-berry-chips-scroll'), 'lab_pokemon_picker.css must define .lab-picker-berry-chips-scroll');
     assert(pickerCss.includes('.lab-picker-berry-chip-btn'), 'lab_pokemon_picker.css must define .lab-picker-berry-chip-btn');
   });

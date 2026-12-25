@@ -437,7 +437,7 @@
 }
 
 .lab-compare-empty-text {
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 700;
   color: var(--text-secondary);
 }
@@ -491,7 +491,7 @@
   position: absolute;
   bottom: -2px;
   right: -6px;
-  font-size: 10px;
+  font-size: 10.5px;
   font-weight: 800;
   padding: 0 5px;
   border-radius: 999px;
@@ -503,7 +503,7 @@
 }
 
 .lab-compare-pkm-name {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 800;
   color: var(--text-primary);
   white-space: nowrap;
@@ -533,20 +533,20 @@
 }
 
 .lab-compare-vs-tag.nat-tag {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
-  padding: 1px 5px;
+  padding: 1px 6px;
   border-radius: 4px;
   background: var(--bg-card-inner, rgba(255, 255, 255, 0.06));
   color: var(--text-secondary);
   white-space: nowrap;
-  max-width: 60px;
+  max-width: 78px;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .lab-compare-tap-hint {
-  font-size: 9.5px;
+  font-size: 11px;
   color: var(--text-muted);
   text-align: center;
   margin-top: 2px;
@@ -567,7 +567,7 @@
 }
 
 .lab-compare-benchmark-title {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   color: var(--text-secondary);
 }
@@ -583,7 +583,7 @@
   background: var(--bg-card-inner, rgba(255, 255, 255, 0.05));
   border: 1px solid var(--border-color);
   color: var(--text-secondary);
-  font-size: 11.5px;
+  font-size: 12.5px;
   font-weight: 600;
   padding: 3px 10px;
   border-radius: 6px;
@@ -606,9 +606,9 @@
 
 .lab-subskill-pill {
   display: inline-block;
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 700;
-  padding: 2px 6px;
+  padding: 2px 7px;
   border-radius: 5px;
   line-height: 1.3;
   text-align: center;
@@ -729,18 +729,18 @@
 
 /* 抽離之靜態語意排版類別 */
 .lab-compare-empty-box { padding: 40px; text-align: center; color: var(--text-muted); }
-.lab-compare-pick-hint { margin-bottom: 8px; font-size: 11.5px; color: var(--text-muted); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
-.lab-compare-clear-btn { font-size: 11px; padding: 2px 8px; }
+.lab-compare-pick-hint { margin-bottom: 8px; font-size: 13px; color: var(--text-muted); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
+.lab-compare-clear-btn { font-size: 12.5px; padding: 3px 9px; }
 .lab-compare-distinct-list { margin-top: 6px; }
-.lab-compare-distinct-caption { font-size: 11px; color: var(--text-muted); margin-bottom: 6px; }
-.lab-compare-no-ing { text-align: center; color: var(--text-muted); padding: 14px; font-size: 12px; }
+.lab-compare-distinct-caption { font-size: 12.5px; color: var(--text-muted); margin-bottom: 6px; }
+.lab-compare-no-ing { text-align: center; color: var(--text-muted); padding: 14px; font-size: 13px; }
 .lab-cmp-grade-cell { display: flex; align-items: center; justify-content: center; gap: 4px; }
-.lab-cmp-grade-pts { font-size: 11px; color: var(--text-secondary); font-weight: 700; font-variant-numeric: tabular-nums; }
+.lab-cmp-grade-pts { font-size: 12.5px; color: var(--text-secondary); font-weight: 700; font-variant-numeric: tabular-nums; }
 .lab-cmp-nat-cell { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .lab-cmp-nat-name { font-weight: 700; color: var(--text-primary); }
-.lab-cmp-mint-tag { font-size: 10px; color: var(--semantic-info-text); font-weight: 600; }
-.lab-cmp-nat-buff { font-size: 9.5px; color: var(--semantic-success-text); font-weight: 600; }
-.lab-cmp-nat-debuff { font-size: 9.5px; color: var(--semantic-danger-text); font-weight: 600; }
+.lab-cmp-mint-tag { font-size: 11.5px; color: var(--semantic-info-text); font-weight: 600; }
+.lab-cmp-nat-buff { font-size: 11.5px; color: var(--semantic-success-text); font-weight: 600; }
+.lab-cmp-nat-debuff { font-size: 11.5px; color: var(--semantic-danger-text); font-weight: 600; }
 .lab-compare-verdict-card { background: var(--tip-box-bg); border: 1px solid var(--tip-box-border); border-radius: 10px; padding: 14px; }
-.lab-compare-verdict-title { font-size: 12.5px; font-weight: 800; color: var(--tip-box-text); margin-bottom: 6px; }
-.lab-compare-verdict-body { font-size: 12px; color: var(--text-primary); line-height: 1.6; }
+.lab-compare-verdict-title { font-size: 14px; font-weight: 800; color: var(--tip-box-text); margin-bottom: 6px; }
+.lab-compare-verdict-body { font-size: 13.5px; color: var(--text-primary); line-height: 1.6; }

@@ -582,11 +582,15 @@
   color: var(--text-secondary);
 }
 
-/* ─── 網頁版隊伍卡組件重排（長英文名稱免擠壓＋更換鈕移至底部對齊，H5 維持不變） ─── */
+/* ─── 網頁版隊伍卡組件重排（長英文名稱免擠壓＋更換鈕移至食材列最右側，H5 維持不變） ─── */
 @media (min-width: 901px) {
   body:not(.mobile-h5-app) .lab-team-slot-card:not(.lab-team-slot-empty) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto 1fr;
+    column-gap: 8px;
+    row-gap: 6px;
     padding: 10px 11px 9px;
-    gap: 6px;
   }
 
   body:not(.mobile-h5-app) .lab-slot-main-row {
@@ -594,7 +598,8 @@
   }
 
   body:not(.mobile-h5-app) .lab-slot-identity-group {
-    order: 1;
+    grid-column: 1 / -1;
+    grid-row: 1;
     width: 100%;
     align-items: flex-start;
     gap: 8px;
@@ -620,9 +625,12 @@
   }
 
   body:not(.mobile-h5-app) .lab-slot-spec-row {
-    order: 2;
+    grid-column: 1;
+    grid-row: 2;
+    align-self: center;
     justify-content: flex-start;
     margin: 0;
+    min-width: 0;
   }
 
   body:not(.mobile-h5-app) .lab-slot-ings-right {
@@ -630,7 +638,8 @@
   }
 
   body:not(.mobile-h5-app) .lab-slot-bottom-row {
-    order: 3;
+    grid-column: 1 / -1;
+    grid-row: 3;
     flex-direction: column;
     align-items: stretch;
     gap: 4px;
@@ -649,9 +658,11 @@
   }
 
   body:not(.mobile-h5-app) .lab-slot-replace-top-btn {
-    order: 4;
-    margin-top: auto;
-    align-self: flex-end;
+    grid-column: 2;
+    grid-row: 2;
+    align-self: center;
+    justify-self: end;
+    margin-top: 0;
     width: 30px;
     height: 30px;
     padding: 0;

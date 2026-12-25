@@ -16781,11 +16781,15 @@ body:not(.mobile-h5-app) .appraisal-radar-block {
   color: var(--text-secondary);
 }
 
-/* ─── 網頁版隊伍卡組件重排（長英文名稱免擠壓＋更換鈕移至底部對齊，H5 維持不變） ─── */
+/* ─── 網頁版隊伍卡組件重排（長英文名稱免擠壓＋更換鈕移至食材列最右側，H5 維持不變） ─── */
 @media (min-width: 901px) {
   body:not(.mobile-h5-app) .lab-team-slot-card:not(.lab-team-slot-empty) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto 1fr;
+    column-gap: 8px;
+    row-gap: 6px;
     padding: 10px 11px 9px;
-    gap: 6px;
   }
 
   body:not(.mobile-h5-app) .lab-slot-main-row {
@@ -16793,7 +16797,8 @@ body:not(.mobile-h5-app) .appraisal-radar-block {
   }
 
   body:not(.mobile-h5-app) .lab-slot-identity-group {
-    order: 1;
+    grid-column: 1 / -1;
+    grid-row: 1;
     width: 100%;
     align-items: flex-start;
     gap: 8px;
@@ -16819,9 +16824,12 @@ body:not(.mobile-h5-app) .appraisal-radar-block {
   }
 
   body:not(.mobile-h5-app) .lab-slot-spec-row {
-    order: 2;
+    grid-column: 1;
+    grid-row: 2;
+    align-self: center;
     justify-content: flex-start;
     margin: 0;
+    min-width: 0;
   }
 
   body:not(.mobile-h5-app) .lab-slot-ings-right {
@@ -16829,7 +16837,8 @@ body:not(.mobile-h5-app) .appraisal-radar-block {
   }
 
   body:not(.mobile-h5-app) .lab-slot-bottom-row {
-    order: 3;
+    grid-column: 1 / -1;
+    grid-row: 3;
     flex-direction: column;
     align-items: stretch;
     gap: 4px;
@@ -16848,9 +16857,11 @@ body:not(.mobile-h5-app) .appraisal-radar-block {
   }
 
   body:not(.mobile-h5-app) .lab-slot-replace-top-btn {
-    order: 4;
-    margin-top: auto;
-    align-self: flex-end;
+    grid-column: 2;
+    grid-row: 2;
+    align-self: center;
+    justify-self: end;
+    margin-top: 0;
     width: 30px;
     height: 30px;
     padding: 0;
@@ -17892,6 +17903,88 @@ body:not(.mobile-h5-app) .lab-team-view-container.has-lab-island-scene .lab-metr
 [data-theme="onyx"][data-theme-inverted="true"] .lab-supply-row {
   border-color: rgba(15, 23, 42, 0.15);
 }
+
+/* ─── 深度研究室排版可讀性強化（Web 與 H5 分離最佳字級） ─── */
+body:not(.mobile-h5-app) .lab-subtab-btn { font-size: 14px; }
+body:not(.mobile-h5-app) .lab-team-pills-label,
+body:not(.mobile-h5-app) .lab-team-pill,
+body:not(.mobile-h5-app) .lab-team-fav-label,
+body:not(.mobile-h5-app) .lab-team-aura-label { font-size: 13px; }
+body:not(.mobile-h5-app) .lab-team-aura-chip { font-size: 12.5px; }
+body:not(.mobile-h5-app) .lab-gg-title { font-size: 13.5px; }
+body:not(.mobile-h5-app) .lab-gg-sub,
+body:not(.mobile-h5-app) .lab-gg-action-btn { font-size: 12px; }
+body:not(.mobile-h5-app) .lab-slot-name { font-size: 14.5px; }
+body:not(.mobile-h5-app) .lab-slot-nickname,
+body:not(.mobile-h5-app) .lab-slot-nature-name { font-size: 12px; }
+body:not(.mobile-h5-app) .lab-slot-lv-badge { font-size: 10px; }
+body:not(.mobile-h5-app) .lab-slot-skill-name { font-size: 12.5px; }
+body:not(.mobile-h5-app) .lab-slot-aura-badge,
+body:not(.mobile-h5-app) .lab-slot-aura-badge.aura-none { font-size: 11.5px; }
+body:not(.mobile-h5-app) .lab-slot-berry-pts,
+body:not(.mobile-h5-app) .lab-slot-empty-text { font-size: 13px; }
+body:not(.mobile-h5-app) .lab-slot-energy-unit { font-size: 11px; }
+body:not(.mobile-h5-app) .lab-supply-dish-badge,
+body:not(.mobile-h5-app) .lab-supply-dish-meta,
+body:not(.mobile-h5-app) .lab-supply-diff-badge,
+body:not(.mobile-h5-app) .lab-supply-row-mid,
+body:not(.mobile-h5-app) .lab-supply-progress-pct { font-size: 12.5px; }
+body:not(.mobile-h5-app) .lab-supply-dish-sub { font-size: 12px; }
+body:not(.mobile-h5-app) .lab-supply-ing-name { font-size: 13.5px; }
+body:not(.mobile-h5-app) .lab-metric-title,
+body:not(.mobile-h5-app) .lab-metric-unit { font-size: 13.5px; }
+body:not(.mobile-h5-app) .lab-metric-val { font-size: 24px; }
+body:not(.mobile-h5-app) .lab-metric-sub,
+body:not(.mobile-h5-app) .lab-no-ings-hint { font-size: 12.5px; }
+body:not(.mobile-h5-app) .lab-top-ing-chip { font-size: 13px; }
+
+.mobile-h5-app .lab-team-pills-label,
+.mobile-h5-app .lab-team-pill,
+.mobile-h5-app .lab-team-fav-label,
+.mobile-h5-app .lab-team-aura-label,
+.mobile-h5-app .lab-team-aura-chip,
+.mobile-h5-app .lab-slot-nature-name,
+.mobile-h5-app .lab-supply-dish-badge,
+.mobile-h5-app .lab-supply-dish-meta,
+.mobile-h5-app .lab-supply-diff-badge,
+.mobile-h5-app .lab-supply-row-mid,
+.mobile-h5-app .lab-supply-progress-pct,
+.mobile-h5-app .lab-metric-sub { font-size: 11.5px; }
+.mobile-h5-app .lab-slot-name { font-size: 13.5px; }
+.mobile-h5-app .lab-slot-lv-badge { font-size: 9.5px; }
+.mobile-h5-app .lab-slot-skill-name,
+.mobile-h5-app .lab-top-ing-chip { font-size: 12px; }
+.mobile-h5-app .lab-slot-aura-badge,
+.mobile-h5-app .lab-supply-dish-sub { font-size: 11px; }
+.mobile-h5-app .lab-slot-berry-pts,
+.mobile-h5-app .lab-supply-ing-name,
+.mobile-h5-app .lab-metric-title { font-size: 12.5px; }
+.mobile-h5-app .lab-slot-energy-unit { font-size: 10.5px; }
+
+@media (max-width: 640px) {
+  .lab-team-pills-label,
+  .lab-team-pill,
+  .lab-team-fav-label,
+  .lab-team-aura-label,
+  .lab-team-aura-chip,
+  .lab-slot-nature-name,
+  .lab-supply-dish-badge,
+  .lab-supply-dish-meta,
+  .lab-supply-diff-badge,
+  .lab-supply-row-mid,
+  .lab-supply-progress-pct,
+  .lab-metric-sub { font-size: 11.5px; }
+  .lab-slot-name { font-size: 13.5px; }
+  .lab-slot-lv-badge { font-size: 9.5px; }
+  .lab-slot-skill-name,
+  .lab-top-ing-chip { font-size: 12px; }
+  .lab-slot-aura-badge,
+  .lab-supply-dish-sub { font-size: 11px; }
+  .lab-slot-berry-pts,
+  .lab-supply-ing-name,
+  .lab-metric-title { font-size: 12.5px; }
+  .lab-slot-energy-unit { font-size: 10.5px; }
+}
 /* 目標料理挑選器彈窗 (Recipe Picker Modal — 單行縱向簡約列表) */
 .lab-recipe-picker-container {
   max-width: 680px;
@@ -18760,7 +18853,7 @@ body:not(.mobile-h5-app) .lab-team-view-container.has-lab-island-scene .lab-metr
 }
 
 .lab-compare-empty-text {
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 700;
   color: var(--text-secondary);
 }
@@ -18814,7 +18907,7 @@ body:not(.mobile-h5-app) .lab-team-view-container.has-lab-island-scene .lab-metr
   position: absolute;
   bottom: -2px;
   right: -6px;
-  font-size: 10px;
+  font-size: 10.5px;
   font-weight: 800;
   padding: 0 5px;
   border-radius: 999px;
@@ -18826,7 +18919,7 @@ body:not(.mobile-h5-app) .lab-team-view-container.has-lab-island-scene .lab-metr
 }
 
 .lab-compare-pkm-name {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 800;
   color: var(--text-primary);
   white-space: nowrap;
@@ -18856,20 +18949,20 @@ body:not(.mobile-h5-app) .lab-team-view-container.has-lab-island-scene .lab-metr
 }
 
 .lab-compare-vs-tag.nat-tag {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
-  padding: 1px 5px;
+  padding: 1px 6px;
   border-radius: 4px;
   background: var(--bg-card-inner, rgba(255, 255, 255, 0.06));
   color: var(--text-secondary);
   white-space: nowrap;
-  max-width: 60px;
+  max-width: 78px;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .lab-compare-tap-hint {
-  font-size: 9.5px;
+  font-size: 11px;
   color: var(--text-muted);
   text-align: center;
   margin-top: 2px;
@@ -18890,7 +18983,7 @@ body:not(.mobile-h5-app) .lab-team-view-container.has-lab-island-scene .lab-metr
 }
 
 .lab-compare-benchmark-title {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   color: var(--text-secondary);
 }
@@ -18906,7 +18999,7 @@ body:not(.mobile-h5-app) .lab-team-view-container.has-lab-island-scene .lab-metr
   background: var(--bg-card-inner, rgba(255, 255, 255, 0.05));
   border: 1px solid var(--border-color);
   color: var(--text-secondary);
-  font-size: 11.5px;
+  font-size: 12.5px;
   font-weight: 600;
   padding: 3px 10px;
   border-radius: 6px;
@@ -18929,9 +19022,9 @@ body:not(.mobile-h5-app) .lab-team-view-container.has-lab-island-scene .lab-metr
 
 .lab-subskill-pill {
   display: inline-block;
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 700;
-  padding: 2px 6px;
+  padding: 2px 7px;
   border-radius: 5px;
   line-height: 1.3;
   text-align: center;
@@ -19052,21 +19145,21 @@ body:not(.mobile-h5-app) .lab-team-view-container.has-lab-island-scene .lab-metr
 
 /* 抽離之靜態語意排版類別 */
 .lab-compare-empty-box { padding: 40px; text-align: center; color: var(--text-muted); }
-.lab-compare-pick-hint { margin-bottom: 8px; font-size: 11.5px; color: var(--text-muted); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
-.lab-compare-clear-btn { font-size: 11px; padding: 2px 8px; }
+.lab-compare-pick-hint { margin-bottom: 8px; font-size: 13px; color: var(--text-muted); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
+.lab-compare-clear-btn { font-size: 12.5px; padding: 3px 9px; }
 .lab-compare-distinct-list { margin-top: 6px; }
-.lab-compare-distinct-caption { font-size: 11px; color: var(--text-muted); margin-bottom: 6px; }
-.lab-compare-no-ing { text-align: center; color: var(--text-muted); padding: 14px; font-size: 12px; }
+.lab-compare-distinct-caption { font-size: 12.5px; color: var(--text-muted); margin-bottom: 6px; }
+.lab-compare-no-ing { text-align: center; color: var(--text-muted); padding: 14px; font-size: 13px; }
 .lab-cmp-grade-cell { display: flex; align-items: center; justify-content: center; gap: 4px; }
-.lab-cmp-grade-pts { font-size: 11px; color: var(--text-secondary); font-weight: 700; font-variant-numeric: tabular-nums; }
+.lab-cmp-grade-pts { font-size: 12.5px; color: var(--text-secondary); font-weight: 700; font-variant-numeric: tabular-nums; }
 .lab-cmp-nat-cell { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .lab-cmp-nat-name { font-weight: 700; color: var(--text-primary); }
-.lab-cmp-mint-tag { font-size: 10px; color: var(--semantic-info-text); font-weight: 600; }
-.lab-cmp-nat-buff { font-size: 9.5px; color: var(--semantic-success-text); font-weight: 600; }
-.lab-cmp-nat-debuff { font-size: 9.5px; color: var(--semantic-danger-text); font-weight: 600; }
+.lab-cmp-mint-tag { font-size: 11.5px; color: var(--semantic-info-text); font-weight: 600; }
+.lab-cmp-nat-buff { font-size: 11.5px; color: var(--semantic-success-text); font-weight: 600; }
+.lab-cmp-nat-debuff { font-size: 11.5px; color: var(--semantic-danger-text); font-weight: 600; }
 .lab-compare-verdict-card { background: var(--tip-box-bg); border: 1px solid var(--tip-box-border); border-radius: 10px; padding: 14px; }
-.lab-compare-verdict-title { font-size: 12.5px; font-weight: 800; color: var(--tip-box-text); margin-bottom: 6px; }
-.lab-compare-verdict-body { font-size: 12px; color: var(--text-primary); line-height: 1.6; }
+.lab-compare-verdict-title { font-size: 14px; font-weight: 800; color: var(--tip-box-text); margin-bottom: 6px; }
+.lab-compare-verdict-body { font-size: 13.5px; color: var(--text-primary); line-height: 1.6; }
 /* 多選手規格與效能對照表 (Multi-Player Spec & Performance Table) */
 .lab-cmp-table {
   display: flex;
@@ -19079,8 +19172,8 @@ body:not(.mobile-h5-app) .lab-team-view-container.has-lab-island-scene .lab-metr
   display: grid;
   grid-template-columns: 140px repeat(var(--n, 2), 1fr);
   align-items: center;
-  padding: 7px 8px;
-  font-size: 12px;
+  padding: 9px 10px;
+  font-size: 13.5px;
   border-bottom: 1px solid var(--border-color-subtle, rgba(255, 255, 255, 0.04));
 }
 
@@ -19149,19 +19242,19 @@ body:not(.mobile-h5-app) .lab-team-view-container.has-lab-island-scene .lab-metr
     right: -3px;
   }
   .lab-compare-pkm-name {
-    font-size: 10.5px;
+    font-size: 12px;
     max-width: 82px;
   }
   .lab-compare-micro-meta {
     gap: 2px;
   }
   .lab-compare-vs-tag.nat-tag {
-    font-size: 9px;
+    font-size: 10.5px;
     padding: 0 3px;
-    max-width: 44px;
+    max-width: 48px;
   }
   .lab-compare-tap-hint {
-    font-size: 8.5px;
+    font-size: 10px;
   }
   .lab-compare-vs-divider {
     width: 10px;
@@ -19169,39 +19262,45 @@ body:not(.mobile-h5-app) .lab-team-view-container.has-lab-island-scene .lab-metr
   .lab-compare-vs-badge {
     width: 18px;
     height: 18px;
-    font-size: 8px;
+    font-size: 9px;
   }
   .lab-cmp-row {
-    grid-template-columns: 88px repeat(var(--n, 2), 1fr) !important;
-    font-size: 10.5px !important;
-    padding: 6px 3px !important;
+    grid-template-columns: 94px repeat(var(--n, 2), 1fr) !important;
+    font-size: 11.5px !important;
+    padding: 7px 4px !important;
   }
   .lab-cmp-label {
-    font-size: 10.5px !important;
+    font-size: 11.5px !important;
     padding-left: 3px !important;
   }
   .lab-cmp-val {
-    font-size: 10.5px !important;
+    font-size: 11.5px !important;
   }
   .lab-compare-benchmark-row {
     padding: 6px 8px;
     gap: 6px;
   }
   .lab-compare-benchmark-title {
-    font-size: 11px;
+    font-size: 11.5px;
   }
   .benchmark-chip {
-    font-size: 10.5px;
+    font-size: 11.5px;
     padding: 2px 7px;
   }
   .lab-subskill-pill {
-    font-size: 9px;
-    padding: 1px 3px;
+    font-size: 10.5px;
+    padding: 1px 4px;
   }
 }
 
 /* ═══ 選手/隊員挑選視窗：多欄卡片格線 ═══ */
-.lab-picker-container { max-width: 880px; }
+.lab-picker-container {
+  max-width: 880px;
+  height: min(760px, 84vh);
+  max-height: 86vh;
+  display: flex;
+  flex-direction: column;
+}
 
 .lab-picker-controls-section {
   display: flex;
@@ -19524,6 +19623,9 @@ body:not(.mobile-h5-app) .lab-team-view-container.has-lab-island-scene .lab-metr
   grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
   grid-auto-rows: max-content;
   align-content: start;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
   gap: 8px;
   padding: 12px 18px 18px;
 }
@@ -19574,7 +19676,7 @@ body:not(.mobile-h5-app) .lab-team-view-container.has-lab-island-scene .lab-metr
   border: 1px solid var(--lvl-badge-border, #334155);
   border-radius: 4px;
   padding: 0 4px;
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 800;
   color: var(--lvl-badge-text, #94a3b8);
 }
@@ -19628,24 +19730,24 @@ body:not(.mobile-h5-app) .lab-team-view-container.has-lab-island-scene .lab-metr
 .lab-picker-ings {
   display: flex;
   align-items: center;
-  gap: 3px;
+  justify-content: space-between;
+  gap: 4px;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .lab-picker-ing-chip {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 26px;
+  flex: 1 1 0;
+  min-width: 0;
   height: 26px;
-  background: rgba(0, 0, 0, 0.22);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 5px;
-  padding: 1px;
-}
-
-:root[data-surface="light"] .lab-picker-ing-chip {
-  background: #f1f5f9;
-  border-color: #e2e8f0;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  box-shadow: none !important;
 }
 
 .lab-picker-ing-chip.is-locked {
@@ -19654,13 +19756,15 @@ body:not(.mobile-h5-app) .lab-team-view-container.has-lab-island-scene .lab-metr
 }
 
 .lab-picker-ing-icon {
-  width: 20px;
-  height: 20px;
+  width: 25px;
+  height: 25px;
+  max-width: 100%;
   object-fit: contain;
+  display: block;
 }
 
 .lab-picker-nick {
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 700;
   color: var(--accent-color, #38bdf8);
   white-space: nowrap;
@@ -19668,7 +19772,7 @@ body:not(.mobile-h5-app) .lab-team-view-container.has-lab-island-scene .lab-metr
   text-overflow: ellipsis;
   text-align: center;
   width: 100%;
-  line-height: 1.2;
+  line-height: 1.25;
 }
 
 .mobile-h5-app .lab-picker-modal { align-items: flex-end; padding: 0; }
@@ -19680,15 +19784,17 @@ body:not(.mobile-h5-app) .lab-team-view-container.has-lab-island-scene .lab-metr
 .mobile-h5-app .lab-picker-berry-filter-group, .mobile-h5-app .lab-picker-ing-filter-group { padding: 4px 4px 4px 6px; }
 .mobile-h5-app .lab-picker-list { flex: 1 1 0; min-height: 0; overflow-y: auto; }
 .mobile-h5-app .lab-picker-list:not(.lab-recipe-picker-list) { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: max-content; gap: 0; padding: 0 0 env(safe-area-inset-bottom, 0px); }
-.mobile-h5-app .lab-picker-list:not(.lab-recipe-picker-list) .lab-picker-card { width: 100%; height: 74px; min-height: 74px; margin: 0; padding: 6px 5px 5px; border-radius: 0; border: none; border-right: 1px solid var(--border-color); border-bottom: 1px solid var(--border-color); justify-content: center; box-sizing: border-box; }
+.mobile-h5-app .lab-picker-list:not(.lab-recipe-picker-list) .lab-picker-card { width: 100%; height: 76px; min-height: 76px; margin: 0; padding: 6px 5px 5px; border-radius: 0; border: none; border-right: 1px solid var(--border-color); border-bottom: 1px solid var(--border-color); justify-content: center; box-sizing: border-box; }
 .mobile-h5-app .lab-picker-list:not(.lab-recipe-picker-list) .lab-picker-card:nth-child(3n) { border-right: none; }
 .mobile-h5-app .lab-picker-list:not(.lab-recipe-picker-list) .lab-picker-card.selected { box-shadow: inset 0 0 0 2px var(--accent-color, #38bdf8); }
-.mobile-h5-app .lab-picker-main { gap: 5px; justify-content: flex-start; }
-.mobile-h5-app .lab-picker-avatar img { width: 40px; height: 40px; }
-.mobile-h5-app .lab-picker-meta { flex: 1 1 0; min-width: 0; padding-right: 2px; }
-.mobile-h5-app .lab-picker-ings { display: flex; align-items: center; justify-content: space-between; gap: 2px; width: 100%; max-width: 100%; box-sizing: border-box; }
-.mobile-h5-app .lab-picker-ing-chip { width: auto; height: auto; flex: 1 1 0; min-width: 0; background: transparent !important; border: none !important; border-radius: 0 !important; padding: 0 !important; box-shadow: none !important; }
-.mobile-h5-app .lab-picker-ing-icon { width: 16px; height: 16px; max-width: 100%; object-fit: contain; display: block; }
+.mobile-h5-app .lab-picker-main { gap: 4px; justify-content: flex-start; }
+.mobile-h5-app .lab-picker-avatar img { width: 38px; height: 38px; }
+.mobile-h5-app .lab-picker-meta { flex: 1 1 0; min-width: 0; padding-right: 1px; }
+.mobile-h5-app .lab-picker-ings { gap: 3px; }
+.mobile-h5-app .lab-picker-ing-chip { height: 22px; }
+.mobile-h5-app .lab-picker-ing-icon { width: 21px; height: 21px; }
+.mobile-h5-app .lab-picker-nick { font-size: 11.5px; }
+.mobile-h5-app .lab-picker-lv { font-size: 9.5px; }
 
 @media (max-width: 640px) {
   .lab-picker-header { padding: 8px 12px; }
@@ -19698,15 +19804,17 @@ body:not(.mobile-h5-app) .lab-team-view-container.has-lab-island-scene .lab-metr
   .lab-picker-berry-filter-group, .lab-picker-ing-filter-group { padding: 4px 4px 4px 6px; }
   .lab-picker-list { flex: 1 1 0; min-height: 0; overflow-y: auto; }
   .lab-picker-list:not(.lab-recipe-picker-list) { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: max-content; gap: 0; padding: 0 0 env(safe-area-inset-bottom, 0px); }
-  .lab-picker-list:not(.lab-recipe-picker-list) .lab-picker-card { width: 100%; height: 74px; min-height: 74px; margin: 0; padding: 6px 5px 5px; border-radius: 0; border: none; border-right: 1px solid var(--border-color); border-bottom: 1px solid var(--border-color); justify-content: center; box-sizing: border-box; }
+  .lab-picker-list:not(.lab-recipe-picker-list) .lab-picker-card { width: 100%; height: 76px; min-height: 76px; margin: 0; padding: 6px 5px 5px; border-radius: 0; border: none; border-right: 1px solid var(--border-color); border-bottom: 1px solid var(--border-color); justify-content: center; box-sizing: border-box; }
   .lab-picker-list:not(.lab-recipe-picker-list) .lab-picker-card:nth-child(3n) { border-right: none; }
   .lab-picker-list:not(.lab-recipe-picker-list) .lab-picker-card.selected { box-shadow: inset 0 0 0 2px var(--accent-color, #38bdf8); }
-  .lab-picker-main { gap: 5px; justify-content: flex-start; }
-  .lab-picker-avatar img { width: 40px; height: 40px; }
-  .lab-picker-meta { flex: 1 1 0; min-width: 0; padding-right: 2px; }
-  .lab-picker-ings { display: flex; align-items: center; justify-content: space-between; gap: 2px; width: 100%; max-width: 100%; box-sizing: border-box; }
-  .lab-picker-ing-chip { width: auto; height: auto; flex: 1 1 0; min-width: 0; background: transparent !important; border: none !important; border-radius: 0 !important; padding: 0 !important; box-shadow: none !important; }
-  .lab-picker-ing-icon { width: 16px; height: 16px; max-width: 100%; object-fit: contain; display: block; }
+  .lab-picker-main { gap: 4px; justify-content: flex-start; }
+  .lab-picker-avatar img { width: 38px; height: 38px; }
+  .lab-picker-meta { flex: 1 1 0; min-width: 0; padding-right: 1px; }
+  .lab-picker-ings { gap: 3px; }
+  .lab-picker-ing-chip { height: 22px; }
+  .lab-picker-ing-icon { width: 21px; height: 21px; }
+  .lab-picker-nick { font-size: 11.5px; }
+  .lab-picker-lv { font-size: 9.5px; }
 }
 
 /* ═══ 評測彈窗：編輯按鈕樣式 ═══ */
@@ -19795,14 +19903,6 @@ body:not(.mobile-h5-app) .lab-team-view-container.has-lab-island-scene .lab-metr
   background: #f1f5f9;
   border-color: #cbd5e1;
   color: #334155;
-}
-
-[data-theme="dawn"]:not([data-theme-inverted="true"]) .lab-picker-ing-chip,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .lab-picker-ing-chip,
-[data-theme="midnight"][data-theme-inverted="true"] .lab-picker-ing-chip,
-[data-theme="onyx"][data-theme-inverted="true"] .lab-picker-ing-chip {
-  background: #f1f5f9;
-  border-color: rgba(15, 23, 42, 0.1);
 }
 
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .lab-picker-nick,
@@ -39794,13 +39894,13 @@ body:not(.mobile-h5-app) #pokedex-detail-modal .pokedex-calc-unified-box {
 }
 
 .lab-growth-target-name {
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 700;
   color: var(--text-primary, #f8fafc);
 }
 
 .lab-growth-target-badge {
-  font-size: 11px;
+  font-size: 12.5px;
   padding: 2px 7px;
   border-radius: 4px;
   background: var(--semantic-info-bg);
@@ -39810,7 +39910,7 @@ body:not(.mobile-h5-app) #pokedex-detail-modal .pokedex-calc-unified-box {
 }
 
 .lab-growth-target-specs {
-  font-size: 12px;
+  font-size: 13.5px;
   color: var(--text-secondary, #94a3b8);
   display: flex;
   align-items: center;
@@ -39877,7 +39977,7 @@ body:not(.mobile-h5-app) #pokedex-detail-modal .pokedex-calc-unified-box {
 }
 
 .lab-growth-card-title {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
   color: var(--text-primary);
   margin-bottom: 14px;
@@ -39890,7 +39990,7 @@ body:not(.mobile-h5-app) #pokedex-detail-modal .pokedex-calc-unified-box {
 }
 
 .lab-growth-card-subtitle {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-secondary);
   font-weight: 500;
 }
@@ -39916,7 +40016,7 @@ body:not(.mobile-h5-app) #pokedex-detail-modal .pokedex-calc-unified-box {
 }
 
 .lab-growth-range-label {
-  font-size: 13px;
+  font-size: 13.5px;
   color: var(--text-secondary);
 }
 
@@ -40010,13 +40110,13 @@ body:not(.mobile-h5-app) #pokedex-detail-modal .pokedex-calc-unified-box {
 }
 
 .lab-growth-cost-label {
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--text-secondary);
   margin-bottom: 4px;
 }
 
 .lab-growth-cost-val {
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 700;
   color: var(--text-primary);
   font-variant-numeric: tabular-nums;
@@ -40053,12 +40153,12 @@ body:not(.mobile-h5-app) #pokedex-detail-modal .pokedex-calc-unified-box {
 }
 
 .lab-growth-handy-name {
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--text-secondary, #94a3b8);
 }
 
 .lab-growth-handy-count {
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 700;
   color: #f59e0b;
   font-variant-numeric: tabular-nums;
@@ -40074,7 +40174,7 @@ body:not(.mobile-h5-app) #pokedex-detail-modal .pokedex-calc-unified-box {
 }
 
 .lab-growth-seed-heading {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--text-primary);
 }
@@ -40087,7 +40187,7 @@ body:not(.mobile-h5-app) #pokedex-detail-modal .pokedex-calc-unified-box {
 }
 
 .lab-growth-seed-badge {
-  font-size: 11px;
+  font-size: 12px;
   padding: 2px 8px;
   border-radius: 4px;
   font-weight: 700;
@@ -40120,7 +40220,7 @@ body:not(.mobile-h5-app) #pokedex-detail-modal .pokedex-calc-unified-box {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .lab-growth-subskill-left {
@@ -40135,7 +40235,7 @@ body:not(.mobile-h5-app) #pokedex-detail-modal .pokedex-calc-unified-box {
 
 .lab-growth-arrow {
   color: var(--text-muted);
-  font-size: 10px;
+  font-size: 11.5px;
 }
 
 .lab-growth-subskill-to {
@@ -40152,7 +40252,7 @@ body:not(.mobile-h5-app) #pokedex-detail-modal .pokedex-calc-unified-box {
   padding: 12px;
   text-align: center;
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: 13px;
   background: var(--bg-card-inner);
   border: 1px solid var(--border-color-subtle, var(--border-color));
   border-radius: 8px;
@@ -40176,13 +40276,13 @@ body:not(.mobile-h5-app) #pokedex-detail-modal .pokedex-calc-unified-box {
 }
 
 .lab-growth-mainskill-name {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--text-primary, #f8fafc);
 }
 
 .lab-growth-roi-pill {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   padding: 2px 8px;
   border-radius: 4px;
@@ -40216,7 +40316,7 @@ body:not(.mobile-h5-app) #pokedex-detail-modal .pokedex-calc-unified-box {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-secondary, #94a3b8);
 }
 
@@ -40227,7 +40327,7 @@ body:not(.mobile-h5-app) #pokedex-detail-modal .pokedex-calc-unified-box {
 }
 
 .lab-growth-recommendation-box {
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.55;
   padding: 9px 11px;
   border-radius: 8px;
@@ -40380,6 +40480,39 @@ body:not(.mobile-h5-app) #pokedex-detail-modal .pokedex-calc-unified-box {
 [data-theme="midnight"][data-theme-inverted="true"] .lab-growth-card.is-seeds,
 [data-theme="onyx"][data-theme-inverted="true"] .lab-growth-card.is-seeds {
   border-top: 3px solid var(--color-accent-gold, #b45309);
+}
+
+/* H5 培育精算最佳字級 */
+.mobile-h5-app .lab-growth-target-name { font-size: 15px; }
+.mobile-h5-app .lab-growth-target-specs,
+.mobile-h5-app .lab-growth-range-label { font-size: 12.5px; }
+.mobile-h5-app .lab-growth-card-title { font-size: 14.5px; }
+.mobile-h5-app .lab-growth-card-subtitle,
+.mobile-h5-app .lab-growth-cost-label,
+.mobile-h5-app .lab-growth-handy-name,
+.mobile-h5-app .lab-growth-subskill-row,
+.mobile-h5-app .lab-growth-mainskill-detail,
+.mobile-h5-app .lab-growth-recommendation-box,
+.mobile-h5-app .lab-growth-no-subskills { font-size: 12px; }
+.mobile-h5-app .lab-growth-target-badge,
+.mobile-h5-app .lab-growth-seed-badge,
+.mobile-h5-app .lab-growth-roi-pill { font-size: 11px; }
+
+@media (max-width: 640px) {
+  .lab-growth-target-name { font-size: 15px; }
+  .lab-growth-target-specs,
+  .lab-growth-range-label { font-size: 12.5px; }
+  .lab-growth-card-title { font-size: 14.5px; }
+  .lab-growth-card-subtitle,
+  .lab-growth-cost-label,
+  .lab-growth-handy-name,
+  .lab-growth-subskill-row,
+  .lab-growth-mainskill-detail,
+  .lab-growth-recommendation-box,
+  .lab-growth-no-subskills { font-size: 12px; }
+  .lab-growth-target-badge,
+  .lab-growth-seed-badge,
+  .lab-growth-roi-pill { font-size: 11px; }
 }
 /* 行動端盒子分頁與子容器防止過度滾動連鎖觸發下拉刷新 (Overscroll Containment) */
 .mobile-h5-app #panel-box,
