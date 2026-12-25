@@ -132,6 +132,10 @@ function animateOverlayClose(el, done) {
     finishNow();
     return;
   }
+  if (typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)')?.matches) {
+    finishNow();
+    return;
+  }
   const gen = (el.__closeGen || 0) + 1;
   el.__closeGen = gen;
   if (el.classList && el.classList.add) el.classList.add('overlay-closing');
@@ -148,7 +152,7 @@ function animateOverlayClose(el, done) {
     finish();
   };
   el.addEventListener('animationend', onEnd);
-  setTimeout(finish, 420);
+  setTimeout(finish, 300);
 }
 
 if (typeof window !== 'undefined') {

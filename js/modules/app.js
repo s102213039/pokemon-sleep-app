@@ -2587,7 +2587,8 @@ const MOBILE_OVERLAY_IDS = [
   'box-delete-confirm-modal', 'settings-modal', 'ladder-recipe-modal',
   'modal-appraisal-report', 'wiki-item-detail-modal',
   'wiki-ingredient-ranking-modal', 'wiki-skill-ranking-modal',
-  'lab-picker-modal', 'lab-recipe-picker-modal'
+  'lab-picker-modal', 'lab-recipe-picker-modal',
+  'modal-lab-picker', 'cloud-auth-modal', 'box-conflict-modal'
 ];
 
 function isMobileH5Surface() {
@@ -6679,6 +6680,10 @@ function animateOverlayClose(el, done) {
     finishNow();
     return;
   }
+  if (typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)')?.matches) {
+    finishNow();
+    return;
+  }
   const gen = (el.__closeGen || 0) + 1;
   el.__closeGen = gen;
   if (el.classList && el.classList.add) el.classList.add('overlay-closing');
@@ -6695,7 +6700,7 @@ function animateOverlayClose(el, done) {
     finish();
   };
   el.addEventListener('animationend', onEnd);
-  setTimeout(finish, 420);
+  setTimeout(finish, 300);
 }
 
 if (typeof window !== 'undefined') {

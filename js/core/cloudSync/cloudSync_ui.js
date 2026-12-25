@@ -298,8 +298,14 @@
       modal = document.getElementById('cloud-auth-modal');
     }
     if (modal) {
+      if (typeof window !== 'undefined' && typeof window.prepareOverlayOpen === 'function') {
+        window.prepareOverlayOpen(modal);
+      }
       modal.style.display = 'flex';
       modal.setAttribute('aria-hidden', 'false');
+      if (typeof window !== 'undefined' && typeof window.portalMobileOverlays === 'function') {
+        window.portalMobileOverlays(modal);
+      }
       switchAuthView(mode);
       updateSyncUI();
     }
@@ -308,8 +314,18 @@
   function closeAuthModal() {
     const modal = document.getElementById('cloud-auth-modal');
     if (modal) {
-      modal.style.display = 'none';
-      modal.setAttribute('aria-hidden', 'true');
+      const done = () => {
+        modal.setAttribute('aria-hidden', 'true');
+        if (typeof window !== 'undefined' && typeof window.syncOverlayOpenState === 'function') {
+          window.syncOverlayOpenState();
+        }
+      };
+      if (typeof window !== 'undefined' && typeof window.animateOverlayClose === 'function') {
+        window.animateOverlayClose(modal, done);
+      } else {
+        modal.style.display = 'none';
+        done();
+      }
     }
   }
 

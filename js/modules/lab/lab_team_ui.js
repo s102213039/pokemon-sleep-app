@@ -414,6 +414,8 @@
       const slotSpecClass = (rawSlotSpec.includes('樹果') || rawSlotSpec === 'Berries') ? 'slot-spec-berry'
         : ((rawSlotSpec.includes('食材') || rawSlotSpec === 'Ingredients') ? 'slot-spec-ingredient' : 'slot-spec-skill');
 
+      const replaceLabel = window.I18N?.t?.('lab.t_replace') ?? 'lab.t_replace';
+
       return `
         <div class="lab-team-slot-card ${slotSpecClass}">
           <div class="lab-slot-main-row">
@@ -437,8 +439,13 @@
                 </div>
               </div>
             </div>
-            <button type="button" class="box-btn box-btn-secondary lab-slot-replace-top-btn" onclick="window.AppraisalLab.openPicker({ type: 'team', slotIndex: ${idx} })">
-              ${window.I18N?.t?.('lab.t_replace') ?? 'lab.t_replace'}
+            <button type="button" class="lab-slot-replace-top-btn lab-icon-action-btn" title="${escapeHtml(replaceLabel)}" aria-label="${escapeHtml(replaceLabel)}" onclick="window.AppraisalLab.openPicker({ type: 'team', slotIndex: ${idx} })">
+              <svg class="lab-replace-icon-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M16 3l4 4-4 4"></path>
+                <path d="M20 7H4"></path>
+                <path d="M8 21l-4-4 4-4"></path>
+                <path d="M4 17h16"></path>
+              </svg>
             </button>
           </div>
 
@@ -535,6 +542,8 @@
         ? `<span class="lab-supply-overall-badge satisfied">[OK] ${window.I18N?.t?.('lab.t_supply_satisfied') ?? 'lab.t_supply_satisfied'}</span>`
         : `<span class="lab-supply-overall-badge pending">${window.I18N?.t?.('lab.t_supply_overall', { pct: targetAnalysis.overallFulfillmentPct }) ?? 'lab.t_supply_overall'}</span>`;
 
+      const changeRecipeLabel = window.I18N?.t?.('lab.t_change_recipe_btn') ?? 'lab.t_change_recipe_btn';
+
       supplyDemandBoardHtml = `
         <div class="lab-recipe-supply-board ${supplyCatClass}" id="lab-team-recipe-supply-demand">
           <div class="lab-supply-board-header">
@@ -554,9 +563,13 @@
             </div>
             <div class="lab-supply-board-actions">
               ${overallStatusBadge}
-              <button type="button" class="box-btn box-btn-secondary lab-supply-change-btn" onclick="window.AppraisalLab.openPicker({ type: 'recipe' })">
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
-                <span>${window.I18N?.t?.('lab.t_change_recipe_btn') ?? 'lab.t_change_recipe_btn'}</span>
+              <button type="button" class="lab-supply-change-btn lab-icon-action-btn" title="${escapeHtml(changeRecipeLabel)}" aria-label="${escapeHtml(changeRecipeLabel)}" onclick="window.AppraisalLab.openPicker({ type: 'recipe' })">
+                <svg class="lab-replace-icon-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M16 3l4 4-4 4"></path>
+                  <path d="M20 7H4"></path>
+                  <path d="M8 21l-4-4 4-4"></path>
+                  <path d="M4 17h16"></path>
+                </svg>
               </button>
             </div>
           </div>

@@ -27,7 +27,8 @@ const MOBILE_OVERLAY_IDS = [
   'box-delete-confirm-modal', 'settings-modal', 'ladder-recipe-modal',
   'modal-appraisal-report', 'wiki-item-detail-modal',
   'wiki-ingredient-ranking-modal', 'wiki-skill-ranking-modal',
-  'lab-picker-modal', 'lab-recipe-picker-modal'
+  'lab-picker-modal', 'lab-recipe-picker-modal',
+  'modal-lab-picker', 'cloud-auth-modal', 'box-conflict-modal'
 ];
 
 function isMobileH5Surface() {

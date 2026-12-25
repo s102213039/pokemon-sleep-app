@@ -120,9 +120,23 @@ check('B4-1: Split CSS bundles cover 100% of CSS_MODULES, keep @layer tokens fre
   const labTeamCssMod = readMod('views/lab/lab_team.css');
   assert(labTeamCssMod.includes('repeat(9, minmax(0, 1fr))') && !labTeamCssMod.includes('repeat(6, minmax(0, 1fr))'), 'lab_team.css must keep Greengrass berries in 2 rows (9 columns)');
   const labTeamPickerJs = fs.readFileSync(path.join(ROOT_DIR, 'js', 'modules', 'lab', 'lab_team_picker.js'), 'utf8');
-  const pkmPickerSection = labTeamPickerJs.slice(labTeamPickerJs.indexOf('const currentIsland = LAB_ISLANDS.find'));
-  assert(pkmPickerSection.includes('lab-picker-spec-icon-btn') && pkmPickerSection.includes('data-action="fav-berries"') && !pkmPickerSection.includes('data-filter="fav"') && !pkmPickerSection.includes('lab-picker-filter-label') && !pkmPickerSection.includes('data-filter="all"') && !pkmPickerSection.includes('data-berry="all"') && !pkmPickerSection.includes('data-ing="all"'), 'lab_team_picker.js must use icon specialty buttons, weekly favored berries icon button, and omit labels/all-buttons in team picker');
+  const pkmPickerSection = labTeamPickerJs.slice(labTeamPickerJs.indexOf('const favBerries = getIslandFavoredBerries('));
+  assert(pkmPickerSection.includes('lab-picker-spec-icon-btn') && pkmPickerSection.includes('data-action="fav-berries"') && pkmPickerSection.includes('lab-picker-fav-berries-svg') && !pkmPickerSection.includes('lab-picker-fav-berries-img') && !pkmPickerSection.includes('data-filter="fav"') && !pkmPickerSection.includes('lab-picker-filter-label') && !pkmPickerSection.includes('data-filter="all"') && !pkmPickerSection.includes('data-berry="all"') && !pkmPickerSection.includes('data-ing="all"'), 'lab_team_picker.js must use icon specialty buttons, vector heart favored berries button, and omit labels/all-buttons in team picker');
+  assert(labTeamPickerJs.includes('let selectedSpecialty = ') && labTeamPickerJs.includes('animateOverlayClose(modal'), 'lab_team_picker.js must use single-select specialty toggle and animateOverlayClose');
   assert(pickerCssMod.includes('repeat(10, minmax(0, 1fr))') && pickerCssMod.includes('height: 84dvh;') && pickerCssMod.includes('#lab-picker-berry-scroll .lab-picker-fav-berries-btn'), 'lab_pokemon_picker.css must use 10-per-row flat borderless icon grids and fixed 84dvh sheet height');
+  assert(pickerCssMod.includes('.lab-picker-berry-filter-group') && pickerCssMod.includes('.lab-picker-ing-filter-group') && pickerCssMod.includes('border-left: 3px solid #22c55e;') && pickerCssMod.includes('border-left: 3px solid #f59e0b;'), 'lab_pokemon_picker.css must visually separate berry and ingredient filter groups');
+  assert(pickerCssMod.includes('.lab-picker-list:not(.lab-recipe-picker-list)') && pickerCssMod.includes('gap: 0;') && pickerCssMod.includes('height: 74px;') && pickerCssMod.includes('border-radius: 0;'), 'lab_pokemon_picker.css must render flush edge-to-edge 3-column grid on H5');
+  // Borderless tactile swap icon buttons across Lab views
+  const labTeamUiJs = fs.readFileSync(path.join(ROOT_DIR, 'js', 'modules', 'lab', 'lab_team_ui.js'), 'utf8');
+  const labGrowthJs = fs.readFileSync(path.join(ROOT_DIR, 'js', 'modules', 'lab', 'lab_growth.js'), 'utf8');
+  const labTeamNavCss = readMod('views/lab/lab_team_nav.css');
+  const labGrowthCss = readMod('views/lab/lab_growth.css');
+  const labRadarCss = readMod('views/lab/lab_appraisal_radar.css');
+  assert(labTeamUiJs.includes('lab-slot-replace-top-btn lab-icon-action-btn') && labTeamUiJs.includes('lab-supply-change-btn lab-icon-action-btn') && labGrowthJs.includes('lab-growth-change-btn lab-icon-action-btn'), 'Lab replace buttons must use borderless lab-icon-action-btn swap icons');
+  assert(labTeamNavCss.includes('.lab-icon-action-btn') && labTeamNavCss.includes('border: none !important;') && labGrowthCss.includes('.lab-growth-change-btn') && labGrowthCss.includes('border: none !important;') && labRadarCss.includes('.lab-supply-change-btn') && labRadarCss.includes('border: none !important;'), 'Lab replace icon CSS must stay borderless across themes');
+  // Full-app modal/bottom-sheet GPU animations and reduced-motion safeguard
+  const modalOverridesCss = readMod('mobile/modal_overrides.css');
+  assert(modalOverridesCss.includes('.lab-picker-modal') && modalOverridesCss.includes('.overlay-closing.lab-picker-modal') && modalOverridesCss.includes('.overlay-closing.cloud-auth-backdrop') && modalOverridesCss.includes('prefers-reduced-motion: reduce'), 'modal_overrides.css must define open/close animations for lab picker/cloud auth and prefers-reduced-motion safeguard');
   const m = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'app', 'manifest.webmanifest'), 'utf8'));
   assert(m.start_url === './index.html' && m.scope === './' && Array.isArray(m.icons) && m.icons.length > 0, 'app/manifest.webmanifest invalid');
   for (const ic of m.icons) assert(fs.existsSync(path.resolve(ROOT_DIR, 'app', ic.src)), `icon missing: ${ic.src}`);

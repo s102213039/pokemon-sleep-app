@@ -4833,10 +4833,19 @@ const TARGET_TOP_RECIPES = [
         });
       }
 
-      modal.style.display = 'flex';
       if (typeof window.prepareOverlayOpen === 'function') window.prepareOverlayOpen(modal);
+      modal.style.display = 'flex';
       if (typeof window.portalMobileOverlays === 'function') window.portalMobileOverlays(modal);
       document.body.style.overflow = 'hidden';
+      if (modal._onKeydown && typeof document.removeEventListener === 'function') {
+        document.removeEventListener('keydown', modal._onKeydown);
+      }
+      modal._onKeydown = (e) => {
+        if (e && e.key === 'Escape') closeLabPicker();
+      };
+      if (typeof document.addEventListener === 'function') {
+        document.addEventListener('keydown', modal._onKeydown);
+      }
 
       modal.onclick = (e) => {
         if (e.target === modal) closeLabPicker();
@@ -4844,7 +4853,6 @@ const TARGET_TOP_RECIPES = [
       return;
     }
 
-    const currentIsland = LAB_ISLANDS.find(i => i.id === labState.teamIslandId) || LAB_ISLANDS[0];
     const favBerries = getIslandFavoredBerries(labState.teamIslandId);
     const favTypes = getIslandFavoredTypes(labState.teamIslandId);
 
@@ -4865,7 +4873,7 @@ const TARGET_TOP_RECIPES = [
 
     const berriesList = _getLabBerryValuesData();
 
-    const selectedSpecialties = new Set();
+    let selectedSpecialty = '';
     const selectedBerries = new Set();
     const selectedIngredients = new Set();
     let currentQuery = '';
@@ -4899,12 +4907,12 @@ const TARGET_TOP_RECIPES = [
         const bName = berry.name || '';
 
         const spec = (base && base.specialty) || '';
-        if (selectedSpecialties.size > 0) {
+        if (selectedSpecialty) {
           let pSpecKey = 'all';
           if (spec.includes('樹果') || spec === 'Berries') pSpecKey = 'berry';
           else if (spec.includes('食材') || spec === 'Ingredients') pSpecKey = 'ingredient';
           else if (spec.includes('技能') || spec === 'Skills') pSpecKey = 'skill';
-          if (pSpecKey !== 'all' && !selectedSpecialties.has(pSpecKey)) return false;
+          if (pSpecKey !== 'all' && pSpecKey !== selectedSpecialty) return false;
         }
 
         if (selectedBerries.size > 0) {
@@ -5032,14 +5040,12 @@ const TARGET_TOP_RECIPES = [
       return `<button type="button" class="box-btn box-btn-secondary lab-picker-chip-btn lab-picker-spec-icon-btn" data-filter="${filterKey}" aria-pressed="false" title="${label}" aria-label="${label}">${inner}</button>`;
     };
 
-    const assetBasePath = (typeof window !== 'undefined' && window.__DATA_BASE_PATH__) || '';
     const favBtnTitle = window.I18N?.t?.('lab.t_filter_fav') ?? 'lab.t_filter_fav';
-    const favIslandImg = (currentIsland && currentIsland.image) ? (assetBasePath + currentIsland.image) : '';
     const favBerriesBtnHtml = `
       <button type="button" class="lab-picker-fav-berries-btn" data-action="fav-berries" aria-pressed="false" title="${escapeHtml(favBtnTitle)}" aria-label="${escapeHtml(favBtnTitle)}">
-        ${favIslandImg
-          ? `<img src="${escapeHtml(favIslandImg)}" class="lab-picker-fav-berries-img" alt="${escapeHtml(favBtnTitle)}" width="22" height="22" loading="lazy" decoding="async">`
-          : `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="14" r="4"></circle><circle cx="15" cy="14" r="4"></circle><circle cx="12" cy="9" r="4"></circle></svg>`}
+        <svg class="lab-picker-fav-berries-svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+        </svg>
       </button>
     `;
 
@@ -5117,15 +5123,20 @@ const TARGET_TOP_RECIPES = [
       });
     }
 
-    modal.querySelectorAll('.lab-picker-filter-chips button').forEach(btn => {
+    const specButtons = modal.querySelectorAll('.lab-picker-filter-chips button');
+    specButtons.forEach(btn => {
       btn.addEventListener('click', () => {
         const key = btn.getAttribute('data-filter') || '';
         if (key === 'berry' || key === 'ingredient' || key === 'skill') {
-          if (selectedSpecialties.has(key)) selectedSpecialties.delete(key);
-          else selectedSpecialties.add(key);
-          const isActive = selectedSpecialties.has(key);
-          btn.classList.toggle('active', isActive);
-          btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+          selectedSpecialty = (selectedSpecialty === key) ? '' : key;
+          specButtons.forEach(b => {
+            const bKey = b.getAttribute('data-filter') || '';
+            const isActive = bKey === selectedSpecialty;
+            b.classList.toggle('active', isActive);
+            if (typeof b.setAttribute === 'function') {
+              b.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+            }
+          });
           renderPickerItems();
         }
       });
@@ -5190,10 +5201,19 @@ const TARGET_TOP_RECIPES = [
       });
     }
 
-    modal.style.display = 'flex';
     if (typeof window.prepareOverlayOpen === 'function') window.prepareOverlayOpen(modal);
+    modal.style.display = 'flex';
     if (typeof window.portalMobileOverlays === 'function') window.portalMobileOverlays(modal);
     document.body.style.overflow = 'hidden';
+    if (modal._onKeydown && typeof document.removeEventListener === 'function') {
+      document.removeEventListener('keydown', modal._onKeydown);
+    }
+    modal._onKeydown = (e) => {
+      if (e && e.key === 'Escape') closeLabPicker();
+    };
+    if (typeof document.addEventListener === 'function') {
+      document.addEventListener('keydown', modal._onKeydown);
+    }
 
     modal.onclick = (e) => {
       if (e.target === modal) closeLabPicker();
@@ -5201,10 +5221,30 @@ const TARGET_TOP_RECIPES = [
   }
 
   function closeLabPicker() {
-    const modal = document.getElementById('modal-lab-picker');
-    if (modal) modal.style.display = 'none';
-    document.body.style.overflow = '';
     activePickerState = null;
+    const modal = document.getElementById('modal-lab-picker');
+    if (modal && modal._onKeydown && typeof document.removeEventListener === 'function') {
+      document.removeEventListener('keydown', modal._onKeydown);
+      modal._onKeydown = null;
+    }
+    const done = () => {
+      if (!modal || modal.style.display === 'none') {
+        document.body.style.overflow = '';
+      }
+      if (typeof window !== 'undefined' && typeof window.syncOverlayOpenState === 'function') {
+        window.syncOverlayOpenState();
+      }
+    };
+    if (!modal) {
+      done();
+      return;
+    }
+    if (typeof window !== 'undefined' && typeof window.animateOverlayClose === 'function') {
+      window.animateOverlayClose(modal, done);
+    } else {
+      modal.style.display = 'none';
+      done();
+    }
   }
 
   function onPickerSelect(uid) {
@@ -5644,6 +5684,8 @@ const TARGET_TOP_RECIPES = [
       const slotSpecClass = (rawSlotSpec.includes('樹果') || rawSlotSpec === 'Berries') ? 'slot-spec-berry'
         : ((rawSlotSpec.includes('食材') || rawSlotSpec === 'Ingredients') ? 'slot-spec-ingredient' : 'slot-spec-skill');
 
+      const replaceLabel = window.I18N?.t?.('lab.t_replace') ?? 'lab.t_replace';
+
       return `
         <div class="lab-team-slot-card ${slotSpecClass}">
           <div class="lab-slot-main-row">
@@ -5667,8 +5709,13 @@ const TARGET_TOP_RECIPES = [
                 </div>
               </div>
             </div>
-            <button type="button" class="box-btn box-btn-secondary lab-slot-replace-top-btn" onclick="window.AppraisalLab.openPicker({ type: 'team', slotIndex: ${idx} })">
-              ${window.I18N?.t?.('lab.t_replace') ?? 'lab.t_replace'}
+            <button type="button" class="lab-slot-replace-top-btn lab-icon-action-btn" title="${escapeHtml(replaceLabel)}" aria-label="${escapeHtml(replaceLabel)}" onclick="window.AppraisalLab.openPicker({ type: 'team', slotIndex: ${idx} })">
+              <svg class="lab-replace-icon-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M16 3l4 4-4 4"></path>
+                <path d="M20 7H4"></path>
+                <path d="M8 21l-4-4 4-4"></path>
+                <path d="M4 17h16"></path>
+              </svg>
             </button>
           </div>
 
@@ -5765,6 +5812,8 @@ const TARGET_TOP_RECIPES = [
         ? `<span class="lab-supply-overall-badge satisfied">[OK] ${window.I18N?.t?.('lab.t_supply_satisfied') ?? 'lab.t_supply_satisfied'}</span>`
         : `<span class="lab-supply-overall-badge pending">${window.I18N?.t?.('lab.t_supply_overall', { pct: targetAnalysis.overallFulfillmentPct }) ?? 'lab.t_supply_overall'}</span>`;
 
+      const changeRecipeLabel = window.I18N?.t?.('lab.t_change_recipe_btn') ?? 'lab.t_change_recipe_btn';
+
       supplyDemandBoardHtml = `
         <div class="lab-recipe-supply-board ${supplyCatClass}" id="lab-team-recipe-supply-demand">
           <div class="lab-supply-board-header">
@@ -5784,9 +5833,13 @@ const TARGET_TOP_RECIPES = [
             </div>
             <div class="lab-supply-board-actions">
               ${overallStatusBadge}
-              <button type="button" class="box-btn box-btn-secondary lab-supply-change-btn" onclick="window.AppraisalLab.openPicker({ type: 'recipe' })">
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
-                <span>${window.I18N?.t?.('lab.t_change_recipe_btn') ?? 'lab.t_change_recipe_btn'}</span>
+              <button type="button" class="lab-supply-change-btn lab-icon-action-btn" title="${escapeHtml(changeRecipeLabel)}" aria-label="${escapeHtml(changeRecipeLabel)}" onclick="window.AppraisalLab.openPicker({ type: 'recipe' })">
+                <svg class="lab-replace-icon-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M16 3l4 4-4 4"></path>
+                  <path d="M20 7H4"></path>
+                  <path d="M8 21l-4-4 4-4"></path>
+                  <path d="M4 17h16"></path>
+                </svg>
               </button>
             </div>
           </div>
@@ -6952,6 +7005,7 @@ const TARGET_TOP_RECIPES = [
 
     const growthNatName = targetPkm.nature || '坦率';
     const growthNatDisp = window.I18N?.getNatureName?.(growthNatName) ?? (window.I18N?.text?.(growthNatName) ?? growthNatName);
+    const changePkmLabel = window.I18N?.t?.('lab.c_growth_change_pkm') ?? 'Change Pokémon';
 
     return `
       <div class="lab-growth-container">
@@ -6975,8 +7029,13 @@ const TARGET_TOP_RECIPES = [
               </div>
             </div>
           </div>
-          <button type="button" class="lab-growth-change-btn" onclick="window.AppraisalLab.openGrowthPicker()">
-            ${window.I18N?.t?.('lab.c_growth_change_pkm') ?? 'Change Pokémon'}
+          <button type="button" class="lab-growth-change-btn lab-icon-action-btn" title="${escapeHtml(changePkmLabel)}" aria-label="${escapeHtml(changePkmLabel)}" onclick="window.AppraisalLab.openGrowthPicker()">
+            <svg class="lab-replace-icon-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M16 3l4 4-4 4"></path>
+              <path d="M20 7H4"></path>
+              <path d="M8 21l-4-4 4-4"></path>
+              <path d="M4 17h16"></path>
+            </svg>
           </button>
         </div>
 

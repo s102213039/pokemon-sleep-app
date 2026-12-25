@@ -378,6 +378,7 @@
 
     const growthNatName = targetPkm.nature || '坦率';
     const growthNatDisp = window.I18N?.getNatureName?.(growthNatName) ?? (window.I18N?.text?.(growthNatName) ?? growthNatName);
+    const changePkmLabel = window.I18N?.t?.('lab.c_growth_change_pkm') ?? 'Change Pokémon';
 
     return `
       <div class="lab-growth-container">
@@ -401,8 +402,13 @@
               </div>
             </div>
           </div>
-          <button type="button" class="lab-growth-change-btn" onclick="window.AppraisalLab.openGrowthPicker()">
-            ${window.I18N?.t?.('lab.c_growth_change_pkm') ?? 'Change Pokémon'}
+          <button type="button" class="lab-growth-change-btn lab-icon-action-btn" title="${escapeHtml(changePkmLabel)}" aria-label="${escapeHtml(changePkmLabel)}" onclick="window.AppraisalLab.openGrowthPicker()">
+            <svg class="lab-replace-icon-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M16 3l4 4-4 4"></path>
+              <path d="M20 7H4"></path>
+              <path d="M8 21l-4-4 4-4"></path>
+              <path d="M4 17h16"></path>
+            </svg>
           </button>
         </div>
 

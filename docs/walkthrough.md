@@ -5,6 +5,21 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-26 挑選隊員分類區隔／心形喜愛按鈕／H5 貼邊宮格、無框交換圖示按鈕、全站彈窗 GPU 動畫優化
+
+- **挑選隊員體驗與 H5 貼邊三欄宮格**：
+  - [lab_team_picker.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/lab/lab_team_picker.js)：專長篩選改為單選切換（再點取消＝顯示全部，同步 `aria-pressed`）；當週喜愛樹果按鈕改用向量心形 SVG `.lab-picker-fav-berries-svg`（移除易混淆的島嶼縮圖，保留 `data-action="fav-berries"`）；料理與隊員兩條分支皆接入 `prepareOverlayOpen`、Escape 關閉與 `animateOverlayClose`。
+  - [lab_pokemon_picker.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/lab/lab_pokemon_picker.css)（762 行）：樹果區（翠綠左線＋淡底）與食材區（琥珀左線＋淡底）縱向視覺分區並相容深淺主題；`.lab-picker-fav-berries-btn` 設計為可點擊玫紅按鈕樣式；整併 `.mobile-h5-app` 與 `@media (max-width: 640px)` 規則，縮小搜尋列與次級篩選區邊距，H5 `.lab-picker-list:not(.lab-recipe-picker-list)` 改為零間距零圓角 100% 滿寬固定高度 `74px` 三欄宮格狀列表（保留 `grid-auto-rows: max-content`、禁止卡片 `overflow: hidden`）。
+- **「更換」按鈕統一為無框雙向交換圖示按鈕**：
+  - [lab_team_ui.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/lab/lab_team_ui.js) 與 [lab_growth.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/lab/lab_growth.js)：隊員槽 `.lab-slot-replace-top-btn`、目標料理 `.lab-supply-change-btn` 與培育目標 `.lab-growth-change-btn` 統一套用 `.lab-icon-action-btn` 與雙向交換 SVG `.lab-replace-icon-svg`，保留在地化 `title`/`aria-label`。
+  - [lab_team_nav.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/lab/lab_team_nav.css)、[lab_growth.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/lab/lab_growth.css)、[lab_appraisal_radar.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/lab/lab_appraisal_radar.css)：全主題無外框（`border: none !important`）、柔色圓形按鈕質感與 hover/active/focus-visible 互動回饋。
+- **全站 Modal／Bottom Sheet GPU 動畫與減動態保護**：
+  - [modal_overrides.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/modal_overrides.css)（667 行）：統一 `.lab-picker-modal`、`.cloud-auth-backdrop` 與各 Modal 背景淡入、桌面縮放進場、H5 bottom sheet 滑入與 `.overlay-closing` 關閉動畫（純 `transform`/`opacity` 與 `translate3d`，Scoped `will-change`），並補齊 `@media (prefers-reduced-motion: reduce)`。
+  - [pokedex_overlay.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/pokedex/pokedex_overlay.js)：`MOBILE_OVERLAY_IDS` 納入 `modal-lab-picker`、`cloud-auth-modal`、`box-conflict-modal`。
+  - [pokedex_detail_ctrl.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/pokedex/pokedex_detail_ctrl.js)：`animateOverlayClose` 偵測 `prefers-reduced-motion: reduce` 立即完成，備援 timeout 由 `420ms` 縮至 `300ms`。
+  - [cloudSync_ui.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/core/cloudSync/cloudSync_ui.js)：`openAuthModal` / `closeAuthModal` 接入 `prepareOverlayOpen`、`portalMobileOverlays` 與 `animateOverlayClose`。
+- **測試**：更新 [test_r1_r5_theme_pwa_css.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/test_r1_r5_theme_pwa_css.js) 與 [test_r6_canonical_energy_sort.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/test_r6_canonical_energy_sort.js)。
+
 ## 交接：2026-12-25 挑選隊員進階精簡（10 顆/列無框平鋪、當週喜愛樹果快捷按鈕、固定 bottom sheet 高度）
 
 - [lab_team_picker.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/lab/lab_team_picker.js)：

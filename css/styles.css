@@ -15510,7 +15510,9 @@ body:not(.mobile-h5-app) .appraisal-radar-block {
 .lab-top-ing-icon { width: 16px; height: 16px; object-fit: contain; vertical-align: middle; }
 .lab-supply-dish-title-row { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
 .lab-supply-dish-sub { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
-.lab-supply-change-btn { font-size: 10.5px; padding: 3px 8px; display: inline-flex; align-items: center; gap: 3px; }
+.lab-supply-change-btn { border: none !important; width: 30px; height: 30px; padding: 0; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+:root[data-surface="light"] .lab-supply-change-btn { border: none !important; background: rgba(2, 132, 199, 0.12); color: #0284c7; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08); }
+:root[data-surface="light"] .lab-supply-change-btn:hover { background: rgba(2, 132, 199, 0.22); color: #0369a1; }
 .lab-supply-progress-bar-fill.is-full { background: var(--semantic-success-text); }
 .lab-supply-progress-bar-fill.is-mid { background: var(--semantic-info-text); }
 .lab-supply-progress-bar-fill.is-low { background: var(--semantic-warning-text); }
@@ -16847,13 +16849,52 @@ body:not(.mobile-h5-app) .appraisal-radar-block {
   body:not(.mobile-h5-app) .lab-slot-replace-top-btn {
     order: 4;
     margin-top: auto;
-    width: 100%;
-    justify-content: center;
-    padding: 4px 8px;
-    font-size: 11px;
-    font-weight: 700;
-    border-radius: 7px;
+    align-self: flex-end;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border-radius: 999px;
   }
+}
+
+.lab-icon-action-btn {
+  border: none !important;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  background: rgba(56, 189, 248, 0.15);
+  color: var(--accent-color, #38bdf8);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  transition: background-color 0.16s ease, color 0.16s ease, transform 0.12s ease, box-shadow 0.16s ease;
+}
+
+.lab-icon-action-btn:hover {
+  background: rgba(56, 189, 248, 0.26);
+  color: #7dd3fc;
+  transform: translateY(-1px);
+  box-shadow: 0 3px 8px rgba(56, 189, 248, 0.25);
+}
+
+.lab-icon-action-btn:active { transform: scale(0.92); }
+.lab-icon-action-btn:focus-visible { outline: 2px solid var(--accent-color, #38bdf8); outline-offset: 2px; }
+.lab-replace-icon-svg { width: 15px; height: 15px; display: block; pointer-events: none; flex-shrink: 0; }
+
+:root[data-surface="light"] .lab-icon-action-btn {
+  background: rgba(2, 132, 199, 0.12);
+  color: #0284c7;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+  border: none !important;
+}
+
+:root[data-surface="light"] .lab-icon-action-btn:hover {
+  background: rgba(2, 132, 199, 0.22);
+  color: #0369a1;
 }
 
 /* ─── 淺色 4 主題光環與卡片文字外框高對比修復 ─── */
@@ -19246,7 +19287,6 @@ body:not(.mobile-h5-app) .lab-team-view-container.has-lab-island-scene .lab-metr
 }
 
 #lab-picker-berry-scroll .lab-picker-berry-chip-btn,
-#lab-picker-berry-scroll .lab-picker-fav-berries-btn,
 #lab-picker-ing-scroll .lab-picker-ing-chip-btn {
   display: inline-flex;
   align-items: center;
@@ -19264,21 +19304,33 @@ body:not(.mobile-h5-app) .lab-team-view-container.has-lab-island-scene .lab-metr
   transition: background-color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
 }
 
+#lab-picker-berry-scroll .lab-picker-fav-berries-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  min-width: 0;
+  padding: 0;
+  border: none !important;
+  border-radius: 8px;
+  background: rgba(244, 63, 94, 0.16) !important;
+  color: #fb7185;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+  cursor: pointer;
+  transition: background-color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease, color 0.15s ease;
+}
+
+#lab-picker-berry-scroll .lab-picker-fav-berries-btn:hover { background: rgba(244, 63, 94, 0.26) !important; transform: translateY(-1px); }
+#lab-picker-berry-scroll .lab-picker-fav-berries-btn:active { transform: scale(0.93); }
+#lab-picker-berry-scroll .lab-picker-fav-berries-svg { display: block; }
+
 #lab-picker-berry-scroll .lab-picker-filter-berry-img,
 #lab-picker-ing-scroll .lab-picker-filter-ing-img {
   width: 22px;
   height: 22px;
   object-fit: contain;
   display: block;
-}
-
-.lab-picker-fav-berries-img {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  object-fit: cover;
-  display: block;
-  box-shadow: 0 0 0 1.5px #22c55e;
 }
 
 #lab-picker-berry-scroll .lab-picker-berry-chip-btn.active,
@@ -19289,9 +19341,9 @@ body:not(.mobile-h5-app) .lab-team-view-container.has-lab-island-scene .lab-metr
 }
 
 #lab-picker-berry-scroll .lab-picker-fav-berries-btn.active {
-  background: rgba(34, 197, 94, 0.22) !important;
-  border: none !important;
-  box-shadow: 0 0 0 2px #22c55e !important;
+  background: #f43f5e !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 0 2px rgba(244, 63, 94, 0.45), 0 2px 6px rgba(244, 63, 94, 0.35) !important;
 }
 
 :root[data-surface="light"] #lab-picker-berry-scroll .lab-picker-berry-chip-btn.active,
@@ -19300,19 +19352,24 @@ body:not(.mobile-h5-app) .lab-team-view-container.has-lab-island-scene .lab-metr
   box-shadow: 0 0 0 2px #0284c7 !important;
 }
 
+:root[data-surface="light"] #lab-picker-berry-scroll .lab-picker-fav-berries-btn {
+  background: rgba(225, 29, 72, 0.12) !important;
+  color: #e11d48;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.1) !important;
+}
+
 :root[data-surface="light"] #lab-picker-berry-scroll .lab-picker-fav-berries-btn.active {
-  background: rgba(22, 163, 74, 0.16) !important;
-  box-shadow: 0 0 0 2px #16a34a !important;
+  background: #e11d48 !important;
+  color: #ffffff !important;
 }
 
 /* 樹果與食材次級快速篩選器 (Berry & Ingredient Secondary Filters) */
 .lab-picker-secondary-filters {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-  padding: 2px 18px 8px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  padding: 4px 16px 8px;
 }
 
 .lab-picker-berry-filter-group,
@@ -19320,6 +19377,28 @@ body:not(.mobile-h5-app) .lab-team-view-container.has-lab-island-scene .lab-metr
   display: flex;
   align-items: center;
   gap: 6px;
+  border-radius: 6px;
+  padding: 5px 6px 5px 8px;
+}
+
+.lab-picker-berry-filter-group {
+  background: rgba(34, 197, 94, 0.08);
+  border-left: 3px solid #22c55e;
+}
+
+.lab-picker-ing-filter-group {
+  background: rgba(245, 158, 11, 0.08);
+  border-left: 3px solid #f59e0b;
+}
+
+:root[data-surface="light"] .lab-picker-berry-filter-group {
+  background: rgba(22, 163, 74, 0.08);
+  border-left-color: #16a34a;
+}
+
+:root[data-surface="light"] .lab-picker-ing-filter-group {
+  background: rgba(217, 119, 6, 0.08);
+  border-left-color: #d97706;
 }
 
 .lab-picker-filter-label {
@@ -19591,65 +19670,43 @@ body:not(.mobile-h5-app) .lab-team-view-container.has-lab-island-scene .lab-metr
   line-height: 1.2;
 }
 
-@media (max-width: 640px) {
-  .mobile-h5-app .lab-picker-modal {
-    align-items: flex-end;
-    padding: 0;
-  }
-  .mobile-h5-app .lab-picker-container {
-    max-width: 100%;
-    height: 84vh;
-    height: 84dvh;
-    max-height: 86vh;
-    max-height: 86dvh;
-    display: flex;
-    flex-direction: column;
-    border-radius: 16px 16px 0 0;
-    border-bottom: none;
-  }
-  .lab-picker-list {
-    flex: 1 1 0;
-    min-height: 0;
-    overflow-y: auto;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-    padding: 12px 12px calc(16px + env(safe-area-inset-bottom, 0px));
-  }
-  .lab-picker-secondary-filters {
-    gap: 6px;
-    padding: 4px 10px 6px;
-  }
-  .lab-picker-card { padding: 8px 6px 6px; min-height: max-content; }
-  .lab-picker-main { gap: 5px; justify-content: flex-start; }
-  .lab-picker-avatar img { width: 40px; height: 40px; }
-  .lab-picker-meta { flex: 1 1 0; min-width: 0; padding-right: 2px; }
-  .lab-picker-ings { display: flex; align-items: center; justify-content: space-between; gap: 2px; width: 100%; max-width: 100%; box-sizing: border-box; }
-  .lab-picker-ing-chip { width: auto; height: auto; flex: 1 1 0; min-width: 0; background: transparent !important; border: none !important; border-radius: 0 !important; padding: 0 !important; box-shadow: none !important; }
-  .lab-picker-ing-icon { width: 16px; height: 16px; max-width: 100%; object-fit: contain; display: block; }
-  .lab-picker-search-bar { padding: 10px 12px; }
-  .lab-picker-header { padding: 12px 14px; }
-}
-
-.mobile-h5-app .lab-picker-container {
-  max-width: 100%;
-  height: 84vh;
-  height: 84dvh;
-  max-height: 86vh;
-  max-height: 86dvh;
-  display: flex;
-  flex-direction: column;
-  border-radius: 16px 16px 0 0;
-  border-bottom: none;
-}
+.mobile-h5-app .lab-picker-modal { align-items: flex-end; padding: 0; }
+.mobile-h5-app .lab-picker-container { max-width: 100%; height: 84vh; height: 84dvh; max-height: 86vh; max-height: 86dvh; display: flex; flex-direction: column; border-radius: 16px 16px 0 0; border-bottom: none; }
+.mobile-h5-app .lab-picker-header { padding: 8px 12px; }
+.mobile-h5-app .lab-picker-controls-section { gap: 4px; }
+.mobile-h5-app .lab-picker-search-bar { padding: 6px 8px 2px; gap: 6px; }
+.mobile-h5-app .lab-picker-secondary-filters { padding: 2px 6px 6px; gap: 4px; }
+.mobile-h5-app .lab-picker-berry-filter-group, .mobile-h5-app .lab-picker-ing-filter-group { padding: 4px 4px 4px 6px; }
 .mobile-h5-app .lab-picker-list { flex: 1 1 0; min-height: 0; overflow-y: auto; }
-.mobile-h5-app .lab-picker-secondary-filters { gap: 6px; padding: 4px 10px 6px; }
-.mobile-h5-app .lab-picker-card { padding: 8px 6px 6px; min-height: max-content; }
+.mobile-h5-app .lab-picker-list:not(.lab-recipe-picker-list) { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: max-content; gap: 0; padding: 0 0 env(safe-area-inset-bottom, 0px); }
+.mobile-h5-app .lab-picker-list:not(.lab-recipe-picker-list) .lab-picker-card { width: 100%; height: 74px; min-height: 74px; margin: 0; padding: 6px 5px 5px; border-radius: 0; border: none; border-right: 1px solid var(--border-color); border-bottom: 1px solid var(--border-color); justify-content: center; box-sizing: border-box; }
+.mobile-h5-app .lab-picker-list:not(.lab-recipe-picker-list) .lab-picker-card:nth-child(3n) { border-right: none; }
+.mobile-h5-app .lab-picker-list:not(.lab-recipe-picker-list) .lab-picker-card.selected { box-shadow: inset 0 0 0 2px var(--accent-color, #38bdf8); }
 .mobile-h5-app .lab-picker-main { gap: 5px; justify-content: flex-start; }
 .mobile-h5-app .lab-picker-avatar img { width: 40px; height: 40px; }
 .mobile-h5-app .lab-picker-meta { flex: 1 1 0; min-width: 0; padding-right: 2px; }
 .mobile-h5-app .lab-picker-ings { display: flex; align-items: center; justify-content: space-between; gap: 2px; width: 100%; max-width: 100%; box-sizing: border-box; }
 .mobile-h5-app .lab-picker-ing-chip { width: auto; height: auto; flex: 1 1 0; min-width: 0; background: transparent !important; border: none !important; border-radius: 0 !important; padding: 0 !important; box-shadow: none !important; }
 .mobile-h5-app .lab-picker-ing-icon { width: 16px; height: 16px; max-width: 100%; object-fit: contain; display: block; }
+
+@media (max-width: 640px) {
+  .lab-picker-header { padding: 8px 12px; }
+  .lab-picker-controls-section { gap: 4px; }
+  .lab-picker-search-bar { padding: 6px 8px 2px; gap: 6px; }
+  .lab-picker-secondary-filters { padding: 2px 6px 6px; gap: 4px; }
+  .lab-picker-berry-filter-group, .lab-picker-ing-filter-group { padding: 4px 4px 4px 6px; }
+  .lab-picker-list { flex: 1 1 0; min-height: 0; overflow-y: auto; }
+  .lab-picker-list:not(.lab-recipe-picker-list) { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: max-content; gap: 0; padding: 0 0 env(safe-area-inset-bottom, 0px); }
+  .lab-picker-list:not(.lab-recipe-picker-list) .lab-picker-card { width: 100%; height: 74px; min-height: 74px; margin: 0; padding: 6px 5px 5px; border-radius: 0; border: none; border-right: 1px solid var(--border-color); border-bottom: 1px solid var(--border-color); justify-content: center; box-sizing: border-box; }
+  .lab-picker-list:not(.lab-recipe-picker-list) .lab-picker-card:nth-child(3n) { border-right: none; }
+  .lab-picker-list:not(.lab-recipe-picker-list) .lab-picker-card.selected { box-shadow: inset 0 0 0 2px var(--accent-color, #38bdf8); }
+  .lab-picker-main { gap: 5px; justify-content: flex-start; }
+  .lab-picker-avatar img { width: 40px; height: 40px; }
+  .lab-picker-meta { flex: 1 1 0; min-width: 0; padding-right: 2px; }
+  .lab-picker-ings { display: flex; align-items: center; justify-content: space-between; gap: 2px; width: 100%; max-width: 100%; box-sizing: border-box; }
+  .lab-picker-ing-chip { width: auto; height: auto; flex: 1 1 0; min-width: 0; background: transparent !important; border: none !important; border-radius: 0 !important; padding: 0 !important; box-shadow: none !important; }
+  .lab-picker-ing-icon { width: 16px; height: 16px; max-width: 100%; object-fit: contain; display: block; }
+}
 
 /* ═══ 評測彈窗：編輯按鈕樣式 ═══ */
 .appraisal-edit-btn {
@@ -37261,30 +37318,70 @@ body:not(.mobile-h5-app) #wiki-subpanel-ratings .wiki-strategy-grid {
   gap: 8px;
 }
 
-.mobile-h5-app .mobile-box-sheet {
-  animation: pokedexSheetSlideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+/* 統一 GPU 合成層之 Modal / Sheet 開啟與關閉動畫 */
+.lab-picker-modal,
+.cloud-auth-backdrop,
+.box-modal-backdrop,
+.appraisal-modal-backdrop,
+.settings-modal-overlay,
+.ladder-recipe-modal,
+.ing-rank-modal-overlay,
+.box-guide-lightbox-backdrop {
+  animation: pokedexModalFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+.lab-picker-container,
+.cloud-auth-dialog,
+.appraisal-modal-container,
+.ladder-recipe-modal-dialog,
 .settings-modal-container,
 .box-modal-dialog,
 .box-guide-lightbox-dialog {
   animation: pokedexDialogScaleIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+.mobile-h5-app .lab-picker-container,
+.mobile-h5-app .ladder-recipe-modal-dialog,
+.mobile-h5-app .ing-rank-dialog,
+.mobile-h5-app .cloud-auth-dialog,
+.mobile-h5-app .mobile-box-sheet,
+.mobile-h5-app .mobile-modal-sheet,
+.mobile-h5-app .mobile-settings-sheet {
+  animation: pokedexSheetSlideUp 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.overlay-closing,
+.mobile-h5-app .lab-picker-container,
+.mobile-h5-app .mobile-box-sheet,
+.mobile-h5-app .mobile-modal-sheet,
+.mobile-h5-app .mobile-settings-sheet {
+  will-change: transform, opacity;
+}
+
+@media (max-width: 640px) {
+  .lab-picker-container {
+    animation: pokedexSheetSlideUp 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+
 #pokedex-detail-modal.overlay-closing.pokedex-modal-backdrop,
 .overlay-closing.pokedex-modal-backdrop,
+.overlay-closing.lab-picker-modal,
+.overlay-closing.cloud-auth-backdrop,
 .overlay-closing.box-modal-backdrop,
 .overlay-closing.appraisal-modal-backdrop,
 .overlay-closing.settings-modal-overlay,
 .overlay-closing.ladder-recipe-modal,
 .overlay-closing.ing-rank-modal-overlay,
 .overlay-closing.box-guide-lightbox-backdrop {
-  animation: overlayFadeOut 0.32s ease forwards !important;
+  animation: overlayFadeOut 0.22s ease forwards !important;
   pointer-events: none;
 }
 
 #pokedex-detail-modal.overlay-closing .pokedex-modal-dialog,
 .overlay-closing .pokedex-modal-dialog,
+.overlay-closing .lab-picker-container,
+.overlay-closing .cloud-auth-dialog,
 .overlay-closing .box-modal-dialog,
 .overlay-closing .appraisal-modal-container,
 .overlay-closing .ladder-recipe-modal-shell,
@@ -37292,15 +37389,25 @@ body:not(.mobile-h5-app) #wiki-subpanel-ratings .wiki-strategy-grid {
 .overlay-closing .ing-rank-dialog,
 .overlay-closing .settings-modal-container,
 .overlay-closing .box-guide-lightbox-dialog {
-  animation: overlayDialogOut 0.32s ease forwards !important;
+  animation: overlayDialogOut 0.2s cubic-bezier(0.4, 0, 1, 1) forwards !important;
 }
 
 .mobile-h5-app #pokedex-detail-modal.overlay-closing .pokedex-modal-dialog,
 .mobile-h5-app #box-edit-modal.overlay-closing .mobile-box-sheet,
 .mobile-h5-app #modal-appraisal-report.overlay-closing .mobile-box-sheet,
+.mobile-h5-app .overlay-closing .lab-picker-container,
+.mobile-h5-app .overlay-closing .ladder-recipe-modal-dialog,
+.mobile-h5-app .overlay-closing .ing-rank-dialog,
+.mobile-h5-app .overlay-closing .cloud-auth-dialog,
 .mobile-h5-app .overlay-closing .mobile-modal-sheet,
 .mobile-h5-app .overlay-closing .mobile-settings-sheet {
-  animation: overlaySheetOut 0.32s cubic-bezier(0.4, 0, 1, 1) forwards !important;
+  animation: overlaySheetOut 0.22s cubic-bezier(0.4, 0, 1, 1) forwards !important;
+}
+
+@media (max-width: 640px) {
+  .overlay-closing .lab-picker-container {
+    animation: overlaySheetOut 0.22s cubic-bezier(0.4, 0, 1, 1) forwards !important;
+  }
 }
 
 @keyframes overlayFadeOut {
@@ -37309,13 +37416,44 @@ body:not(.mobile-h5-app) #wiki-subpanel-ratings .wiki-strategy-grid {
 }
 
 @keyframes overlayDialogOut {
-  from { opacity: 1; transform: translateY(0) scale(1); }
-  to { opacity: 0; transform: translateY(12px) scale(0.97); }
+  from { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  to { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.97); }
 }
 
 @keyframes overlaySheetOut {
-  from { transform: translateY(0); }
-  to { transform: translateY(100%); }
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(0, 100%, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lab-picker-modal,
+  .cloud-auth-backdrop,
+  .box-modal-backdrop,
+  .appraisal-modal-backdrop,
+  .settings-modal-overlay,
+  .ladder-recipe-modal,
+  .ing-rank-modal-overlay,
+  .box-guide-lightbox-backdrop,
+  .pokedex-modal-backdrop,
+  .lab-picker-container,
+  .cloud-auth-dialog,
+  .appraisal-modal-container,
+  .ladder-recipe-modal-dialog,
+  .ladder-recipe-modal-shell,
+  .ing-rank-dialog,
+  .settings-modal-container,
+  .box-modal-dialog,
+  .box-guide-lightbox-dialog,
+  .pokedex-modal-dialog,
+  .mobile-box-sheet,
+  .mobile-modal-sheet,
+  .mobile-settings-sheet,
+  .overlay-closing,
+  .overlay-closing * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 
@@ -39679,21 +39817,31 @@ body:not(.mobile-h5-app) #pokedex-detail-modal .pokedex-calc-unified-box {
 }
 
 .lab-growth-change-btn {
-  background: var(--bg-card-inner);
-  border: 1px solid var(--border-color);
-  color: var(--text-primary);
-  padding: 6px 14px;
-  border-radius: 8px;
-  font-size: 13px;
-  font-weight: 600;
+  border: none !important;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: rgba(56, 189, 248, 0.15);
+  color: var(--accent-color, #38bdf8);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.1);
   cursor: pointer;
-  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  transition: background-color 0.16s ease, color 0.16s ease, transform 0.12s ease, box-shadow 0.16s ease;
 }
 
 .lab-growth-change-btn:hover {
-  background: var(--bg-card-hover);
-  border-color: var(--accent-color, #38bdf8);
-  color: var(--accent-color, #38bdf8);
+  background: rgba(56, 189, 248, 0.26);
+  color: #7dd3fc;
+  transform: translateY(-1px);
+  box-shadow: 0 3px 8px rgba(56, 189, 248, 0.25);
+}
+
+.lab-growth-change-btn:active {
+  transform: scale(0.92);
 }
 
 /* 主面板網格 (桌面 2 欄並列) */
@@ -40101,13 +40249,24 @@ body:not(.mobile-h5-app) #pokedex-detail-modal .pokedex-calc-unified-box {
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
 }
 
+:root[data-surface="light"] .lab-growth-change-btn,
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .lab-growth-change-btn,
 [data-theme="emerald"]:not([data-theme-inverted="true"]) .lab-growth-change-btn,
 [data-theme="midnight"][data-theme-inverted="true"] .lab-growth-change-btn,
 [data-theme="onyx"][data-theme-inverted="true"] .lab-growth-change-btn {
-  background: #ffffff;
-  border-color: var(--border-color);
-  color: var(--text-primary);
+  border: none !important;
+  background: rgba(2, 132, 199, 0.12);
+  color: #0284c7;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+
+:root[data-surface="light"] .lab-growth-change-btn:hover,
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .lab-growth-change-btn:hover,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .lab-growth-change-btn:hover,
+[data-theme="midnight"][data-theme-inverted="true"] .lab-growth-change-btn:hover,
+[data-theme="onyx"][data-theme-inverted="true"] .lab-growth-change-btn:hover {
+  background: rgba(2, 132, 199, 0.22);
+  color: #0369a1;
 }
 
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .lab-growth-range-val,

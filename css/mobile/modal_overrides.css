@@ -36,30 +36,70 @@ body:not(.mobile-h5-app) #wiki-subpanel-ratings .wiki-strategy-grid {
   gap: 8px;
 }
 
-.mobile-h5-app .mobile-box-sheet {
-  animation: pokedexSheetSlideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+/* 統一 GPU 合成層之 Modal / Sheet 開啟與關閉動畫 */
+.lab-picker-modal,
+.cloud-auth-backdrop,
+.box-modal-backdrop,
+.appraisal-modal-backdrop,
+.settings-modal-overlay,
+.ladder-recipe-modal,
+.ing-rank-modal-overlay,
+.box-guide-lightbox-backdrop {
+  animation: pokedexModalFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+.lab-picker-container,
+.cloud-auth-dialog,
+.appraisal-modal-container,
+.ladder-recipe-modal-dialog,
 .settings-modal-container,
 .box-modal-dialog,
 .box-guide-lightbox-dialog {
   animation: pokedexDialogScaleIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+.mobile-h5-app .lab-picker-container,
+.mobile-h5-app .ladder-recipe-modal-dialog,
+.mobile-h5-app .ing-rank-dialog,
+.mobile-h5-app .cloud-auth-dialog,
+.mobile-h5-app .mobile-box-sheet,
+.mobile-h5-app .mobile-modal-sheet,
+.mobile-h5-app .mobile-settings-sheet {
+  animation: pokedexSheetSlideUp 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.overlay-closing,
+.mobile-h5-app .lab-picker-container,
+.mobile-h5-app .mobile-box-sheet,
+.mobile-h5-app .mobile-modal-sheet,
+.mobile-h5-app .mobile-settings-sheet {
+  will-change: transform, opacity;
+}
+
+@media (max-width: 640px) {
+  .lab-picker-container {
+    animation: pokedexSheetSlideUp 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+
 #pokedex-detail-modal.overlay-closing.pokedex-modal-backdrop,
 .overlay-closing.pokedex-modal-backdrop,
+.overlay-closing.lab-picker-modal,
+.overlay-closing.cloud-auth-backdrop,
 .overlay-closing.box-modal-backdrop,
 .overlay-closing.appraisal-modal-backdrop,
 .overlay-closing.settings-modal-overlay,
 .overlay-closing.ladder-recipe-modal,
 .overlay-closing.ing-rank-modal-overlay,
 .overlay-closing.box-guide-lightbox-backdrop {
-  animation: overlayFadeOut 0.32s ease forwards !important;
+  animation: overlayFadeOut 0.22s ease forwards !important;
   pointer-events: none;
 }
 
 #pokedex-detail-modal.overlay-closing .pokedex-modal-dialog,
 .overlay-closing .pokedex-modal-dialog,
+.overlay-closing .lab-picker-container,
+.overlay-closing .cloud-auth-dialog,
 .overlay-closing .box-modal-dialog,
 .overlay-closing .appraisal-modal-container,
 .overlay-closing .ladder-recipe-modal-shell,
@@ -67,15 +107,25 @@ body:not(.mobile-h5-app) #wiki-subpanel-ratings .wiki-strategy-grid {
 .overlay-closing .ing-rank-dialog,
 .overlay-closing .settings-modal-container,
 .overlay-closing .box-guide-lightbox-dialog {
-  animation: overlayDialogOut 0.32s ease forwards !important;
+  animation: overlayDialogOut 0.2s cubic-bezier(0.4, 0, 1, 1) forwards !important;
 }
 
 .mobile-h5-app #pokedex-detail-modal.overlay-closing .pokedex-modal-dialog,
 .mobile-h5-app #box-edit-modal.overlay-closing .mobile-box-sheet,
 .mobile-h5-app #modal-appraisal-report.overlay-closing .mobile-box-sheet,
+.mobile-h5-app .overlay-closing .lab-picker-container,
+.mobile-h5-app .overlay-closing .ladder-recipe-modal-dialog,
+.mobile-h5-app .overlay-closing .ing-rank-dialog,
+.mobile-h5-app .overlay-closing .cloud-auth-dialog,
 .mobile-h5-app .overlay-closing .mobile-modal-sheet,
 .mobile-h5-app .overlay-closing .mobile-settings-sheet {
-  animation: overlaySheetOut 0.32s cubic-bezier(0.4, 0, 1, 1) forwards !important;
+  animation: overlaySheetOut 0.22s cubic-bezier(0.4, 0, 1, 1) forwards !important;
+}
+
+@media (max-width: 640px) {
+  .overlay-closing .lab-picker-container {
+    animation: overlaySheetOut 0.22s cubic-bezier(0.4, 0, 1, 1) forwards !important;
+  }
 }
 
 @keyframes overlayFadeOut {
@@ -84,13 +134,44 @@ body:not(.mobile-h5-app) #wiki-subpanel-ratings .wiki-strategy-grid {
 }
 
 @keyframes overlayDialogOut {
-  from { opacity: 1; transform: translateY(0) scale(1); }
-  to { opacity: 0; transform: translateY(12px) scale(0.97); }
+  from { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  to { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.97); }
 }
 
 @keyframes overlaySheetOut {
-  from { transform: translateY(0); }
-  to { transform: translateY(100%); }
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(0, 100%, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lab-picker-modal,
+  .cloud-auth-backdrop,
+  .box-modal-backdrop,
+  .appraisal-modal-backdrop,
+  .settings-modal-overlay,
+  .ladder-recipe-modal,
+  .ing-rank-modal-overlay,
+  .box-guide-lightbox-backdrop,
+  .pokedex-modal-backdrop,
+  .lab-picker-container,
+  .cloud-auth-dialog,
+  .appraisal-modal-container,
+  .ladder-recipe-modal-dialog,
+  .ladder-recipe-modal-shell,
+  .ing-rank-dialog,
+  .settings-modal-container,
+  .box-modal-dialog,
+  .box-guide-lightbox-dialog,
+  .pokedex-modal-dialog,
+  .mobile-box-sheet,
+  .mobile-modal-sheet,
+  .mobile-settings-sheet,
+  .overlay-closing,
+  .overlay-closing * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 

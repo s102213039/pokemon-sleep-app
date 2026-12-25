@@ -516,8 +516,38 @@ check('Test 2: GAME_CONFIG.CANONICAL_BERRIES frozen, 18 items (24..35), tie-brea
     assert.deepStrictEqual(teamIngChips, EXPECTED_ING_NAMES, 'Lab team picker ing chips must be canonical energy-asc without all button');
     assert(!pickerModalEl.innerHTML.includes('data-filter="all"'), 'Lab team picker must not render data-filter="all"');
     assert(!pickerModalEl.innerHTML.includes('data-filter="fav"'), 'Lab team picker must not render text data-filter="fav" button');
-    assert(pickerModalEl.innerHTML.includes('data-action="fav-berries"'), 'Lab team picker must render weekly favored berries icon button');
+    assert(pickerModalEl.innerHTML.includes('data-action="fav-berries"') && pickerModalEl.innerHTML.includes('lab-picker-fav-berries-svg') && !pickerModalEl.innerHTML.includes('lab-picker-fav-berries-img'), 'Lab team picker must render vector heart weekly favored berries icon button');
     assert(!pickerModalEl.innerHTML.includes('lab-picker-filter-label'), 'Lab team picker must omit berry and ingredient labels');
+
+    // Single-select specialty toggle (toggle ON -> switch to ONLY other -> toggle OFF = all) + closeLabPicker uses animateOverlayClose
+    const specBtnState = { berry: false, ingredient: false, skill: false };
+    const makeSpecBtn = (key) => {
+      let handler = null;
+      return {
+        getAttribute: (k) => (k === 'data-filter' ? key : null),
+        setAttribute: (k, v) => { if (k === 'aria-pressed') specBtnState[key] = (v === 'true'); },
+        classList: { toggle: (cls, val) => { if (cls === 'active') specBtnState[key] = Boolean(val); } },
+        addEventListener: (ev, fn) => { if (ev === 'click') handler = fn; },
+        click: () => handler && handler()
+      };
+    };
+    const specBtns = [makeSpecBtn('berry'), makeSpecBtn('ingredient'), makeSpecBtn('skill')];
+    const mockSpecItemsList = makeMockElement('lab-picker-items-list');
+    pickerModalEl.querySelectorAll = (sel) => (sel === '.lab-picker-filter-chips button' ? specBtns : []);
+    pickerModalEl.querySelector = (sel) => (sel === '#lab-picker-items-list' ? mockSpecItemsList : null);
+    Lab.openPicker({ type: 'team', slotIndex: 0 });
+    specBtns[0].click(); // berry ON
+    assert(specBtnState.berry && !specBtnState.ingredient && !specBtnState.skill, 'Specialty filter must activate only clicked berry button');
+    specBtns[1].click(); // switch to ingredient ONLY
+    assert(!specBtnState.berry && specBtnState.ingredient && !specBtnState.skill, 'Specialty filter must be single-select (switching to ingredient clears berry)');
+    specBtns[1].click(); // toggle OFF -> all
+    assert(!specBtnState.berry && !specBtnState.ingredient && !specBtnState.skill, 'Clicking active specialty button again must clear selection');
+    let animatedCloseCalled = false;
+    sandbox.window.animateOverlayClose = (el, done) => { animatedCloseCalled = true; el.style.display = 'none'; if (done) done(); };
+    Lab.closePicker();
+    assert(animatedCloseCalled, 'closeLabPicker must delegate to window.animateOverlayClose');
+    delete sandbox.window.animateOverlayClose;
+    pickerModalEl.querySelectorAll = () => [];
 
     // Alias-safe multi-select berry filtering: clicking '榴石果' toggles ON (matches Grass), clicking again toggles OFF (shows all)
     const berryChipHandlers = [];
