@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "manifestHash": "8bc997221328894d",
-  "updatedAt": "2026-12-25T01:59:49.264Z",
+  "manifestHash": "09c3c1c585ff3733",
+  "updatedAt": "2026-12-25T03:48:31.723Z",
   "files": {
     "data.json": {
       "hash": "9e4d36c9e71c6622",
@@ -14,8 +14,8 @@
       "count": 81
     },
     "news.json": {
-      "hash": "7ce0d2dedd405e7b",
-      "size": 229054,
+      "hash": "d55755dae456d07c",
+      "size": 223496,
       "count": 25
     },
     "sleep_styles.json": {
