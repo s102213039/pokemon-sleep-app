@@ -566,77 +566,77 @@
   box-sizing: border-box;
 }
 
-.appraisal-spec-tag.spec-berry {
+.appraisal-spec-tag.spec-berry:not(.specialty-icon-wrap) {
   background: rgba(34, 197, 94, 0.18) !important;
   border: 1.5px solid #22c55e !important;
   color: #4ade80 !important;
 }
 
-.appraisal-spec-tag.spec-ingredient {
+.appraisal-spec-tag.spec-ingredient:not(.specialty-icon-wrap) {
   background: rgba(234, 179, 8, 0.18) !important;
   border: 1.5px solid #eab308 !important;
   color: #facc15 !important;
 }
 
-.appraisal-spec-tag.spec-skill {
+.appraisal-spec-tag.spec-skill:not(.specialty-icon-wrap) {
   background: rgba(14, 165, 233, 0.18) !important;
   border: 1.5px solid #38bdf8 !important;
   color: #38bdf8 !important;
 }
 
-.appraisal-spec-tag.spec-all {
+.appraisal-spec-tag.spec-all:not(.specialty-icon-wrap) {
   background: rgba(168, 85, 247, 0.18) !important;
   border: 1.5px solid #a855f7 !important;
   color: #c084fc !important;
 }
 
-[data-theme="dawn"]:not([data-theme-inverted="true"]) .appraisal-spec-tag.spec-berry,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .appraisal-spec-tag.spec-berry,
-[data-theme="midnight"][data-theme-inverted="true"] .appraisal-spec-tag.spec-berry,
-[data-theme="onyx"][data-theme-inverted="true"] .appraisal-spec-tag.spec-berry,
-[data-theme="dawn"]:not([data-theme-inverted="true"]) .box-spec-tag.spec-berry,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .box-spec-tag.spec-berry,
-[data-theme="midnight"][data-theme-inverted="true"] .box-spec-tag.spec-berry,
-[data-theme="onyx"][data-theme-inverted="true"] .box-spec-tag.spec-berry {
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .appraisal-spec-tag.spec-berry:not(.specialty-icon-wrap),
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .appraisal-spec-tag.spec-berry:not(.specialty-icon-wrap),
+[data-theme="midnight"][data-theme-inverted="true"] .appraisal-spec-tag.spec-berry:not(.specialty-icon-wrap),
+[data-theme="onyx"][data-theme-inverted="true"] .appraisal-spec-tag.spec-berry:not(.specialty-icon-wrap),
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .box-spec-tag.spec-berry:not(.specialty-icon-wrap),
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .box-spec-tag.spec-berry:not(.specialty-icon-wrap),
+[data-theme="midnight"][data-theme-inverted="true"] .box-spec-tag.spec-berry:not(.specialty-icon-wrap),
+[data-theme="onyx"][data-theme-inverted="true"] .box-spec-tag.spec-berry:not(.specialty-icon-wrap) {
   background: var(--accent-berry-soft) !important;
   border: 1.5px solid #16a34a !important;
   color: var(--accent-berry-color) !important;
 }
 
-[data-theme="dawn"]:not([data-theme-inverted="true"]) .appraisal-spec-tag.spec-ingredient,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .appraisal-spec-tag.spec-ingredient,
-[data-theme="midnight"][data-theme-inverted="true"] .appraisal-spec-tag.spec-ingredient,
-[data-theme="onyx"][data-theme-inverted="true"] .appraisal-spec-tag.spec-ingredient,
-[data-theme="dawn"]:not([data-theme-inverted="true"]) .box-spec-tag.spec-ingredient,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .box-spec-tag.spec-ingredient,
-[data-theme="midnight"][data-theme-inverted="true"] .box-spec-tag.spec-ingredient,
-[data-theme="onyx"][data-theme-inverted="true"] .box-spec-tag.spec-ingredient {
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .appraisal-spec-tag.spec-ingredient:not(.specialty-icon-wrap),
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .appraisal-spec-tag.spec-ingredient:not(.specialty-icon-wrap),
+[data-theme="midnight"][data-theme-inverted="true"] .appraisal-spec-tag.spec-ingredient:not(.specialty-icon-wrap),
+[data-theme="onyx"][data-theme-inverted="true"] .appraisal-spec-tag.spec-ingredient:not(.specialty-icon-wrap),
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .box-spec-tag.spec-ingredient:not(.specialty-icon-wrap),
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .box-spec-tag.spec-ingredient:not(.specialty-icon-wrap),
+[data-theme="midnight"][data-theme-inverted="true"] .box-spec-tag.spec-ingredient:not(.specialty-icon-wrap),
+[data-theme="onyx"][data-theme-inverted="true"] .box-spec-tag.spec-ingredient:not(.specialty-icon-wrap) {
   background: var(--accent-ing-soft) !important;
   border: 1.5px solid #ca8a04 !important;
   color: var(--accent-ing-color) !important;
 }
 
-[data-theme="dawn"]:not([data-theme-inverted="true"]) .appraisal-spec-tag.spec-skill,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .appraisal-spec-tag.spec-skill,
-[data-theme="midnight"][data-theme-inverted="true"] .appraisal-spec-tag.spec-skill,
-[data-theme="onyx"][data-theme-inverted="true"] .appraisal-spec-tag.spec-skill,
-[data-theme="dawn"]:not([data-theme-inverted="true"]) .box-spec-tag.spec-skill,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .box-spec-tag.spec-skill,
-[data-theme="midnight"][data-theme-inverted="true"] .box-spec-tag.spec-skill,
-[data-theme="onyx"][data-theme-inverted="true"] .box-spec-tag.spec-skill {
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .appraisal-spec-tag.spec-skill:not(.specialty-icon-wrap),
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .appraisal-spec-tag.spec-skill:not(.specialty-icon-wrap),
+[data-theme="midnight"][data-theme-inverted="true"] .appraisal-spec-tag.spec-skill:not(.specialty-icon-wrap),
+[data-theme="onyx"][data-theme-inverted="true"] .appraisal-spec-tag.spec-skill:not(.specialty-icon-wrap),
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .box-spec-tag.spec-skill:not(.specialty-icon-wrap),
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .box-spec-tag.spec-skill:not(.specialty-icon-wrap),
+[data-theme="midnight"][data-theme-inverted="true"] .box-spec-tag.spec-skill:not(.specialty-icon-wrap),
+[data-theme="onyx"][data-theme-inverted="true"] .box-spec-tag.spec-skill:not(.specialty-icon-wrap) {
   background: var(--semantic-info-bg) !important;
   border: 1.5px solid #0284c7 !important;
   color: var(--semantic-info-text) !important;
 }
 
-[data-theme="dawn"]:not([data-theme-inverted="true"]) .appraisal-spec-tag.spec-all,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .appraisal-spec-tag.spec-all,
-[data-theme="midnight"][data-theme-inverted="true"] .appraisal-spec-tag.spec-all,
-[data-theme="onyx"][data-theme-inverted="true"] .appraisal-spec-tag.spec-all,
-[data-theme="dawn"]:not([data-theme-inverted="true"]) .box-spec-tag.spec-all,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .box-spec-tag.spec-all,
-[data-theme="midnight"][data-theme-inverted="true"] .box-spec-tag.spec-all,
-[data-theme="onyx"][data-theme-inverted="true"] .box-spec-tag.spec-all {
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .appraisal-spec-tag.spec-all:not(.specialty-icon-wrap),
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .appraisal-spec-tag.spec-all:not(.specialty-icon-wrap),
+[data-theme="midnight"][data-theme-inverted="true"] .appraisal-spec-tag.spec-all:not(.specialty-icon-wrap),
+[data-theme="onyx"][data-theme-inverted="true"] .appraisal-spec-tag.spec-all:not(.specialty-icon-wrap),
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .box-spec-tag.spec-all:not(.specialty-icon-wrap),
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .box-spec-tag.spec-all:not(.specialty-icon-wrap),
+[data-theme="midnight"][data-theme-inverted="true"] .box-spec-tag.spec-all:not(.specialty-icon-wrap),
+[data-theme="onyx"][data-theme-inverted="true"] .box-spec-tag.spec-all:not(.specialty-icon-wrap) {
   background: var(--accent-skill-soft) !important;
   border: 1.5px solid #9333ea !important;
   color: var(--accent-skill-color) !important;

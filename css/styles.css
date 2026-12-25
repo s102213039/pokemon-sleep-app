@@ -7458,7 +7458,7 @@ body:not(.mobile-h5-app) .box-content-container .pokemon-table-container {
   border-bottom: 1px solid var(--border-color-subtle, rgba(148, 163, 184, 0.14));
 }
 
-.box-spec-tag {
+.box-spec-tag:not(.specialty-icon-wrap) {
   font-size: 11px;
   font-weight: 700;
   padding: 2px 8px;
@@ -7471,29 +7471,29 @@ body:not(.mobile-h5-app) .box-content-container .pokemon-table-container {
   box-sizing: border-box;
 }
 
-.box-spec-tag.spec-berry,
-.mobile-h5-app .box-spec-tag.spec-berry {
+.box-spec-tag.spec-berry:not(.specialty-icon-wrap),
+.mobile-h5-app .box-spec-tag.spec-berry:not(.specialty-icon-wrap) {
   background: rgba(34, 197, 94, 0.18) !important;
   border: 1.5px solid #22c55e !important;
   color: #4ade80 !important;
 }
 
-.box-spec-tag.spec-ingredient,
-.mobile-h5-app .box-spec-tag.spec-ingredient {
+.box-spec-tag.spec-ingredient:not(.specialty-icon-wrap),
+.mobile-h5-app .box-spec-tag.spec-ingredient:not(.specialty-icon-wrap) {
   background: rgba(234, 179, 8, 0.18) !important;
   border: 1.5px solid #eab308 !important;
   color: #facc15 !important;
 }
 
-.box-spec-tag.spec-skill,
-.mobile-h5-app .box-spec-tag.spec-skill {
+.box-spec-tag.spec-skill:not(.specialty-icon-wrap),
+.mobile-h5-app .box-spec-tag.spec-skill:not(.specialty-icon-wrap) {
   background: rgba(14, 165, 233, 0.18) !important;
   border: 1.5px solid #38bdf8 !important;
   color: #38bdf8 !important;
 }
 
-.box-spec-tag.spec-all,
-.mobile-h5-app .box-spec-tag.spec-all {
+.box-spec-tag.spec-all:not(.specialty-icon-wrap),
+.mobile-h5-app .box-spec-tag.spec-all:not(.specialty-icon-wrap) {
   background: rgba(168, 85, 247, 0.18) !important;
   border: 1.5px solid #a855f7 !important;
   color: #c084fc !important;
@@ -7503,13 +7503,14 @@ body:not(.mobile-h5-app) .box-content-container .pokemon-table-container {
 .specialty-icon-wrap,
 .box-spec-tag.specialty-icon-wrap,
 .mobile-h5-app .box-spec-tag.specialty-icon-wrap,
-[data-theme="light"] .box-spec-tag.specialty-icon-wrap,
+:root[data-surface="light"] .box-spec-tag.specialty-icon-wrap,
 .appraisal-spec-icon-wrap {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
   background: transparent !important;
   border: none !important;
+  border-radius: 0 !important;
   padding: 0 !important;
   box-shadow: none !important;
   line-height: 1 !important;
@@ -14659,77 +14660,77 @@ body.ing-rank-modal-open .wiki-skill-coordinate-ladder .ladder-node-tooltip {
   box-sizing: border-box;
 }
 
-.appraisal-spec-tag.spec-berry {
+.appraisal-spec-tag.spec-berry:not(.specialty-icon-wrap) {
   background: rgba(34, 197, 94, 0.18) !important;
   border: 1.5px solid #22c55e !important;
   color: #4ade80 !important;
 }
 
-.appraisal-spec-tag.spec-ingredient {
+.appraisal-spec-tag.spec-ingredient:not(.specialty-icon-wrap) {
   background: rgba(234, 179, 8, 0.18) !important;
   border: 1.5px solid #eab308 !important;
   color: #facc15 !important;
 }
 
-.appraisal-spec-tag.spec-skill {
+.appraisal-spec-tag.spec-skill:not(.specialty-icon-wrap) {
   background: rgba(14, 165, 233, 0.18) !important;
   border: 1.5px solid #38bdf8 !important;
   color: #38bdf8 !important;
 }
 
-.appraisal-spec-tag.spec-all {
+.appraisal-spec-tag.spec-all:not(.specialty-icon-wrap) {
   background: rgba(168, 85, 247, 0.18) !important;
   border: 1.5px solid #a855f7 !important;
   color: #c084fc !important;
 }
 
-[data-theme="dawn"]:not([data-theme-inverted="true"]) .appraisal-spec-tag.spec-berry,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .appraisal-spec-tag.spec-berry,
-[data-theme="midnight"][data-theme-inverted="true"] .appraisal-spec-tag.spec-berry,
-[data-theme="onyx"][data-theme-inverted="true"] .appraisal-spec-tag.spec-berry,
-[data-theme="dawn"]:not([data-theme-inverted="true"]) .box-spec-tag.spec-berry,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .box-spec-tag.spec-berry,
-[data-theme="midnight"][data-theme-inverted="true"] .box-spec-tag.spec-berry,
-[data-theme="onyx"][data-theme-inverted="true"] .box-spec-tag.spec-berry {
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .appraisal-spec-tag.spec-berry:not(.specialty-icon-wrap),
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .appraisal-spec-tag.spec-berry:not(.specialty-icon-wrap),
+[data-theme="midnight"][data-theme-inverted="true"] .appraisal-spec-tag.spec-berry:not(.specialty-icon-wrap),
+[data-theme="onyx"][data-theme-inverted="true"] .appraisal-spec-tag.spec-berry:not(.specialty-icon-wrap),
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .box-spec-tag.spec-berry:not(.specialty-icon-wrap),
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .box-spec-tag.spec-berry:not(.specialty-icon-wrap),
+[data-theme="midnight"][data-theme-inverted="true"] .box-spec-tag.spec-berry:not(.specialty-icon-wrap),
+[data-theme="onyx"][data-theme-inverted="true"] .box-spec-tag.spec-berry:not(.specialty-icon-wrap) {
   background: var(--accent-berry-soft) !important;
   border: 1.5px solid #16a34a !important;
   color: var(--accent-berry-color) !important;
 }
 
-[data-theme="dawn"]:not([data-theme-inverted="true"]) .appraisal-spec-tag.spec-ingredient,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .appraisal-spec-tag.spec-ingredient,
-[data-theme="midnight"][data-theme-inverted="true"] .appraisal-spec-tag.spec-ingredient,
-[data-theme="onyx"][data-theme-inverted="true"] .appraisal-spec-tag.spec-ingredient,
-[data-theme="dawn"]:not([data-theme-inverted="true"]) .box-spec-tag.spec-ingredient,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .box-spec-tag.spec-ingredient,
-[data-theme="midnight"][data-theme-inverted="true"] .box-spec-tag.spec-ingredient,
-[data-theme="onyx"][data-theme-inverted="true"] .box-spec-tag.spec-ingredient {
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .appraisal-spec-tag.spec-ingredient:not(.specialty-icon-wrap),
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .appraisal-spec-tag.spec-ingredient:not(.specialty-icon-wrap),
+[data-theme="midnight"][data-theme-inverted="true"] .appraisal-spec-tag.spec-ingredient:not(.specialty-icon-wrap),
+[data-theme="onyx"][data-theme-inverted="true"] .appraisal-spec-tag.spec-ingredient:not(.specialty-icon-wrap),
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .box-spec-tag.spec-ingredient:not(.specialty-icon-wrap),
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .box-spec-tag.spec-ingredient:not(.specialty-icon-wrap),
+[data-theme="midnight"][data-theme-inverted="true"] .box-spec-tag.spec-ingredient:not(.specialty-icon-wrap),
+[data-theme="onyx"][data-theme-inverted="true"] .box-spec-tag.spec-ingredient:not(.specialty-icon-wrap) {
   background: var(--accent-ing-soft) !important;
   border: 1.5px solid #ca8a04 !important;
   color: var(--accent-ing-color) !important;
 }
 
-[data-theme="dawn"]:not([data-theme-inverted="true"]) .appraisal-spec-tag.spec-skill,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .appraisal-spec-tag.spec-skill,
-[data-theme="midnight"][data-theme-inverted="true"] .appraisal-spec-tag.spec-skill,
-[data-theme="onyx"][data-theme-inverted="true"] .appraisal-spec-tag.spec-skill,
-[data-theme="dawn"]:not([data-theme-inverted="true"]) .box-spec-tag.spec-skill,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .box-spec-tag.spec-skill,
-[data-theme="midnight"][data-theme-inverted="true"] .box-spec-tag.spec-skill,
-[data-theme="onyx"][data-theme-inverted="true"] .box-spec-tag.spec-skill {
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .appraisal-spec-tag.spec-skill:not(.specialty-icon-wrap),
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .appraisal-spec-tag.spec-skill:not(.specialty-icon-wrap),
+[data-theme="midnight"][data-theme-inverted="true"] .appraisal-spec-tag.spec-skill:not(.specialty-icon-wrap),
+[data-theme="onyx"][data-theme-inverted="true"] .appraisal-spec-tag.spec-skill:not(.specialty-icon-wrap),
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .box-spec-tag.spec-skill:not(.specialty-icon-wrap),
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .box-spec-tag.spec-skill:not(.specialty-icon-wrap),
+[data-theme="midnight"][data-theme-inverted="true"] .box-spec-tag.spec-skill:not(.specialty-icon-wrap),
+[data-theme="onyx"][data-theme-inverted="true"] .box-spec-tag.spec-skill:not(.specialty-icon-wrap) {
   background: var(--semantic-info-bg) !important;
   border: 1.5px solid #0284c7 !important;
   color: var(--semantic-info-text) !important;
 }
 
-[data-theme="dawn"]:not([data-theme-inverted="true"]) .appraisal-spec-tag.spec-all,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .appraisal-spec-tag.spec-all,
-[data-theme="midnight"][data-theme-inverted="true"] .appraisal-spec-tag.spec-all,
-[data-theme="onyx"][data-theme-inverted="true"] .appraisal-spec-tag.spec-all,
-[data-theme="dawn"]:not([data-theme-inverted="true"]) .box-spec-tag.spec-all,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .box-spec-tag.spec-all,
-[data-theme="midnight"][data-theme-inverted="true"] .box-spec-tag.spec-all,
-[data-theme="onyx"][data-theme-inverted="true"] .box-spec-tag.spec-all {
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .appraisal-spec-tag.spec-all:not(.specialty-icon-wrap),
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .appraisal-spec-tag.spec-all:not(.specialty-icon-wrap),
+[data-theme="midnight"][data-theme-inverted="true"] .appraisal-spec-tag.spec-all:not(.specialty-icon-wrap),
+[data-theme="onyx"][data-theme-inverted="true"] .appraisal-spec-tag.spec-all:not(.specialty-icon-wrap),
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .box-spec-tag.spec-all:not(.specialty-icon-wrap),
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .box-spec-tag.spec-all:not(.specialty-icon-wrap),
+[data-theme="midnight"][data-theme-inverted="true"] .box-spec-tag.spec-all:not(.specialty-icon-wrap),
+[data-theme="onyx"][data-theme-inverted="true"] .box-spec-tag.spec-all:not(.specialty-icon-wrap) {
   background: var(--accent-skill-soft) !important;
   border: 1.5px solid #9333ea !important;
   color: var(--accent-skill-color) !important;
@@ -28451,7 +28452,7 @@ body.box-lab-active #box-subpanel-lab {
   margin-top: 1px !important;
 }
 
-.mobile-h5-app .box-spec-tag {
+.mobile-h5-app .box-spec-tag:not(.specialty-icon-wrap) {
   font-size: 10px !important;
   padding: 1px 5px !important;
   border-radius: 4px !important;

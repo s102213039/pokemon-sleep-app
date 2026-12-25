@@ -5037,7 +5037,7 @@ const TARGET_TOP_RECIPES = [
     const renderSpecFilterBtn = (filterKey, rawSpecName, fallbackLabel) => {
       const label = escapeHtml(fallbackLabel);
       const inner = specIconFn ? specIconFn(rawSpecName, 18) : `<span>${label}</span>`;
-      return `<button type="button" class="box-btn box-btn-secondary lab-picker-chip-btn lab-picker-spec-icon-btn" data-filter="${filterKey}" aria-pressed="false" title="${label}" aria-label="${label}">${inner}</button>`;
+      return `<button type="button" class="lab-picker-chip-btn lab-picker-spec-icon-btn" data-filter="${filterKey}" aria-pressed="false" title="${label}" aria-label="${label}">${inner}</button>`;
     };
 
     const favBtnTitle = window.I18N?.t?.('lab.t_filter_fav') ?? 'lab.t_filter_fav';

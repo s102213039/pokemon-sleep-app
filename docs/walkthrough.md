@@ -5,6 +5,14 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-26 徹底移除全主題與 H5 專長類型圖示外框
+
+- **根因**：`getSpecialtyIconHtml()` 輸出 `<span class="box-spec-tag spec-* specialty-icon-wrap">`，但 [lab_appraisal_cards.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/lab/lab_appraisal_cards.css)（4 個淺色主題高優先度規則 + 深色 `.appraisal-spec-tag`）、[box_list.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/box_list.css)（H5 圓角與內距）及 [box_cards.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/box/box_cards.css) 未排除 `:not(.specialty-icon-wrap)`，且 `box_cards.css` 使用舊選擇器 `[data-theme="light"]`。
+- **修正**：
+  - 於上述 3 份 CSS 檔所有 `.box-spec-tag`／`.appraisal-spec-tag` 規則加上 `:not(.specialty-icon-wrap)`，並將 `[data-theme="light"]` 改為 `:root[data-surface="light"]` 且補上 `border-radius: 0 !important;`。
+  - [lab_team_picker.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/lab/lab_team_picker.js) 的 `renderSpecFilterBtn` 移除多餘的 `box-btn box-btn-secondary` class。
+  - [test_r1_r5_theme_pwa_css.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/test_r1_r5_theme_pwa_css.js) 新增全主題專長圖示無框防退化斷言。
+
 ## 交接：2026-12-26 挑選隊員分類區隔／心形喜愛按鈕／H5 貼邊宮格、無框交換圖示按鈕、全站彈窗 GPU 動畫優化
 
 - **挑選隊員體驗與 H5 貼邊三欄宮格**：

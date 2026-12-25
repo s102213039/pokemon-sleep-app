@@ -137,6 +137,14 @@ check('B4-1: Split CSS bundles cover 100% of CSS_MODULES, keep @layer tokens fre
   // Full-app modal/bottom-sheet GPU animations and reduced-motion safeguard
   const modalOverridesCss = readMod('mobile/modal_overrides.css');
   assert(modalOverridesCss.includes('.lab-picker-modal') && modalOverridesCss.includes('.overlay-closing.lab-picker-modal') && modalOverridesCss.includes('.overlay-closing.cloud-auth-backdrop') && modalOverridesCss.includes('prefers-reduced-motion: reduce'), 'modal_overrides.css must define open/close animations for lab picker/cloud auth and prefers-reduced-motion safeguard');
+  // Specialty icon borderless guard across all 8 themes & H5
+  const labAppraisalCardsCss = readMod('views/lab/lab_appraisal_cards.css');
+  const boxListCss = readMod('mobile/box_list.css');
+  const boxCardsCss = readMod('views/box/box_cards.css');
+  assert(labAppraisalCardsCss.includes('.box-spec-tag.spec-berry:not(.specialty-icon-wrap)') && labAppraisalCardsCss.includes('.appraisal-spec-tag.spec-skill:not(.specialty-icon-wrap)'), 'lab_appraisal_cards.css must exclude .specialty-icon-wrap from spec tag borders');
+  assert(boxListCss.includes('.mobile-h5-app .box-spec-tag:not(.specialty-icon-wrap)'), 'box_list.css must exclude .specialty-icon-wrap from H5 spec tag padding/radius');
+  assert(boxCardsCss.includes('.box-spec-tag:not(.specialty-icon-wrap)') && boxCardsCss.includes(':root[data-surface="light"] .box-spec-tag.specialty-icon-wrap'), 'box_cards.css must exclude .specialty-icon-wrap and use data-surface light selector');
+  assert(!pkmPickerSection.includes('box-btn box-btn-secondary lab-picker-chip-btn lab-picker-spec-icon-btn'), 'lab_team_picker.js specialty icon buttons must not carry box-btn-secondary');
   const m = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'app', 'manifest.webmanifest'), 'utf8'));
   assert(m.start_url === './index.html' && m.scope === './' && Array.isArray(m.icons) && m.icons.length > 0, 'app/manifest.webmanifest invalid');
   for (const ic of m.icons) assert(fs.existsSync(path.resolve(ROOT_DIR, 'app', ic.src)), `icon missing: ${ic.src}`);

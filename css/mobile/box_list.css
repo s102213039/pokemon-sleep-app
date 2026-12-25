@@ -633,7 +633,7 @@ body.box-lab-active #box-subpanel-lab {
   margin-top: 1px !important;
 }
 
-.mobile-h5-app .box-spec-tag {
+.mobile-h5-app .box-spec-tag:not(.specialty-icon-wrap) {
   font-size: 10px !important;
   padding: 1px 5px !important;
   border-radius: 4px !important;
