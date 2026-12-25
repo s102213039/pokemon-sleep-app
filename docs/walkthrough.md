@@ -5,6 +5,16 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-25 萌綠之島 2 行無框純樹果圖示與組隊挑選器移除「全部」改多選圖示篩選
+
+- **萌綠之島喜愛樹果**：
+  - [lab_team_ui.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/lab/lab_team_ui.js) 移除 `.lab-gg-berry-name` 純文字標籤，僅保留樹果圖示（保留 `title` / `aria-label` 無障礙提示）。
+  - [lab_team.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/lab/lab_team.css) 移除按鈕外框與底色，所有裝置（含 H5）統一維持 `repeat(9, minmax(0, 1fr))` **兩行展示全部 18 種樹果**，選中以圓形綠框光暈標示，選滿 3 種其餘 15 種置灰禁用。
+- **自選寶可夢組隊（挑選隊員）**：
+  - [lab_team_picker.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/lab/lab_team_picker.js) 移除專長列、樹果列與食材列全部的「全部」按鈕，改為多選開關（`filterFavoredOnly`、`selectedSpecialties`、`selectedBerries`、`selectedIngredients`；未選取時顯示全部）。
+  - 專長類型按鈕（樹果／食材／技能）改用既有 `window.I18N.getSpecialtyIconHtml(...)` 純圖示按鈕 `.lab-picker-spec-icon-btn`（[lab_pokemon_picker.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/lab/lab_pokemon_picker.css)）。
+- **測試**：更新 [test_r6_canonical_energy_sort.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/test_r6_canonical_energy_sort.js) 與 [test_r1_r5_theme_pwa_css.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/test_r1_r5_theme_pwa_css.js)。
+
 ## 交接：2026-12-25 修復 H5 挑選隊員多寶可夢卡片被垂直壓扁
 
 - **根因**：前次為 `.lab-picker-card` 加上 `overflow: hidden;` 後，CSS Grid item 的自動最小高度由 `min-content` 退化為 `0`，加上 `.lab-picker-list` 未指定 `grid-auto-rows: max-content;`，導致 109 隻（37 列）時被壓進視窗高度，每張卡片僅剩約 15px。

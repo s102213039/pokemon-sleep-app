@@ -158,6 +158,34 @@
   font-weight: 700;
 }
 
+.lab-picker-spec-icon-btn {
+  min-width: 34px;
+  height: 28px;
+  padding: 0 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lab-picker-spec-icon-btn .specialty-icon-wrap {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+}
+
+.lab-picker-spec-icon-btn.active {
+  background: rgba(56, 189, 248, 0.22) !important;
+  border: 1.5px solid var(--accent-color, #38bdf8) !important;
+  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
+}
+
+:root[data-surface="light"] .lab-picker-spec-icon-btn.active {
+  background: rgba(2, 132, 199, 0.16) !important;
+  border-color: #0284c7 !important;
+  box-shadow: 0 0 0 1px rgba(2, 132, 199, 0.28);
+}
+
 /* 樹果與食材次級快速篩選器 (Berry & Ingredient Secondary Filters) */
 .lab-picker-secondary-filters {
   display: flex;

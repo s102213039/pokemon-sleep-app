@@ -4865,9 +4865,10 @@ const TARGET_TOP_RECIPES = [
 
     const berriesList = _getLabBerryValuesData();
 
-    let currentFilter = 'all';
-    let currentBerryFilter = 'all';
-    let currentIngFilter = 'all';
+    let filterFavoredOnly = false;
+    const selectedSpecialties = new Set();
+    const selectedBerries = new Set();
+    const selectedIngredients = new Set();
     let currentQuery = '';
 
     function generatePickerItemsHtml() {
@@ -4889,28 +4890,35 @@ const TARGET_TOP_RECIPES = [
         const isFav = _isLabFavoredBerryOrType(bName, bType, favBerries, favTypes);
 
         const spec = (base && base.specialty) || '';
-        if (currentFilter === 'fav' && !isFav) return false;
-        if (currentFilter === 'berry' && !spec.includes('樹果') && spec !== 'Berries') return false;
-        if (currentFilter === 'ingredient' && !spec.includes('食材') && spec !== 'Ingredients') return false;
-        if (currentFilter === 'skill' && !spec.includes('技能') && spec !== 'Skills') return false;
-
-        if (currentBerryFilter !== 'all') {
-          const bCid = _resolveLabBerryCanonicalId(bName);
-          const fCid = _resolveLabBerryCanonicalId(currentBerryFilter);
-          if (bCid && fCid) {
-            if (bCid !== fCid) return false;
-          } else if (bName !== currentBerryFilter) {
-            return false;
-          }
+        if (filterFavoredOnly && !isFav) return false;
+        if (selectedSpecialties.size > 0) {
+          let pSpecKey = 'all';
+          if (spec.includes('樹果') || spec === 'Berries') pSpecKey = 'berry';
+          else if (spec.includes('食材') || spec === 'Ingredients') pSpecKey = 'ingredient';
+          else if (spec.includes('技能') || spec === 'Skills') pSpecKey = 'skill';
+          if (pSpecKey !== 'all' && !selectedSpecialties.has(pSpecKey)) return false;
         }
 
-        if (currentIngFilter !== 'all') {
+        if (selectedBerries.size > 0) {
+          const bCid = _resolveLabBerryCanonicalId(bName);
+          let matchedBerry = false;
+          for (const selBerry of selectedBerries) {
+            const fCid = _resolveLabBerryCanonicalId(selBerry);
+            if ((bCid && fCid && bCid === fCid) || bName === selBerry) {
+              matchedBerry = true;
+              break;
+            }
+          }
+          if (!matchedBerry) return false;
+        }
+
+        if (selectedIngredients.size > 0) {
           const pLv = item.level || 1;
           const unlocked = [item.ing1 || (base && base.ingredients && base.ingredients[0] ? base.ingredients[0].name : '')];
           if (pLv >= 30) unlocked.push(item.ing2 || (base && base.ingredients && base.ingredients[1] ? base.ingredients[1].name : ''));
           if (pLv >= 60) unlocked.push(item.ing3 || (base && base.ingredients && base.ingredients[2] ? base.ingredients[2].name : ''));
           const validUnlocked = unlocked.filter(Boolean);
-          if (!validUnlocked.includes(currentIngFilter)) return false;
+          if (!validUnlocked.some(u => selectedIngredients.has(u))) return false;
         }
 
         return true;
@@ -5007,33 +5015,35 @@ const TARGET_TOP_RECIPES = [
       }
     }
 
-    const allLabel = window.I18N?.t?.('lab.t_all') ?? 'lab.t_all';
-    const berryChipsHtml = [
-      `<button type="button" class="lab-picker-berry-chip-btn ${currentBerryFilter === 'all' ? 'active' : ''}" data-berry="all" title="${window.I18N?.t?.('lab.t_all_berries') ?? 'lab.t_all_berries'}"><span>${allLabel}</span></button>`,
-      ...berriesList.map(b => {
-        const bDisp = window.I18N?.getBerryName?.(b.name) ?? b.name;
-        const tDisp = window.I18N?.getTypeName?.(b.type) ?? b.type;
-        const bIcon = b.icon || '';
-        return `
-          <button type="button" class="lab-picker-berry-chip-btn ${currentBerryFilter === b.name ? 'active' : ''}" data-berry="${escapeHtml(b.name)}" title="${escapeHtml(bDisp)} (${escapeHtml(tDisp)})">
-            ${bIcon ? `<img src="${bIcon}" class="lab-picker-filter-berry-img" alt="${escapeHtml(bDisp)}" width="18" height="18" loading="lazy" decoding="async">` : `<span>${escapeHtml(bDisp)}</span>`}
-          </button>
-        `;
-      })
-    ].join('');
+    const specIconFn = (window.I18N && typeof window.I18N.getSpecialtyIconHtml === 'function')
+      ? window.I18N.getSpecialtyIconHtml
+      : ((typeof window.getSpecialtyIconHtml === 'function') ? window.getSpecialtyIconHtml : null);
+    const renderSpecFilterBtn = (filterKey, rawSpecName, fallbackLabel) => {
+      const label = escapeHtml(fallbackLabel);
+      const inner = specIconFn ? specIconFn(rawSpecName, 18) : `<span>${label}</span>`;
+      return `<button type="button" class="box-btn box-btn-secondary lab-picker-chip-btn lab-picker-spec-icon-btn" data-filter="${filterKey}" aria-pressed="false" title="${label}" aria-label="${label}">${inner}</button>`;
+    };
 
-    const ingChipsHtml = [
-      `<button type="button" class="lab-picker-ing-chip-btn ${currentIngFilter === 'all' ? 'active' : ''}" data-ing="all" title="${window.I18N?.t?.('lab.t_all_ings') ?? 'lab.t_all_ings'}"><span>${allLabel}</span></button>`,
-      ..._getLabCanonicalIngredients().map(iName => {
-        const iDisp = window.I18N?.getIngredientName?.(iName) ?? iName;
-        const icon = window.I18N && typeof window.I18N.getIngredientIcon === 'function' ? window.I18N.getIngredientIcon(iName) : '';
-        return `
-          <button type="button" class="lab-picker-ing-chip-btn ${currentIngFilter === iName ? 'active' : ''}" data-ing="${escapeHtml(iName)}" title="${escapeHtml(iDisp)}">
-            ${icon ? `<img src="${icon}" class="lab-picker-filter-ing-img" alt="${escapeHtml(iDisp)}" width="18" height="18" loading="lazy" decoding="async">` : `<span>${escapeHtml(iDisp)}</span>`}
-          </button>
-        `;
-      })
-    ].join('');
+    const berryChipsHtml = berriesList.map(b => {
+      const bDisp = window.I18N?.getBerryName?.(b.name) ?? b.name;
+      const tDisp = window.I18N?.getTypeName?.(b.type) ?? b.type;
+      const bIcon = b.icon || '';
+      return `
+        <button type="button" class="lab-picker-berry-chip-btn" data-berry="${escapeHtml(b.name)}" aria-pressed="false" title="${escapeHtml(bDisp)} (${escapeHtml(tDisp)})" aria-label="${escapeHtml(bDisp)}">
+          ${bIcon ? `<img src="${bIcon}" class="lab-picker-filter-berry-img" alt="${escapeHtml(bDisp)}" width="18" height="18" loading="lazy" decoding="async">` : `<span>${escapeHtml(bDisp)}</span>`}
+        </button>
+      `;
+    }).join('');
+
+    const ingChipsHtml = _getLabCanonicalIngredients().map(iName => {
+      const iDisp = window.I18N?.getIngredientName?.(iName) ?? iName;
+      const icon = window.I18N && typeof window.I18N.getIngredientIcon === 'function' ? window.I18N.getIngredientIcon(iName) : '';
+      return `
+        <button type="button" class="lab-picker-ing-chip-btn" data-ing="${escapeHtml(iName)}" aria-pressed="false" title="${escapeHtml(iDisp)}" aria-label="${escapeHtml(iDisp)}">
+          ${icon ? `<img src="${icon}" class="lab-picker-filter-ing-img" alt="${escapeHtml(iDisp)}" width="18" height="18" loading="lazy" decoding="async">` : `<span>${escapeHtml(iDisp)}</span>`}
+        </button>
+      `;
+    }).join('');
 
     modal.innerHTML = `
       <div class="lab-picker-container">
@@ -5051,11 +5061,10 @@ const TARGET_TOP_RECIPES = [
           <div class="lab-picker-search-bar">
             <input type="text" id="lab-picker-search-input" class="box-form-input lab-picker-search-input is-wide" placeholder="${window.I18N?.t?.('lab.t_picker_pkm_search_ph') ?? 'lab.t_picker_pkm_search_ph'}">
             <div class="lab-picker-filter-chips">
-              <button type="button" class="box-btn box-btn-secondary active lab-picker-chip-btn" data-filter="all">${allLabel} (${userBox.length})</button>
-              <button type="button" class="box-btn box-btn-secondary lab-picker-chip-btn" data-filter="fav">${window.I18N?.t?.('lab.t_filter_fav') ?? 'lab.t_filter_fav'}</button>
-              <button type="button" class="box-btn box-btn-secondary lab-picker-chip-btn" data-filter="berry">${window.I18N?.t?.('lab.t_filter_berries') ?? 'lab.t_filter_berries'}</button>
-              <button type="button" class="box-btn box-btn-secondary lab-picker-chip-btn" data-filter="ingredient">${window.I18N?.t?.('lab.t_filter_ings') ?? 'lab.t_filter_ings'}</button>
-              <button type="button" class="box-btn box-btn-secondary lab-picker-chip-btn" data-filter="skill">${window.I18N?.t?.('lab.t_filter_skills') ?? 'lab.t_filter_skills'}</button>
+              <button type="button" class="box-btn box-btn-secondary lab-picker-chip-btn" data-filter="fav" aria-pressed="false">${window.I18N?.t?.('lab.t_filter_fav') ?? 'lab.t_filter_fav'}</button>
+              ${renderSpecFilterBtn('berry', '樹果', window.I18N?.t?.('lab.t_filter_berries') ?? 'lab.t_filter_berries')}
+              ${renderSpecFilterBtn('ingredient', '食材', window.I18N?.t?.('lab.t_filter_ings') ?? 'lab.t_filter_ings')}
+              ${renderSpecFilterBtn('skill', '技能', window.I18N?.t?.('lab.t_filter_skills') ?? 'lab.t_filter_skills')}
             </div>
           </div>
 
@@ -5094,9 +5103,18 @@ const TARGET_TOP_RECIPES = [
 
     modal.querySelectorAll('.lab-picker-filter-chips button').forEach(btn => {
       btn.addEventListener('click', () => {
-        modal.querySelectorAll('.lab-picker-filter-chips button').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        currentFilter = btn.getAttribute('data-filter') || 'all';
+        const key = btn.getAttribute('data-filter') || '';
+        let isActive = false;
+        if (key === 'fav') {
+          filterFavoredOnly = !filterFavoredOnly;
+          isActive = filterFavoredOnly;
+        } else if (key === 'berry' || key === 'ingredient' || key === 'skill') {
+          if (selectedSpecialties.has(key)) selectedSpecialties.delete(key);
+          else selectedSpecialties.add(key);
+          isActive = selectedSpecialties.has(key);
+        }
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
         renderPickerItems();
       });
     });
@@ -5105,15 +5123,13 @@ const TARGET_TOP_RECIPES = [
     if (berryScroll) {
       berryScroll.querySelectorAll('.lab-picker-berry-chip-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          const targetBerry = btn.getAttribute('data-berry') || 'all';
-          if (currentBerryFilter === targetBerry && targetBerry !== 'all') {
-            currentBerryFilter = 'all';
-          } else {
-            currentBerryFilter = targetBerry;
-          }
-          berryScroll.querySelectorAll('.lab-picker-berry-chip-btn').forEach(b => {
-            b.classList.toggle('active', (b.getAttribute('data-berry') === currentBerryFilter));
-          });
+          const targetBerry = btn.getAttribute('data-berry') || '';
+          if (!targetBerry) return;
+          if (selectedBerries.has(targetBerry)) selectedBerries.delete(targetBerry);
+          else selectedBerries.add(targetBerry);
+          const isActive = selectedBerries.has(targetBerry);
+          btn.classList.toggle('active', isActive);
+          btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
           renderPickerItems();
         });
       });
@@ -5123,15 +5139,13 @@ const TARGET_TOP_RECIPES = [
     if (ingScroll) {
       ingScroll.querySelectorAll('.lab-picker-ing-chip-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          const targetIng = btn.getAttribute('data-ing') || 'all';
-          if (currentIngFilter === targetIng && targetIng !== 'all') {
-            currentIngFilter = 'all';
-          } else {
-            currentIngFilter = targetIng;
-          }
-          ingScroll.querySelectorAll('.lab-picker-ing-chip-btn').forEach(b => {
-            b.classList.toggle('active', (b.getAttribute('data-ing') === currentIngFilter));
-          });
+          const targetIng = btn.getAttribute('data-ing') || '';
+          if (!targetIng) return;
+          if (selectedIngredients.has(targetIng)) selectedIngredients.delete(targetIng);
+          else selectedIngredients.add(targetIng);
+          const isActive = selectedIngredients.has(targetIng);
+          btn.classList.toggle('active', isActive);
+          btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
           renderPickerItems();
         });
       });
@@ -5275,9 +5289,8 @@ const TARGET_TOP_RECIPES = [
       if (isSel) cls.push('selected');
       if (isDimmed) cls.push('is-dimmed');
       return `
-        <button type="button" class="${cls.join(' ')}" data-berry="${escapeHtml(b.name)}" aria-pressed="${isSel ? 'true' : 'false'}" ${isDimmed ? 'disabled aria-disabled="true"' : ''} onclick="window.AppraisalLab.toggleGreengrassBerry('${escapeHtml(b.name)}')" title="${escapeHtml(bDisp)} (${escapeHtml(tDisp)})">
-          ${b.icon ? `<img src="${b.icon}" class="lab-gg-berry-icon" width="22" height="22" loading="lazy" decoding="async" alt="${escapeHtml(bDisp)}">` : ''}
-          <span class="lab-gg-berry-name">${escapeHtml(bDisp)}</span>
+        <button type="button" class="${cls.join(' ')}" data-berry="${escapeHtml(b.name)}" aria-label="${escapeHtml(bDisp)} (${escapeHtml(tDisp)})" aria-pressed="${isSel ? 'true' : 'false'}" ${isDimmed ? 'disabled aria-disabled="true"' : ''} onclick="window.AppraisalLab.toggleGreengrassBerry('${escapeHtml(b.name)}')" title="${escapeHtml(bDisp)} (${escapeHtml(tDisp)})">
+          ${b.icon ? `<img src="${b.icon}" class="lab-gg-berry-icon" width="26" height="26" loading="lazy" decoding="async" alt="${escapeHtml(bDisp)}">` : ''}
         </button>
       `;
     }).join('');

@@ -98,9 +98,8 @@
       if (isSel) cls.push('selected');
       if (isDimmed) cls.push('is-dimmed');
       return `
-        <button type="button" class="${cls.join(' ')}" data-berry="${escapeHtml(b.name)}" aria-pressed="${isSel ? 'true' : 'false'}" ${isDimmed ? 'disabled aria-disabled="true"' : ''} onclick="window.AppraisalLab.toggleGreengrassBerry('${escapeHtml(b.name)}')" title="${escapeHtml(bDisp)} (${escapeHtml(tDisp)})">
-          ${b.icon ? `<img src="${b.icon}" class="lab-gg-berry-icon" width="22" height="22" loading="lazy" decoding="async" alt="${escapeHtml(bDisp)}">` : ''}
-          <span class="lab-gg-berry-name">${escapeHtml(bDisp)}</span>
+        <button type="button" class="${cls.join(' ')}" data-berry="${escapeHtml(b.name)}" aria-label="${escapeHtml(bDisp)} (${escapeHtml(tDisp)})" aria-pressed="${isSel ? 'true' : 'false'}" ${isDimmed ? 'disabled aria-disabled="true"' : ''} onclick="window.AppraisalLab.toggleGreengrassBerry('${escapeHtml(b.name)}')" title="${escapeHtml(bDisp)} (${escapeHtml(tDisp)})">
+          ${b.icon ? `<img src="${b.icon}" class="lab-gg-berry-icon" width="26" height="26" loading="lazy" decoding="async" alt="${escapeHtml(bDisp)}">` : ''}
         </button>
       `;
     }).join('');

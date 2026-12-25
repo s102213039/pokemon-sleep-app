@@ -508,18 +508,20 @@ check('Test 2: GAME_CONFIG.CANONICAL_BERRIES frozen, 18 items (24..35), tie-brea
     const recipeIngChips = extractAttrs(pickerModalEl.innerHTML, 'data-recipe-ing');
     assert.deepStrictEqual(recipeIngChips, ['all', ...EXPECTED_ING_NAMES], 'Lab recipe picker ing chips must be canonical energy-asc');
 
-    // Team picker chips
+    // Team picker chips (multi-select: zero 'all' buttons)
     Lab.openPicker({ type: 'team', slotIndex: 0 });
     const teamBerryChips = extractAttrs(pickerModalEl.innerHTML, 'data-berry');
     const teamIngChips = extractAttrs(pickerModalEl.innerHTML, 'data-ing');
-    assert.deepStrictEqual(teamBerryChips, ['all', ...EXPECTED_BERRY_NAMES_CANONICAL], 'Lab team picker berry chips must be canonical energy-asc');
-    assert.deepStrictEqual(teamIngChips, ['all', ...EXPECTED_ING_NAMES], 'Lab team picker ing chips must be canonical energy-asc');
+    assert.deepStrictEqual(teamBerryChips, EXPECTED_BERRY_NAMES_CANONICAL, 'Lab team picker berry chips must be canonical energy-asc without all button');
+    assert.deepStrictEqual(teamIngChips, EXPECTED_ING_NAMES, 'Lab team picker ing chips must be canonical energy-asc without all button');
+    assert(!pickerModalEl.innerHTML.includes('data-filter="all"'), 'Lab team picker must not render data-filter="all"');
 
-    // Alias-safe berry filtering: clicking '榴石果' must match Grass Pokemon whose getPokemonBerry returns '墨莓果'
+    // Alias-safe multi-select berry filtering: clicking '榴石果' toggles ON (matches Grass), clicking again toggles OFF (shows all)
     const berryChipHandlers = [];
     const mockBerryScroll = {
       querySelectorAll: () => [{
         getAttribute: (k) => (k === 'data-berry' ? '榴石果' : null),
+        setAttribute() {},
         classList: { toggle() {} },
         addEventListener: (ev, fn) => { if (ev === 'click') berryChipHandlers.push(fn); }
       }]
@@ -536,9 +538,13 @@ check('Test 2: GAME_CONFIG.CANONICAL_BERRIES frozen, 18 items (24..35), tie-brea
     const filteredUids = extractAttrs(mockItemsList.innerHTML, 'data-uid');
     assert(filteredUids.includes('u_grass'), 'Filtering by 榴石果 must match Grass Pokemon returning 墨莓果');
     assert(!filteredUids.includes('u_fire'), 'Filtering by 榴石果 must exclude Fire Pokemon');
+    berryChipHandlers[0]();
+    const unfilteredUids = extractAttrs(mockItemsList.innerHTML, 'data-uid');
+    assert(unfilteredUids.includes('u_grass') && unfilteredUids.includes('u_fire'), 'Toggling off Durin berry chip must restore full list');
 
-    // Greengrass flat 18-berry picker & toggleGreengrassBerry + rerollGreengrassBerries canonical set
+    // Greengrass flat 18-berry icon-only picker (no text name labels) & toggleGreengrassBerry + rerollGreengrassBerries canonical set
     Lab.renderLab(labContainerEl);
+    assert(!labContainerEl.innerHTML.includes('lab-gg-berry-name'), 'Greengrass flat picker must be icon-only without text names');
     const tileMatches = labContainerEl.innerHTML.match(/<button[^>]*class="lab-gg-berry-tile[^"]*"[^>]*>/g) || [];
     assert.strictEqual(tileMatches.length, 18, 'Greengrass flat picker must render all 18 canonical berry tiles');
     const tileBerries = tileMatches.map(tag => (tag.match(/data-berry="([^"]+)"/) || [])[1]);

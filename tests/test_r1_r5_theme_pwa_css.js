@@ -117,6 +117,11 @@ check('B4-1: Split CSS bundles cover 100% of CSS_MODULES, keep @layer tokens fre
   const pickerCssMod = readMod('views/lab/lab_pokemon_picker.css');
   assert(pickerCssMod.includes('.mobile-h5-app .lab-picker-ing-chip') && pickerCssMod.includes('border: none !important;'), 'lab_pokemon_picker.css must remove .lab-picker-ing-chip frame on H5');
   assert(pickerCssMod.includes('grid-auto-rows: max-content;') && !/\.lab-picker-card\s*\{[^}]*overflow:\s*hidden/.test(pickerCssMod), 'lab_pokemon_picker.css must prevent vertical grid squish on .lab-picker-card');
+  const labTeamCssMod = readMod('views/lab/lab_team.css');
+  assert(labTeamCssMod.includes('repeat(9, minmax(0, 1fr))') && !labTeamCssMod.includes('repeat(6, minmax(0, 1fr))'), 'lab_team.css must keep Greengrass berries in 2 rows (9 columns)');
+  const labTeamPickerJs = fs.readFileSync(path.join(ROOT_DIR, 'js', 'modules', 'lab', 'lab_team_picker.js'), 'utf8');
+  const pkmPickerSection = labTeamPickerJs.slice(labTeamPickerJs.indexOf('const currentIsland = LAB_ISLANDS.find'));
+  assert(pkmPickerSection.includes('lab-picker-spec-icon-btn') && !pkmPickerSection.includes('data-filter="all"') && !pkmPickerSection.includes('data-berry="all"') && !pkmPickerSection.includes('data-ing="all"'), 'lab_team_picker.js must use icon specialty buttons and omit all-buttons in team picker');
   const m = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'app', 'manifest.webmanifest'), 'utf8'));
   assert(m.start_url === './index.html' && m.scope === './' && Array.isArray(m.icons) && m.icons.length > 0, 'app/manifest.webmanifest invalid');
   for (const ic of m.icons) assert(fs.existsSync(path.resolve(ROOT_DIR, 'app', ic.src)), `icon missing: ${ic.src}`);
