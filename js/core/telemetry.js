@@ -341,8 +341,14 @@
     el.innerHTML = '<div class="diag-bar-content"><span class="diag-bar-icon">[!]</span><div class="diag-bar-text"><strong>'
       + _diagText('系統偵測到異常：', '系统检测到异常：', 'System error detected: ')
       + '</strong><span class="diag-bar-msg">' + _escapeDiagHtml(errorMsg) + '</span></div>'
+      + '<div class="diag-bar-actions">'
       + '<button type="button" class="diag-copy-btn" onclick="window.__copyAppErrorLog(this)">'
-      + _diagText('複製錯誤日誌', '复制错误日志', 'Copy Error Log') + '</button></div>';
+      + _diagText('複製錯誤日誌', '复制错误日志', 'Copy Error Log') + '</button>'
+      + '<button type="button" class="diag-close-btn" onclick="window.__dismissAppErrorBar()" aria-label="'
+      + _diagText('關閉錯誤提示', '关闭错误提示', 'Close error banner') + '" title="'
+      + _diagText('關閉', '关闭', 'Close') + '">'
+      + _diagText('關閉', '关闭', 'Close') + '</button>'
+      + '</div></div>';
     el.style.display = 'block';
   }
 
@@ -437,6 +443,12 @@
         activeTab: activeEl.id || 'unknown',
         logs: window.__APP_LOG_BUFFER__
       };
+    };
+
+    window.__dismissAppErrorBar = function () {
+      if (typeof document === 'undefined') return;
+      const el = document.getElementById('global-error-diagnostic-bar');
+      if (el) el.style.display = 'none';
     };
 
     window.__copyAppErrorLog = function (btnEl) {

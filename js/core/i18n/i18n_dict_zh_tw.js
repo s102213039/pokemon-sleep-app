@@ -336,6 +336,7 @@
       'box.conflict_title': '檢測到倉庫已有相似寶可夢',
       'box.conflict_desc': '比對倉庫中已有的寶可夢，請選擇要覆蓋更新現有資料，或另存為新寶可夢。',
       'box.conflict_btn_overwrite': '覆蓋更新現有寶可夢',
+      'box.conflict_btn_edit_overwrite': '修正錯誤並覆蓋',
       'box.conflict_btn_save_new': '另存為新寶可夢',
       'box.conflict_btn_cancel': '取消',
       'box.conflict_tag_same': '相同',

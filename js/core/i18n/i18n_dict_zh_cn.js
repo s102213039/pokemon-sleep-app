@@ -336,6 +336,7 @@
       'box.conflict_title': '检测到仓库已有相似宝可梦',
       'box.conflict_desc': '比对仓库中已有的宝可梦，请选择要覆盖更新现有数据，或另存为新宝可梦。',
       'box.conflict_btn_overwrite': '覆盖更新现有宝可梦',
+      'box.conflict_btn_edit_overwrite': '修正错误并覆盖',
       'box.conflict_btn_save_new': '另存为新宝可梦',
       'box.conflict_btn_cancel': '取消',
       'box.conflict_tag_same': '相同',

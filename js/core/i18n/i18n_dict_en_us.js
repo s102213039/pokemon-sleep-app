@@ -336,6 +336,7 @@
       'box.conflict_title': 'Similar Pokémon Found in Box',
       'box.conflict_desc': 'Found matching Pokémon in your box. Choose to overwrite or save as new.',
       'box.conflict_btn_overwrite': 'Overwrite Existing',
+      'box.conflict_btn_edit_overwrite': 'Edit & Overwrite',
       'box.conflict_btn_save_new': 'Save as New',
       'box.conflict_btn_cancel': 'Cancel',
       'box.conflict_tag_same': 'Same',

@@ -348,6 +348,7 @@
       'box.conflict_title': '檢測到倉庫已有相似寶可夢',
       'box.conflict_desc': '比對倉庫中已有的寶可夢，請選擇要覆蓋更新現有資料，或另存為新寶可夢。',
       'box.conflict_btn_overwrite': '覆蓋更新現有寶可夢',
+      'box.conflict_btn_edit_overwrite': '修正錯誤並覆蓋',
       'box.conflict_btn_save_new': '另存為新寶可夢',
       'box.conflict_btn_cancel': '取消',
       'box.conflict_tag_same': '相同',
@@ -786,6 +787,7 @@
       'box.conflict_title': '检测到仓库已有相似宝可梦',
       'box.conflict_desc': '比对仓库中已有的宝可梦，请选择要覆盖更新现有数据，或另存为新宝可梦。',
       'box.conflict_btn_overwrite': '覆盖更新现有宝可梦',
+      'box.conflict_btn_edit_overwrite': '修正错误并覆盖',
       'box.conflict_btn_save_new': '另存为新宝可梦',
       'box.conflict_btn_cancel': '取消',
       'box.conflict_tag_same': '相同',
@@ -1224,6 +1226,7 @@
       'box.conflict_title': 'Similar Pokémon Found in Box',
       'box.conflict_desc': 'Found matching Pokémon in your box. Choose to overwrite or save as new.',
       'box.conflict_btn_overwrite': 'Overwrite Existing',
+      'box.conflict_btn_edit_overwrite': 'Edit & Overwrite',
       'box.conflict_btn_save_new': 'Save as New',
       'box.conflict_btn_cancel': 'Cancel',
       'box.conflict_tag_same': 'Same',
@@ -2650,6 +2653,7 @@
 
     // Box: Form & Modal & Conflict & OCR
     'box.ui_edit_modal_title': ['編輯寶可夢', 'Edit Pokémon'],
+    'box.ui_edit_overwrite_title': ['修正並覆蓋更新', 'Edit & Overwrite'],
     'box.ui_confirm_ocr_entry': ['截圖辨識確認入庫', 'Confirm OCR Entry'],
     'box.ui_add_pokemon': ['手動新增寶可夢', 'Add Pokémon'],
     'box.ui_original_screenshot': ['原始截圖對照', 'Original Screenshot'],
@@ -5728,7 +5732,7 @@ aria-label="搜尋料理">
         const key = el.getAttribute("data-dock-svg");
         if (dockSvgs[key] && (!el.children || el.children.length === 0)) el.innerHTML = dockSvgs[key];
       });
-      const cSvgs = {"header":"<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n<polyline points=\"23 4 23 10 17 10\"></polyline>\n<polyline points=\"1 20 1 14 7 14\"></polyline>\n<path d=\"M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15\"></path>\n</svg>","overwrite":"<svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n<path d=\"M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-1.19\"/>\n</svg>","savenew":"<svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n<line x1=\"12\" y1=\"5\" x2=\"12\" y2=\"19\"></line>\n<line x1=\"5\" y1=\"12\" x2=\"19\" y2=\"12\"></line>\n</svg>"};
+      const cSvgs = {"header":"<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n<polyline points=\"23 4 23 10 17 10\"></polyline>\n<polyline points=\"1 20 1 14 7 14\"></polyline>\n<path d=\"M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15\"></path>\n</svg>","overwrite":"<svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n<path d=\"M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-1.19\"/>\n</svg>","edit":"<svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n<path d=\"M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7\"></path>\n<path d=\"M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z\"></path>\n</svg>","savenew":"<svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n<line x1=\"12\" y1=\"5\" x2=\"12\" y2=\"19\"></line>\n<line x1=\"5\" y1=\"12\" x2=\"19\" y2=\"12\"></line>\n</svg>"};
       document.querySelectorAll("[data-conflict-svg]").forEach(el => {
         const key = el.getAttribute("data-conflict-svg");
         if (cSvgs[key] && (!el.children || el.children.length === 0)) el.innerHTML = cSvgs[key];

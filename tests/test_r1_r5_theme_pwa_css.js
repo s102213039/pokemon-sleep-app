@@ -1024,6 +1024,29 @@ check('8-Theme Dropdown, Modal, Tooltip & Popover Isolation Guard (Zero Bare/Bog
   assert(globalViolations.length === 0, `Bare [data-theme="..."] selector(s):\n  ${globalViolations.join('\n  ')}`);
 });
 
+check('Telemetry error bar dismiss button & Box OCR edit-before-overwrite regression guard', () => {
+  const telemetryJs = fs.readFileSync(path.join(ROOT_DIR, 'js/core/telemetry.js'), 'utf8');
+  const diagCss = fs.readFileSync(path.join(ROOT_DIR, 'css/components/diagnostics.css'), 'utf8');
+  const boxConflictJs = fs.readFileSync(path.join(ROOT_DIR, 'js/modules/box/box_modal_conflict.js'), 'utf8');
+  const boxBatchJs = fs.readFileSync(path.join(ROOT_DIR, 'js/modules/box/box_batch_review.js'), 'utf8');
+  const hydrateJs = fs.readFileSync(path.join(ROOT_DIR, 'js/core/i18n/i18n_shell_hydrate.js'), 'utf8');
+
+  assert(telemetryJs.includes('window.__dismissAppErrorBar'), 'telemetry.js must expose window.__dismissAppErrorBar');
+  assert(telemetryJs.includes('class="diag-close-btn"'), 'telemetry.js must render .diag-close-btn in error bar');
+  assert(diagCss.includes('.diag-close-btn') && diagCss.includes('.diag-bar-actions'), 'diagnostics.css must style .diag-close-btn and .diag-bar-actions');
+
+  for (const [label, html] of [['index.html', indexHtml], ['app/index.html', appHtml]]) {
+    assert(html.includes('id="box-conflict-edit-overwrite-btn"'), `${label} must include #box-conflict-edit-overwrite-btn`);
+    assert(html.includes('data-conflict-svg="edit"'), `${label} must include edit icon slot on conflict modal`);
+  }
+  assert(hydrateJs.includes('"edit":'), 'i18n_shell_hydrate.js must define edit SVG in cSvgs');
+  assert(!boxConflictJs.includes("isEdit ? existingItem.uid : ''"), 'box_modal_conflict.js must not set data-editing-uid="undefined" for new OCR items without uid');
+  assert(boxConflictJs.includes('hasUid ? String(existingItem.uid) : \'\''), 'box_modal_conflict.js must guard data-editing-uid on existingItem.uid');
+  assert(boxConflictJs.includes('function buildMergedOverwriteDraft('), 'box_modal_conflict.js must define buildMergedOverwriteDraft');
+  assert(boxConflictJs.includes("getElementById('box-conflict-edit-overwrite-btn')"), 'box_modal_conflict.js must bind #box-conflict-edit-overwrite-btn');
+  assert(boxBatchJs.includes('onEditOverwrite:') && boxBatchJs.includes('currentEditIsOverwrite'), 'box_batch_review.js must support edit-before-overwrite in batch queue');
+});
+
 check('Zero Emoji & Zero Decorative Glyphs compliance in all modified R1-R5 & M2 files', () => {
   const emojiRe = /[\u{1F300}-\u{1FAFF}\u23F1\u2605\u2606\u2B50\u2728\u2764\uFE0F\u20E3]/u;
   const glyphRe = /[★☆]|\[★\]|\[☆\]|\[\*\]|\[\+\]|\[#\]/;

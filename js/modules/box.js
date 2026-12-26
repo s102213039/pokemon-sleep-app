@@ -2909,21 +2909,24 @@
     const modal = document.getElementById('box-edit-modal');
     if (!modal) return;
 
-    const isEdit = !!existingItem;
+    const hasUid = !!(existingItem && existingItem.uid);
+    const isEditOverwrite = !!(hasUid && existingItem._isConflictEditOverwrite);
     const titleEl = document.getElementById('box-modal-title');
     if (titleEl) {
-      titleEl.textContent = isEdit
-        ? ((typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_edit_modal_title') : undefined) ?? '編輯寶可夢')
-        : (screenshotSrc
-          ? ((typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_confirm_ocr_entry') : undefined) ?? '截圖辨識確認入庫')
-          : ((typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_add_pokemon') : undefined) ?? '手動新增寶可夢'));
+      titleEl.textContent = isEditOverwrite
+        ? ((typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_edit_overwrite_title') : undefined) ?? '修正並覆蓋更新')
+        : (hasUid
+          ? ((typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_edit_modal_title') : undefined) ?? '編輯寶可夢')
+          : (screenshotSrc
+            ? ((typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_confirm_ocr_entry') : undefined) ?? '截圖辨識確認入庫')
+            : ((typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_add_pokemon') : undefined) ?? '手動新增寶可夢')));
     }
 
     // 填寫預設值
     const form = document.getElementById('box-edit-form');
     if (!form) return;
 
-    form.setAttribute('data-editing-uid', isEdit ? existingItem.uid : '');
+    form.setAttribute('data-editing-uid', hasUid ? String(existingItem.uid) : '');
 
     // 截圖預覽區
     const previewContainer = document.getElementById('box-modal-screenshot-preview');
@@ -3047,7 +3050,8 @@
     const form = document.getElementById('box-edit-form');
     if (!form) return;
 
-    const editingUid = form.getAttribute('data-editing-uid');
+    const rawEditingUid = form.getAttribute('data-editing-uid');
+    const editingUid = (rawEditingUid && rawEditingUid !== 'undefined' && rawEditingUid !== 'null') ? rawEditingUid : '';
     const nameSelect = document.getElementById('modal-poke-name');
     const levelInput = document.getElementById('modal-poke-level');
     const nickInput = document.getElementById('modal-poke-nickname');
@@ -3113,12 +3117,14 @@
       ing2: ing2Select ? ing2Select.value : '',
       ing3: ing3Select ? ing3Select.value : '',
       subskills: subskills,
-      createdAt: editingUid ? (userBox.find(p => p.uid === editingUid)?.createdAt || Date.now()) : Date.now()
+      createdAt: editingUid ? (userBox.find(p => p.uid === editingUid)?.createdAt || Date.now()) : Date.now(),
+      updatedAt: Date.now()
     };
 
     if (editingUid) {
       const idx = userBox.findIndex(p => p.uid === editingUid);
       if (idx !== -1) userBox[idx] = itemData;
+      else userBox.unshift(itemData);
     } else {
       userBox.unshift(itemData);
     }
@@ -3659,6 +3665,19 @@
       };
     }
 
+    const editOverwriteBtn = document.getElementById('box-conflict-edit-overwrite-btn');
+    if (editOverwriteBtn) {
+      editOverwriteBtn.onclick = () => {
+        const mergedDraft = buildMergedOverwriteDraft(parsedData, existingCandidate);
+        closePokemonConflictModal();
+        if (batchCallbacks && typeof batchCallbacks.onEditOverwrite === 'function') {
+          batchCallbacks.onEditOverwrite(mergedDraft);
+        } else {
+          openBoxEditModal(mergedDraft, imgSrc);
+        }
+      };
+    }
+
     const saveNewBtn = document.getElementById('box-conflict-savenew-btn');
     if (saveNewBtn) {
       saveNewBtn.onclick = () => {
@@ -3721,6 +3740,42 @@
       modal.style.display = 'none';
       done();
     }
+  }
+
+  function buildMergedOverwriteDraft(parsedData, existingCandidate) {
+    const p = parsedData || {};
+    const ex = existingCandidate || {};
+    const base = (typeof findPokemonBase === 'function')
+      ? findPokemonBase(p.pokemonId || p.name || ex.pokemonId || ex.name)
+      : null;
+    const resolvedSubskills = (Array.isArray(p.subskills) && p.subskills.length > 0)
+      ? p.subskills.slice()
+      : (Array.isArray(ex.subskills) ? ex.subskills.slice() : []);
+    const resolvedMint = p.cleanseMint !== undefined
+      ? !!p.cleanseMint
+      : (p.useMint !== undefined ? !!p.useMint : !!(ex.cleanseMint || ex.mint));
+    const resolvedSkillLv = p.skillLevel !== undefined
+      ? Number(p.skillLevel)
+      : (p.mainSkillLevel !== undefined ? Number(p.mainSkillLevel) : (ex.skillLevel != null ? Number(ex.skillLevel) : undefined));
+    const resolvedNickname = (p.nickname && String(p.nickname).trim())
+      ? String(p.nickname).trim()
+      : (ex.nickname || '');
+    return {
+      uid: ex.uid || '',
+      pokemonId: (base && base.id) || p.pokemonId || ex.pokemonId || '',
+      name: p.name || ex.name || '',
+      level: p.level != null ? (Number(p.level) || ex.level || '') : (ex.level || ''),
+      nickname: resolvedNickname,
+      nature: p.nature || ex.nature || '坦率',
+      cleanseMint: resolvedMint,
+      ribbon: p.ribbon !== undefined ? (Number(p.ribbon) || 0) : (ex.ribbon != null ? Number(ex.ribbon) : 0),
+      skillLevel: resolvedSkillLv,
+      ing1: p.ing1 || ex.ing1 || '',
+      ing2: p.ing2 || ex.ing2 || '',
+      ing3: p.ing3 || ex.ing3 || '',
+      subskills: resolvedSubskills,
+      _isConflictEditOverwrite: true
+    };
   }
 
   function executePokemonOverwrite(parsedData, existingCandidate) {
@@ -3937,10 +3992,15 @@
     session.awaitingEditClose = false;
     if (session.savedCurrentEdit) {
       session.savedCurrentEdit = false;
-      session.addedCount++;
+      if (session.currentEditIsOverwrite) {
+        session.upgradedCount++;
+      } else {
+        session.addedCount++;
+      }
     } else {
       session.skippedCount++;
     }
+    session.currentEditIsOverwrite = false;
     _advanceBatchStep();
   }
 
@@ -3970,11 +4030,24 @@
           session.upgradedCount++;
           _advanceBatchStep();
         },
+        onEditOverwrite: (mergedDraft) => {
+          if (handled) return;
+          handled = true;
+          session.awaitingEditClose = true;
+          session.savedCurrentEdit = false;
+          session.currentEditIsOverwrite = true;
+          setTimeout(() => {
+            if (_activeBatchSession !== session || session.finished) return;
+            openBoxEditModal(mergedDraft, item.imgSrc);
+            _mountEditModalBatchBar(session, item.fileName);
+          }, 80);
+        },
         onSaveNew: () => {
           if (handled) return;
           handled = true;
           session.awaitingEditClose = true;
           session.savedCurrentEdit = false;
+          session.currentEditIsOverwrite = false;
           setTimeout(() => {
             if (_activeBatchSession !== session || session.finished) return;
             openBoxEditModal(item.parsed, item.imgSrc);
@@ -3997,6 +4070,7 @@
     } else {
       session.awaitingEditClose = true;
       session.savedCurrentEdit = false;
+      session.currentEditIsOverwrite = false;
       openBoxEditModal(item.parsed, item.imgSrc);
       _mountEditModalBatchBar(session, item.fileName);
     }
@@ -4025,6 +4099,7 @@
       failedFiles: failedFiles || [],
       awaitingEditClose: false,
       savedCurrentEdit: false,
+      currentEditIsOverwrite: false,
       finished: false
     };
     _presentCurrentBatchItem();

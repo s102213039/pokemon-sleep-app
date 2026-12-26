@@ -154,6 +154,7 @@
 
     // Box: Form & Modal & Conflict & OCR
     'box.ui_edit_modal_title': ['編輯寶可夢', 'Edit Pokémon'],
+    'box.ui_edit_overwrite_title': ['修正並覆蓋更新', 'Edit & Overwrite'],
     'box.ui_confirm_ocr_entry': ['截圖辨識確認入庫', 'Confirm OCR Entry'],
     'box.ui_add_pokemon': ['手動新增寶可夢', 'Add Pokémon'],
     'box.ui_original_screenshot': ['原始截圖對照', 'Original Screenshot'],

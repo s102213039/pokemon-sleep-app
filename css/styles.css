@@ -21629,8 +21629,8 @@ body:not(.mobile-h5-app) .lab-top-ing-chip { font-size: 13px; }
 }
 
 .diag-bar-text {
-  flex: 1;
-  min-width: 260px;
+  flex: 1 1 200px;
+  min-width: 0;
   font-size: 13px;
   color: #fecaca;
   line-height: 1.4;
@@ -21645,11 +21645,18 @@ body:not(.mobile-h5-app) .lab-top-ing-chip { font-size: 13px; }
   background: rgba(0, 0, 0, 0.3);
   padding: 2px 6px;
   border-radius: 4px;
-  max-width: 600px;
+  max-width: min(600px, 100%);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   vertical-align: middle;
+}
+
+.diag-bar-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
 }
 
 .diag-copy-btn {
@@ -21672,6 +21679,32 @@ body:not(.mobile-h5-app) .lab-top-ing-chip { font-size: 13px; }
   background: #ef4444;
   transform: translateY(-1px);
   box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+}
+
+.diag-close-btn {
+  padding: 6px 12px;
+  font-size: 12.5px;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  border: 1px solid rgba(254, 202, 202, 0.45);
+  border-radius: 8px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+  white-space: nowrap;
+}
+
+.diag-close-btn:hover {
+  background: rgba(255, 255, 255, 0.22);
+  border-color: rgba(254, 202, 202, 0.8);
+  transform: translateY(-1px);
+}
+
+.diag-close-btn:active {
+  transform: scale(0.97);
 }
 
 /* ─── 內容區居中錯誤診斷卡片 ─── */
@@ -38040,6 +38073,23 @@ body:not(.mobile-h5-app) #pokedex-detail-modal .pokedex-calc-unified-box {
   transform: scale(0.98) !important;
 }
 
+.box-conflict-secondary-row {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 8px !important;
+  width: 100% !important;
+}
+
+.conflict-btn-edit {
+  background: rgba(56, 189, 248, 0.14) !important;
+  border: 1px solid rgba(56, 189, 248, 0.45) !important;
+  color: #7dd3fc !important;
+}
+
+.conflict-btn-edit:active {
+  transform: scale(0.98) !important;
+}
+
 .conflict-btn-secondary {
   background: var(--table-row-odd-solid, #1e293b) !important;
   border: 1px solid var(--border-color, rgba(255, 255, 255, 0.14)) !important;
@@ -38060,8 +38110,14 @@ body:not(.mobile-h5-app) #pokedex-detail-modal .pokedex-calc-unified-box {
     justify-content: flex-start !important;
   }
   .conflict-btn-primary {
-    flex: 1 1 auto !important;
+    flex: 1.2 1 auto !important;
   }
+  .box-conflict-secondary-row {
+    display: flex !important;
+    flex: 1.6 1 auto !important;
+    width: auto !important;
+  }
+  .conflict-btn-edit,
   .conflict-btn-secondary {
     flex: 1 1 auto !important;
   }
@@ -38154,6 +38210,7 @@ body:not(.mobile-h5-app) #pokedex-detail-modal .pokedex-calc-unified-box {
 :root[data-surface="light"] .conflict-batch-pill { background: #e0f2fe; color: #0369a1; border-color: #7dd3fc; }
 :root[data-surface="light"] .box-batch-review-bar { background: #f0f9ff; border-color: #bae6fd; }
 :root[data-surface="light"] .box-batch-mini-btn { background: #ffffff; color: #0f172a; border-color: #cbd5e1; }
+:root[data-surface="light"] .conflict-btn-edit { background: #e0f2fe !important; border-color: #7dd3fc !important; color: #0369a1 !important; }
 :root[data-surface="light"] .box-batch-mini-btn.is-abort { color: #dc2626; border-color: #fca5a5; background: #fef2f2; }
 /* ==========================================================================
    Wiki Subpanel: Items & Incense Encyclopedia (#wiki-subpanel-items)

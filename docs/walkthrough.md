@@ -5,6 +5,16 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-26 頂部錯誤診斷條新增關閉按鈕、截圖比對新增「修正錯誤並覆蓋」流程與修復 `data-editing-uid="undefined"` 靜默漏存 Bug
+
+- **頂部全域錯誤診斷條可關閉**：
+  - [telemetry.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/core/telemetry.js) 與 [diagnostics.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/components/diagnostics.css)：於 `#global-error-diagnostic-bar` 的「複製錯誤日誌」按鈕旁新增「關閉」按鈕（`.diag-close-btn`）與 `window.__dismissAppErrorBar()`，並將按鈕組收斂於 `.diag-bar-actions`、修正窄螢幕訊息寬度溢位，點擊即可立即關閉紅條不遮擋下方表單。
+- **截圖辨識錯誤即時修正並覆蓋（單張／批次全支援）＋修復 `data-editing-uid="undefined"`**：
+  - [index.html](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/index.html)、[app/index.html](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/app/index.html)、[i18n_shell_hydrate.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/core/i18n/i18n_shell_hydrate.js)、[modal_overrides.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/modal_overrides.css) 與三語詞庫：於 `#box-conflict-modal` 新增「修正錯誤並覆蓋」（`#box-conflict-edit-overwrite-btn`）按鈕與鉛筆圖示。
+  - [box_modal_conflict.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/box/box_modal_conflict.js) 與 [box_batch_review.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/box/box_batch_review.js)：新增 `buildMergedOverwriteDraft(parsedData, existingCandidate)`，點擊「修正錯誤並覆蓋」會以「新增／編輯寶可夢」同款選擇器表單（頂部附原始截圖對照、名稱／等級／性格／薄荷／獎章／主技能等級／三槽食材圖示選擇器／五槽副技能選擇盤）預填合併後資料，按「確定」即原地覆蓋既有 `uid` 絕不重複；批次確認佇列同步支援 `onEditOverwrite` 並正確計入升級更新數（`upgradedCount`）。
+  - 一併修復 `openBoxEditModal` 原先以 `isEdit = !!existingItem` 將無 `uid` 之 OCR 新截圖寫入 `data-editing-uid="undefined"` 導致按「確定」靜默未入庫的隱藏缺陷（改為 `hasUid = !!(existingItem && existingItem.uid)` 與 `handleFormSave` 雙重防呆）。
+- **回歸測試**：於 [test_r1_r5_theme_pwa_css.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/test_r1_r5_theme_pwa_css.js) 新增防護斷言，全量測試、建置與實機驗證通過並同步至 [agent-docs walkthrough.md](file:///Users/yanli/.gemini/agent-docs/projects/pokemon-sleep-app/walkthrough.md)。
+
 ## 交接：2026-12-26 徹底修復跨裝置 CloudSync 舊快取復活已刪除寶可夢 Bug（並重設 `z87569650` 雲端 109 隻乾淨倉庫）
 
 - **根因**：

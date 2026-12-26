@@ -136,10 +136,15 @@
     session.awaitingEditClose = false;
     if (session.savedCurrentEdit) {
       session.savedCurrentEdit = false;
-      session.addedCount++;
+      if (session.currentEditIsOverwrite) {
+        session.upgradedCount++;
+      } else {
+        session.addedCount++;
+      }
     } else {
       session.skippedCount++;
     }
+    session.currentEditIsOverwrite = false;
     _advanceBatchStep();
   }
 
@@ -169,11 +174,24 @@
           session.upgradedCount++;
           _advanceBatchStep();
         },
+        onEditOverwrite: (mergedDraft) => {
+          if (handled) return;
+          handled = true;
+          session.awaitingEditClose = true;
+          session.savedCurrentEdit = false;
+          session.currentEditIsOverwrite = true;
+          setTimeout(() => {
+            if (_activeBatchSession !== session || session.finished) return;
+            openBoxEditModal(mergedDraft, item.imgSrc);
+            _mountEditModalBatchBar(session, item.fileName);
+          }, 80);
+        },
         onSaveNew: () => {
           if (handled) return;
           handled = true;
           session.awaitingEditClose = true;
           session.savedCurrentEdit = false;
+          session.currentEditIsOverwrite = false;
           setTimeout(() => {
             if (_activeBatchSession !== session || session.finished) return;
             openBoxEditModal(item.parsed, item.imgSrc);
@@ -196,6 +214,7 @@
     } else {
       session.awaitingEditClose = true;
       session.savedCurrentEdit = false;
+      session.currentEditIsOverwrite = false;
       openBoxEditModal(item.parsed, item.imgSrc);
       _mountEditModalBatchBar(session, item.fileName);
     }
@@ -224,6 +243,7 @@
       failedFiles: failedFiles || [],
       awaitingEditClose: false,
       savedCurrentEdit: false,
+      currentEditIsOverwrite: false,
       finished: false
     };
     _presentCurrentBatchItem();
