@@ -8,33 +8,55 @@
 
     const clean = normalizeOcrText(text);
 
-    // 1. 等級預先萃取 (優先從頂部資訊卡辨識，避開主技能等級如 Lv.7)
+    // 1. 等級預先萃取 (優先從 [BIN_LV] / [NAME] 獨立區塊讀取，徹底避開主技能等級如 Lv.2 / Lv.7)
     let level = 30;
+    let foundLevel = false;
     const caps = _getBoxOcrCaps();
     const maxAllowedLvl = Math.min(caps.THEORETICAL_MAX_LEVEL || 100, (caps.POKEMON_LEVEL_CAP || 70) + 5);
-    const mainSkillIdx = text.indexOf('健美') !== -1 ? text.indexOf('健美') : (text.indexOf('料理') !== -1 ? text.indexOf('料理') : -1);
-    const headerPart = mainSkillIdx > 0 ? text.substring(0, mainSkillIdx) : text;
-    const mHeader = headerPart.match(/Lv\.?\s*(\d{1,3})/i) || headerPart.match(/LV\s*(\d{1,3})/i) || normalizeOcrText(headerPart).match(/Lv\.?(\d{1,3})/i);
-    if (mHeader) {
-      const parsedLvl = parseInt(mHeader[1], 10);
-      if (parsedLvl >= 1 && parsedLvl <= maxAllowedLvl) level = parsedLvl;
-    } else {
-      const mAny = text.match(/Lv\.?\s*(\d{1,3})/i) || normalizeOcrText(text).match(/Lv\.?(\d{1,3})/i);
-      if (mAny) {
-        const parsedLvl = parseInt(mAny[1], 10);
-        if (parsedLvl >= 1 && parsedLvl <= maxAllowedLvl) level = parsedLvl;
+    const binLvMatch = text.match(/\[BIN_LV\]([\s\S]*?)(?=\n\s*\[[A-Z0-9_:]+\]|$)/i);
+    const nameSecMatch = text.match(/\[NAME\]([\s\S]*?)(?=\n\s*\[[A-Z0-9_:]+\]|$)/i);
+    const lvCandidates = [binLvMatch ? binLvMatch[1] : '', nameSecMatch ? nameSecMatch[1] : ''].filter(Boolean);
+    for (const seg of lvCandidates) {
+      const mLv = seg.match(/(?:Lv|LV|1v|iv|v)\.?\s*(\d{1,3})/i) || normalizeOcrText(seg).match(/Lv\.?(\d{1,3})/i) || seg.match(/\b(\d{1,2})\b/);
+      if (mLv) {
+        const parsedLvl = parseInt(mLv[1], 10);
+        if (parsedLvl >= 1 && parsedLvl <= maxAllowedLvl) {
+          level = parsedLvl;
+          foundLevel = true;
+          break;
+        }
+      }
+    }
+    if (!foundLevel) {
+      const mainSkillIdx = text.indexOf('[MAINSKILL]') !== -1 ? text.indexOf('[MAINSKILL]') : (text.indexOf('健美') !== -1 ? text.indexOf('健美') : (text.indexOf('料理') !== -1 ? text.indexOf('料理') : -1));
+      const headerPart = mainSkillIdx > 0 ? text.substring(0, mainSkillIdx) : text;
+      const mHeader = headerPart.match(/Lv\.?\s*(\d{1,3})/i) || headerPart.match(/LV\s*(\d{1,3})/i) || normalizeOcrText(headerPart).match(/Lv\.?(\d{1,3})/i);
+      if (mHeader) {
+        const parsedLvl = parseInt(mHeader[1], 10);
+        if (parsedLvl >= 1 && parsedLvl <= maxAllowedLvl) {
+          level = parsedLvl;
+          foundLevel = true;
+        }
+      } else {
+        const mAny = text.match(/Lv\.?\s*(\d{1,3})/i) || normalizeOcrText(text).match(/Lv\.?(\d{1,3})/i);
+        if (mAny) {
+          const parsedLvl = parseInt(mAny[1], 10);
+          if (parsedLvl >= 1 && parsedLvl <= maxAllowedLvl) level = parsedLvl;
+        }
       }
     }
 
-    // 2. 寶可夢名稱智能交叉比對 (主技能唯一性 + 名稱子字串 / 混淆字修正 + 進化階段權重)
+    // 2. 寶可夢名稱智能交叉比對 (優先鎖定 [NAME] 獨立區塊，再以主技能唯一性＋進化階段加權)
     let bestPkm = null;
     let maxScore = -1;
+    const cleanNameSec = nameSecMatch ? normalizeOcrText(nameSecMatch[1]) : '';
 
-    // 階段 1：快速路徑 — 優先比對完整名稱符合項 (避免對 247 隻進行昂貴的子字串窮舉)
+    // 階段 1：快速路徑 — 優先比對完整名稱符合項 (若 [NAME] 獨立區塊直接命中給予壓倒性權重)
     for (const p of allPokemons) {
       const cleanName = p._cleanName || (p._cleanName = normalizeOcrText(p.name_cn || ''));
-      if (cleanName && clean.includes(cleanName)) {
-        let score = 200 + cleanName.length * 20;
+      const inNameSec = !!(cleanName && cleanNameSec && cleanNameSec.includes(cleanName));
+      if (cleanName && (inNameSec || clean.includes(cleanName))) {
+        let score = (inNameSec ? 600 : 200) + cleanName.length * 20;
         const cleanMainSkill = p._cleanMainSkill || (p._cleanMainSkill = normalizeOcrText(p.main_skill || ''));
         if (cleanMainSkill) {
           const skillBase = p._skillBase || (p._skillBase = cleanMainSkill.split('(')[0]);
@@ -58,8 +80,9 @@
       }
     }
 
-    // 階段 2：模糊路徑 — 若全文未完全命中任何寶可夢名稱，才啟動耗時的子字串與字元頻率對齊
+    // 階段 2：模糊路徑 — 若全文未完全命中任何寶可夢名稱，優先在 [NAME] 區塊做子字串對齊
     if (!bestPkm) {
+      const fuzzyTarget = cleanNameSec.length >= 2 ? cleanNameSec : clean;
       for (const p of allPokemons) {
         let score = 0;
         const cleanName = p._cleanName || (p._cleanName = normalizeOcrText(p.name_cn || ''));
@@ -68,17 +91,17 @@
         for (let len = cleanName.length - 1; len >= 2; len--) {
           for (let i = 0; i <= cleanName.length - len; i++) {
             const sub = cleanName.substr(i, len);
-            if (clean.includes(sub)) {
-              score += len * 35;
+            if (fuzzyTarget.includes(sub)) {
+              score += len * 50;
               break;
             }
           }
         }
         let common = 0;
         for (const char of cleanName) {
-          if (clean.includes(char)) common++;
+          if (fuzzyTarget.includes(char)) common++;
         }
-        if (common >= 1) score += common * 15;
+        if (common >= 1) score += common * 20;
 
         if (cleanMainSkill) {
           const skillBase = p._skillBase || (p._skillBase = cleanMainSkill.split('(')[0]);
@@ -343,9 +366,9 @@
     const subskills = [];
     const used = new Set();
 
-    const slotHeaderRegex = /(?:===|\[)SLOT([1-5])(?::([a-z]+))?(?:===|\])/i;
+    const slotHeaderRegex = /(?:===|\[)S[L1I][O0]T([1-5])(?::([a-z]+))?(?:===|\])/i;
     if (slotHeaderRegex.test(text)) {
-      const sections = text.split(/(?=(?:===|\[)SLOT[1-5])/i);
+      const sections = text.split(/(?=(?:===|\[)S[L1I][O0]T[1-5])/i);
       for (const sec of sections) {
         const m = sec.match(slotHeaderRegex);
         if (m) {
@@ -413,7 +436,7 @@
       const extractedList = [];
 
       for (const line of rawLines) {
-        if (line.includes('健美') || line.includes('料理輔助')) continue;
+        if (line.includes('健美') || line.includes('料理輔助') || line.includes('食材獲取') || line.includes('能量填充') || line.includes('活力療癒') || line.includes('活力填充') || line.includes('幫手支援') || line.includes('料理強化') || line.includes('夢之碎片獲取') || line.includes('揮指') || line.includes('技能複製')) continue;
         if ((line.includes('持有上限') && !line.includes('提升')) || line.includes('料理漂亮') || line.includes('持續到')) continue;
         if (line.includes('SP') || (line.includes('個') && !line.includes('提升'))) continue;
 
@@ -672,6 +695,7 @@
         };
 
         let compositeCanvas = null;
+        let parts = null;
         try {
           if (!result.name && worker) {
             if (typeof onProgress === 'function') onProgress({ stage: 'preprocess', pct: 62, text: '影像裁切與增強中...' });
@@ -679,8 +703,9 @@
             let meta = null;
             if (typeof document !== 'undefined' && typeof document.createElement === 'function') {
               try {
-                const prep = buildOcrCompositeCanvas(img);
+                const prep = buildOcrCompositeCanvas(img, { partsOnly: true });
                 compositeCanvas = prep.compositeCanvas;
+                parts = Array.isArray(prep.parts) && prep.parts.length > 0 ? prep.parts : null;
                 rgbSlots = prep.rgbSlots;
                 meta = prep.meta;
               } catch (prepErr) {
@@ -688,9 +713,37 @@
               }
             }
 
-            const targetSource = compositeCanvas || img;
-            const ret = await _withOcrTimeout(worker.recognize(targetSource), OCR_RECOGNIZE_TIMEOUT_MS, 'OCR recognize');
-            const text = (ret && ret.data && ret.data.text) || '';
+            let text = '';
+            if (parts) {
+              const chunks = [];
+              const prevCb = _sharedOcrProgressCb;
+              _sharedOcrProgressCb = null;
+              try {
+                for (let idx = 0; idx < parts.length; idx++) {
+                  const part = parts[idx];
+                  if (typeof onProgress === 'function') {
+                    const pct = Math.min(98, 64 + Math.round(((idx + 1) / parts.length) * 34));
+                    onProgress({ stage: 'recognize', pct, text: `辨識截圖區塊 (${idx + 1}/${parts.length})...` });
+                  }
+                  const ret = await _withOcrTimeout(worker.recognize(part.canvas), OCR_RECOGNIZE_TIMEOUT_MS, `OCR recognize ${part.name}`);
+                  const partTxt = ((ret && ret.data && ret.data.text) || '').trim();
+                  if (part.name === 'NATURE_DESC' && chunks.length > 0 && chunks[chunks.length - 1].startsWith('[NATURE]')) {
+                    if (partTxt) chunks[chunks.length - 1] += `\n${partTxt}`;
+                  } else {
+                    chunks.push(`[${part.name}]\n${partTxt}`);
+                  }
+                  part.canvas.width = 0;
+                  part.canvas.height = 0;
+                }
+              } finally {
+                _sharedOcrProgressCb = prevCb;
+              }
+              text = chunks.join('\n');
+            } else {
+              const targetSource = compositeCanvas || img;
+              const ret = await _withOcrTimeout(worker.recognize(targetSource), OCR_RECOGNIZE_TIMEOUT_MS, 'OCR recognize');
+              text = (ret && ret.data && ret.data.text) || '';
+            }
 
             result = parsePokemonFromOcr(text, rgbSlots, allPokemonsRef, meta);
           }
@@ -701,6 +754,12 @@
             return;
           }
         } finally {
+          if (parts) {
+            for (const p of parts) {
+              if (p && p.canvas) { p.canvas.width = 0; p.canvas.height = 0; }
+            }
+            parts = null;
+          }
           if (compositeCanvas) {
             compositeCanvas.width = 0;
             compositeCanvas.height = 0;

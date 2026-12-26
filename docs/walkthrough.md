@@ -5,6 +5,20 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-26 修復截圖 OCR 誤判（珊瑚紅資訊卡定位、分區獨立辨識、動態色階拉伸、性格膠囊去綠框）
+
+- **誤判根因**：
+  1. `cardTop` 掃描對齊上方白底導致 `[NAME]`／`[BIN_LV]` 錯裁至 `SP` 列，進而回退成 `No.001 妙蛙種子` 並誤抓主技能 `Lv. 2`。
+  2. 單語 `chi_tra` 辨識整張複合畫布時將繪製的英文區段標題（`[SLOT1:blue]`）辨識成亂碼，破壞切片分區並造成主技能污染第 1 槽、副技能整體位移。
+  3. 舊 `blue_channel < 150` 將金色副技能抹黑、舊 `red_channel < 180` 將 Lv.70／Lv.80 鎖定淺灰字徹底抹白；性格膠囊的綠色外框也干擾左側性格名稱判讀。
+- **修正**：
+  - [box_ocr_canvas.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/box/box_ocr_canvas.js)：新增左側珊瑚紅懸浮卡邊界偵測（`miniCardTop`/`miniCardBot`）精準框取 `Lv. XX` 與寶可夢名稱；新增 `partsOnly` 模式輸出獨立區塊畫布並加上 16px 白邊；副技能改用 `auto_stretch` 動態百分位色階拉伸，一次適配金／藍／白與鎖定淺灰字；性格拆分為 `NATURE`（`nature_pill` 去除綠色邊框像素再拉伸）與 `NATURE_DESC` 右側說明區；擴大 `CARRY_NUM` 裁切範圍確保持有上限與睡飽飽獎章正確反推。
+  - [box_ocr_parse.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/box/box_ocr_parse.js)：改以 `buildOcrCompositeCanvas(img, { partsOnly: true })` 逐區辨識並由程式注入零亂碼區塊標記（`NATURE_DESC` 自動併入 `[NATURE]`），辨識完立即釋放各區 Canvas 記憶體；優先解析 `[BIN_LV]` 與 `[NAME]`，並於兜底副技能掃描排除主技能名稱干擾。
+- **實測結果（`ego-browser` 實圖驗證，維持 1.58MB 輕量模型與 ~2 秒完成）**：
+  - 使用者水箭龜截圖（`1937ms`）：`水箭龜`、`Lv.65`、主技能 `Lv.2`、獎章 `2000h`、性格 `浮躁`、食材 `哞哞鮮奶 / 放鬆可可 / 放鬆可可`、5 副技能 `持有上限提升L / 食材機率提升M / 幫忙速度M / 持有上限提升S / 技能機率提升S` 全數 100% 精準。
+  - 官方範例赫拉克羅斯截圖（`2106ms`）：`赫拉克羅斯`、`Lv.52`、主技能 `Lv.7`、獎章 `200h`、性格 `慎重`、食材 `甜甜蜜 / 品鮮蘑菇 / 豆製肉`、5 副技能 `技能機率提升M / 技能等級提升M(金) / 幫忙速度M / 持有上限提升S / 食材機率提升S` 全數 100% 精準。
+- **測試**：於 [test_r1_r5_theme_pwa_css.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/test_r1_r5_theme_pwa_css.js) 新增上述防退化斷言。
+
 ## 交接：2026-12-26 徹底修復 OCR 初始化永久卡死根因（CSP 缺少 `'wasm-unsafe-eval'`）
 
 - **實測重現**：透過 `ego-browser` 非阻塞監聽 `Tesseract.createWorker` logger，發現 `loading tesseract core` 僅 `88ms` 即完成，但隨即永久卡在 `initializing tesseract: 0%`。

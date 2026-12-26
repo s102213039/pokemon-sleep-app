@@ -62,9 +62,11 @@
     ['固执', '固執']
   ];
 
-  function buildOcrCompositeCanvas(img) {
+  function buildOcrCompositeCanvas(img, options) {
     const w = img.naturalWidth || img.width || 591;
     const h = img.naturalHeight || img.height || 1280;
+    const partsOnly = !!(options && options.partsOnly);
+    const keepParts = !!(options && (options.keepParts || options.partsOnly));
 
     // 1. 採樣食材像素色彩 (Slot 1, Slot 2, Slot 3)
     let rgbSlots = [
@@ -116,6 +118,36 @@
         }
       } catch (e) {}
       meta.cardTop = cardTop;
+
+      // 動態偵測左側珊瑚紅懸浮資訊卡 (SP + Lv. XX 名稱) 的精準上下邊界
+      let miniCardTop = cardTop + Math.round(h * (44 / 1024));
+      let miniCardBot = miniCardTop + Math.round(h * (74 / 1024));
+      try {
+        const cScanW = Math.max(4, Math.round(w * 0.04));
+        const cScanH = Math.max(1, Math.round(h * 0.25));
+        const cData = sCtx.getImageData(0, 0, cScanW, cScanH).data;
+        const cStride = cScanW * 4;
+        let firstY = -1;
+        let lastY = -1;
+        for (let row = 0; row < cScanH; row++) {
+          const ro = row * cStride;
+          let coralCnt = 0;
+          for (let i = ro; i < ro + cStride; i += 4) {
+            const r = cData[i], g = cData[i + 1], b = cData[i + 2];
+            if (r > 200 && g < 145 && b < 125 && (r - b) > 75) coralCnt++;
+          }
+          if (coralCnt >= Math.max(2, Math.floor(cScanW * 0.2))) {
+            if (firstY === -1) firstY = row;
+            lastY = row;
+          }
+        }
+        if (firstY !== -1 && lastY - firstY >= Math.round(h * 0.04)) {
+          miniCardTop = firstY;
+          miniCardBot = lastY;
+        }
+      } catch (e) {}
+      meta.miniCardTop = miniCardTop;
+      meta.miniCardBot = miniCardBot;
 
       // 食材色彩取樣 (Slot 1, 2, 3，依據 cardTop 動態計算)
       const ingBaseY = cardTop + Math.round(h * (140 / 1280));
@@ -227,18 +259,21 @@
     }
 
     function cropAndEnhance(sx, sy, sw, sh, scale = 2.5, mode = 'binarize', threshold = 135) {
+      const pad = 16;
       const c = document.createElement('canvas');
       const dw = Math.max(10, Math.round(sw * scale));
       const dh = Math.max(10, Math.round(sh * scale));
-      c.width = dw;
-      c.height = dh;
+      c.width = dw + pad * 2;
+      c.height = dh + pad * 2;
       const ctx = c.getContext('2d', { willReadFrequently: true }) || c.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, c.width, c.height);
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = 'high';
-      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, dw, dh);
+      ctx.drawImage(img, sx, sy, sw, sh, pad, pad, dw, dh);
 
       try {
-        const imgData = ctx.getImageData(0, 0, dw, dh);
+        const imgData = ctx.getImageData(pad, pad, dw, dh);
         const d = imgData.data;
 
         if (mode === 'red_channel') {
@@ -257,6 +292,48 @@
             const v = gray < threshold ? 0 : 255;
             d[i] = v; d[i + 1] = v; d[i + 2] = v;
           }
+        } else if (mode === 'auto_stretch' || mode === 'nature_pill') {
+          const hist = new Int32Array(256);
+          const totalPx = d.length >> 2;
+          const eraseGreen = mode === 'nature_pill';
+          for (let i = 0; i < d.length; i += 4) {
+            const r = d[i], g = d[i + 1], b = d[i + 2];
+            if (eraseGreen && g > r + 18 && g > b + 12) {
+              d[i] = 255; d[i + 1] = 255; d[i + 2] = 255;
+              hist[255]++;
+            } else {
+              const gray = Math.min(255, Math.max(0, Math.round(r * 0.299 + g * 0.587 + b * 0.114)));
+              hist[gray]++;
+            }
+          }
+          const targetP1 = Math.max(1, Math.floor(totalPx * 0.01));
+          const targetP85 = Math.max(1, Math.floor(totalPx * 0.85));
+          let acc = 0, p1 = 80, p85 = 240, gotP1 = false;
+          for (let v = 0; v < 256; v++) {
+            acc += hist[v];
+            if (!gotP1 && acc >= targetP1) { p1 = v; gotP1 = true; }
+            if (acc >= targetP85) { p85 = v; break; }
+          }
+          let lo = 85, hi = 235;
+          if (p85 - p1 >= 22) {
+            lo = Math.max(0, p1 - 4);
+            hi = Math.min(255, p85 - Math.max(8, Math.round((p85 - p1) * 0.14)));
+          }
+          const span = Math.max(1, hi - lo);
+          for (let i = 0; i < d.length; i += 4) {
+            const gray = d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114;
+            const cVal = Math.min(255, Math.max(0, Math.round(((gray - lo) / span) * 255)));
+            d[i] = cVal; d[i + 1] = cVal; d[i + 2] = cVal;
+          }
+        } else if (mode === 'stretch') {
+          const lo = Array.isArray(threshold) ? threshold[0] : 100;
+          const hi = Array.isArray(threshold) ? threshold[1] : 240;
+          const span = Math.max(1, hi - lo);
+          for (let i = 0; i < d.length; i += 4) {
+            const gray = d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114;
+            const cVal = Math.min(255, Math.max(0, Math.round(((gray - lo) / span) * 255)));
+            d[i] = cVal; d[i + 1] = cVal; d[i + 2] = cVal;
+          }
         } else if (mode === 'contrast') {
           const factor = 2.5;
           for (let i = 0; i < d.length; i += 4) {
@@ -265,61 +342,37 @@
             d[i] = cVal; d[i + 1] = cVal; d[i + 2] = cVal;
           }
         }
-        ctx.putImageData(imgData, 0, 0);
+        ctx.putImageData(imgData, pad, pad);
       } catch (e) {}
 
       return c;
     }
 
-    // 副技能裁切：避開左上角鎖頭徽章，非破壞性內縮保留文字完整
+    // 副技能裁切：精準取文字中段並以動態色階拉伸自動適配金／藍／白與鎖定淺灰字
     function cropSubskillSlotSafe(slot, tier) {
-      let hasLock = false;
-      if (sCtx) {
-        try {
-          const lockW = Math.round(slot.w * 0.30);
-          const lockH = Math.round(slot.h * 0.35);
-          const lockPatch = sCtx.getImageData(slot.x, slot.y, lockW, lockH).data;
-          let minVal = 255;
-          for (let i = 0; i < lockPatch.length; i += 4) {
-            const g = lockPatch[i] * 0.299 + lockPatch[i + 1] * 0.587 + lockPatch[i + 2] * 0.114;
-            if (g < minVal) minVal = g;
-          }
-          if (minVal < 100) hasLock = true;
-        } catch (e) {}
-      }
-
-      let sx, sy, sw, sh;
-      if (hasLock) {
-        sx = slot.x + Math.round(slot.w * 0.12);
-        sy = slot.y + Math.round(slot.h * 0.30);
-        sw = Math.round(slot.w * 0.80);
-        sh = Math.round(slot.h * 0.45);
-      } else {
-        sx = slot.x + Math.round(slot.w * 0.08);
-        sy = slot.y + Math.round(slot.h * 0.15);
-        sw = Math.round(slot.w * 0.84);
-        sh = Math.round(slot.h * 0.70);
-      }
-
-      const mode = tier === 'gold' ? 'blue_channel' : 'red_channel';
-      return cropAndEnhance(sx, sy, sw, sh, 1.8, mode);
+      const sx = slot.x + Math.round(slot.w * 0.08);
+      const sy = slot.y + Math.round(slot.h * 0.22);
+      const sw = Math.round(slot.w * 0.84);
+      const sh = Math.round(slot.h * 0.58);
+      return cropAndEnhance(sx, sy, sw, sh, 2.6, 'auto_stretch');
     }
 
-    // 各個錨點視圖切片 (以 cardTop 及 cardBotY 為核心動態位移，縮小倍率大幅降低記憶體與辨識耗時)
-    const cardTop = meta.cardTop || Math.round(h * 0.05);
-    const nameY = cardTop + Math.round(h * (48 / 1280));
-    const nameH = Math.round(h * (52 / 1280));
+    // 各個錨點視圖切片 (以珊瑚紅資訊卡 miniCardTop/Bot 與 cardBotY 為精準定位)
+    const miniTop = meta.miniCardTop != null ? meta.miniCardTop : Math.round(h * 0.062);
+    const miniBot = meta.miniCardBot != null ? meta.miniCardBot : Math.round(h * 0.135);
+    const miniH = Math.max(30, miniBot - miniTop);
+    const nameY = miniTop + Math.round(miniH * 0.46);
+    const nameH = Math.max(20, Math.round(miniH * 0.52));
 
-    const binLv = cropAndEnhance(Math.round(w * (90 / 591)), nameY, Math.round(w * (125 / 591)), nameH, 2.0, 'red_channel');
-    const binName = cropAndEnhance(Math.round(w * (150 / 591)), nameY, Math.round(w * (300 / 591)), nameH, 1.8, 'contrast');
-    const specialty = cropAndEnhance(Math.round(w * (40 / 591)), cardTop + Math.round(h * (125 / 1280)), Math.round(w * (180 / 591)), Math.round(h * (50 / 1280)), 1.5, 'binarize', 135);
-    const carryNum = cropAndEnhance(Math.round(w * (200 / 591)), cardTop + Math.round(h * (290 / 1280)), Math.round(w * (320 / 591)), Math.round(h * (55 / 1280)), 1.5, 'binarize', 135);
-    // 主技能區域通用水平切片 (寬鬆覆蓋主技能卡片橫帶，涵蓋不同機型或位移)
-    const msY = meta.cardTop ? Math.max(0, meta.cardTop + Math.round(h * (300 / 1280))) : Math.round(h * 0.28);
-    const msH = Math.round(h * 0.25);
-    const msX = Math.round(w * 0.04);
-    const msW = Math.round(w * 0.92);
-    const mainSkill = cropAndEnhance(msX, msY, msW, msH, 1.5, 'contrast');
+    const binLv = cropAndEnhance(Math.round(w * 0.16), nameY, Math.round(w * 0.16), nameH, 2.5, 'stretch', [110, 240]);
+    const binName = cropAndEnhance(Math.round(w * 0.29), nameY, Math.round(w * 0.33), nameH, 2.5, 'stretch', [100, 240]);
+    const carryNum = cropAndEnhance(Math.round(w * 0.35), miniBot + Math.round(h * 0.095), Math.round(w * 0.35), Math.round(h * 0.115), 2.0, 'stretch', [90, 235]);
+    // 主技能區域精準貼齊 cardBotY 上方黃框內容區，避開持有上限與左側圓示
+    const msH = Math.round(h * 0.145);
+    const msY = Math.max(0, cardBotY - msH);
+    const msX = Math.round(w * 0.18);
+    const msW = Math.round(w * 0.78);
+    const mainSkill = cropAndEnhance(msX, msY, msW, msH, 1.8, 'stretch', [85, 235]);
 
     const slotCanvases = slotCoords.map((coord, idx) => {
       const tier = meta.slotTiers[idx] || 'white';
@@ -329,21 +382,35 @@
       };
     });
 
-    // 性格膠囊實際位於主技能黃框底邊下方約 405..510/1280*h
-    const natureY = cardBotY + Math.round(h * (405 / 1280));
-    const natureH = Math.round(h * (105 / 1280));
-    const safeNatureY = Math.min(h - natureH - 4, Math.max(0, natureY));
-    const nature = cropAndEnhance(Math.round(w * (40 / 591)), safeNatureY, Math.round(w * (510 / 591)), natureH, 1.5, 'contrast');
+    // 性格膠囊左半 (純性格名稱，去除綠色邊框干擾) 與右半 (增減項目／無特色／薄荷說明)
+    const natNameY = cardBotY + Math.round(h * (425 / 1280));
+    const natNameH = Math.round(h * (78 / 1280));
+    const safeNatNameY = Math.min(h - natNameH - 4, Math.max(0, natNameY));
+    const natureName = cropAndEnhance(Math.round(w * 0.09), safeNatNameY, Math.round(w * 0.36), natNameH, 2.5, 'nature_pill');
+
+    const natDescY = cardBotY + Math.round(h * (410 / 1280));
+    const natDescH = Math.round(h * (112 / 1280));
+    const safeNatDescY = Math.min(h - natDescH - 4, Math.max(0, natDescY));
+    const natureDesc = cropAndEnhance(Math.round(w * 0.48), safeNatDescY, Math.round(w * 0.48), natDescH, 2.0, 'stretch', [85, 235]);
 
     const parts = [
       { name: 'NAME', canvas: binName },
       { name: 'BIN_LV', canvas: binLv },
-      { name: 'SPECIALTY', canvas: specialty },
       { name: 'CARRY_NUM', canvas: carryNum },
       { name: 'MAINSKILL', canvas: mainSkill },
       ...slotCanvases,
-      { name: 'NATURE', canvas: nature }
+      { name: 'NATURE', canvas: natureName },
+      { name: 'NATURE_DESC', canvas: natureDesc }
     ].filter(p => !!p.canvas);
+
+    if (sampleCanvas) {
+      sampleCanvas.width = 0;
+      sampleCanvas.height = 0;
+    }
+
+    if (partsOnly) {
+      return { compositeCanvas: null, parts, rgbSlots, meta };
+    }
 
     const padding = 18;
     const headerHeight = 20;
@@ -365,15 +432,15 @@
       curY += headerHeight;
       compCtx.drawImage(part.canvas, 20, curY);
       curY += part.canvas.height + padding;
-      part.canvas.width = 0;
-      part.canvas.height = 0;
-    }
-    if (sampleCanvas) {
-      sampleCanvas.width = 0;
-      sampleCanvas.height = 0;
+      if (!keepParts) {
+        part.canvas.width = 0;
+        part.canvas.height = 0;
+      }
     }
 
-    return { compositeCanvas: compCanvas, rgbSlots, meta };
+    return keepParts
+      ? { compositeCanvas: compCanvas, parts, rgbSlots, meta }
+      : { compositeCanvas: compCanvas, rgbSlots, meta };
   }
 
   /* ─── 依據持有上限反推睡飽飽獎章 (Carry to Good-Night Ribbon Deduction) ─── */
