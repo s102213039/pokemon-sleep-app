@@ -5,6 +5,16 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-26 相似寶可夢比對彈窗改版（評測卡上半部視覺排版、食材純圖示、彩色副技能標籤、無變化標注「無差別」）
+
+- **改造重點**：
+  - [box_modal_conflict.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/box/box_modal_conflict.js)：
+    - 移除所有未變化項目的冗長左右箭頭重複列，僅對實際有更新的項目（`diffItems`）顯示精簡對比列；差異項目中的食材改為純圖示（`.conflict-ing-icon`），副技能改為對應金／藍／白階彩色標籤（`.conflict-subskill-chip`）。
+    - 下方改以評測彈窗上半部視覺排版（`.conflict-visual-card` 無多餘外框單層結構）呈現完整狀態：頭像含 `Lv.` 徽章（變更時高亮）、名稱／樹果／無框專長圖示／睡飽飽獎章、主技能＋等級＋三格純食材圖示、遊戲同款綠框性格膠囊與增減效果（含薄荷狀態）、以及 `2+2+1` 雙欄彩色副技能網格（未解鎖淡化、變更槽位外框高亮）；未變化區塊一律直接標注「無差別」。
+  - [res_cloud_box.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/core/i18n/res_cloud_box.js)：更新 `box.ui_tag_same` 為 `無差別` / `No diff`、`box.ui_conflict_same` 為 `項無差別` / `No diff`，並新增 `box.ui_conflict_all_same`。
+  - [modal_overrides.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/modal_overrides.css)（727 行）：新增 `.conflict-visual-card`、`.conflict-profile-row`、`.conflict-ing-strip`、`.conflict-nature-capsule`、`.conflict-subskills-grid` 與 `:root[data-surface="light"]` 全 8 主題高對比樣式。
+- **驗證**：[test_r1_r5_theme_pwa_css.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/test_r1_r5_theme_pwa_css.js) 新增回歸斷言，並於 `ego-browser` 實測所有 7 張圖片（頭像、樹果、無框專長、獎章、3 食材圖示）載入成功、零水平溢位、單屏完整顯示免捲動。
+
 ## 交接：2026-12-26 修復手機高解析截圖等級誤判為 `Lv.2`（紅通道合併 `Lv. XX 名稱`、目標字高正規化、阻斷主技能等級外洩）
 
 - **根因**：

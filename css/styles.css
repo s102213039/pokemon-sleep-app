@@ -37852,15 +37852,63 @@ body:not(.mobile-h5-app) #pokedex-detail-modal .pokedex-calc-unified-box {
   overflow-y: auto !important;
   -webkit-overflow-scrolling: touch !important;
   min-height: 120px !important;
-  max-height: 48vh !important;
+  max-height: 58vh !important;
   padding-right: 2px !important;
 }
 
 .box-conflict-list {
   display: flex !important;
   flex-direction: column !important;
-  gap: 6px !important;
+  gap: 10px !important;
 }
+
+/* 視覺化總覽卡 (對應評測頁上半部排版，無多餘外框) */
+.conflict-visual-card { display: flex; flex-direction: column; gap: 12px; padding: 4px 0 2px; background: transparent; border: none; }
+.conflict-profile-row { display: flex; align-items: center; gap: 12px; }
+.conflict-avatar-wrap { position: relative; width: 60px; height: 60px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+.conflict-avatar-img { width: 60px; height: 60px; object-fit: contain; display: block; border: none; background: transparent; }
+.conflict-lv-badge { position: absolute; bottom: -5px; left: 50%; transform: translateX(-50%); background: var(--bg-card-solid, #1e293b); color: var(--text-primary); border: 1px solid var(--border-color, rgba(255,255,255,0.16)); border-radius: 999px; padding: 1px 7px; font-size: 10.5px; font-weight: 800; line-height: 1.25; white-space: nowrap; box-shadow: 0 2px 6px rgba(0,0,0,0.22); }
+.conflict-lv-badge.is-lv-diff { background: #eab308; color: #1c1917; border-color: #ca8a04; }
+.conflict-profile-info { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.conflict-profile-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.conflict-name-line { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; min-width: 0; }
+.conflict-pkm-name { font-size: 15px; font-weight: 800; color: var(--text-primary); line-height: 1.2; }
+.conflict-pkm-nick { font-size: 11.5px; color: var(--text-secondary); }
+.conflict-berry-icon { width: 18px; height: 18px; object-fit: contain; flex-shrink: 0; }
+.conflict-spec-icon-wrap { background: transparent !important; border: none !important; padding: 0 !important; border-radius: 0 !important; display: inline-flex; align-items: center; }
+.conflict-ribbon-badge { display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 700; color: var(--accent-blue, #38bdf8); background: rgba(56,189,248,0.14); border: 1px solid rgba(56,189,248,0.35); white-space: nowrap; }
+.conflict-ribbon-icon { width: 14px; height: 14px; object-fit: contain; flex-shrink: 0; }
+.conflict-profile-sub { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.conflict-ms-name { font-size: 12.5px; font-weight: 700; color: var(--text-primary); }
+.conflict-ms-lv { font-size: 11px; font-weight: 800; padding: 1px 6px; border-radius: 5px; background: var(--table-row-odd-solid, rgba(255,255,255,0.06)); border: 1px solid var(--border-color, rgba(255,255,255,0.14)); color: var(--text-primary); }
+.conflict-ms-lv.is-diff { background: rgba(234,179,8,0.22); border-color: rgba(234,179,8,0.5); color: #facc15; }
+.conflict-ing-strip { display: inline-flex; align-items: center; gap: 5px; flex-wrap: nowrap; }
+.conflict-ing-icon { width: 22px; height: 22px; object-fit: contain; display: block; border: none; background: transparent; }
+.conflict-ing-icon.is-locked { opacity: 0.38; filter: grayscale(0.6); }
+.conflict-ing-empty { font-size: 11px; color: var(--text-muted); padding: 0 3px; }
+.conflict-nature-section { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 0 2px; }
+.conflict-nature-wrap { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1 1 auto; }
+.conflict-nature-capsule { position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: 82px; padding: 6px 14px; border-radius: 9999px; border: 1.5px solid #22c55e; background: rgba(34,197,94,0.09); flex-shrink: 0; }
+.conflict-nature-tag { position: absolute; top: -8px; left: 12px; background: #22c55e; color: #ffffff; font-size: 9.5px; font-weight: 800; padding: 1px 6px; border-radius: 9999px; line-height: 1.2; }
+.conflict-nature-name { font-size: 13px; font-weight: 700; color: var(--text-primary); line-height: 1.2; }
+.conflict-nature-effects { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.conflict-nature-eff-row { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--text-primary); }
+.conflict-nature-eff-row.is-debuff { color: var(--text-secondary); }
+.conflict-arrows-up { color: #f97316; font-size: 10.5px; font-weight: 800; letter-spacing: -1px; }
+.conflict-arrows-down { color: #38bdf8; font-size: 10.5px; font-weight: 800; letter-spacing: -1px; }
+.conflict-nature-neutral { font-size: 12px; color: var(--text-secondary); font-weight: 500; }
+.conflict-nature-neutral.is-mint { color: var(--accent-blue, #38bdf8); font-weight: 600; }
+.conflict-subskills-section { display: flex; flex-direction: column; gap: 6px; }
+.conflict-section-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.conflict-subskills-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; width: 100%; }
+.conflict-subskill-pill { padding: 6px 8px; border-radius: 7px; font-size: 12px; font-weight: 700; text-align: center; min-width: 0; box-sizing: border-box; display: flex; align-items: center; justify-content: center; }
+.conflict-subskill-pill.subskill-locked { opacity: 0.45; border-style: dashed; filter: grayscale(0.35); }
+.conflict-subskill-pill.is-slot-diff { box-shadow: 0 0 0 2px #eab308; }
+.conflict-subskill-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; }
+.conflict-diff-subskills { display: flex; flex-wrap: wrap; gap: 4px; }
+.conflict-subskill-chip { display: inline-flex; align-items: center; padding: 2px 6px; border-radius: 5px; font-size: 11px; font-weight: 700; line-height: 1.25; }
+.conflict-subskill-chip.subskill-locked { opacity: 0.5; border-style: dashed; }
+.conflict-muted-val { color: var(--text-muted); }
 
 .box-conflict-row {
   display: flex !important;
@@ -38079,6 +38127,18 @@ body:not(.mobile-h5-app) #pokedex-detail-modal .pokedex-calc-unified-box {
   border-color: #cbd5e1 !important;
   color: #0f172a !important;
 }
+
+:root[data-surface="light"] .conflict-lv-badge { background: #ffffff; color: #0f172a; border-color: #cbd5e1; box-shadow: 0 2px 6px rgba(15,23,42,0.12); }
+:root[data-surface="light"] .conflict-lv-badge.is-lv-diff { background: #fef08a; color: #854d0e; border-color: #eab308; }
+:root[data-surface="light"] .conflict-ribbon-badge { color: #0369a1; background: rgba(2,132,199,0.08); border-color: rgba(2,132,199,0.28); }
+:root[data-surface="light"] .conflict-ms-lv { background: #f8fafc; border-color: #cbd5e1; color: #0f172a; }
+:root[data-surface="light"] .conflict-ms-lv.is-diff { background: #fef08a; border-color: #eab308; color: #854d0e; }
+:root[data-surface="light"] .conflict-nature-capsule { border-color: #16a34a; background: rgba(22,163,74,0.08); }
+:root[data-surface="light"] .conflict-nature-tag { background: #16a34a; color: #ffffff; }
+:root[data-surface="light"] .conflict-arrows-up { color: #c2410c; }
+:root[data-surface="light"] .conflict-arrows-down { color: #0369a1; }
+:root[data-surface="light"] .conflict-nature-neutral.is-mint { color: #0369a1; }
+:root[data-surface="light"] .conflict-status-tag.tag-same { background: #f1f5f9 !important; color: #475569 !important; border: 1px solid #e2e8f0 !important; }
 /* ==========================================================================
    Wiki Subpanel: Items & Incense Encyclopedia (#wiki-subpanel-items)
    Complies with Single Frame Rule, Multi-Theme Tokens, Zero Emoji Policy,

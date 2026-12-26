@@ -3303,39 +3303,56 @@
       newHtml: getRibbonLabel(newRibbon)
     });
 
-    // 7. 食材組合
-    const formatIngCombo = (item) => {
-      const getIng = (v) => v ? ((typeof window !== 'undefined' ? window.I18N?.getIngredientName?.(v) : undefined) ?? v) : '-';
-      return `${getIng(item.ing1)} / ${getIng(item.ing2)} / ${getIng(item.ing3)}`;
+    // 7. 食材組合 (純圖示展示，不顯示文字名稱)
+    const renderIngIconsHtml = (item, refLv) => {
+      const ings = [item.ing1, item.ing2, item.ing3];
+      const unlockLvs = [1, 30, 60];
+      return `<div class="conflict-ing-strip">${ings.map((ing, idx) => {
+        if (!ing || ing === '--') return '<span class="conflict-ing-empty">--</span>';
+        const displayName = (typeof window !== 'undefined' ? window.I18N?.getIngredientName?.(ing) : undefined) ?? ing;
+        const iconUrl = (typeof window !== 'undefined' && window.I18N && typeof window.I18N.getIngredientIcon === 'function')
+          ? window.I18N.getIngredientIcon(ing)
+          : '';
+        const lockedClass = (typeof refLv === 'number' && refLv < unlockLvs[idx]) ? ' is-locked' : '';
+        if (iconUrl) {
+          return `<img src="${iconUrl}" class="conflict-ing-icon${lockedClass}" width="22" height="22" alt="${escapeHtml(displayName)}" title="${escapeHtml(displayName)}" loading="lazy" decoding="async">`;
+        }
+        return `<span class="conflict-ing-empty${lockedClass}" title="${escapeHtml(displayName)}">--</span>`;
+      }).join('')}</div>`;
     };
-    const oldIngs = formatIngCombo(existing);
-    const newIngs = formatIngCombo(parsed);
     comparisons.push({
       field: 'ingredients',
       label: (typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_ingredients_combo') : undefined) ?? '食材組合 (Lv1/30/60)',
       isSame: (existing.ing1 === parsed.ing1 && existing.ing2 === parsed.ing2 && existing.ing3 === parsed.ing3),
-      oldHtml: escapeHtml(oldIngs),
-      newHtml: escapeHtml(newIngs)
+      oldHtml: renderIngIconsHtml(existing, oldLevel),
+      newHtml: renderIngIconsHtml(parsed, newLevel)
     });
 
-    // 8. 副技能組合
+    // 8. 副技能組合 (遊戲同款分階標籤展示，不使用純文字)
     const oldSks = (existing.subskills || []).slice(0, 5);
     const newSks = (parsed.subskills || []).slice(0, 5);
     const isSksSame = (oldSks.length === newSks.length) && oldSks.every((sk, i) => sk === newSks[i]);
-    const formatSks = (sks) => {
-      if (!sks || sks.length === 0) return (typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_none') : undefined) ?? '無';
-      const sep = (typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_list_sep') : undefined) ?? '、';
-      return sks.map(s => {
+    const getConflictSkillTier = (name) => {
+      if (!name) return 'white';
+      const found = Array.isArray(SUBSKILLS_DATA) ? SUBSKILLS_DATA.find(s => s.name === name || s.name_en === name) : null;
+      return (found && found.tier) ? found.tier : 'white';
+    };
+    const renderSubskillChipsHtml = (sks, refLv) => {
+      if (!sks || sks.length === 0) return `<span class="conflict-muted-val">${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_none') : undefined) ?? '無'}</span>`;
+      const unlockLvs = [10, 25, 50, 70, 80];
+      return `<div class="conflict-diff-subskills">${sks.map((s, idx) => {
         const sName = (typeof window !== 'undefined' ? window.I18N?.getSubSkillName?.(s) : undefined) ?? s;
-        return escapeHtml(sName);
-      }).join(sep);
+        const tier = getConflictSkillTier(s);
+        const lockedClass = (typeof refLv === 'number' && refLv < unlockLvs[idx]) ? ' subskill-locked' : '';
+        return `<span class="conflict-subskill-chip subskill-${tier}${lockedClass}">${escapeHtml(sName)}</span>`;
+      }).join('')}</div>`;
     };
     comparisons.push({
       field: 'subskills',
       label: (typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_subskills') : undefined) ?? '副技能組合',
       isSame: isSksSame,
-      oldHtml: formatSks(oldSks),
-      newHtml: formatSks(newSks)
+      oldHtml: renderSubskillChipsHtml(oldSks, oldLevel),
+      newHtml: renderSubskillChipsHtml(newSks, newLevel)
     });
 
     return comparisons;
@@ -3350,44 +3367,146 @@
     const pkmDisplayName = (window.I18N && typeof window.I18N.getPokemonName === 'function')
       ? (base ? window.I18N.getPokemonName(base) : window.I18N.getPokemonName(existingCandidate.name || ''))
       : (existingCandidate.name || (base ? (base.name_cn || base.name_en) : ''));
-    const candidateDisplayName = existingCandidate.nickname ? `${pkmDisplayName} (${existingCandidate.nickname})` : pkmDisplayName;
+    const effectiveNick = (parsedData.nickname && parsedData.nickname.trim())
+      ? parsedData.nickname.trim()
+      : (existingCandidate.nickname ? existingCandidate.nickname.trim() : '');
     const rawIcon = (base && window.getItemIcon) ? window.getItemIcon(base) : (base ? (base.icon_url || base.icon) : '');
     const iconUrl = (rawIcon && typeof window.mapExternalToLocalAsset === 'function') ? (window.mapExternalToLocalAsset(rawIcon) || rawIcon) : rawIcon;
 
     const comparisons = comparePokemonDetails(existingCandidate, parsedData);
+    const diffMap = {};
+    comparisons.forEach(c => { diffMap[c.field] = c; });
     const diffItems = comparisons.filter(c => !c.isSame);
     const sameItems = comparisons.filter(c => c.isSame);
 
-    // Summary banner
+    const noDiffTag = (typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_tag_same') : undefined) ?? '無差別';
+    const updatedTag = (typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_tag_updated') : undefined) ?? '已更新';
+    const inBoxLabel = (typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_in_box') : undefined) ?? '倉庫現有';
+    const newShotLabel = (typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_new_screenshot') : undefined) ?? '截圖新值';
+
+    // Summary banner (精簡狀態列：UID + 更新 / 無差別計數)
     const summaryEl = document.getElementById('box-conflict-summary');
     if (summaryEl) {
+      const uidText = existingCandidate.uid ? `UID: ${existingCandidate.uid.slice(-8)}` : '';
+      const updatesLabel = (typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_conflict_updates') : undefined) ?? '項更新';
+      const sameLabel = (typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_conflict_same') : undefined) ?? '項無差別';
+      const allSameText = (typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_conflict_all_same') : undefined) ?? '所有項目皆無差別';
       summaryEl.innerHTML = `
-        <div class="box-conflict-summary-pkm">
-          ${iconUrl ? `<img src="${iconUrl}" class="box-conflict-pkm-icon" width="32" height="32" alt="" loading="lazy" decoding="async" onerror="if(typeof handlePokemonIconError==='function'){handlePokemonIconError(this)}">` : ''}
-          <div class="box-conflict-pkm-names">
-            <div class="box-conflict-pkm-main">${escapeHtml(candidateDisplayName)}</div>
-            <div class="box-conflict-pkm-sub">UID: ${existingCandidate.uid ? existingCandidate.uid.slice(-8) : ''} · ${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_existing_lv', { level: existingCandidate.level || 1 }) : undefined) ?? ('現有 Lv.' + (existingCandidate.level || 1))}</div>
-          </div>
+        <div class="box-conflict-summary-meta">
+          <span class="box-conflict-pkm-sub">${escapeHtml(uidText)}</span>
         </div>
         <div class="box-conflict-pills">
-          <span class="conflict-badge-diff">${diffItems.length} ${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_conflict_updates') : undefined) ?? '項更新'}</span>
-          <span class="conflict-badge-same">${sameItems.length} ${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_conflict_same') : undefined) ?? '項相同'}</span>
+          ${diffItems.length > 0
+            ? `<span class="conflict-badge-diff">${diffItems.length} ${updatesLabel}</span>`
+            : `<span class="conflict-badge-same">${allSameText}</span>`}
+          ${diffItems.length > 0 && sameItems.length > 0
+            ? `<span class="conflict-badge-same">${sameItems.length} ${sameLabel}</span>`
+            : ''}
         </div>
       `;
     }
 
-    // Comparison rows list
+    // Main body: (1) 僅對有變化的項目顯示對比列；(2) 下方以評測卡上半部樣式呈現完整視覺總覽（無變化直接標注無差別、零重複箭頭）
     const listEl = document.getElementById('box-conflict-list');
     if (listEl) {
-      const sameTag = (typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_tag_same') : undefined) ?? '相同';
-      const updatedTag = (typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_tag_updated') : undefined) ?? '已更新';
-      const inBoxLabel = (typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_in_box') : undefined) ?? '倉庫現有';
-      const newShotLabel = (typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_new_screenshot') : undefined) ?? '截圖新值';
-      listEl.innerHTML = comparisons.map(item => `
-        <div class="box-conflict-row ${item.isSame ? 'is-same' : 'is-diff'}">
+      const oldLv = Number(existingCandidate.level) || 1;
+      const newLv = Number(parsedData.level) || oldLv;
+      const newSkillLvl = Number(parsedData.skillLevel || parsedData.mainSkillLevel) || Number(existingCandidate.skillLevel || existingCandidate.mainSkillLevel) || 1;
+      const newRibbon = (parsedData.ribbon !== undefined) ? (Number(parsedData.ribbon) || 0) : (Number(existingCandidate.ribbon) || 0);
+      const newNat = parsedData.nature || existingCandidate.nature || '坦率';
+      const newMint = (parsedData.cleanseMint !== undefined || parsedData.useMint !== undefined)
+        ? !!(parsedData.cleanseMint || parsedData.useMint)
+        : !!(existingCandidate.cleanseMint || existingCandidate.mint);
+      const newIngs = [
+        parsedData.ing1 || existingCandidate.ing1 || '',
+        parsedData.ing2 || existingCandidate.ing2 || '',
+        parsedData.ing3 || existingCandidate.ing3 || ''
+      ];
+      const oldSks = (existingCandidate.subskills || []).slice(0, 5);
+      const newSks = ((parsedData.subskills && parsedData.subskills.length > 0) ? parsedData.subskills : oldSks).slice(0, 5);
+
+      const berry = (base && typeof window !== 'undefined' && typeof window.getPokemonBerry === 'function')
+        ? window.getPokemonBerry(base)
+        : (base && base.berry ? base.berry : { name: '', icon: '' });
+      const berryName = (berry && berry.name && window.I18N?.getBerryName) ? window.I18N.getBerryName(berry.name) : (berry && berry.name ? berry.name : '');
+      const specIconHtml = (base && base.specialty && window.I18N && typeof window.I18N.getSpecialtyIconHtml === 'function')
+        ? window.I18N.getSpecialtyIconHtml(base.specialty, 18, 'conflict-spec-icon-wrap')
+        : '';
+      const ribbonCarryMap = { 0: 0, 1: 1, 2: 3, 3: 6, 4: 8 };
+      const ribbonCarry = ribbonCarryMap[newRibbon] || 0;
+      const basePath = (typeof window !== 'undefined' && window.__DATA_BASE_PATH__) ? window.__DATA_BASE_PATH__ : '';
+      const carryText = (typeof window !== 'undefined' ? window.I18N?.t?.('lab.t_carry') : undefined) ?? '持有';
+      const ribbonHtml = newRibbon > 0 ? `
+        <span class="conflict-ribbon-badge">
+          <img src="${basePath}assets/ribbons/ribbon_lv${newRibbon}.png" class="conflict-ribbon-icon" width="14" height="14" decoding="async" alt="Ribbon">
+          <span>+${ribbonCarry} ${escapeHtml(carryText)}</span>
+        </span>
+      ` : '';
+
+      const rawMainSkill = (base && base.main_skill) ? base.main_skill : '';
+      const mainSkillName = (rawMainSkill && window.I18N && typeof window.I18N.getMainSkillName === 'function')
+        ? window.I18N.getMainSkillName(rawMainSkill)
+        : rawMainSkill;
+
+      const unlockIngLvs = [1, 30, 60];
+      const ingIconsHtml = newIngs.map((ing, idx) => {
+        if (!ing || ing === '--') return '';
+        const ingDisp = (typeof window !== 'undefined' ? window.I18N?.getIngredientName?.(ing) : undefined) ?? ing;
+        const ingIcon = (typeof window !== 'undefined' && window.I18N && typeof window.I18N.getIngredientIcon === 'function')
+          ? window.I18N.getIngredientIcon(ing)
+          : '';
+        const lockCls = newLv < unlockIngLvs[idx] ? ' is-locked' : '';
+        return ingIcon
+          ? `<img src="${ingIcon}" class="conflict-ing-icon${lockCls}" width="22" height="22" alt="${escapeHtml(ingDisp)}" title="${escapeHtml(ingDisp)}" loading="lazy" decoding="async">`
+          : '';
+      }).join('');
+
+      const natObj = Array.isArray(NATURE_DATA) ? NATURE_DATA.find(n => n.name === newNat || n.name_en === newNat) : null;
+      const natDispName = (window.I18N && typeof window.I18N.getNatureName === 'function') ? window.I18N.getNatureName(newNat) : newNat;
+      const natTagLabel = (typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_nature') : undefined) ?? '性格';
+      let natEffectHtml = '';
+      if (newMint) {
+        const mintNeutral = (typeof window !== 'undefined' ? window.I18N?.t?.('lab.t_nature_mint_neutral') : undefined) ?? '已使用淨白薄荷消除個性效果';
+        natEffectHtml = `<div class="conflict-nature-effects"><div class="conflict-nature-neutral is-mint">${escapeHtml(mintNeutral)}</div></div>`;
+      } else if (natObj && natObj.buff && natObj.buff !== '無增減') {
+        const buffLbl = ((typeof window !== 'undefined' ? window.I18N?.field?.(natObj, 'buff') : undefined) ?? natObj.buff).replace(/[▲▼]/g, '').trim();
+        const debuffLbl = ((typeof window !== 'undefined' ? window.I18N?.field?.(natObj, 'debuff') : undefined) ?? natObj.debuff).replace(/[▲▼]/g, '').trim();
+        natEffectHtml = `
+          <div class="conflict-nature-effects">
+            <div class="conflict-nature-eff-row is-buff"><span>${escapeHtml(buffLbl)}</span><span class="conflict-arrows-up">▲▲</span></div>
+            <div class="conflict-nature-eff-row is-debuff"><span>${escapeHtml(debuffLbl)}</span><span class="conflict-arrows-down">▼▼</span></div>
+          </div>
+        `;
+      } else {
+        const neutralText = (typeof window !== 'undefined' ? window.I18N?.t?.('lab.t_nature_neutral') : undefined) ?? '沒有性格帶來的特色';
+        natEffectHtml = `<div class="conflict-nature-effects"><div class="conflict-nature-neutral">${escapeHtml(neutralText)}</div></div>`;
+      }
+
+      const getSkillTierLocal = (name) => {
+        if (!name) return 'white';
+        const found = Array.isArray(SUBSKILLS_DATA) ? SUBSKILLS_DATA.find(s => s.name === name || s.name_en === name) : null;
+        return (found && found.tier) ? found.tier : 'white';
+      };
+      const subskillsGridHtml = [10, 25, 50, 70, 80].map((lv, idx) => {
+        const rawSk = newSks[idx] || '';
+        const skName = rawSk ? ((typeof window !== 'undefined' ? window.I18N?.getSubSkillName?.(rawSk) : undefined) ?? rawSk) : '--';
+        const tier = getSkillTierLocal(rawSk);
+        const lockCls = newLv < lv ? ' subskill-locked' : '';
+        const changedCls = (oldSks[idx] || '') !== rawSk ? ' is-slot-diff' : '';
+        return `<div class="conflict-subskill-pill subskill-${tier}${lockCls}${changedCls}" title="Lv.${lv} ${escapeHtml(skName)}"><span class="conflict-subskill-name">${escapeHtml(skName)}</span></div>`;
+      }).join('');
+
+      const isProfileSame = !!(diffMap.level?.isSame && diffMap.nickname?.isSame && diffMap.skillLevel?.isSame && diffMap.ribbon?.isSame && diffMap.ingredients?.isSame);
+      const isNatureSame = !!(diffMap.nature?.isSame && diffMap.cleanseMint?.isSame);
+      const isSubskillsSame = !!diffMap.subskills?.isSame;
+      const subskillsLabel = (typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_subskills') : undefined) ?? '副技能組合';
+
+      // 1. 僅針對有差異的項目顯示精準對比列 (含箭頭)
+      const diffRowsHtml = diffItems.map(item => `
+        <div class="box-conflict-row is-diff">
           <div class="conflict-row-field">
             <span class="conflict-field-name">${item.label}</span>
-            <span class="conflict-status-tag ${item.isSame ? 'tag-same' : 'tag-diff'}">${item.isSame ? sameTag : updatedTag}</span>
+            <span class="conflict-status-tag tag-diff">${updatedTag}</span>
           </div>
           <div class="conflict-values-grid">
             <div class="conflict-val-col col-existing">
@@ -3402,6 +3521,58 @@
           </div>
         </div>
       `).join('');
+
+      // 2. 圖二上半部視覺化總覽卡 (無外框單層容器，未變化欄位直接標注「無差別」)
+      const visualPreviewHtml = `
+        <div class="conflict-visual-card">
+          <div class="conflict-profile-row">
+            <div class="conflict-avatar-wrap">
+              ${iconUrl ? `<img src="${iconUrl}" class="conflict-avatar-img" width="60" height="60" alt="${escapeHtml(pkmDisplayName)}" decoding="async" onerror="if(typeof handlePokemonIconError==='function'){handlePokemonIconError(this)}">` : ''}
+              <span class="conflict-lv-badge${diffMap.level && !diffMap.level.isSame ? ' is-lv-diff' : ''}">Lv. ${newLv}</span>
+            </div>
+            <div class="conflict-profile-info">
+              <div class="conflict-profile-top">
+                <div class="conflict-name-line">
+                  <span class="conflict-pkm-name">${escapeHtml(pkmDisplayName)}</span>
+                  ${effectiveNick ? `<span class="conflict-pkm-nick">(${escapeHtml(effectiveNick)})</span>` : ''}
+                  ${berry && berry.icon ? `<img src="${berry.icon}" class="conflict-berry-icon" width="18" height="18" alt="${escapeHtml(berryName)}" title="${escapeHtml(berryName)}" decoding="async">` : ''}
+                  ${specIconHtml}
+                  ${ribbonHtml}
+                </div>
+                <span class="conflict-status-tag ${isProfileSame ? 'tag-same' : 'tag-diff'}">${isProfileSame ? noDiffTag : updatedTag}</span>
+              </div>
+              <div class="conflict-profile-sub">
+                ${mainSkillName ? `<span class="conflict-ms-name">${escapeHtml(mainSkillName)}</span>` : ''}
+                <span class="conflict-ms-lv${diffMap.skillLevel && !diffMap.skillLevel.isSame ? ' is-diff' : ''}">Lv.${newSkillLvl}</span>
+                <div class="conflict-ing-strip">${ingIconsHtml}</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="conflict-nature-section">
+            <div class="conflict-nature-wrap">
+              <div class="conflict-nature-capsule">
+                <span class="conflict-nature-tag">${escapeHtml(natTagLabel)}</span>
+                <span class="conflict-nature-name">${escapeHtml(natDispName)}</span>
+              </div>
+              ${natEffectHtml}
+            </div>
+            <span class="conflict-status-tag ${isNatureSame ? 'tag-same' : 'tag-diff'}">${isNatureSame ? noDiffTag : updatedTag}</span>
+          </div>
+
+          <div class="conflict-subskills-section">
+            <div class="conflict-section-head">
+              <span class="conflict-field-name">${escapeHtml(subskillsLabel)}</span>
+              <span class="conflict-status-tag ${isSubskillsSame ? 'tag-same' : 'tag-diff'}">${isSubskillsSame ? noDiffTag : updatedTag}</span>
+            </div>
+            <div class="conflict-subskills-grid">
+              ${subskillsGridHtml}
+            </div>
+          </div>
+        </div>
+      `;
+
+      listEl.innerHTML = diffRowsHtml + visualPreviewHtml;
     }
 
     // Bind action buttons
