@@ -22,6 +22,7 @@ const BOX_MODULES = [
   'box_render.js',
   'box_modal_form.js',
   'box_modal_conflict.js',
+  'box_batch_review.js',
   'box_ocr_canvas.js',
   'box_ocr_parse.js',
   'box_events.js',

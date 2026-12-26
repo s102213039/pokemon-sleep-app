@@ -5,6 +5,16 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-26 精簡比對彈窗（僅標注變更項）＋徹底修復批次上傳重複入庫與改為逐張人工確認佇列
+
+- **比對彈窗精簡化**：
+  - [box_modal_conflict.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/box/box_modal_conflict.js) 與 [modal_overrides.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/modal_overrides.css)：移除未變動區塊與摘要列多餘的「無差別」標籤，僅保留有變更項目之「已更新」徽章與對應視覺高亮（等級徽章、主技能等級、獎章、食材列、性格膠囊與變動副技能槽位）。
+- **批次截圖上傳防重複與逐張確認佇列**：
+  - 根因：原本多圖上傳直接呼叫 `upsertImportedPokemonToBox` 靜默寫入 `userBox` 且未經使用者逐張確認；同時 `findSimilarPokemonInBox` 對零補位編號（`"009"` vs `"9"`）、副技能銀種升級（`S -> M -> L`）、進化前後（如 `卡咪龜 -> 水箭龜`）或單一槽位差異皆直接硬拒絕，導致重複入庫。
+  - 新增獨立模組 [box_batch_review.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/box/box_batch_review.js) 並註冊於 [build_box.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/scripts/build_box.js)：多張截圖先以共用輕量 Worker 完成辨識（期間絕不靜默寫入倉庫），隨後進入 `startBatchReviewQueue` 逐張人工確認流程；每張呈現前皆即時對最新 `userBox` 執行 `findSimilarPokemonInBox`（同步防堵同批次重複圖），命中現有寶可夢開啟比對彈窗（覆蓋更新／另存新隻／略過此張／結束批次），新寶可夢開啟帶截圖預覽之編輯確認彈窗（附「批次確認 X / Y」、略過此張與結束批次列）。
+  - 強化 [box_modal_conflict.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/box/box_modal_conflict.js) 的 `findSimilarPokemonInBox` 與 `executePokemonOverwrite`：支援去零 ID 正規化、副技能銀種相容比對（`_isSubskillSeedCompatible`）、進化家族比對與進化形態覆蓋更新，以及單槽容錯而不誤判不同個體。
+- **測試**：於 [test_box_import_dedup.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/test_box_import_dedup.js) 與 [test_r1_r5_theme_pwa_css.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/test_r1_r5_theme_pwa_css.js) 新增回歸測試並同步 [agent-docs walkthrough.md](file:///Users/yanli/.gemini/agent-docs/projects/pokemon-sleep-app/walkthrough.md)。
+
 ## 交接：2026-12-26 相似寶可夢比對彈窗改版（評測卡上半部視覺排版、食材純圖示、彩色副技能標籤、無變化標注「無差別」）
 
 - **改造重點**：

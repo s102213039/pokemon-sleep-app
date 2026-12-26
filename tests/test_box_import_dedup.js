@@ -167,4 +167,50 @@ runTest('getMainSkillMaxLevel returns correct max skill levels', () => {
   assert.strictEqual(getMainSkillMaxLevel('十項全能'), 7, 'All-Rounder must return 7');
 });
 
+// 7. Enhanced findSimilarPokemonInBox catches zero-padded IDs, subskill-seed upgrades, 1-slot tolerance & evolution lines
+runTest('findSimilarPokemonInBox catches zero-padded IDs, Sub Skill Seed upgrades, and evolved forms without false positives', () => {
+  const { findSimilarPokemonInBox, setAllPokemons } = UserBox;
+  const pkmData = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'data', 'data.json'), 'utf8'));
+  setAllPokemons(pkmData);
+
+  const box = [
+    {
+      uid: 'pkm_blastoise_01', pokemonId: '009', name: '水箭龜', level: 64, skillLevel: 2,
+      nature: '浮躁', ing1: '哞哞鮮奶', ing2: '放鬆可可', ing3: '放鬆可可',
+      subskills: ['持有上限提升L', '食材機率提升S', '幫忙速度M', '持有上限提升S', '技能機率提升S']
+    },
+    {
+      uid: 'pkm_wartortle_01', pokemonId: '8', name: '卡咪龜', level: 26, skillLevel: 2,
+      nature: '冷靜', ing1: '哞哞鮮奶', ing2: '哞哞鮮奶', ing3: '豆製肉',
+      subskills: ['食材機率提升M', '幫忙速度S', '持有上限提升M', '幫手獎勵', '技能機率提升S']
+    }
+  ];
+
+  // Zero-padded ID ('009' vs '9') + Sub Skill Seed upgrade ('食材機率提升S' -> '食材機率提升M')
+  const seedUpgraded = {
+    pokemonId: '9', name: '水箭龜', level: 65, skillLevel: 2,
+    nature: '浮躁', ing1: '哞哞鮮奶', ing2: '放鬆可可', ing3: '放鬆可可',
+    subskills: ['持有上限提升L', '食材機率提升M', '幫忙速度M', '持有上限提升S', '技能機率提升S']
+  };
+  const m1 = findSimilarPokemonInBox(seedUpgraded, box);
+  assert(m1 && m1.uid === 'pkm_blastoise_01', 'Must match existing Blastoise across 009/9 ID and Sub Skill Seed upgrade');
+
+  // Evolution line match (卡咪龜 -> 水箭龜 with same nature, ingredients, and subskills)
+  const evolvedBlastoise = {
+    pokemonId: '9', name: '水箭龜', level: 30, skillLevel: 3,
+    nature: '冷靜', ing1: '哞哞鮮奶', ing2: '哞哞鮮奶', ing3: '豆製肉',
+    subskills: ['食材機率提升M', '幫忙速度S', '持有上限提升M', '幫手獎勵', '技能機率提升S']
+  };
+  const m2 = findSimilarPokemonInBox(evolvedBlastoise, box);
+  assert(m2 && m2.uid === 'pkm_wartortle_01', 'Must match pre-evolution Wartortle when evolved into Blastoise');
+
+  // Genuinely different Blastoise (different nature + different subskills + different ingredients) must NOT match
+  const differentBlastoise = {
+    pokemonId: '9', name: '水箭龜', level: 30, skillLevel: 1,
+    nature: '固執', ing1: '哞哞鮮奶', ing2: '哞哞鮮奶', ing3: '哞哞鮮奶',
+    subskills: ['樹果數量S', '幫忙速度M', '睡眠EXP獎勵', '活力回復獎勵', '夢之碎片獎勵']
+  };
+  assert.strictEqual(findSimilarPokemonInBox(differentBlastoise, box), null, 'Distinct Blastoise must not false-match');
+});
+
 console.log(`\nAll ${passedTests} tests passed successfully.`);

@@ -37877,18 +37877,29 @@ body:not(.mobile-h5-app) #pokedex-detail-modal .pokedex-calc-unified-box {
 .conflict-berry-icon { width: 18px; height: 18px; object-fit: contain; flex-shrink: 0; }
 .conflict-spec-icon-wrap { background: transparent !important; border: none !important; padding: 0 !important; border-radius: 0 !important; display: inline-flex; align-items: center; }
 .conflict-ribbon-badge { display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 700; color: var(--accent-blue, #38bdf8); background: rgba(56,189,248,0.14); border: 1px solid rgba(56,189,248,0.35); white-space: nowrap; }
+.conflict-ribbon-badge.is-diff { background: rgba(234,179,8,0.22); border-color: rgba(234,179,8,0.55); color: #facc15; }
 .conflict-ribbon-icon { width: 14px; height: 14px; object-fit: contain; flex-shrink: 0; }
 .conflict-profile-sub { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
 .conflict-ms-name { font-size: 12.5px; font-weight: 700; color: var(--text-primary); }
 .conflict-ms-lv { font-size: 11px; font-weight: 800; padding: 1px 6px; border-radius: 5px; background: var(--table-row-odd-solid, rgba(255,255,255,0.06)); border: 1px solid var(--border-color, rgba(255,255,255,0.14)); color: var(--text-primary); }
 .conflict-ms-lv.is-diff { background: rgba(234,179,8,0.22); border-color: rgba(234,179,8,0.5); color: #facc15; }
 .conflict-ing-strip { display: inline-flex; align-items: center; gap: 5px; flex-wrap: nowrap; }
+.conflict-ing-strip.is-diff { padding: 2px 6px; border-radius: 7px; background: rgba(234,179,8,0.14); box-shadow: 0 0 0 1px rgba(234,179,8,0.45); }
 .conflict-ing-icon { width: 22px; height: 22px; object-fit: contain; display: block; border: none; background: transparent; }
 .conflict-ing-icon.is-locked { opacity: 0.38; filter: grayscale(0.6); }
 .conflict-ing-empty { font-size: 11px; color: var(--text-muted); padding: 0 3px; }
 .conflict-nature-section { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 0 2px; }
 .conflict-nature-wrap { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1 1 auto; }
 .conflict-nature-capsule { position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: 82px; padding: 6px 14px; border-radius: 9999px; border: 1.5px solid #22c55e; background: rgba(34,197,94,0.09); flex-shrink: 0; }
+.conflict-nature-capsule.is-diff { border-color: #eab308; box-shadow: 0 0 0 2px rgba(234,179,8,0.25); }
+.box-conflict-summary-meta { display: flex; align-items: center; gap: 6px; min-width: 0; flex-wrap: wrap; }
+.conflict-batch-pill { font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: rgba(56,189,248,0.18); color: #38bdf8; border: 1px solid rgba(56,189,248,0.38); white-space: nowrap; }
+.box-batch-review-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; margin-bottom: 10px; border-radius: 10px; background: rgba(56,189,248,0.09); border: 1px solid rgba(56,189,248,0.28); flex-wrap: wrap; }
+.box-batch-review-info { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1 1 auto; }
+.box-batch-review-fname { font-size: 11px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; }
+.box-batch-review-btns { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.box-batch-mini-btn { padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer; background: var(--table-row-odd-solid, rgba(255,255,255,0.08)); color: var(--text-primary); border: 1px solid var(--border-color, rgba(255,255,255,0.18)); font-family: inherit; }
+.box-batch-mini-btn.is-abort { color: #f87171; border-color: rgba(248,113,113,0.4); background: rgba(248,113,113,0.1); }
 .conflict-nature-tag { position: absolute; top: -8px; left: 12px; background: #22c55e; color: #ffffff; font-size: 9.5px; font-weight: 800; padding: 1px 6px; border-radius: 9999px; line-height: 1.2; }
 .conflict-nature-name { font-size: 13px; font-weight: 700; color: var(--text-primary); line-height: 1.2; }
 .conflict-nature-effects { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
@@ -38131,14 +38142,19 @@ body:not(.mobile-h5-app) #pokedex-detail-modal .pokedex-calc-unified-box {
 :root[data-surface="light"] .conflict-lv-badge { background: #ffffff; color: #0f172a; border-color: #cbd5e1; box-shadow: 0 2px 6px rgba(15,23,42,0.12); }
 :root[data-surface="light"] .conflict-lv-badge.is-lv-diff { background: #fef08a; color: #854d0e; border-color: #eab308; }
 :root[data-surface="light"] .conflict-ribbon-badge { color: #0369a1; background: rgba(2,132,199,0.08); border-color: rgba(2,132,199,0.28); }
+:root[data-surface="light"] .conflict-ribbon-badge.is-diff { background: #fef08a; border-color: #eab308; color: #854d0e; }
 :root[data-surface="light"] .conflict-ms-lv { background: #f8fafc; border-color: #cbd5e1; color: #0f172a; }
 :root[data-surface="light"] .conflict-ms-lv.is-diff { background: #fef08a; border-color: #eab308; color: #854d0e; }
 :root[data-surface="light"] .conflict-nature-capsule { border-color: #16a34a; background: rgba(22,163,74,0.08); }
+:root[data-surface="light"] .conflict-nature-capsule.is-diff { border-color: #ca8a04; background: #fefce8; }
 :root[data-surface="light"] .conflict-nature-tag { background: #16a34a; color: #ffffff; }
 :root[data-surface="light"] .conflict-arrows-up { color: #c2410c; }
 :root[data-surface="light"] .conflict-arrows-down { color: #0369a1; }
 :root[data-surface="light"] .conflict-nature-neutral.is-mint { color: #0369a1; }
-:root[data-surface="light"] .conflict-status-tag.tag-same { background: #f1f5f9 !important; color: #475569 !important; border: 1px solid #e2e8f0 !important; }
+:root[data-surface="light"] .conflict-batch-pill { background: #e0f2fe; color: #0369a1; border-color: #7dd3fc; }
+:root[data-surface="light"] .box-batch-review-bar { background: #f0f9ff; border-color: #bae6fd; }
+:root[data-surface="light"] .box-batch-mini-btn { background: #ffffff; color: #0f172a; border-color: #cbd5e1; }
+:root[data-surface="light"] .box-batch-mini-btn.is-abort { color: #dc2626; border-color: #fca5a5; background: #fef2f2; }
 /* ==========================================================================
    Wiki Subpanel: Items & Incense Encyclopedia (#wiki-subpanel-items)
    Complies with Single Frame Rule, Multi-Theme Tokens, Zero Emoji Policy,

@@ -124,6 +124,7 @@
       if (typeof window.syncOverlayOpenState === 'function') window.syncOverlayOpenState();
       const dialog = modal.querySelector ? modal.querySelector('.box-modal-dialog') : null;
       if (dialog && dialog.classList) dialog.classList.remove('has-screenshot');
+      if (typeof _notifyBatchEditClosed === 'function') _notifyBatchEditClosed();
       if (window.AppraisalLab && typeof window.AppraisalLab.reopenAfterEdit === 'function') {
         window.AppraisalLab.reopenAfterEdit();
       }
@@ -214,96 +215,134 @@
       userBox.unshift(itemData);
     }
 
+    if (typeof _notifyBatchEditSaved === 'function') _notifyBatchEditSaved();
     saveUserBox();
     closeBoxEditModal();
     renderBox();
   }
 
   /* ─── 截圖辨識相似寶可夢比對與覆蓋確認彈窗 ───────────────────────── */
+  function _normBoxPkmId(id) {
+    if (id == null) return '';
+    return String(id).trim().replace(/^0+(?=\d)/, '');
+  }
+
+  function _isSubskillSeedCompatible(skA, skB) {
+    if (!skA || !skB) return true;
+    if (skA === skB) return true;
+    const stripTier = (s) => String(s).replace(/[SML]$/i, '').trim();
+    const baseA = stripTier(skA);
+    const baseB = stripTier(skB);
+    return !!(baseA && baseB && baseA === baseB && /[SML]$/i.test(skA) && /[SML]$/i.test(skB));
+  }
+
+  function _getPkmIngPoolKey(base) {
+    if (!base || !Array.isArray(base.ingredients) || base.ingredients.length === 0) return '';
+    return base.ingredients.map(i => (typeof i === 'string' ? i : (i && i.name) || '')).filter(Boolean).join('|');
+  }
+
   function findSimilarPokemonInBox(parsed, customList) {
     const list = customList || (typeof userBox !== 'undefined' ? userBox : []);
     if (!parsed || (!parsed.name && !parsed.pokemonId && !parsed.pkmId) || !list || list.length === 0) return null;
     const pkmName = (parsed.name || '').trim();
-    const pkmId = parsed.pokemonId || parsed.pkmId;
+    const pkmId = _normBoxPkmId(parsed.pokemonId || parsed.pkmId);
+    const parsedBase = (typeof findPokemonBase === 'function') ? findPokemonBase(pkmId || pkmName) : null;
+    const parsedResolvedId = parsedBase ? _normBoxPkmId(parsedBase.id) : pkmId;
+    const parsedIngPool = _getPkmIngPoolKey(parsedBase);
 
-    // 1. 同一寶可夢品種候選池 (Same Species Candidates)
-    const candidates = list.filter(p => {
-      if (!p) return false;
+    // 1. 同品種或同進化家族候選池 (支援 "009"==="9"、多語名稱解析與進化前後比對)
+    const candidates = list.map(p => {
+      if (!p) return null;
       const cName = (p.name || '').trim();
-      const cId = p.pokemonId || p.pkmId;
-      const isSameSpecies = (pkmName && cName && cName === pkmName) ||
-                            (pkmId && cId && String(cId) === String(pkmId));
-      if (!isSameSpecies) return false;
+      const cId = _normBoxPkmId(p.pokemonId || p.pkmId);
+      const candBase = (typeof findPokemonBase === 'function') ? findPokemonBase(cId || cName) : null;
+      const candResolvedId = candBase ? _normBoxPkmId(candBase.id) : cId;
 
-      // Nature must match if both are specified
-      if (parsed.nature && p.nature && parsed.nature.trim() !== p.nature.trim()) {
-        return false;
+      const isSameSpecies = (pkmName && cName && cName === pkmName) ||
+                            (parsedResolvedId && candResolvedId && parsedResolvedId === candResolvedId);
+      let isSameEvoLine = false;
+      if (!isSameSpecies && parsedBase && candBase && parsedIngPool && parsedIngPool === _getPkmIngPoolKey(candBase)) {
+        if (parsedBase.specialty && candBase.specialty && parsedBase.specialty === candBase.specialty) {
+          isSameEvoLine = true;
+        }
       }
-      return true;
-    });
+      if (!isSameSpecies && !isSameEvoLine) return null;
+      return { cand: p, isSameSpecies, isSameEvoLine };
+    }).filter(Boolean);
 
     if (candidates.length === 0) return null;
 
-    // 2. 計算相似度權重分數 (Similarity Score)
+    // 2. 計算相似度權重分數 (支援銀種副技能升級、單槽容錯、進化後比對)
     let bestCandidate = null;
     let maxScore = -1;
 
-    candidates.forEach(cand => {
-      // Subskills compatibility check
-      const parsedSks = parsed.subskills || [];
-      const candSks = cand.subskills || [];
+    candidates.forEach(({ cand, isSameSpecies, isSameEvoLine }) => {
+      const parsedSks = (parsed.subskills || []).filter(Boolean);
+      const candSks = (cand.subskills || []).filter(Boolean);
       const minSlot = Math.min(parsedSks.length, candSks.length);
+      let exactSkMatch = 0;
+      let seedSkMatch = 0;
+      let skMismatch = 0;
       for (let s = 0; s < minSlot; s++) {
-        if (parsedSks[s] && candSks[s] && parsedSks[s] !== candSks[s]) return;
+        if (parsedSks[s] === candSks[s]) {
+          exactSkMatch++;
+        } else if (_isSubskillSeedCompatible(parsedSks[s], candSks[s])) {
+          seedSkMatch++;
+        } else {
+          skMismatch++;
+        }
       }
+      const totalSkCompatible = exactSkMatch + seedSkMatch;
 
-      // Ingredients compatibility check
-      const pIng1 = parsed.ing1 || (parsed.ingredients && parsed.ingredients[0]);
-      const pIng2 = parsed.ing2 || (parsed.ingredients && parsed.ingredients[1]);
-      const pIng3 = parsed.ing3 || (parsed.ingredients && parsed.ingredients[2]);
-      const cIng1 = cand.ing1 || (cand.ingredients && cand.ingredients[0]);
-      const cIng2 = cand.ing2 || (cand.ingredients && cand.ingredients[1]);
-      const cIng3 = cand.ing3 || (cand.ingredients && cand.ingredients[2]);
+      // 嚴格防誤判：若副技能有 2 格以上不合，或比對槽數 < 3 卻有不合，則視為不同隻
+      if (skMismatch >= 2 || (minSlot < 3 && skMismatch > 0)) return;
+      if (skMismatch === 1 && totalSkCompatible < 3) return;
 
-      if (pIng1 && cIng1 && pIng1 !== cIng1) return;
-      if (pIng2 && cIng2 && pIng2 !== cIng2) return;
-      if (pIng3 && cIng3 && pIng3 !== cIng3) return;
-
-      let score = 20; // 同品種基準分
-
-      // (a) 性格一致 (性格是先天固定屬性)
-      if (parsed.nature && cand.nature && parsed.nature === cand.nature) {
-        score += 35;
-      }
-
-      // (b) 食材組合一致性 (比對 Lv.1, Lv.30, Lv.60)
+      const pIngs = [
+        parsed.ing1 || (parsed.ingredients && parsed.ingredients[0]) || '',
+        parsed.ing2 || (parsed.ingredients && parsed.ingredients[1]) || '',
+        parsed.ing3 || (parsed.ingredients && parsed.ingredients[2]) || ''
+      ];
+      const cIngs = [
+        cand.ing1 || (cand.ingredients && cand.ingredients[0]) || '',
+        cand.ing2 || (cand.ingredients && cand.ingredients[1]) || '',
+        cand.ing3 || (cand.ingredients && cand.ingredients[2]) || ''
+      ];
       let ingMatchCount = 0;
-      if (pIng1 && cIng1 && pIng1 === cIng1) ingMatchCount++;
-      if (pIng2 && cIng2 && pIng2 === cIng2) ingMatchCount++;
-      if (pIng3 && cIng3 && pIng3 === cIng3) ingMatchCount++;
-      score += ingMatchCount * 12; // 最高 +36
+      let ingMismatch = 0;
+      for (let k = 0; k < 3; k++) {
+        if (pIngs[k] && cIngs[k]) {
+          if (pIngs[k] === cIngs[k]) ingMatchCount++;
+          else ingMismatch++;
+        }
+      }
+      // 若食材有 2 格以上不合，或食1不合且副技能不足 4 格吻合，視為不同隻
+      if (ingMismatch >= 2) return;
+      if (ingMismatch === 1 && !(ingMatchCount >= 2 && totalSkCompatible >= 3)) return;
 
-      // (c) 副技能交集 (副技能是先天固定的)
-      const candSkSet = new Set(candSks.filter(Boolean));
-      let skMatchCount = 0;
-      parsedSks.forEach(sk => {
-        if (sk && candSkSet.has(sk)) skMatchCount++;
-      });
-      score += skMatchCount * 10; // 最高 +50
+      const natMatch = !!(parsed.nature && cand.nature && parsed.nature.trim() === cand.nature.trim());
+      const natBothSpecified = !!(parsed.nature && cand.nature);
+      // 性格不同僅在 4 格以上副技能＋3 格食材全吻合（如淨白薄荷或單欄誤判）才放行
+      if (natBothSpecified && !natMatch && !(exactSkMatch >= 4 && ingMatchCount >= 3)) return;
 
-      // (d) 暱稱相符加分
-      if (parsed.nickname && cand.nickname && parsed.nickname === cand.nickname) {
+      // 進化家族比對要求更嚴格：須同性格＋至少 3 格相容副技能＋至少 2 格相符食材
+      if (isSameEvoLine && !(natMatch && totalSkCompatible >= 3 && ingMatchCount >= 2)) return;
+
+      let score = isSameSpecies ? 20 : 12;
+      if (natMatch) score += 35;
+      score += ingMatchCount * 12;
+      score += exactSkMatch * 10 + seedSkMatch * 8;
+      if (skMismatch > 0) score -= 12;
+      if (ingMismatch > 0) score -= 10;
+
+      if (parsed.nickname && cand.nickname && parsed.nickname.trim() === cand.nickname.trim()) {
         score += 20;
       }
 
-      // (e) 等級合理性 (新等級 >= 舊等級，或等級相差不超過 10)
       const oldLvl = Number(cand.level) || 1;
       const newLvl = Number(parsed.level) || 1;
-      if (newLvl >= oldLvl) {
-        score += 10;
-      } else if (Math.abs(newLvl - oldLvl) <= 10) {
-        score += 5;
-      }
+      if (newLvl >= oldLvl) score += 10;
+      else if (Math.abs(newLvl - oldLvl) <= 10) score += 5;
 
       if (score > maxScore) {
         maxScore = score;
@@ -320,6 +359,23 @@
 
   function comparePokemonDetails(existing, parsed) {
     const comparisons = [];
+
+    // 0. 進化形態 (僅於進化前後品種不同時加入)
+    const oldSpeciesName = (existing.name || '').trim();
+    const newSpeciesName = (parsed.name || oldSpeciesName).trim();
+    const oldSpeciesId = _normBoxPkmId(existing.pokemonId || existing.pkmId);
+    const newSpeciesId = _normBoxPkmId(parsed.pokemonId || parsed.pkmId || oldSpeciesId);
+    if ((oldSpeciesId && newSpeciesId && oldSpeciesId !== newSpeciesId) || (oldSpeciesName && newSpeciesName && oldSpeciesName !== newSpeciesName)) {
+      const oldDisp = (typeof window !== 'undefined' && window.I18N?.getPokemonName) ? window.I18N.getPokemonName(oldSpeciesName) : oldSpeciesName;
+      const newDisp = (typeof window !== 'undefined' && window.I18N?.getPokemonName) ? window.I18N.getPokemonName(newSpeciesName) : newSpeciesName;
+      comparisons.push({
+        field: 'species',
+        label: (typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_species_evolved') : undefined) ?? '進化形態',
+        isSame: false,
+        oldHtml: escapeHtml(oldDisp),
+        newHtml: escapeHtml(newDisp)
+      });
+    }
 
     // 1. 等級
     const oldLevel = Number(existing.level) || 1;
@@ -455,15 +511,16 @@
     return comparisons;
   }
 
-  function openPokemonConflictModal(parsedData, existingCandidate, imgSrc) {
+  function openPokemonConflictModal(parsedData, existingCandidate, imgSrc, batchCallbacks) {
     if (typeof document === 'undefined') return;
     let modal = document.getElementById('box-conflict-modal');
     if (!modal) return;
 
-    const base = findPokemonBase(existingCandidate.pokemonId || existingCandidate.name);
+    const targetIdOrName = parsedData.pokemonId || parsedData.name || existingCandidate.pokemonId || existingCandidate.name;
+    const base = findPokemonBase(targetIdOrName) || findPokemonBase(existingCandidate.pokemonId || existingCandidate.name);
     const pkmDisplayName = (window.I18N && typeof window.I18N.getPokemonName === 'function')
-      ? (base ? window.I18N.getPokemonName(base) : window.I18N.getPokemonName(existingCandidate.name || ''))
-      : (existingCandidate.name || (base ? (base.name_cn || base.name_en) : ''));
+      ? (base ? window.I18N.getPokemonName(base) : window.I18N.getPokemonName(parsedData.name || existingCandidate.name || ''))
+      : (parsedData.name || existingCandidate.name || (base ? (base.name_cn || base.name_en) : ''));
     const effectiveNick = (parsedData.nickname && parsedData.nickname.trim())
       ? parsedData.nickname.trim()
       : (existingCandidate.nickname ? existingCandidate.nickname.trim() : '');
@@ -474,36 +531,42 @@
     const diffMap = {};
     comparisons.forEach(c => { diffMap[c.field] = c; });
     const diffItems = comparisons.filter(c => !c.isSame);
-    const sameItems = comparisons.filter(c => c.isSame);
 
-    const noDiffTag = (typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_tag_same') : undefined) ?? '無差別';
     const updatedTag = (typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_tag_updated') : undefined) ?? '已更新';
     const inBoxLabel = (typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_in_box') : undefined) ?? '倉庫現有';
     const newShotLabel = (typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_new_screenshot') : undefined) ?? '截圖新值';
 
-    // Summary banner (精簡狀態列：UID + 更新 / 無差別計數)
+    // Summary banner (精簡狀態列：僅特別標注有更新的項目數量，支援批次進度顯示)
     const summaryEl = document.getElementById('box-conflict-summary');
     if (summaryEl) {
       const uidText = existingCandidate.uid ? `UID: ${existingCandidate.uid.slice(-8)}` : '';
       const updatesLabel = (typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_conflict_updates') : undefined) ?? '項更新';
-      const sameLabel = (typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_conflict_same') : undefined) ?? '項無差別';
-      const allSameText = (typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_conflict_all_same') : undefined) ?? '所有項目皆無差別';
+      const allSameText = (typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_conflict_all_same') : undefined) ?? '資料完全相同';
+      const batchPillHtml = (batchCallbacks && batchCallbacks.total > 1)
+        ? `<span class="conflict-batch-pill">${escapeHtml((typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_batch_progress', { current: batchCallbacks.current, total: batchCallbacks.total }) : undefined) ?? `批次確認 ${batchCallbacks.current} / ${batchCallbacks.total}`)}</span>`
+        : '';
+      const abortBtnHtml = (batchCallbacks && typeof batchCallbacks.onAbort === 'function')
+        ? `<button type="button" id="box-conflict-batch-abort-btn" class="box-batch-mini-btn is-abort">${escapeHtml((typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_batch_abort') : undefined) ?? '結束批次')}</button>`
+        : '';
       summaryEl.innerHTML = `
         <div class="box-conflict-summary-meta">
+          ${batchPillHtml}
           <span class="box-conflict-pkm-sub">${escapeHtml(uidText)}</span>
         </div>
         <div class="box-conflict-pills">
           ${diffItems.length > 0
             ? `<span class="conflict-badge-diff">${diffItems.length} ${updatesLabel}</span>`
             : `<span class="conflict-badge-same">${allSameText}</span>`}
-          ${diffItems.length > 0 && sameItems.length > 0
-            ? `<span class="conflict-badge-same">${sameItems.length} ${sameLabel}</span>`
-            : ''}
+          ${abortBtnHtml}
         </div>
       `;
+      const abortBtn = document.getElementById('box-conflict-batch-abort-btn');
+      if (abortBtn && batchCallbacks && typeof batchCallbacks.onAbort === 'function') {
+        abortBtn.onclick = () => batchCallbacks.onAbort();
+      }
     }
 
-    // Main body: (1) 僅對有變化的項目顯示對比列；(2) 下方以評測卡上半部樣式呈現完整視覺總覽（無變化直接標注無差別、零重複箭頭）
+    // Main body: (1) 僅對有修改的項目特別標注；(2) 下方以評測卡上半部樣式呈現完整視覺總覽（未變動欄位不贅述標注）
     const listEl = document.getElementById('box-conflict-list');
     if (listEl) {
       const oldLv = Number(existingCandidate.level) || 1;
@@ -533,8 +596,9 @@
       const ribbonCarry = ribbonCarryMap[newRibbon] || 0;
       const basePath = (typeof window !== 'undefined' && window.__DATA_BASE_PATH__) ? window.__DATA_BASE_PATH__ : '';
       const carryText = (typeof window !== 'undefined' ? window.I18N?.t?.('lab.t_carry') : undefined) ?? '持有';
+      const isRibbonDiff = !!(diffMap.ribbon && !diffMap.ribbon.isSame);
       const ribbonHtml = newRibbon > 0 ? `
-        <span class="conflict-ribbon-badge">
+        <span class="conflict-ribbon-badge${isRibbonDiff ? ' is-diff' : ''}">
           <img src="${basePath}assets/ribbons/ribbon_lv${newRibbon}.png" class="conflict-ribbon-icon" width="14" height="14" decoding="async" alt="Ribbon">
           <span>+${ribbonCarry} ${escapeHtml(carryText)}</span>
         </span>
@@ -593,12 +657,19 @@
         return `<div class="conflict-subskill-pill subskill-${tier}${lockCls}${changedCls}" title="Lv.${lv} ${escapeHtml(skName)}"><span class="conflict-subskill-name">${escapeHtml(skName)}</span></div>`;
       }).join('');
 
-      const isProfileSame = !!(diffMap.level?.isSame && diffMap.nickname?.isSame && diffMap.skillLevel?.isSame && diffMap.ribbon?.isSame && diffMap.ingredients?.isSame);
-      const isNatureSame = !!(diffMap.nature?.isSame && diffMap.cleanseMint?.isSame);
-      const isSubskillsSame = !!diffMap.subskills?.isSame;
-      const subskillsLabel = (typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_subskills') : undefined) ?? '副技能組合';
+      const isProfileDiff = !!(
+        (diffMap.species && !diffMap.species.isSame) ||
+        (diffMap.level && !diffMap.level.isSame) ||
+        (diffMap.nickname && !diffMap.nickname.isSame) ||
+        (diffMap.skillLevel && !diffMap.skillLevel.isSame) ||
+        isRibbonDiff ||
+        (diffMap.ingredients && !diffMap.ingredients.isSame)
+      );
+      const isIngDiff = !!(diffMap.ingredients && !diffMap.ingredients.isSame);
+      const isNatureDiff = !!((diffMap.nature && !diffMap.nature.isSame) || (diffMap.cleanseMint && !diffMap.cleanseMint.isSame));
+      const isSubskillsDiff = !!(diffMap.subskills && !diffMap.subskills.isSame);
 
-      // 1. 僅針對有差異的項目顯示精準對比列 (含箭頭)
+      // 1. 僅針對有修改的項目顯示醒目對比列
       const diffRowsHtml = diffItems.map(item => `
         <div class="box-conflict-row is-diff">
           <div class="conflict-row-field">
@@ -619,7 +690,7 @@
         </div>
       `).join('');
 
-      // 2. 圖二上半部視覺化總覽卡 (無外框單層容器，未變化欄位直接標注「無差別」)
+      // 2. 圖二上半部視覺化總覽卡 (純淨無外框，僅標注有變更之欄位)
       const visualPreviewHtml = `
         <div class="conflict-visual-card">
           <div class="conflict-profile-row">
@@ -636,32 +707,29 @@
                   ${specIconHtml}
                   ${ribbonHtml}
                 </div>
-                <span class="conflict-status-tag ${isProfileSame ? 'tag-same' : 'tag-diff'}">${isProfileSame ? noDiffTag : updatedTag}</span>
+                ${isProfileDiff ? `<span class="conflict-status-tag tag-diff">${updatedTag}</span>` : ''}
               </div>
               <div class="conflict-profile-sub">
                 ${mainSkillName ? `<span class="conflict-ms-name">${escapeHtml(mainSkillName)}</span>` : ''}
                 <span class="conflict-ms-lv${diffMap.skillLevel && !diffMap.skillLevel.isSame ? ' is-diff' : ''}">Lv.${newSkillLvl}</span>
-                <div class="conflict-ing-strip">${ingIconsHtml}</div>
+                <div class="conflict-ing-strip${isIngDiff ? ' is-diff' : ''}">${ingIconsHtml}</div>
               </div>
             </div>
           </div>
 
           <div class="conflict-nature-section">
             <div class="conflict-nature-wrap">
-              <div class="conflict-nature-capsule">
+              <div class="conflict-nature-capsule${isNatureDiff ? ' is-diff' : ''}">
                 <span class="conflict-nature-tag">${escapeHtml(natTagLabel)}</span>
                 <span class="conflict-nature-name">${escapeHtml(natDispName)}</span>
               </div>
               ${natEffectHtml}
             </div>
-            <span class="conflict-status-tag ${isNatureSame ? 'tag-same' : 'tag-diff'}">${isNatureSame ? noDiffTag : updatedTag}</span>
+            ${isNatureDiff ? `<span class="conflict-status-tag tag-diff">${updatedTag}</span>` : ''}
           </div>
 
           <div class="conflict-subskills-section">
-            <div class="conflict-section-head">
-              <span class="conflict-field-name">${escapeHtml(subskillsLabel)}</span>
-              <span class="conflict-status-tag ${isSubskillsSame ? 'tag-same' : 'tag-diff'}">${isSubskillsSame ? noDiffTag : updatedTag}</span>
-            </div>
+            ${isSubskillsDiff ? `<div class="conflict-section-head"><span class="conflict-field-name">${escapeHtml((typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_subskills') : undefined) ?? '副技能組合')}</span><span class="conflict-status-tag tag-diff">${updatedTag}</span></div>` : ''}
             <div class="conflict-subskills-grid">
               ${subskillsGridHtml}
             </div>
@@ -672,11 +740,14 @@
       listEl.innerHTML = diffRowsHtml + visualPreviewHtml;
     }
 
-    // Bind action buttons
+    // Bind action buttons (同步支援單張與批次逐張確認佇列)
     const overwriteBtn = document.getElementById('box-conflict-overwrite-btn');
     if (overwriteBtn) {
       overwriteBtn.onclick = () => {
         executePokemonOverwrite(parsedData, existingCandidate);
+        if (batchCallbacks && typeof batchCallbacks.onOverwrite === 'function') {
+          batchCallbacks.onOverwrite();
+        }
       };
     }
 
@@ -684,19 +755,38 @@
     if (saveNewBtn) {
       saveNewBtn.onclick = () => {
         closePokemonConflictModal();
-        openBoxEditModal(parsedData, imgSrc);
+        if (batchCallbacks && typeof batchCallbacks.onSaveNew === 'function') {
+          batchCallbacks.onSaveNew();
+        } else {
+          openBoxEditModal(parsedData, imgSrc);
+        }
       };
     }
 
     const cancelBtn = document.getElementById('box-conflict-cancel-btn');
     if (cancelBtn) {
+      const cancelSpan = cancelBtn.querySelector ? cancelBtn.querySelector('span') : null;
+      const defaultCancelText = (typeof window !== 'undefined' ? window.I18N?.t?.('box.conflict_btn_cancel') : undefined) ?? '取消';
+      const skipText = (typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_batch_skip') : undefined) ?? '略過此張';
+      const btnLabel = (batchCallbacks && batchCallbacks.total > 1) ? skipText : defaultCancelText;
+      if (cancelSpan) cancelSpan.textContent = btnLabel;
+      else cancelBtn.textContent = btnLabel;
+
       cancelBtn.onclick = () => {
         closePokemonConflictModal();
+        if (batchCallbacks && typeof batchCallbacks.onSkip === 'function') {
+          batchCallbacks.onSkip();
+        }
       };
     }
 
     modal.onclick = (e) => {
-      if (e.target === modal) closePokemonConflictModal();
+      if (e.target === modal) {
+        closePokemonConflictModal();
+        if (batchCallbacks && typeof batchCallbacks.onSkip === 'function') {
+          batchCallbacks.onSkip();
+        }
+      }
     };
 
     if (typeof window.prepareOverlayOpen === 'function') window.prepareOverlayOpen(modal);
@@ -732,7 +822,18 @@
       return;
     }
 
-    // 更新各項數值
+    // 更新各項數值 (含進化後品種更新)
+    if (parsedData.name) {
+      const newBase = (typeof findPokemonBase === 'function') ? findPokemonBase(parsedData.pokemonId || parsedData.name) : null;
+      userBox[idx].name = parsedData.name;
+      if (newBase) {
+        userBox[idx].pokemonId = newBase.id;
+        userBox[idx].type = newBase.type || userBox[idx].type;
+        userBox[idx].specialty = newBase.specialty || userBox[idx].specialty;
+      } else if (parsedData.pokemonId) {
+        userBox[idx].pokemonId = parsedData.pokemonId;
+      }
+    }
     if (parsedData.level != null) userBox[idx].level = Number(parsedData.level) || userBox[idx].level;
     if (parsedData.nature) userBox[idx].nature = parsedData.nature;
     if (parsedData.cleanseMint !== undefined) userBox[idx].cleanseMint = !!parsedData.cleanseMint;
@@ -788,191 +889,4 @@
     window.UserBox = window.UserBox || {};
     window.UserBox.makePokemonFingerprint = makePokemonFingerprint;
     window.UserBox.findSimilarPokemonInBox = findSimilarPokemonInBox;
-  }
-
-  async function handleScreenshotFiles(files) {
-    if (!files || files.length === 0) return;
-
-    const imageFiles = Array.from(files).filter(f => f && f.type && f.type.startsWith('image/'));
-    if (imageFiles.length === 0) {
-      if (typeof showBoxToast === 'function') {
-        showBoxToast((typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_notice') : undefined) ?? '提示', (typeof window !== 'undefined' ? window.I18N?.t?.('box.msg_upload_valid_images') : undefined) ?? '請上傳圖片檔案 (PNG, JPG, WebP)！', 'warning');
-      }
-      return;
-    }
-
-    const scannerStatus = document.getElementById('box-scanner-status');
-
-    // 1. 單張截圖流程 (含即時進度、逾時保護與相似寶可夢比對)
-    if (imageFiles.length === 1) {
-      const file = imageFiles[0];
-      if (scannerStatus) {
-        scannerStatus.style.display = 'flex';
-        scannerStatus.innerHTML = `
-          <div class="batch-ocr-progress-card">
-            <div class="batch-ocr-header">
-              <span class="batch-ocr-title">${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ocr_analyzing') : undefined) ?? '正在智能解析截圖中...'}</span>
-              <span id="single-ocr-pct" class="batch-ocr-counter">0%</span>
-            </div>
-            <div class="batch-ocr-bar-bg">
-              <div id="single-ocr-bar-fill" class="batch-ocr-bar-fill" style="width: 4%;"></div>
-            </div>
-            <div id="single-ocr-status-text" class="batch-ocr-status-text">${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ocr_initializing') : undefined) ?? '初始化 OCR 引擎中...'}</div>
-          </div>
-        `;
-      }
-
-      const updateSingleProgress = (info) => {
-        if (!info) return;
-        const pctEl = document.getElementById('single-ocr-pct');
-        const fillEl = document.getElementById('single-ocr-bar-fill');
-        const textEl = document.getElementById('single-ocr-status-text');
-        if (pctEl && typeof info.pct === 'number') pctEl.textContent = `${info.pct}%`;
-        if (fillEl && typeof info.pct === 'number') fillEl.style.width = `${info.pct}%`;
-        if (textEl && info.text) textEl.textContent = info.text;
-      };
-
-      const reader = new FileReader();
-      reader.onerror = reader.onabort = () => {
-        if (scannerStatus) scannerStatus.style.display = 'none';
-        if (typeof showBoxToast === 'function') {
-          showBoxToast((typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_notice') : undefined) ?? '提示', '讀取圖片失敗，請重試。', 'warning');
-        }
-      };
-      reader.onload = async (e) => {
-        const imgSrc = e.target.result;
-        try {
-          const parsedData = await parsePokemonScreenshot(imgSrc, updateSingleProgress);
-          if (scannerStatus) scannerStatus.style.display = 'none';
-
-          const similarExisting = findSimilarPokemonInBox(parsedData);
-          if (similarExisting) {
-            openPokemonConflictModal(parsedData, similarExisting, imgSrc);
-          } else {
-            openBoxEditModal(parsedData, imgSrc);
-          }
-        } catch (err) {
-          console.error('Screenshot parse failed:', err);
-          if (scannerStatus) scannerStatus.style.display = 'none';
-          if (typeof showBoxToast === 'function') {
-            const isTimeout = err && /timeout/i.test(String(err.message || err));
-            showBoxToast(
-              (typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_notice') : undefined) ?? '提示',
-              isTimeout ? 'OCR 辨識逾時（可能為網路較慢），已開啟手動編輯表單。' : 'OCR 辨識失敗，已開啟手動編輯表單。',
-              'warning'
-            );
-          }
-          openBoxEditModal(null, imgSrc);
-        }
-      };
-      reader.readAsDataURL(file);
-      return;
-    }
-
-    // 2. 多圖批次辨識入庫流程 (Batch OCR Multi-Import & Smart Deduplication)
-    const total = imageFiles.length;
-    let addedCount = 0;
-    let upgradedCount = 0;
-    let skippedCount = 0;
-    const failedFiles = [];
-    const addedNames = [];
-
-    if (scannerStatus) {
-      scannerStatus.style.display = 'flex';
-      scannerStatus.innerHTML = `
-        <div class="batch-ocr-progress-card">
-          <div class="batch-ocr-header">
-            <span class="batch-ocr-title">${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ocr_batch_title') : undefined) ?? '批次智能辨識入庫中...'}</span>
-            <span id="batch-ocr-counter" class="batch-ocr-counter">0 / ${total}</span>
-          </div>
-          <div class="batch-ocr-bar-bg">
-            <div id="batch-ocr-bar-fill" class="batch-ocr-bar-fill" style="width: 0%;"></div>
-          </div>
-          <div id="batch-ocr-status-text" class="batch-ocr-status-text">${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ocr_initializing') : undefined) ?? '初始化 OCR 引擎中...'}</div>
-        </div>
-      `;
-    }
-
-    let sharedWorker = null;
-    try {
-      sharedWorker = await getOrCreateOcrWorker((info) => {
-        const initText = document.getElementById('batch-ocr-status-text');
-        if (initText && info && info.text) initText.textContent = info.text;
-      });
-    } catch (e) {
-      console.warn('Could not initialize shared Tesseract worker:', e);
-    }
-
-    const upsertFn = (typeof upsertImportedPokemonToBox === 'function')
-      ? upsertImportedPokemonToBox
-      : (typeof window !== 'undefined' && window.UserBox && typeof window.UserBox.upsertImportedPokemonToBox === 'function'
-          ? window.UserBox.upsertImportedPokemonToBox
-          : null);
-
-    for (let i = 0; i < total; i++) {
-      const file = imageFiles[i];
-      const statusText = document.getElementById('batch-ocr-status-text');
-      const counterEl = document.getElementById('batch-ocr-counter');
-      const barFill = document.getElementById('batch-ocr-bar-fill');
-
-      if (statusText) statusText.textContent = (typeof window !== 'undefined' ? window.I18N?.t?.('box.ocr_recognizing_file', { name: file.name, current: i + 1, total }) : undefined) ?? `正在辨識：${file.name} (${i + 1}/${total})...`;
-      if (counterEl) counterEl.textContent = `${i + 1} / ${total}`;
-      if (barFill) barFill.style.width = `${Math.round(((i + 1) / total) * 100)}%`;
-
-      try {
-        const imgSrc = await readFileAsDataURL(file);
-        const parsed = await parsePokemonScreenshotWithWorker(imgSrc, sharedWorker);
-
-        if (!parsed || (!parsed.name && !parsed.pokemonId && !parsed.pkmId)) {
-          failedFiles.push(file.name);
-          continue;
-        }
-
-        if (typeof upsertFn === 'function') {
-          const res = upsertFn(parsed, userBox);
-          if (res.status === 'added') {
-            addedCount++;
-            addedNames.push(parsed.name || ((typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_pokemon') : undefined) ?? '寶可夢'));
-          } else if (res.status === 'upgraded') {
-            upgradedCount++;
-          } else if (res.status === 'skipped') {
-            skippedCount++;
-          }
-        } else {
-          parsed.uid = 'pkm_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6);
-          parsed.createdAt = Date.now();
-          userBox.push(parsed);
-          addedCount++;
-        }
-      } catch (err) {
-        console.error(`Error parsing file ${file.name}:`, err);
-        failedFiles.push(file.name);
-      }
-    }
-
-    if (sharedWorker) {
-      _scheduleOcrWorkerRelease();
-    }
-
-    if (scannerStatus) {
-      scannerStatus.style.display = 'none';
-    }
-
-    if (addedCount > 0 || upgradedCount > 0) {
-      saveUserBox();
-      renderBox();
-    }
-
-    // 彈出 Toast 通知 (全面統計：新增、升級、略過、失敗)
-    let summary = (typeof window !== 'undefined' ? window.I18N?.t?.('box.ocr_batch_summary', { added: addedCount, upgraded: upgradedCount, skipped: skippedCount }) : undefined) ?? `成功入庫 ${addedCount} 隻，升級更新 ${upgradedCount} 隻，略過重複 ${skippedCount} 隻。`;
-    if (failedFiles.length > 0) {
-      const filesStr = failedFiles.join(', ');
-      summary += ' ' + ((typeof window !== 'undefined' ? window.I18N?.t?.('box.ocr_batch_failed_part', { count: failedFiles.length, files: filesStr }) : undefined) ?? `失敗 ${failedFiles.length} 張（${filesStr}）。`);
-    }
-
-    showBoxToast(
-      (typeof window !== 'undefined' ? window.I18N?.t?.('box.ocr_batch_complete_title') : undefined) ?? '批次辨識入庫完成！',
-      summary,
-      (addedCount > 0 || upgradedCount > 0) ? 'success' : (failedFiles.length > 0 ? 'warning' : 'info')
-    );
   }
