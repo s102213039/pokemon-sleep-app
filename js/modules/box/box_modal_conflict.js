@@ -213,6 +213,14 @@
       updatedAt: Date.now()
     };
 
+    if (typeof isBatchStagingEditActive === 'function' && isBatchStagingEditActive()) {
+      if (typeof _receiveStagedEditSave === 'function') {
+        _receiveStagedEditSave(itemData);
+      }
+      closeBoxEditModal();
+      return;
+    }
+
     if (editingUid) {
       const idx = userBox.findIndex(p => p.uid === editingUid);
       if (idx !== -1) userBox[idx] = itemData;
@@ -517,6 +525,12 @@
     return comparisons;
   }
 
+  function isExactPokemonMatch(existing, parsed) {
+    if (!existing || !parsed) return false;
+    const comps = comparePokemonDetails(existing, parsed);
+    return comps.length > 0 && comps.every(c => c.isSame);
+  }
+
   function openPokemonConflictModal(parsedData, existingCandidate, imgSrc, batchCallbacks) {
     if (typeof document === 'undefined') return;
     let modal = document.getElementById('box-conflict-modal');
@@ -750,6 +764,12 @@
     const overwriteBtn = document.getElementById('box-conflict-overwrite-btn');
     if (overwriteBtn) {
       overwriteBtn.onclick = () => {
+        if (batchCallbacks && typeof batchCallbacks.onStageOverwrite === 'function') {
+          const mergedDraft = buildMergedOverwriteDraft(parsedData, existingCandidate);
+          closePokemonConflictModal();
+          batchCallbacks.onStageOverwrite(mergedDraft, existingCandidate);
+          return;
+        }
         executePokemonOverwrite(parsedData, existingCandidate);
         if (batchCallbacks && typeof batchCallbacks.onOverwrite === 'function') {
           batchCallbacks.onOverwrite();

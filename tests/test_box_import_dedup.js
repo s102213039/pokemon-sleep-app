@@ -213,4 +213,63 @@ runTest('findSimilarPokemonInBox catches zero-padded IDs, Sub Skill Seed upgrade
   assert.strictEqual(findSimilarPokemonInBox(differentBlastoise, box), null, 'Distinct Blastoise must not false-match');
 });
 
+// 8. Exact-match auto-pass, local-only staging before final submit, and atomic commit/discard
+runTest('isExactPokemonMatch auto-passes 100% identical items and stages edits locally until commitBatchSession', () => {
+  const { isExactPokemonMatch, setUserBox, getUserBox, startBatchReviewQueue, getActiveBatchSession, commitBatchSession, discardBatchSession } = UserBox;
+  assert.strictEqual(typeof isExactPokemonMatch, 'function', 'isExactPokemonMatch must be exposed');
+
+  const existing = {
+    uid: 'pkm_exact_01', pokemonId: '9', name: '水箭龜', type: '水', specialty: '食材',
+    level: 65, skillLevel: 2, nickname: '阿龜', nature: '浮躁', cleanseMint: false, ribbon: 4,
+    ing1: '哞哞鮮奶', ing2: '放鬆可可', ing3: '放鬆可可',
+    subskills: ['持有上限提升L', '食材機率提升M', '幫忙速度M', '持有上限提升S', '技能機率提升S']
+  };
+  setUserBox([existing], true);
+
+  // 100% identical OCR (even with zero-padded ID and blank nickname) -> exact match true
+  const exactParsed = {
+    pokemonId: '009', name: '水箭龜', level: 65, skillLevel: 2, nature: '浮躁', cleanseMint: false, ribbon: 4,
+    ing1: '哞哞鮮奶', ing2: '放鬆可可', ing3: '放鬆可可',
+    subskills: ['持有上限提升L', '食材機率提升M', '幫忙速度M', '持有上限提升S', '技能機率提升S']
+  };
+  assert.strictEqual(isExactPokemonMatch(existing, exactParsed), true, '100% identical Pokemon must return true');
+
+  // Any single difference (level +1 or different ing3) -> false
+  assert.strictEqual(isExactPokemonMatch(existing, Object.assign({}, exactParsed, { level: 66 })), false, 'Level diff must return false');
+  assert.strictEqual(isExactPokemonMatch(existing, Object.assign({}, exactParsed, { ing3: '哞哞鮮奶' })), false, 'Ingredient diff must return false');
+
+  // Queue containing only 100% exact match -> auto-passes directly to staged summary with ZERO DB mutation
+  startBatchReviewQueue([{ fileName: 'blastoise.jpg', imgSrc: 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', parsed: exactParsed }], []);
+  const session = getActiveBatchSession();
+  assert(session && session.stagedItems.length === 1, 'Session must stage the uploaded screenshot');
+  assert.strictEqual(session.stagedItems[0].action, 'auto_pass', '100% identical screenshot must auto_pass without prompt');
+  assert.strictEqual(getUserBox().length, 1, 'userBox must remain untouched before commit');
+
+  // Edit staged item locally (simulating user clicking row in summary list) -> still NOT written to userBox
+  session.stagedItems[0].draftData.level = 68;
+  session.stagedItems[0].action = 'overwrite';
+  assert.strictEqual(getUserBox()[0].level, 65, 'userBox must still have Lv.65 before final submit');
+
+  // Discard check: discard leaves userBox untouched
+  discardBatchSession(true);
+  assert.strictEqual(getUserBox()[0].level, 65, 'discardBatchSession must not mutate userBox');
+
+  // Re-run and commit: atomic in-place update + new add with zero duplicates
+  startBatchReviewQueue([{ fileName: 'blastoise.jpg', imgSrc: null, parsed: exactParsed }], []);
+  const session2 = getActiveBatchSession();
+  session2.stagedItems[0].draftData.level = 69;
+  session2.stagedItems[0].action = 'overwrite';
+  session2.stagedItems.push({
+    index: 1, fileName: 'new_pika.jpg', imgSrc: null, parsed: null, action: 'add',
+    targetUid: '', existingSnapshot: null,
+    draftData: { pokemonId: '25', name: '皮卡丘', type: '電', specialty: '樹果', level: 20, skillLevel: 1, nickname: '', nature: '固執', cleanseMint: false, ribbon: 0, ing1: '特選蘋果', ing2: '特選蘋果', ing3: '特選蘋果', subskills: ['樹果數量S'] },
+    diffCount: 0
+  });
+  const res = commitBatchSession();
+  assert.strictEqual(res.upgraded, 1, 'Must commit 1 upgrade');
+  assert.strictEqual(res.added, 1, 'Must commit 1 new Pokemon');
+  assert.strictEqual(getUserBox().length, 2, 'Box must contain exactly 2 Pokemon (zero duplicates)');
+  assert.strictEqual(getUserBox().find(p => p.uid === 'pkm_exact_01').level, 69, 'Existing Pokemon must be updated in-place to Lv.69');
+});
+
 console.log(`\nAll ${passedTests} tests passed successfully.`);

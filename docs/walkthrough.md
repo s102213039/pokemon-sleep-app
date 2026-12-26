@@ -5,6 +5,16 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-26 截圖上傳改採「100% 相同自動略過 ＋ 本地暫存 ＋ 最終上傳總覽清單送出才寫庫」流程
+
+- **100% 完全一致自動略過（Auto-Pass）**：
+  - [box_modal_conflict.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/box/box_modal_conflict.js) 新增 `isExactPokemonMatch(existing, parsed)`，逐欄比對進化形態、等級、暱稱、主技能等級、性格、淨白薄荷、睡飽飽獎章、三槽食材與五槽副技能；若 100% 與倉庫（或同批已暫存項目）完全一致，[box_batch_review.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/box/box_batch_review.js) 直接自動略過不彈出干擾視窗，並記錄於最終總覽清單標示為「100% 相同（略過）」。
+- **全程本地暫存、送出前零寫入資料庫**：
+  - [box_batch_review.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/box/box_batch_review.js) 與 [box_modal_conflict.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/box/box_modal_conflict.js)：無論單張或多張上傳，審閱期間所有新增／覆蓋皆僅寫入本地 `session.stagedItems`（並以 `_buildVirtualBoxSnapshot` 即時防堵同批重複），`handleFormSave` 與比對彈窗在暫存模式下絕不異動 `userBox` 或推送 CloudSync。
+- **最終上傳總覽與個別編輯清單**：
+  - 新增模組 [box_batch_summary.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/box/box_batch_summary.js)（註冊於 [build_box.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/scripts/build_box.js)，樣式位於 [box_batch_ocr.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/box/box_batch_ocr.css)，殼層位於 [index.html](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/index.html) 與 [app/index.html](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/app/index.html)）：所有截圖處理完畢後以無雙重外框列表呈現本次全部上傳項目（含新增、覆蓋更新、100% 相同略過、手動略過與辨識失敗）；點選任一列或「編輯」可開啟附原始截圖對照之編輯表單修改個別寶可夢並即時更新暫存列，亦可一鍵略過／恢復；直到點擊「確認送出寫入倉庫」才一次原子寫入 `userBox` 並同步雲端，點擊「放棄本次上傳」則完全不改動資料庫。
+- **測試與同步**：於 [test_box_import_dedup.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/test_box_import_dedup.js)（8/8）與 [test_r1_r5_theme_pwa_css.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/test_r1_r5_theme_pwa_css.js)（12/12）新增完整回歸測試，並同步至 [agent-docs walkthrough.md](file:///Users/yanli/.gemini/agent-docs/projects/pokemon-sleep-app/walkthrough.md)。
+
 ## 交接：2026-12-26 頂部錯誤診斷條新增關閉按鈕、截圖比對新增「修正錯誤並覆蓋」流程與修復 `data-editing-uid="undefined"` 靜默漏存 Bug
 
 - **頂部全域錯誤診斷條可關閉**：
