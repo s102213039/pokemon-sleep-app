@@ -16,7 +16,13 @@
     const binLvMatch = text.match(/\[BIN_LV\]([\s\S]*?)(?=\n\s*\[[A-Z0-9_:]+\]|$)/i);
     const nameSecMatch = text.match(/\[NAME\]([\s\S]*?)(?=\n\s*\[[A-Z0-9_:]+\]|$)/i);
     const lvCandidates = [binLvMatch ? binLvMatch[1] : '', nameSecMatch ? nameSecMatch[1] : ''].filter(Boolean);
-    for (const seg of lvCandidates) {
+    for (const rawSeg of lvCandidates) {
+      // 修正 Lv. 後常見的單字元 OCR 數字誤讀 (如 Lv. $2 -> Lv. 52) 並合併數字間空白 (如 Lv. 6 5 -> Lv. 65)
+      const normLvPrefix = rawSeg.replace(/((?:Lv|LV|1v|iv|v)\.?\s*)([0-9$SsOoIl|B]{1,3})/g, (_, pfx, tok) => {
+        const fixed = tok.replace(/[$Ss]/g, '5').replace(/[Oo]/g, '0').replace(/[Il|]/g, '1').replace(/B/g, '8');
+        return pfx + fixed;
+      });
+      const seg = normLvPrefix.replace(/(\d)\s+(?=\d)/g, '$1');
       const mLv = seg.match(/(?:Lv|LV|1v|iv|v)\.?\s*(\d{1,3})/i) || normalizeOcrText(seg).match(/Lv\.?(\d{1,3})/i) || seg.match(/\b(\d{1,2})\b/);
       if (mLv) {
         const parsedLvl = parseInt(mLv[1], 10);
@@ -28,16 +34,19 @@
       }
     }
     if (!foundLevel) {
+      const hasStructuredSections = /\[MAINSKILL\]/i.test(text);
       const mainSkillIdx = text.indexOf('[MAINSKILL]') !== -1 ? text.indexOf('[MAINSKILL]') : (text.indexOf('健美') !== -1 ? text.indexOf('健美') : (text.indexOf('料理') !== -1 ? text.indexOf('料理') : -1));
       const headerPart = mainSkillIdx > 0 ? text.substring(0, mainSkillIdx) : text;
-      const mHeader = headerPart.match(/Lv\.?\s*(\d{1,3})/i) || headerPart.match(/LV\s*(\d{1,3})/i) || normalizeOcrText(headerPart).match(/Lv\.?(\d{1,3})/i);
+      const collapsedHeader = headerPart.replace(/(\d)\s+(?=\d)/g, '$1');
+      const mHeader = collapsedHeader.match(/Lv\.?\s*(\d{1,3})/i) || collapsedHeader.match(/LV\s*(\d{1,3})/i) || normalizeOcrText(collapsedHeader).match(/Lv\.?(\d{1,3})/i);
       if (mHeader) {
         const parsedLvl = parseInt(mHeader[1], 10);
         if (parsedLvl >= 1 && parsedLvl <= maxAllowedLvl) {
           level = parsedLvl;
           foundLevel = true;
         }
-      } else {
+      } else if (!hasStructuredSections) {
+        // 僅在無結構化切片的整圖純文字模式才允許全文兜底，禁止誤抓 [MAINSKILL] 的主技能等級 (如 Lv.2)
         const mAny = text.match(/Lv\.?\s*(\d{1,3})/i) || normalizeOcrText(text).match(/Lv\.?(\d{1,3})/i);
         if (mAny) {
           const parsedLvl = parseInt(mAny[1], 10);

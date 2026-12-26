@@ -292,6 +292,15 @@
             const v = gray < threshold ? 0 : 255;
             d[i] = v; d[i + 1] = v; d[i + 2] = v;
           }
+        } else if (mode === 'red_stretch') {
+          // 以紅色通道拉伸：綠色 Lv. XX 與深色寶可夢名稱在紅通道皆呈深黑，而珊瑚紅卡片邊框 (R≈235) 自動融入純白背景
+          const lo = Array.isArray(threshold) ? threshold[0] : 92;
+          const hi = Array.isArray(threshold) ? threshold[1] : 234;
+          const span = Math.max(1, hi - lo);
+          for (let i = 0; i < d.length; i += 4) {
+            const cVal = Math.min(255, Math.max(0, Math.round(((d[i] - lo) / span) * 255)));
+            d[i] = cVal; d[i + 1] = cVal; d[i + 2] = cVal;
+          }
         } else if (mode === 'auto_stretch' || mode === 'nature_pill') {
           const hist = new Int32Array(256);
           const totalPx = d.length >> 2;
@@ -348,31 +357,37 @@
       return c;
     }
 
+    // 依目標像素高度動態正規化縮放倍率，確保 473px 壓縮圖與 1440px 高解析截圖輸出一致字高
+    function scaleForTargetH(sh, targetH, minScale = 0.8, maxScale = 3.0) {
+      return Math.min(maxScale, Math.max(minScale, targetH / Math.max(1, sh)));
+    }
+
     // 副技能裁切：精準取文字中段並以動態色階拉伸自動適配金／藍／白與鎖定淺灰字
     function cropSubskillSlotSafe(slot, tier) {
       const sx = slot.x + Math.round(slot.w * 0.08);
       const sy = slot.y + Math.round(slot.h * 0.22);
       const sw = Math.round(slot.w * 0.84);
       const sh = Math.round(slot.h * 0.58);
-      return cropAndEnhance(sx, sy, sw, sh, 2.6, 'auto_stretch');
+      return cropAndEnhance(sx, sy, sw, sh, scaleForTargetH(sh, 74, 0.9, 2.8), 'auto_stretch');
     }
 
     // 各個錨點視圖切片 (以珊瑚紅資訊卡 miniCardTop/Bot 與 cardBotY 為精準定位)
     const miniTop = meta.miniCardTop != null ? meta.miniCardTop : Math.round(h * 0.062);
     const miniBot = meta.miniCardBot != null ? meta.miniCardBot : Math.round(h * 0.135);
     const miniH = Math.max(30, miniBot - miniTop);
-    const nameY = miniTop + Math.round(miniH * 0.46);
+    const nameY = miniTop + Math.round(miniH * 0.45);
     const nameH = Math.max(20, Math.round(miniH * 0.52));
 
-    const binLv = cropAndEnhance(Math.round(w * 0.16), nameY, Math.round(w * 0.16), nameH, 2.5, 'stretch', [110, 240]);
-    const binName = cropAndEnhance(Math.round(w * 0.29), nameY, Math.round(w * 0.33), nameH, 2.5, 'stretch', [100, 240]);
-    const carryNum = cropAndEnhance(Math.round(w * 0.35), miniBot + Math.round(h * 0.095), Math.round(w * 0.35), Math.round(h * 0.115), 2.0, 'stretch', [90, 235]);
+    // 將「Lv. XX 寶可夢名稱」整列合併以紅通道拉伸裁切：保留完整行高基準線，同時消除綠色等級發白與右側珊瑚紅邊框
+    const binNameLv = cropAndEnhance(Math.round(w * 0.195), nameY, Math.round(w * 0.43), nameH, scaleForTargetH(nameH, 82, 0.85, 2.6), 'red_stretch', [92, 234]);
+    const carryH = Math.round(h * 0.115);
+    const carryNum = cropAndEnhance(Math.round(w * 0.35), miniBot + Math.round(h * 0.095), Math.round(w * 0.35), carryH, scaleForTargetH(carryH, 210, 0.9, 2.2), 'stretch', [90, 235]);
     // 主技能區域精準貼齊 cardBotY 上方黃框內容區，避開持有上限與左側圓示
     const msH = Math.round(h * 0.145);
     const msY = Math.max(0, cardBotY - msH);
     const msX = Math.round(w * 0.18);
     const msW = Math.round(w * 0.78);
-    const mainSkill = cropAndEnhance(msX, msY, msW, msH, 1.8, 'stretch', [85, 235]);
+    const mainSkill = cropAndEnhance(msX, msY, msW, msH, scaleForTargetH(msH, 240, 0.85, 2.0), 'stretch', [85, 235]);
 
     const slotCanvases = slotCoords.map((coord, idx) => {
       const tier = meta.slotTiers[idx] || 'white';
@@ -386,16 +401,15 @@
     const natNameY = cardBotY + Math.round(h * (425 / 1280));
     const natNameH = Math.round(h * (78 / 1280));
     const safeNatNameY = Math.min(h - natNameH - 4, Math.max(0, natNameY));
-    const natureName = cropAndEnhance(Math.round(w * 0.09), safeNatNameY, Math.round(w * 0.36), natNameH, 2.5, 'nature_pill');
+    const natureName = cropAndEnhance(Math.round(w * 0.09), safeNatNameY, Math.round(w * 0.36), natNameH, scaleForTargetH(natNameH, 125, 0.9, 2.6), 'nature_pill');
 
     const natDescY = cardBotY + Math.round(h * (410 / 1280));
     const natDescH = Math.round(h * (112 / 1280));
     const safeNatDescY = Math.min(h - natDescH - 4, Math.max(0, natDescY));
-    const natureDesc = cropAndEnhance(Math.round(w * 0.48), safeNatDescY, Math.round(w * 0.48), natDescH, 2.0, 'stretch', [85, 235]);
+    const natureDesc = cropAndEnhance(Math.round(w * 0.48), safeNatDescY, Math.round(w * 0.48), natDescH, scaleForTargetH(natDescH, 165, 0.85, 2.2), 'stretch', [85, 235]);
 
     const parts = [
-      { name: 'NAME', canvas: binName },
-      { name: 'BIN_LV', canvas: binLv },
+      { name: 'NAME', canvas: binNameLv },
       { name: 'CARRY_NUM', canvas: carryNum },
       { name: 'MAINSKILL', canvas: mainSkill },
       ...slotCanvases,
