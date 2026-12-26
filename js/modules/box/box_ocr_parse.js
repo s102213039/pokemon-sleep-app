@@ -507,9 +507,14 @@
   }
 
   const TESSERACT_CDN_URL = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+  const TESSERACT_LANG_CODE = 'chi_tra';
+  const TESSERACT_FAST_LANG_PATHS = [
+    'https://cdn.jsdelivr.net/npm/@tesseract.js-data/chi_tra/4.0.0_best_int',
+    'https://tessdata.projectnaptha.com/4.0.0_fast'
+  ];
   const OCR_IDLE_RELEASE_MS = 60000;
   const OCR_SCRIPT_TIMEOUT_MS = 15000;
-  const OCR_WORKER_TIMEOUT_MS = 40000;
+  const OCR_WORKER_TIMEOUT_MS = 20000;
   const OCR_RECOGNIZE_TIMEOUT_MS = 25000;
 
   let _sharedOcrWorker = null;
@@ -598,19 +603,31 @@
       if (!ok || !window.Tesseract) {
         throw new Error('OCR engine unavailable');
       }
-      const worker = await _withOcrTimeout(
-        window.Tesseract.createWorker('chi_tra+eng', 1, {
-          cacheMethod: 'write',
-          logger: (m) => {
-            if (typeof _sharedOcrProgressCb === 'function') {
-              const info = _formatOcrLoggerMsg(m);
-              if (info) _sharedOcrProgressCb(info);
-            }
-          }
-        }),
-        OCR_WORKER_TIMEOUT_MS,
-        'OCR worker init'
-      );
+      let lastErr = null;
+      let worker = null;
+      for (const langPath of TESSERACT_FAST_LANG_PATHS) {
+        try {
+          worker = await _withOcrTimeout(
+            window.Tesseract.createWorker(TESSERACT_LANG_CODE, 1, {
+              langPath,
+              cacheMethod: 'write',
+              logger: (m) => {
+                if (typeof _sharedOcrProgressCb === 'function') {
+                  const info = _formatOcrLoggerMsg(m);
+                  if (info) _sharedOcrProgressCb(info);
+                }
+              }
+            }),
+            OCR_WORKER_TIMEOUT_MS,
+            'OCR worker init'
+          );
+          break;
+        } catch (err) {
+          lastErr = err;
+          console.warn('[OCR] langPath failed, trying fallback:', langPath, err);
+        }
+      }
+      if (!worker) throw lastErr || new Error('OCR worker init failed');
       _sharedOcrWorker = worker;
       return worker;
     })();

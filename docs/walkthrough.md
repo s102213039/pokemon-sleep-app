@@ -5,6 +5,12 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-26 修復行動端 OCR 初始化逾時（38MB 預設模型 → 1.58MB 輕量 `chi_tra` 模型）
+
+- **實測根因**：診斷 log 顯示 `OCR worker init timeout (40s)`。查驗 CDN `content-length` 確認原本 `createWorker('chi_tra+eng')` 預設下載 `4.0.0/chi_tra.traineddata.gz`（**27.1 MB**）＋ `4.0.0/eng.traineddata.gz`（**10.9 MB**）＝ **38.0 MB**。
+- **修正**：於 [box_ocr_parse.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/box/box_ocr_parse.js) 改為單語 `chi_tra` 搭配輕量 `4.0.0_best_int`（jsdelivr CDN **1.58 MB**）與備援 `4.0.0_fast`（**1.59 MB**），下載體積縮減 **95.8%（約 24 倍小）**，並保留 IndexedDB 快取、Worker 重用、閒置釋放與 `20s` 備援切換逾時。
+- **測試**：於 [test_r1_r5_theme_pwa_css.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/test_r1_r5_theme_pwa_css.js) 新增禁止退回 `chi_tra+eng` 大模型之防退化斷言。
+
 ## 交接：2026-12-26 倉庫 OCR 引擎效能重構（Worker 重用＋快取＋進度＋逾時保護＋性格裁切修正）
 
 - **效能與低資源優化**：

@@ -162,7 +162,7 @@ check('B4-1: Split CSS bundles cover 100% of CSS_MODULES, keep @layer tokens fre
   const ocrParseJs = fs.readFileSync(path.join(ROOT_DIR, 'js', 'modules', 'box', 'box_ocr_parse.js'), 'utf8');
   const boxConflictJs = fs.readFileSync(path.join(ROOT_DIR, 'js', 'modules', 'box', 'box_modal_conflict.js'), 'utf8');
   assert(ocrCanvasJs.includes('cardBotY + Math.round(h * (405 / 1280))'), 'box_ocr_canvas.js must align [NATURE] crop box with actual nature oval');
-  assert(ocrParseJs.includes('getOrCreateOcrWorker') && ocrParseJs.includes("cacheMethod: 'write'") && ocrParseJs.includes('_withOcrTimeout') && ocrParseJs.includes('OCR_IDLE_RELEASE_MS'), 'box_ocr_parse.js must reuse worker, cache model, timeout, and idle-release RAM');
+  assert(ocrParseJs.includes('getOrCreateOcrWorker') && ocrParseJs.includes("cacheMethod: 'write'") && ocrParseJs.includes('_withOcrTimeout') && ocrParseJs.includes('OCR_IDLE_RELEASE_MS') && ocrParseJs.includes('4.0.0_best_int') && !ocrParseJs.includes("createWorker('chi_tra+eng'"), 'box_ocr_parse.js must use compact fast chi_tra model, reuse worker, cache model, timeout, and idle-release RAM');
   assert(boxConflictJs.includes('single-ocr-bar-fill') && boxConflictJs.includes('reader.onerror'), 'box_modal_conflict.js must show single-image OCR progress bar and handle FileReader errors');
   const m = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'app', 'manifest.webmanifest'), 'utf8'));
   assert(m.start_url === './index.html' && m.scope === './' && Array.isArray(m.icons) && m.icons.length > 0, 'app/manifest.webmanifest invalid');
