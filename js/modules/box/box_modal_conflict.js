@@ -632,19 +632,46 @@
 
     const scannerStatus = document.getElementById('box-scanner-status');
 
-    // 1. 單張截圖流程 (智能相似寶可夢比對與確認)
+    // 1. 單張截圖流程 (含即時進度、逾時保護與相似寶可夢比對)
     if (imageFiles.length === 1) {
       const file = imageFiles[0];
       if (scannerStatus) {
         scannerStatus.style.display = 'flex';
-        scannerStatus.innerHTML = `<span>${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ocr_analyzing') : undefined) ?? '正在智能解析截圖中，請稍候...'}</span>`;
+        scannerStatus.innerHTML = `
+          <div class="batch-ocr-progress-card">
+            <div class="batch-ocr-header">
+              <span class="batch-ocr-title">${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ocr_analyzing') : undefined) ?? '正在智能解析截圖中...'}</span>
+              <span id="single-ocr-pct" class="batch-ocr-counter">0%</span>
+            </div>
+            <div class="batch-ocr-bar-bg">
+              <div id="single-ocr-bar-fill" class="batch-ocr-bar-fill" style="width: 4%;"></div>
+            </div>
+            <div id="single-ocr-status-text" class="batch-ocr-status-text">${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ocr_initializing') : undefined) ?? '初始化 OCR 引擎中...'}</div>
+          </div>
+        `;
       }
 
+      const updateSingleProgress = (info) => {
+        if (!info) return;
+        const pctEl = document.getElementById('single-ocr-pct');
+        const fillEl = document.getElementById('single-ocr-bar-fill');
+        const textEl = document.getElementById('single-ocr-status-text');
+        if (pctEl && typeof info.pct === 'number') pctEl.textContent = `${info.pct}%`;
+        if (fillEl && typeof info.pct === 'number') fillEl.style.width = `${info.pct}%`;
+        if (textEl && info.text) textEl.textContent = info.text;
+      };
+
       const reader = new FileReader();
+      reader.onerror = reader.onabort = () => {
+        if (scannerStatus) scannerStatus.style.display = 'none';
+        if (typeof showBoxToast === 'function') {
+          showBoxToast((typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_notice') : undefined) ?? '提示', '讀取圖片失敗，請重試。', 'warning');
+        }
+      };
       reader.onload = async (e) => {
         const imgSrc = e.target.result;
         try {
-          const parsedData = await parsePokemonScreenshot(imgSrc);
+          const parsedData = await parsePokemonScreenshot(imgSrc, updateSingleProgress);
           if (scannerStatus) scannerStatus.style.display = 'none';
 
           const similarExisting = findSimilarPokemonInBox(parsedData);
@@ -656,6 +683,14 @@
         } catch (err) {
           console.error('Screenshot parse failed:', err);
           if (scannerStatus) scannerStatus.style.display = 'none';
+          if (typeof showBoxToast === 'function') {
+            const isTimeout = err && /timeout/i.test(String(err.message || err));
+            showBoxToast(
+              (typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_notice') : undefined) ?? '提示',
+              isTimeout ? 'OCR 辨識逾時（可能為網路較慢），已開啟手動編輯表單。' : 'OCR 辨識失敗，已開啟手動編輯表單。',
+              'warning'
+            );
+          }
           openBoxEditModal(null, imgSrc);
         }
       };
@@ -689,10 +724,10 @@
 
     let sharedWorker = null;
     try {
-      await ensureTesseractLoaded();
-      if (window.Tesseract) {
-        sharedWorker = await window.Tesseract.createWorker('chi_tra+eng');
-      }
+      sharedWorker = await getOrCreateOcrWorker((info) => {
+        const initText = document.getElementById('batch-ocr-status-text');
+        if (initText && info && info.text) initText.textContent = info.text;
+      });
     } catch (e) {
       console.warn('Could not initialize shared Tesseract worker:', e);
     }
@@ -745,9 +780,7 @@
     }
 
     if (sharedWorker) {
-      try {
-        await sharedWorker.terminate();
-      } catch (e) {}
+      _scheduleOcrWorkerRelease();
     }
 
     if (scannerStatus) {

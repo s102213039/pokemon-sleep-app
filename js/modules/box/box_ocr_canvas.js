@@ -302,24 +302,24 @@
       }
 
       const mode = tier === 'gold' ? 'blue_channel' : 'red_channel';
-      return cropAndEnhance(sx, sy, sw, sh, 2.5, mode);
+      return cropAndEnhance(sx, sy, sw, sh, 1.8, mode);
     }
 
-    // 各個錨點視圖切片 (以 cardTop 及 cardBotY 為核心動態位移，徹底告別死板固定座標)
+    // 各個錨點視圖切片 (以 cardTop 及 cardBotY 為核心動態位移，縮小倍率大幅降低記憶體與辨識耗時)
     const cardTop = meta.cardTop || Math.round(h * 0.05);
     const nameY = cardTop + Math.round(h * (48 / 1280));
     const nameH = Math.round(h * (52 / 1280));
 
-    const binLv = cropAndEnhance(Math.round(w * (90 / 591)), nameY, Math.round(w * (125 / 591)), nameH, 3.0, 'red_channel');
-    const binName = cropAndEnhance(Math.round(w * (150 / 591)), nameY, Math.round(w * (300 / 591)), nameH, 2.5, 'contrast');
-    const specialty = cropAndEnhance(Math.round(w * (40 / 591)), cardTop + Math.round(h * (125 / 1280)), Math.round(w * (180 / 591)), Math.round(h * (50 / 1280)), 2.0, 'binarize', 135);
-    const carryNum = cropAndEnhance(Math.round(w * (200 / 591)), cardTop + Math.round(h * (290 / 1280)), Math.round(w * (320 / 591)), Math.round(h * (55 / 1280)), 2.0, 'binarize', 135);
-    // 主技能區域通用水平切片 (寬鬆覆蓋 0.28h ~ 0.58h 主技能卡片橫帶，徹底涵蓋任何機型或位移)
+    const binLv = cropAndEnhance(Math.round(w * (90 / 591)), nameY, Math.round(w * (125 / 591)), nameH, 2.0, 'red_channel');
+    const binName = cropAndEnhance(Math.round(w * (150 / 591)), nameY, Math.round(w * (300 / 591)), nameH, 1.8, 'contrast');
+    const specialty = cropAndEnhance(Math.round(w * (40 / 591)), cardTop + Math.round(h * (125 / 1280)), Math.round(w * (180 / 591)), Math.round(h * (50 / 1280)), 1.5, 'binarize', 135);
+    const carryNum = cropAndEnhance(Math.round(w * (200 / 591)), cardTop + Math.round(h * (290 / 1280)), Math.round(w * (320 / 591)), Math.round(h * (55 / 1280)), 1.5, 'binarize', 135);
+    // 主技能區域通用水平切片 (寬鬆覆蓋主技能卡片橫帶，涵蓋不同機型或位移)
     const msY = meta.cardTop ? Math.max(0, meta.cardTop + Math.round(h * (300 / 1280))) : Math.round(h * 0.28);
-    const msH = Math.round(h * 0.28);
+    const msH = Math.round(h * 0.25);
     const msX = Math.round(w * 0.04);
     const msW = Math.round(w * 0.92);
-    const mainSkill = cropAndEnhance(msX, msY, msW, msH, 2.0, 'contrast');
+    const mainSkill = cropAndEnhance(msX, msY, msW, msH, 1.5, 'contrast');
 
     const slotCanvases = slotCoords.map((coord, idx) => {
       const tier = meta.slotTiers[idx] || 'white';
@@ -329,10 +329,11 @@
       };
     });
 
-    const natureY = cardBotY + Math.round(h * (300 / 1280));
-    const natureH = Math.round(h * (90 / 1280));
+    // 性格膠囊實際位於主技能黃框底邊下方約 405..510/1280*h
+    const natureY = cardBotY + Math.round(h * (405 / 1280));
+    const natureH = Math.round(h * (105 / 1280));
     const safeNatureY = Math.min(h - natureH - 4, Math.max(0, natureY));
-    const nature = cropAndEnhance(Math.round(w * (40 / 591)), safeNatureY, Math.round(w * (510 / 591)), natureH, 2.0, 'contrast');
+    const nature = cropAndEnhance(Math.round(w * (40 / 591)), safeNatureY, Math.round(w * (510 / 591)), natureH, 1.5, 'contrast');
 
     const parts = [
       { name: 'NAME', canvas: binName },
@@ -344,8 +345,8 @@
       { name: 'NATURE', canvas: nature }
     ].filter(p => !!p.canvas);
 
-    const padding = 28;
-    const headerHeight = 22;
+    const padding = 18;
+    const headerHeight = 20;
     const totalH = parts.reduce((acc, p) => acc + p.canvas.height + headerHeight + padding, padding);
     const maxW = Math.max(...parts.map(p => p.canvas.width), 500);
 

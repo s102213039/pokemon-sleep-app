@@ -5,6 +5,17 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-26 倉庫 OCR 引擎效能重構（Worker 重用＋快取＋進度＋逾時保護＋性格裁切修正）
+
+- **效能與低資源優化**：
+  - [box_ocr_parse.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/box/box_ocr_parse.js)：改用單例 `getOrCreateOcrWorker()` 重用 Tesseract Worker（取代每次上傳重建銷毀），啟用 `cacheMethod: 'write'` 將語言模型快取於瀏覽器 IndexedDB，並加入 `60s` 閒置自動釋放記憶體機制（`_scheduleOcrWorkerRelease` / `releaseOcrWorker`）。
+  - 加入完整逾時保護（CDN 腳本 `15s`、Worker 初始化 `40s`、文字辨識 `25s`），避免行動或漫遊網路卡死時橫幅無限停滯。
+  - [box_ocr_canvas.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/box/box_ocr_canvas.js)：縮小各切片放大倍率（`2.5–3.0x` 調降為 `1.5–2.0x`）與內距，大幅減少複合畫布像素量與手機端辨識耗時。
+- **體驗與正確性修正**：
+  - [box_modal_conflict.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/box/box_modal_conflict.js)：單張截圖改用即時百分比進度卡片（顯示載入核心／下載模型／辨識中百分比），補上 `reader.onerror`/`onabort` 與逾時失敗 Toast，並自動開啟手動編輯表單。批次流程同步重用快取 Worker。
+  - [box_ocr_canvas.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/box/box_ocr_canvas.js)：修正 `[NATURE]` 裁切框由 `cardBotY + 300/1280*h` 改為 `cardBotY + 405/1280*h`（高 `105/1280*h`），精準框住性格膠囊。
+- **測試**：於 [test_r1_r5_theme_pwa_css.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/test_r1_r5_theme_pwa_css.js) 新增上述回歸斷言。
+
 ## 交接：2026-12-26 網頁版目標料理彈窗雙欄並排與挑選隊員樹果／食材雙欄並排（嚴格隔離 H5）
 
 - **網頁版目標料理彈窗雙欄列表**：[lab_recipe_picker.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/lab/lab_recipe_picker.css) 新增 `@media (min-width: 769px)` 且 `body:not(.mobile-h5-app)` 限定規則，將 `.lab-recipe-picker-list` 改為 `repeat(2, minmax(0, 1fr))` 雙欄並微調桌面料理標題／容量／數量字級（`14px`／`12px`）；H5 維持單欄列表不變。

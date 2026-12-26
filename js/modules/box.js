@@ -3535,19 +3535,46 @@
 
     const scannerStatus = document.getElementById('box-scanner-status');
 
-    // 1. 單張截圖流程 (智能相似寶可夢比對與確認)
+    // 1. 單張截圖流程 (含即時進度、逾時保護與相似寶可夢比對)
     if (imageFiles.length === 1) {
       const file = imageFiles[0];
       if (scannerStatus) {
         scannerStatus.style.display = 'flex';
-        scannerStatus.innerHTML = `<span>${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ocr_analyzing') : undefined) ?? '正在智能解析截圖中，請稍候...'}</span>`;
+        scannerStatus.innerHTML = `
+          <div class="batch-ocr-progress-card">
+            <div class="batch-ocr-header">
+              <span class="batch-ocr-title">${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ocr_analyzing') : undefined) ?? '正在智能解析截圖中...'}</span>
+              <span id="single-ocr-pct" class="batch-ocr-counter">0%</span>
+            </div>
+            <div class="batch-ocr-bar-bg">
+              <div id="single-ocr-bar-fill" class="batch-ocr-bar-fill" style="width: 4%;"></div>
+            </div>
+            <div id="single-ocr-status-text" class="batch-ocr-status-text">${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ocr_initializing') : undefined) ?? '初始化 OCR 引擎中...'}</div>
+          </div>
+        `;
       }
 
+      const updateSingleProgress = (info) => {
+        if (!info) return;
+        const pctEl = document.getElementById('single-ocr-pct');
+        const fillEl = document.getElementById('single-ocr-bar-fill');
+        const textEl = document.getElementById('single-ocr-status-text');
+        if (pctEl && typeof info.pct === 'number') pctEl.textContent = `${info.pct}%`;
+        if (fillEl && typeof info.pct === 'number') fillEl.style.width = `${info.pct}%`;
+        if (textEl && info.text) textEl.textContent = info.text;
+      };
+
       const reader = new FileReader();
+      reader.onerror = reader.onabort = () => {
+        if (scannerStatus) scannerStatus.style.display = 'none';
+        if (typeof showBoxToast === 'function') {
+          showBoxToast((typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_notice') : undefined) ?? '提示', '讀取圖片失敗，請重試。', 'warning');
+        }
+      };
       reader.onload = async (e) => {
         const imgSrc = e.target.result;
         try {
-          const parsedData = await parsePokemonScreenshot(imgSrc);
+          const parsedData = await parsePokemonScreenshot(imgSrc, updateSingleProgress);
           if (scannerStatus) scannerStatus.style.display = 'none';
 
           const similarExisting = findSimilarPokemonInBox(parsedData);
@@ -3559,6 +3586,14 @@
         } catch (err) {
           console.error('Screenshot parse failed:', err);
           if (scannerStatus) scannerStatus.style.display = 'none';
+          if (typeof showBoxToast === 'function') {
+            const isTimeout = err && /timeout/i.test(String(err.message || err));
+            showBoxToast(
+              (typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_notice') : undefined) ?? '提示',
+              isTimeout ? 'OCR 辨識逾時（可能為網路較慢），已開啟手動編輯表單。' : 'OCR 辨識失敗，已開啟手動編輯表單。',
+              'warning'
+            );
+          }
           openBoxEditModal(null, imgSrc);
         }
       };
@@ -3592,10 +3627,10 @@
 
     let sharedWorker = null;
     try {
-      await ensureTesseractLoaded();
-      if (window.Tesseract) {
-        sharedWorker = await window.Tesseract.createWorker('chi_tra+eng');
-      }
+      sharedWorker = await getOrCreateOcrWorker((info) => {
+        const initText = document.getElementById('batch-ocr-status-text');
+        if (initText && info && info.text) initText.textContent = info.text;
+      });
     } catch (e) {
       console.warn('Could not initialize shared Tesseract worker:', e);
     }
@@ -3648,9 +3683,7 @@
     }
 
     if (sharedWorker) {
-      try {
-        await sharedWorker.terminate();
-      } catch (e) {}
+      _scheduleOcrWorkerRelease();
     }
 
     if (scannerStatus) {
@@ -3980,24 +4013,24 @@
       }
 
       const mode = tier === 'gold' ? 'blue_channel' : 'red_channel';
-      return cropAndEnhance(sx, sy, sw, sh, 2.5, mode);
+      return cropAndEnhance(sx, sy, sw, sh, 1.8, mode);
     }
 
-    // 各個錨點視圖切片 (以 cardTop 及 cardBotY 為核心動態位移，徹底告別死板固定座標)
+    // 各個錨點視圖切片 (以 cardTop 及 cardBotY 為核心動態位移，縮小倍率大幅降低記憶體與辨識耗時)
     const cardTop = meta.cardTop || Math.round(h * 0.05);
     const nameY = cardTop + Math.round(h * (48 / 1280));
     const nameH = Math.round(h * (52 / 1280));
 
-    const binLv = cropAndEnhance(Math.round(w * (90 / 591)), nameY, Math.round(w * (125 / 591)), nameH, 3.0, 'red_channel');
-    const binName = cropAndEnhance(Math.round(w * (150 / 591)), nameY, Math.round(w * (300 / 591)), nameH, 2.5, 'contrast');
-    const specialty = cropAndEnhance(Math.round(w * (40 / 591)), cardTop + Math.round(h * (125 / 1280)), Math.round(w * (180 / 591)), Math.round(h * (50 / 1280)), 2.0, 'binarize', 135);
-    const carryNum = cropAndEnhance(Math.round(w * (200 / 591)), cardTop + Math.round(h * (290 / 1280)), Math.round(w * (320 / 591)), Math.round(h * (55 / 1280)), 2.0, 'binarize', 135);
-    // 主技能區域通用水平切片 (寬鬆覆蓋 0.28h ~ 0.58h 主技能卡片橫帶，徹底涵蓋任何機型或位移)
+    const binLv = cropAndEnhance(Math.round(w * (90 / 591)), nameY, Math.round(w * (125 / 591)), nameH, 2.0, 'red_channel');
+    const binName = cropAndEnhance(Math.round(w * (150 / 591)), nameY, Math.round(w * (300 / 591)), nameH, 1.8, 'contrast');
+    const specialty = cropAndEnhance(Math.round(w * (40 / 591)), cardTop + Math.round(h * (125 / 1280)), Math.round(w * (180 / 591)), Math.round(h * (50 / 1280)), 1.5, 'binarize', 135);
+    const carryNum = cropAndEnhance(Math.round(w * (200 / 591)), cardTop + Math.round(h * (290 / 1280)), Math.round(w * (320 / 591)), Math.round(h * (55 / 1280)), 1.5, 'binarize', 135);
+    // 主技能區域通用水平切片 (寬鬆覆蓋主技能卡片橫帶，涵蓋不同機型或位移)
     const msY = meta.cardTop ? Math.max(0, meta.cardTop + Math.round(h * (300 / 1280))) : Math.round(h * 0.28);
-    const msH = Math.round(h * 0.28);
+    const msH = Math.round(h * 0.25);
     const msX = Math.round(w * 0.04);
     const msW = Math.round(w * 0.92);
-    const mainSkill = cropAndEnhance(msX, msY, msW, msH, 2.0, 'contrast');
+    const mainSkill = cropAndEnhance(msX, msY, msW, msH, 1.5, 'contrast');
 
     const slotCanvases = slotCoords.map((coord, idx) => {
       const tier = meta.slotTiers[idx] || 'white';
@@ -4007,10 +4040,11 @@
       };
     });
 
-    const natureY = cardBotY + Math.round(h * (300 / 1280));
-    const natureH = Math.round(h * (90 / 1280));
+    // 性格膠囊實際位於主技能黃框底邊下方約 405..510/1280*h
+    const natureY = cardBotY + Math.round(h * (405 / 1280));
+    const natureH = Math.round(h * (105 / 1280));
     const safeNatureY = Math.min(h - natureH - 4, Math.max(0, natureY));
-    const nature = cropAndEnhance(Math.round(w * (40 / 591)), safeNatureY, Math.round(w * (510 / 591)), natureH, 2.0, 'contrast');
+    const nature = cropAndEnhance(Math.round(w * (40 / 591)), safeNatureY, Math.round(w * (510 / 591)), natureH, 1.5, 'contrast');
 
     const parts = [
       { name: 'NAME', canvas: binName },
@@ -4022,8 +4056,8 @@
       { name: 'NATURE', canvas: nature }
     ].filter(p => !!p.canvas);
 
-    const padding = 28;
-    const headerHeight = 22;
+    const padding = 18;
+    const headerHeight = 20;
     const totalH = parts.reduce((acc, p) => acc + p.canvas.height + headerHeight + padding, padding);
     const maxW = Math.max(...parts.map(p => p.canvas.width), 500);
 
@@ -4658,35 +4692,139 @@
   }
 
   const TESSERACT_CDN_URL = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+  const OCR_IDLE_RELEASE_MS = 60000;
+  const OCR_SCRIPT_TIMEOUT_MS = 15000;
+  const OCR_WORKER_TIMEOUT_MS = 40000;
+  const OCR_RECOGNIZE_TIMEOUT_MS = 25000;
+
+  let _sharedOcrWorker = null;
+  let _sharedOcrWorkerPromise = null;
+  let _sharedOcrIdleTimer = null;
+  let _sharedOcrProgressCb = null;
+
+  function _withOcrTimeout(promise, ms, label) {
+    let timer = null;
+    return Promise.race([
+      promise,
+      new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error(`${label} timeout (${Math.round(ms / 1000)}s)`)), ms);
+      })
+    ]).finally(() => {
+      if (timer) clearTimeout(timer);
+    });
+  }
+
+  function _scheduleOcrWorkerRelease() {
+    if (_sharedOcrIdleTimer) clearTimeout(_sharedOcrIdleTimer);
+    _sharedOcrIdleTimer = setTimeout(() => {
+      releaseOcrWorker();
+    }, OCR_IDLE_RELEASE_MS);
+  }
+
+  async function releaseOcrWorker() {
+    if (_sharedOcrIdleTimer) {
+      clearTimeout(_sharedOcrIdleTimer);
+      _sharedOcrIdleTimer = null;
+    }
+    const w = _sharedOcrWorker;
+    _sharedOcrWorker = null;
+    _sharedOcrWorkerPromise = null;
+    if (w) {
+      try { await w.terminate(); } catch (e) {}
+    }
+  }
+
+  function _formatOcrLoggerMsg(m) {
+    if (!m || typeof m !== 'object') return null;
+    const pct = typeof m.progress === 'number' ? Math.max(0, Math.min(100, Math.round(m.progress * 100))) : null;
+    const st = String(m.status || '');
+    if (st.includes('loading language traineddata')) {
+      return { stage: 'model', pct: pct != null ? pct : 15, text: pct != null ? `下載語言模型 ${pct}%...` : '下載語言模型中...' };
+    }
+    if (st.includes('initializing tesseract') || st.includes('loading tesseract core')) {
+      return { stage: 'core', pct: pct != null ? Math.max(5, Math.round(pct * 0.2)) : 8, text: '載入 OCR 核心中...' };
+    }
+    if (st.includes('initializing api')) {
+      return { stage: 'api', pct: 60, text: '初始化辨識引擎中...' };
+    }
+    if (st.includes('recognizing text')) {
+      return { stage: 'recognize', pct: pct != null ? Math.max(65, Math.round(65 + pct * 0.35)) : 75, text: pct != null ? `辨識截圖文字中 ${pct}%...` : '辨識截圖文字中...' };
+    }
+    return null;
+  }
 
   async function ensureTesseractLoaded() {
     if (typeof window !== 'undefined' && window.Tesseract) {
       return true;
     }
     if (typeof window !== 'undefined' && window.DOMUtils && typeof window.DOMUtils.loadScriptOnce === 'function') {
-      await window.DOMUtils.loadScriptOnce(TESSERACT_CDN_URL);
+      await _withOcrTimeout(window.DOMUtils.loadScriptOnce(TESSERACT_CDN_URL), OCR_SCRIPT_TIMEOUT_MS, 'OCR script load');
     }
     return !!(typeof window !== 'undefined' && window.Tesseract);
   }
 
-  async function parsePokemonScreenshot(imageSrc) {
-    let worker = null;
-    try {
-      await ensureTesseractLoaded();
-      if (window.Tesseract) {
-        worker = await window.Tesseract.createWorker('chi_tra+eng');
+  async function getOrCreateOcrWorker(onProgress) {
+    if (typeof onProgress === 'function') _sharedOcrProgressCb = onProgress;
+    if (_sharedOcrIdleTimer) {
+      clearTimeout(_sharedOcrIdleTimer);
+      _sharedOcrIdleTimer = null;
+    }
+    if (_sharedOcrWorker) {
+      if (typeof onProgress === 'function') onProgress({ stage: 'ready', pct: 60, text: '重用已就緒 OCR 引擎...' });
+      return _sharedOcrWorker;
+    }
+    if (_sharedOcrWorkerPromise) {
+      return _sharedOcrWorkerPromise;
+    }
+
+    _sharedOcrWorkerPromise = (async () => {
+      if (typeof onProgress === 'function') onProgress({ stage: 'script', pct: 5, text: '載入 OCR 引擎中...' });
+      const ok = await ensureTesseractLoaded();
+      if (!ok || !window.Tesseract) {
+        throw new Error('OCR engine unavailable');
       }
-      const res = await parsePokemonScreenshotWithWorker(imageSrc, worker);
-      if (worker) await worker.terminate();
-      return res;
+      const worker = await _withOcrTimeout(
+        window.Tesseract.createWorker('chi_tra+eng', 1, {
+          cacheMethod: 'write',
+          logger: (m) => {
+            if (typeof _sharedOcrProgressCb === 'function') {
+              const info = _formatOcrLoggerMsg(m);
+              if (info) _sharedOcrProgressCb(info);
+            }
+          }
+        }),
+        OCR_WORKER_TIMEOUT_MS,
+        'OCR worker init'
+      );
+      _sharedOcrWorker = worker;
+      return worker;
+    })();
+
+    try {
+      return await _sharedOcrWorkerPromise;
     } catch (e) {
-      if (worker) try { await worker.terminate(); } catch (err) {}
+      await releaseOcrWorker();
       throw e;
     }
   }
 
-  async function parsePokemonScreenshotWithWorker(imageSrc, worker) {
-    return new Promise((resolve) => {
+  async function parsePokemonScreenshot(imageSrc, onProgress) {
+    try {
+      const worker = await getOrCreateOcrWorker(onProgress);
+      const res = await parsePokemonScreenshotWithWorker(imageSrc, worker, onProgress);
+      _scheduleOcrWorkerRelease();
+      return res;
+    } catch (e) {
+      await releaseOcrWorker();
+      throw e;
+    } finally {
+      _sharedOcrProgressCb = null;
+    }
+  }
+
+  async function parsePokemonScreenshotWithWorker(imageSrc, worker, onProgress) {
+    if (typeof onProgress === 'function') _sharedOcrProgressCb = onProgress;
+    return new Promise((resolve, reject) => {
       const img = new Image();
       img.onload = async () => {
         let result = {
@@ -4704,6 +4842,7 @@
         let compositeCanvas = null;
         try {
           if (!result.name && worker) {
+            if (typeof onProgress === 'function') onProgress({ stage: 'preprocess', pct: 62, text: '影像裁切與增強中...' });
             let rgbSlots = [];
             let meta = null;
             if (typeof document !== 'undefined' && typeof document.createElement === 'function') {
@@ -4718,13 +4857,17 @@
             }
 
             const targetSource = compositeCanvas || img;
-            const ret = await worker.recognize(targetSource);
-            const text = ret.data.text || '';
+            const ret = await _withOcrTimeout(worker.recognize(targetSource), OCR_RECOGNIZE_TIMEOUT_MS, 'OCR recognize');
+            const text = (ret && ret.data && ret.data.text) || '';
 
             result = parsePokemonFromOcr(text, rgbSlots, allPokemonsRef, meta);
           }
         } catch (ocrErr) {
           console.warn('[OCR Engine Warning]:', ocrErr);
+          if (ocrErr && /timeout/i.test(String(ocrErr.message || ocrErr))) {
+            reject(ocrErr);
+            return;
+          }
         } finally {
           if (compositeCanvas) {
             compositeCanvas.width = 0;
