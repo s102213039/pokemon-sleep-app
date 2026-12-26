@@ -73,6 +73,11 @@
       const storage = getBoxStorage();
       if (storage) {
         storage.setItem(STORAGE_KEY, JSON.stringify(userBox));
+        if (skipCloudPush) {
+          storage.removeItem('PKMSLEEP_USER_BOX_DIRTY_V1');
+        } else {
+          storage.setItem('PKMSLEEP_USER_BOX_DIRTY_V1', '1');
+        }
       }
     } catch (e) {
       console.error('Failed to save user box:', e);

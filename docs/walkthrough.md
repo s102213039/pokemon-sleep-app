@@ -5,6 +5,15 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-26 徹底修復跨裝置 CloudSync 舊快取復活已刪除寶可夢 Bug（並重設 `z87569650` 雲端 109 隻乾淨倉庫）
+
+- **根因**：
+  - [cloudSync_data.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/core/cloudSync/cloudSync_data.js) 的 `STORAGE_KEY_BOX_UPDATED_AT` 只寫不讀；當裝置 A（或雲端修復）刪除多餘寶可夢後，裝置 B（手機）重新整理頁面觸發 `triggerInitialSyncAndMerge()` 時，直接對舊 `localBox`（219 隻）與新 `remoteBox`（109 隻）執行無條件聯集合併 `mergePokemonBoxes()` 並 `shouldPush = true`，瞬間把 110 隻已刪除重複寶可夢復活並推回 Supabase。
+- **修正**：
+  - [cloudSync_data.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/core/cloudSync/cloudSync_data.js) 與 [box_storage_crud.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/box/box_storage_crud.js)：新增 `PKMSLEEP_USER_BOX_DIRTY_V1` 離線異動標記與 `hadPersistedSessionAtBoot` / `fromExistingSession` 判斷。凡已登入同步過之裝置重新整理且無離線未推送異動（`isReturningSession && !isLocalDirty`），一律以雲端資料為準（`finalMerged = remoteBox; shouldPush = false;`），徹底杜絕舊本機快取復活已刪除項目；Realtime 推送同步更新 `STORAGE_KEY_BOX_UPDATED_AT`、`lastPushedBoxHash` 並清除 dirty 標記。
+  - [test_r1_r5_theme_pwa_css.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/test_r1_r5_theme_pwa_css.js)：新增防退化斷言。
+- **二次雲端修復與端對端驗證**：部署新版 `cloudSync.min.js` 上線後，再度將 `z87569650` 雲端倉庫寫回乾淨 109 隻基準並模擬帶舊 219 隻 `localStorage` 的已登入裝置重新整理，實測直接覆寫為乾淨 109 隻且零回推復活。
+
 ## 交接：2026-12-26 食材第 2 槽（Lv.30）與第 3 槽（Lv.60）OCR 精準定位與 20 種標準食材多特徵分類重構
 
 - **根因**：

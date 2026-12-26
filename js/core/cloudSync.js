@@ -15,10 +15,13 @@
   const STORAGE_KEY_CONFIG = 'PKMSLEEP_SUPABASE_CONFIG_V1';
   const STORAGE_KEY_REMEMBER = 'PKMSLEEP_REMEMBER_AUTH_V1';
   const STORAGE_KEY_BOX_UPDATED_AT = 'PKMSLEEP_USER_BOX_UPDATED_AT_V1';
+  const STORAGE_KEY_BOX_DIRTY = 'PKMSLEEP_USER_BOX_DIRTY_V1';
   const INITIAL_SYNC_COOLDOWN_MS = 5 * 60 * 1000; // 5 分鐘冷卻，避免分頁切換與重複 Auth 事件頻繁拉取
   const SUPABASE_SDK_URL = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0';
   const SUPABASE_SDK_INTEGRITY = 'sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp';
   let _supabaseSdkPromise = null;
+  let hadPersistedSessionAtBoot = false;
+  let lastFetchedRemoteUpdatedAt = '';
 
   function hasPersistedSupabaseSession() {
     try {
@@ -185,6 +188,7 @@
     }
 
     try {
+      hadPersistedSessionAtBoot = hasPersistedSupabaseSession();
       supabaseClient = window.supabase.createClient(config.url, config.anonKey, {
         auth: {
           persistSession: true,
@@ -200,7 +204,7 @@
           syncStatus = 'synced';
           notifyAuthStateChanged();
           subscribeToRealtime();
-          triggerInitialSyncAndMerge();
+          triggerInitialSyncAndMerge(false, true);
         } else {
           currentUser = null;
           syncStatus = 'guest';
@@ -529,13 +533,7 @@
         return null;
       }
 
-      if (data && data.updated_at) {
-        try {
-          if (typeof localStorage !== 'undefined') {
-            localStorage.setItem(STORAGE_KEY_BOX_UPDATED_AT, String(data.updated_at));
-          }
-        } catch (e) {}
-      }
+      lastFetchedRemoteUpdatedAt = (data && data.updated_at) ? String(data.updated_at) : '';
 
       if (data && Array.isArray(data.box_data)) {
         return sanitizeRemoteBox(data.box_data);
@@ -586,6 +584,7 @@
       try {
         if (typeof localStorage !== 'undefined') {
           localStorage.setItem(STORAGE_KEY_BOX_UPDATED_AT, nowIso);
+          localStorage.removeItem(STORAGE_KEY_BOX_DIRTY);
         }
       } catch (e) {}
 
@@ -604,7 +603,7 @@
   }
 
   /* ─── 首次登入與初始雙軌合併 ───────────────────────────────── */
-  async function triggerInitialSyncAndMerge(force = false) {
+  async function triggerInitialSyncAndMerge(force = false, fromExistingSession = false) {
     if (!supabaseClient || !currentUser) return;
     if (initialSyncPromise) return initialSyncPromise;
 
@@ -622,18 +621,24 @@
         syncStatus = 'syncing';
         updateSyncUI();
 
-        // 1. 取得本機既有 LocalStorage 資料
+        // 1. 取得本機既有 LocalStorage 資料、上次雲端同步時間與離線未推送標記
         let localBox = [];
+        let prevLocalSyncedAt = '';
+        let isLocalDirty = false;
         try {
           const raw = localStorage.getItem(STORAGE_KEY_USER_BOX);
           if (raw) localBox = JSON.parse(raw);
           if (!Array.isArray(localBox)) localBox = [];
+          prevLocalSyncedAt = localStorage.getItem(STORAGE_KEY_BOX_UPDATED_AT) || '';
+          isLocalDirty = localStorage.getItem(STORAGE_KEY_BOX_DIRTY) === '1';
         } catch (e) {
           localBox = [];
         }
 
         // 2. 取得雲端既有資料
+        lastFetchedRemoteUpdatedAt = '';
         const remoteBox = await fetchRemoteBox();
+        const remoteUpdatedAt = lastFetchedRemoteUpdatedAt;
 
         let finalMerged = [];
         let shouldPush = false;
@@ -648,9 +653,16 @@
           updateSyncUI();
           return;
         } else if (remoteBox.length === 0 && localBox.length > 0) {
-          // 雲端是空倉庫，本機有資料：上傳本機資料至雲端
-          finalMerged = localBox;
-          shouldPush = true;
+          const isReturningSession = !!(fromExistingSession || hadPersistedSessionAtBoot || prevLocalSyncedAt);
+          if (isReturningSession && !isLocalDirty) {
+            // 已同步裝置重新整理且無離線異動：尊重雲端已清空狀態，不讓舊快取復活
+            finalMerged = [];
+            shouldPush = false;
+          } else {
+            // 雲端是空倉庫，本機有訪客／離線資料：上傳本機資料至雲端
+            finalMerged = localBox;
+            shouldPush = true;
+          }
         } else if (remoteBox.length > 0 && localBox.length === 0) {
           // 本機是空倉庫，雲端有資料：以雲端資料更新本機，無需推回雲端
           finalMerged = remoteBox;
@@ -665,8 +677,23 @@
             finalMerged = localBox;
             shouldPush = false;
           } else {
-            finalMerged = mergePokemonBoxes(localBox, remoteBox);
-            shouldPush = true;
+            const isReturningSession = !!(fromExistingSession || hadPersistedSessionAtBoot || prevLocalSyncedAt);
+            const prevMs = prevLocalSyncedAt ? (Date.parse(prevLocalSyncedAt) || 0) : 0;
+            const remoteMs = remoteUpdatedAt ? (Date.parse(remoteUpdatedAt) || 0) : 0;
+
+            if (isReturningSession && !isLocalDirty) {
+              // 已登入同步過的裝置重新整理且無離線編輯：以雲端為準，徹底防止他機刪除或還原的寶可夢被舊本機快取復活並推回雲端
+              finalMerged = remoteBox;
+              shouldPush = false;
+            } else if (isReturningSession && isLocalDirty && prevMs > 0 && remoteMs <= prevMs) {
+              // 離線期間僅本機有異動（包含刪除）：推送本機最新狀態至雲端
+              finalMerged = localBox;
+              shouldPush = true;
+            } else {
+              // 首次訪客登入合併，或雙端離線同時異動：執行智慧聯集合併
+              finalMerged = mergePokemonBoxes(localBox, remoteBox);
+              shouldPush = true;
+            }
           }
         }
 
@@ -675,8 +702,14 @@
         if (shouldPush) {
           await pushRemoteBox(finalMerged);
         } else {
-          // 記錄當前雲端與本地已同步之內容雜湊，避免後續重複發送 POST upsert
+          // 記錄當前雲端與本地已同步之內容雜湊與雲端時間戳，避免後續重複發送 POST upsert
           lastPushedBoxHash = finalSerialized;
+          try {
+            if (typeof localStorage !== 'undefined') {
+              if (remoteUpdatedAt) localStorage.setItem(STORAGE_KEY_BOX_UPDATED_AT, remoteUpdatedAt);
+              localStorage.removeItem(STORAGE_KEY_BOX_DIRTY);
+            }
+          } catch (e) {}
         }
 
         // 3. 寫回本機 LocalStorage 並通知 Box 模組更新 (傳入 skipCloudPush = true 阻斷回環推送)
@@ -742,7 +775,7 @@
           },
           (payload) => {
             if (payload && payload.new && Array.isArray(payload.new.box_data)) {
-              handleRemoteUpdateReceived(payload.new.box_data);
+              handleRemoteUpdateReceived(payload.new.box_data, payload.new.updated_at);
             }
           }
         )
@@ -763,7 +796,7 @@
     }
   }
 
-  function handleRemoteUpdateReceived(remoteBox) {
+  function handleRemoteUpdateReceived(remoteBox, remoteUpdatedAt) {
     const rawData = Array.isArray(remoteBox) ? remoteBox : [];
     const remoteData = sanitizeRemoteBox(rawData);
     const remoteHash = JSON.stringify(remoteData);
@@ -782,8 +815,11 @@
       return;
     }
 
+    lastPushedBoxHash = remoteHash;
     try {
       localStorage.setItem(STORAGE_KEY_USER_BOX, remoteHash);
+      if (remoteUpdatedAt) localStorage.setItem(STORAGE_KEY_BOX_UPDATED_AT, String(remoteUpdatedAt));
+      localStorage.removeItem(STORAGE_KEY_BOX_DIRTY);
     } catch (e) {}
 
     // 通知外部註冊之回調
