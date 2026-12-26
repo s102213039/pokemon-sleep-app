@@ -18414,6 +18414,24 @@ body:not(.mobile-h5-app) .lab-top-ing-chip { font-size: 13px; }
   border-radius: 6px;
   white-space: nowrap;
 }
+
+/* 網頁版目標料理彈窗：雙欄並排（H5 維持單欄列表不變） */
+@media (min-width: 769px) {
+  body:not(.mobile-h5-app) .lab-recipe-picker-list {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-auto-rows: max-content !important;
+    align-content: start !important;
+    gap: 8px !important;
+  }
+  body:not(.mobile-h5-app) .lab-recipe-card-title {
+    font-size: 14px;
+  }
+  body:not(.mobile-h5-app) .lab-recipe-card-pot,
+  body:not(.mobile-h5-app) .lab-recipe-ing-count {
+    font-size: 12px !important;
+  }
+}
 :root {
   --cmp-slot-a: #38bdf8;
   --cmp-slot-a-text: #7dd3fc;
@@ -19470,6 +19488,19 @@ body:not(.mobile-h5-app) .lab-top-ing-chip { font-size: 13px; }
   align-items: stretch;
   gap: 6px;
   padding: 4px 16px 8px;
+}
+
+@media (min-width: 769px) {
+  body:not(.mobile-h5-app) .lab-picker-secondary-filters.lab-picker-secondary-filters-pkm {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    align-items: stretch;
+  }
+  body:not(.mobile-h5-app) .lab-picker-secondary-filters-pkm .lab-picker-filter-group-full {
+    width: auto;
+    min-width: 0;
+  }
 }
 
 .lab-picker-berry-filter-group,

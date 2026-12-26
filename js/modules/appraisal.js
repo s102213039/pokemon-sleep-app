@@ -5092,7 +5092,7 @@ const TARGET_TOP_RECIPES = [
             </div>
           </div>
 
-          <div class="lab-picker-secondary-filters">
+          <div class="lab-picker-secondary-filters lab-picker-secondary-filters-pkm">
             <div class="lab-picker-berry-filter-group lab-picker-filter-group-full">
               <div class="lab-picker-berry-chips-scroll" id="lab-picker-berry-scroll">
                 ${berryChipsHtml}

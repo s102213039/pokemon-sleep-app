@@ -5,6 +5,12 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-26 網頁版目標料理彈窗雙欄並排與挑選隊員樹果／食材雙欄並排（嚴格隔離 H5）
+
+- **網頁版目標料理彈窗雙欄列表**：[lab_recipe_picker.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/lab/lab_recipe_picker.css) 新增 `@media (min-width: 769px)` 且 `body:not(.mobile-h5-app)` 限定規則，將 `.lab-recipe-picker-list` 改為 `repeat(2, minmax(0, 1fr))` 雙欄並微調桌面料理標題／容量／數量字級（`14px`／`12px`）；H5 維持單欄列表不變。
+- **網頁版挑選隊員樹果／食材篩選雙欄並排**：[lab_team_picker.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/lab/lab_team_picker.js) 於隊員挑選分支加上 `lab-picker-secondary-filters-pkm`（料理挑選器不受影響）；[lab_pokemon_picker.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/lab/lab_pokemon_picker.css)（782 行）僅於 `@media (min-width: 769px)` 且 `body:not(.mobile-h5-app)` 下改為左右雙欄，H5 維持上下分區堆疊不變。
+- **測試**：於 [test_r1_r5_theme_pwa_css.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/test_r1_r5_theme_pwa_css.js) 新增 Web/H5 隔離斷言。
+
 ## 交接：2026-12-26 Web 隊伍卡更換鈕對齊食材列右側、挑選彈窗固定高度與無框放大食材、移除多餘達標標籤、深度研究室 Web/H5 字級強化
 
 - **Web 隊伍卡更換按鈕重排**：[lab_team_nav.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/lab/lab_team_nav.css) 在桌面版（`>= 901px`）改用 CSS Grid 兩欄排版，`.lab-slot-spec-row` 置於 `grid-column: 1; grid-row: 2;`，`.lab-slot-replace-top-btn` 置於 `grid-column: 2; grid-row: 2;` 貼齊食材列最右側，移除底部獨立留白列。

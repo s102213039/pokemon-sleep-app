@@ -153,6 +153,10 @@ check('B4-1: Split CSS bundles cover 100% of CSS_MODULES, keep @layer tokens fre
   const labCompareCss = readMod('views/lab/lab_compare.css');
   assert(labSupplyCss.includes('body:not(.mobile-h5-app) .lab-slot-name { font-size: 14.5px; }') && labSupplyCss.includes('.mobile-h5-app .lab-slot-name { font-size: 13.5px; }'), 'lab_team_supply.css must separate Web and H5 typography scales');
   assert(labCompareCss.includes('font-size: 14px;') && labGrowthCss.includes('font-size: 17px;'), 'lab_compare.css and lab_growth.css must upgrade readable font sizes');
+  // Web-only 2-column Recipe Picker & side-by-side Berry/Ingredient filter bands (strictly isolated from H5)
+  const labRecipePickerCss = readMod('views/lab/lab_recipe_picker.css');
+  assert(labRecipePickerCss.includes('@media (min-width: 769px)') && labRecipePickerCss.includes('body:not(.mobile-h5-app) .lab-recipe-picker-list') && labRecipePickerCss.includes('grid-template-columns: repeat(2, minmax(0, 1fr)) !important;'), 'lab_recipe_picker.css must scope 2-column recipe grid strictly to Web');
+  assert(pkmPickerSection.includes('lab-picker-secondary-filters-pkm') && pickerCssMod.includes('@media (min-width: 769px)') && pickerCssMod.includes('body:not(.mobile-h5-app) .lab-picker-secondary-filters.lab-picker-secondary-filters-pkm'), 'Berry/ingredient side-by-side 2-column bands must be strictly scoped to Web');
   const m = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'app', 'manifest.webmanifest'), 'utf8'));
   assert(m.start_url === './index.html' && m.scope === './' && Array.isArray(m.icons) && m.icons.length > 0, 'app/manifest.webmanifest invalid');
   for (const ic of m.icons) assert(fs.existsSync(path.resolve(ROOT_DIR, 'app', ic.src)), `icon missing: ${ic.src}`);
