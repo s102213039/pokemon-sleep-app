@@ -5,6 +5,12 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-26 徹底修復 OCR 初始化永久卡死根因（CSP 缺少 `'wasm-unsafe-eval'`）
+
+- **實測重現**：透過 `ego-browser` 非阻塞監聽 `Tesseract.createWorker` logger，發現 `loading tesseract core` 僅 `88ms` 即完成，但隨即永久卡在 `initializing tesseract: 0%`。
+- **真正根因**：[index.html](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/index.html) 與 [app/index.html](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/app/index.html) 的 CSP `script-src` 缺少 `'wasm-unsafe-eval'`，導致 Chrome 直接攔截 Tesseract.js Worker 內的 WebAssembly 編譯且不拋出明顯錯誤。
+- **修正**：於兩份 HTML 的 CSP `script-src` 加入最小授權 `'wasm-unsafe-eval'`（不開啟 JS `eval()`），並於 [test_security_audit.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/test_security_audit.js) 新增防退化斷言。
+
 ## 交接：2026-12-26 修復行動端 OCR 初始化逾時（38MB 預設模型 → 1.58MB 輕量 `chi_tra` 模型）
 
 - **實測根因**：診斷 log 顯示 `OCR worker init timeout (40s)`。查驗 CDN `content-length` 確認原本 `createWorker('chi_tra+eng')` 預設下載 `4.0.0/chi_tra.traineddata.gz`（**27.1 MB**）＋ `4.0.0/eng.traineddata.gz`（**10.9 MB**）＝ **38.0 MB**。

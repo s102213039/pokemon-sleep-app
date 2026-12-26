@@ -59,6 +59,7 @@ await check('CSP: index.html and app/index.html contain worker-src and exclude u
 
     assert(!csp.includes('cdnjs.cloudflare.com'), `${name} CSP must not whitelist unused cdnjs.cloudflare.com`);
     assert(csp.includes("worker-src 'self' blob:;"), `${name} CSP must explicitly define worker-src 'self' blob:;`);
+    assert(csp.includes("'wasm-unsafe-eval'"), `${name} CSP must allow 'wasm-unsafe-eval' so Tesseract.js WASM OCR can initialize`);
     assert(csp.includes("base-uri 'self';"), `${name} CSP must restrict base-uri to 'self'`);
     assert(csp.includes("object-src 'none';"), `${name} CSP must restrict object-src to 'none'`);
   }
