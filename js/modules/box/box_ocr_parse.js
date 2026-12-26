@@ -469,56 +469,16 @@
     // 依據持有上限反推睡飽飽獎章
     const deducedRibbon = deduceRibbonFromCarry(bestPkm, level, finalSubskills, ocrCarry);
 
-    // 5. 解鎖食材組合 (結合合法食材庫與色彩採樣距離)
+    // 5. 解鎖食材組合 (結合合法食材庫、20 種標準食材多特徵空間比對、跨槽一致性與鎖定槽不變性)
     let ing1 = '';
     let ing2 = '';
     let ing3 = '';
 
     if (bestPkm && bestPkm.ingredients && bestPkm.ingredients.length > 0) {
-      const ings = bestPkm.ingredients;
-      const ingA = ings[0].name;
-      const ingB = ings[1] ? ings[1].name : ingA;
-      const ingC = ings[2] ? ings[2].name : ingB;
-
-      ing1 = ingA; // Lv.1 固定第一種食材
-
-      if (rgbSlots && rgbSlots.length >= 3 && rgbSlots[0] && rgbSlots[1] && rgbSlots[2]) {
-        const c1 = rgbSlots[0];
-        const c2 = rgbSlots[1];
-        const c3 = rgbSlots[2];
-
-        // Lv.30: 判斷 Slot 2 與 Slot 1 色彩距離
-        const dist12 = Math.sqrt(
-          Math.pow(c1.r - c2.r, 2) + Math.pow(c1.g - c2.g, 2) + Math.pow(c1.b - c2.b, 2)
-        );
-        if (dist12 > 25 && ingB !== ingA) {
-          ing2 = ingB;
-        } else {
-          ing2 = ingA;
-        }
-
-        // Lv.60: 判斷 Slot 3
-        const dist13 = Math.sqrt(
-          Math.pow(c1.r - c3.r, 2) + Math.pow(c1.g - c3.g, 2) + Math.pow(c1.b - c3.b, 2)
-        );
-        if (dist13 < 30) {
-          ing3 = ingA;
-        } else {
-          const dist23 = Math.sqrt(
-            Math.pow(c2.r - c3.r, 2) + Math.pow(c2.g - c3.g, 2) + Math.pow(c2.b - c3.b, 2)
-          );
-          if (dist23 < 30 && ing2 === ingB) {
-            ing3 = ingB;
-          } else if (ings.length > 2) {
-            ing3 = ingC;
-          } else {
-            ing3 = ingB;
-          }
-        }
-      } else {
-        ing2 = ingB;
-        ing3 = ingA;
-      }
+      const classified = _classifyIngredientSlots(bestPkm, rgbSlots, level, foundLevel, text);
+      ing1 = classified.ing1;
+      ing2 = classified.ing2;
+      ing3 = classified.ing3;
     }
 
     return {
@@ -536,6 +496,173 @@
       ing2,
       ing3
     };
+  }
+
+  /* ─── 20 種標準食材候選評分器 (空間特徵 + 鎖定槽不變性 + 跨槽一致性 + 可選數量比對) ─── */
+  function _scoreSlotVsTemplate(slot, ingName, isLocked, occludedRows) {
+    const tpls = _getDecodedIngTemplates();
+    const tpl = tpls[ingName];
+    if (!tpl || !slot || !Array.isArray(slot.grid10) || slot.grid10.length < 300) return 0;
+    const bg = (Array.isArray(slot.bg) && slot.bg.length === 3) ? slot.bg : _ING_CREAM_BG;
+    const mask = _buildIngMask(isLocked, occludedRows);
+    const fTpl = _computeIngGridFeatures(tpl, _ING_CREAM_BG, mask);
+    let best = -999;
+    for (let dy = 0; dy <= 2; dy++) {
+      for (let dx = 0; dx <= 2; dx++) {
+        const s = _simIngFeatures(_computeIngGridFeatures(_sliceGrid10To8(slot.grid10, dx, dy), bg, mask), fTpl);
+        if (s > best) best = s;
+      }
+    }
+    return best;
+  }
+
+  function _compareSlotPair(slotA, slotB, isLocked, occludedRows) {
+    if (!slotA || !slotB || !Array.isArray(slotA.grid10) || !Array.isArray(slotB.grid10)) return 0;
+    const bgA = (Array.isArray(slotA.bg) && slotA.bg.length === 3) ? slotA.bg : _ING_CREAM_BG;
+    const bgB = (Array.isArray(slotB.bg) && slotB.bg.length === 3) ? slotB.bg : _ING_CREAM_BG;
+    const mask = _buildIngMask(isLocked, occludedRows);
+    const fA = _computeIngGridFeatures(_sliceGrid10To8(slotA.grid10, 1, 1), bgA, mask);
+    let best = -999;
+    for (let dy = 0; dy <= 2; dy++) {
+      for (let dx = 0; dx <= 2; dx++) {
+        const s = _simIngFeatures(fA, _computeIngGridFeatures(_sliceGrid10To8(slotB.grid10, dx, dy), bgB, mask));
+        if (s > best) best = s;
+      }
+    }
+    return best;
+  }
+
+  function _compareIngTemplates(nameA, nameB, isLocked, occludedRows) {
+    if (nameA === nameB) return 1.0;
+    const tpls = _getDecodedIngTemplates();
+    const tA = tpls[nameA], tB = tpls[nameB];
+    if (!tA || !tB) return 0.7;
+    const mask = _buildIngMask(isLocked, occludedRows);
+    return _simIngFeatures(_computeIngGridFeatures(tA, _ING_CREAM_BG, mask), _computeIngGridFeatures(tB, _ING_CREAM_BG, mask));
+  }
+
+  function _parseOptionalIngQty(rgbSlots, text) {
+    const out = [null, null, null];
+    if (Array.isArray(rgbSlots)) {
+      for (let i = 0; i < 3; i++) {
+        const q = rgbSlots[i] && rgbSlots[i].qty;
+        if (typeof q === 'number' && q >= 1 && q <= 25) out[i] = Math.round(q);
+      }
+    }
+    if (text && /\[ING_QTY\]/i.test(text)) {
+      const m = text.match(/\[ING_QTY\]([\s\S]*?)(?=\n\s*\[[A-Z0-9_:]+\]|$)/i);
+      if (m) {
+        const nums = (m[1].match(/\d{1,2}/g) || []).map(v => parseInt(v, 10)).filter(v => v >= 1 && v <= 25);
+        for (let i = 0; i < Math.min(3, nums.length); i++) {
+          if (out[i] == null) out[i] = nums[i];
+        }
+      }
+    }
+    return out;
+  }
+
+  function _classifyIngredientSlots(bestPkm, rgbSlots, level, foundLevel, text) {
+    const ings = bestPkm.ingredients;
+    const ingA = ings[0].name;
+    const ingB = ings[1] ? ings[1].name : ingA;
+    const ingC = ings[2] ? ings[2].name : ingB;
+    const ing1 = ingA;
+    let ing2 = ingB, ing3 = ingA;
+
+    if (!rgbSlots || rgbSlots.length < 3 || !rgbSlots[0] || !rgbSlots[1] || !rgbSlots[2]) {
+      return { ing1, ing2, ing3 };
+    }
+
+    const c1 = rgbSlots[0], c2 = rgbSlots[1], c3 = rgbSlots[2];
+    const hasRichGrid = Array.isArray(c1.grid10) && c1.grid10.length >= 300 &&
+      Array.isArray(c2.grid10) && c2.grid10.length >= 300 &&
+      Array.isArray(c3.grid10) && c3.grid10.length >= 300;
+    const isLocked2 = (!!foundLevel && level < 30) || !!c2.hasLockBadge;
+    const isLocked3 = (!!foundLevel && level < 60) || !!c3.hasLockBadge;
+
+    if (hasRichGrid) {
+      const qtys = _parseOptionalIngQty(rgbSlots, text);
+      const occ1 = c1.occludedRows || 0;
+
+      if (ingB === ingA) {
+        ing2 = ingA;
+      } else {
+        let sA = _scoreSlotVsTemplate(c2, ingA, isLocked2, 0);
+        let sB = _scoreSlotVsTemplate(c2, ingB, isLocked2, 0);
+        if (occ1 <= 4) {
+          const sim12 = _compareSlotPair(c1, c2, isLocked2, occ1);
+          const mid12 = 0.5 * (0.97 + _compareIngTemplates(ingA, ingB, isLocked2, occ1));
+          sA += ((!isLocked2 && occ1 <= 1) ? 0.22 : 0.10) * (sim12 - mid12);
+        }
+        const q2 = qtys[1];
+        const l30A = ings[0] && ings[0].l30 ? parseInt(ings[0].l30, 10) : null;
+        const l30B = ings[1] && ings[1].l30 ? parseInt(ings[1].l30, 10) : null;
+        if (q2 != null && l30A != null && l30B != null && l30A !== l30B) {
+          if (q2 === l30A) sA += 0.045;
+          else if (q2 === l30B) sB += 0.045;
+        }
+        ing2 = sB > sA ? ingB : ingA;
+      }
+
+      const cands3 = [];
+      for (const nm of [ingA, ingB, ingC]) if (nm && !cands3.includes(nm)) cands3.push(nm);
+      if (cands3.length <= 1) {
+        ing3 = cands3[0] || ingA;
+      } else {
+        const scores = {};
+        for (const nm of cands3) scores[nm] = _scoreSlotVsTemplate(c3, nm, isLocked3, 0);
+        let crossA = 0, cross2 = 0;
+        if (occ1 <= 4) {
+          const sim13 = _compareSlotPair(c1, c3, isLocked3, occ1);
+          let maxOtherA = 0;
+          for (const nm of cands3) if (nm !== ingA) maxOtherA = Math.max(maxOtherA, _compareIngTemplates(ingA, nm, isLocked3, occ1));
+          crossA = ((!isLocked3 && occ1 <= 1) ? 0.18 : 0.08) * (sim13 - 0.5 * (0.97 + maxOtherA));
+        }
+        const sim23 = _compareSlotPair(c2, c3, isLocked2 || isLocked3, 0);
+        let maxOther2 = 0;
+        for (const nm of cands3) if (nm !== ing2) maxOther2 = Math.max(maxOther2, _compareIngTemplates(ing2, nm, isLocked2 || isLocked3, 0));
+        cross2 = ((!isLocked2 && !isLocked3) ? 0.22 : ((isLocked2 && isLocked3) ? 0.14 : 0.08)) * (sim23 - 0.5 * (0.97 + maxOther2));
+        if (ing2 === ingA) {
+          scores[ingA] += 0.5 * (crossA + cross2);
+        } else {
+          scores[ingA] += crossA;
+          scores[ing2] += cross2;
+        }
+        const q3 = qtys[2];
+        if (q3 != null) {
+          const l60Map = {}, l60Set = new Set();
+          for (let k = 0; k < Math.min(3, ings.length); k++) {
+            const v = ings[k] && ings[k].l60 ? parseInt(ings[k].l60, 10) : null;
+            if (v != null) { l60Map[ings[k].name] = v; l60Set.add(v); }
+          }
+          if (l60Set.size >= 2) {
+            for (const nm of cands3) if (l60Map[nm] === q3) scores[nm] += 0.045;
+          }
+        }
+        let bestNm = cands3[0], bestSc = scores[bestNm];
+        for (let k = 1; k < cands3.length; k++) {
+          if (scores[cands3[k]] > bestSc) { bestSc = scores[cands3[k]]; bestNm = cands3[k]; }
+        }
+        ing3 = bestNm;
+      }
+      return { ing1, ing2, ing3 };
+    }
+
+    // Legacy RGB-only fallback (handles locked/dimmed slots via cream-relative vector direction cosine)
+    const rgbDist = (a, b) => Math.sqrt(Math.pow(a.r - b.r, 2) + Math.pow(a.g - b.g, 2) + Math.pow(a.b - b.b, 2));
+    const bgDirCos = (a, b) => {
+      const a0 = 254 - a.r, a1 = 252 - a.g, a2 = 229 - a.b;
+      const b0 = 254 - b.r, b1 = 252 - b.g, b2 = 229 - b.b;
+      const na = Math.sqrt(a0 * a0 + a1 * a1 + a2 * a2), nb = Math.sqrt(b0 * b0 + b1 * b1 + b2 * b2);
+      return (na > 1 && nb > 1) ? (a0 * b0 + a1 * b1 + a2 * b2) / (na * nb) : 0;
+    };
+    const isSameLegacy = (a, b, lockedDiff, distThresh) => rgbDist(a, b) < distThresh || (lockedDiff && bgDirCos(a, b) > 0.985);
+
+    ing2 = (ingB !== ingA && !isSameLegacy(c1, c2, isLocked2, 25)) ? ingB : ingA;
+    if (isSameLegacy(c1, c3, isLocked3, 30)) ing3 = ingA;
+    else if (ing2 === ingB && isSameLegacy(c2, c3, isLocked2 !== isLocked3, 30)) ing3 = ingB;
+    else ing3 = ings.length > 2 ? ingC : ingB;
+    return { ing1, ing2, ing3 };
   }
 
   const TESSERACT_CDN_URL = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';

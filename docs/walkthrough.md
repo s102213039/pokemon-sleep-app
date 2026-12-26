@@ -5,6 +5,18 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-26 食材第 2 槽（Lv.30）與第 3 槽（Lv.60）OCR 精準定位與 20 種標準食材多特徵分類重構
+
+- **根因**：
+  1. 舊版 [box_ocr_canvas.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/box/box_ocr_canvas.js) 以固定 `cardTop + 140/1280*h` 與寫死座標 `x = (265, 370, 475)/591` 取樣食材槽，在 20:9 手機含狀態列或畫面微捲動（珊瑚紅資訊卡遮擋第 1 槽上方）時會偏移漏採。
+  2. 舊版 [box_ocr_parse.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/box/box_ocr_parse.js) 僅靠槽間平均 RGB 歐氏距離（`dist12 > 25`、`dist13 < 30`）判別，當第 2／第 3 槽處於未解鎖鎖定淡化狀態（如 `Lv. < 30` 或 `Lv. < 60`）或遇到相近色食材（番茄／蘋果、大豆／洋芋、可可／豆製肉、蜂蜜／薑／油／蛋等）時極易誤判。
+- **重構內容**：
+  - [box_ocr_canvas.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/box/box_ocr_canvas.js)（962 行）：新增 `extractIngredientSlotFeatures`，維持單次批次 `getImageData`（`willReadFrequently: true`），同步掃描第 2 與第 3 槽圓形奶油底徽章以動態定位 `(cy, r, cx1, cx2, cx3)`（天然免疫上方樹果單圓與第 1 槽珊瑚紅卡片遮擋；並加入金色鎖定徽章上緣屏障與水平直徑交叉校驗，防止雙鎖定槽在 JPEG 4:2:0 壓縮下因色度光暈導致 `yTop` 上移與半徑膨脹；第 1 槽強制 `hasLockBadge = false`）。內嵌由 `assets/ingredients/*.png` 提取之 20 種標準食材 8x8 緊湊 Base64 範本（`_ING_TEMPLATES_B64`，免額外網路載入），並輸出 10x10 面積平均網格（`grid10`）、局部奶油底色中位數、鎖定徽章偵測與第 1 槽遮擋列數。
+  - [box_ocr_parse.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/box/box_ocr_parse.js)（932 行）：新增 `_classifyIngredientSlots`，嚴格於目標寶可夢合法候選集合內（第 2 槽 `[ingA, ingB]`、第 3 槽 `unique([ingA, ingB, ingC])`）以 3x3 位移對齊計算「去底色空間向量 `bg-RGB` + 對手色 `(R-G, Y-B)` + 零均值亮度 + 13 維色度／中性直方圖」綜合相似度（對鎖定淡化線性透明度具備數學不變性，並遮罩鎖定徽章頂列與右下 `xN` 角標），結合校準後之跨槽一致性與可選數量比對（`slot.qty` / `[ING_QTY]`），同時完整保留舊版純 `{ r, g, b }` 呼叫介面之相容回退路徑。
+- **測試與實機驗證**：
+  - 新增 [test_ocr_ingredients.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/test_ocr_ingredients.js)（9 組測試，涵蓋全 20 種食材、全 258 隻寶可夢解鎖／35% 鎖定極端壓力測試 100% 準確、雙鎖定 JPEG 光暈免疫、第 1 槽遮擋、數量輔助比對與多解析度動態定位），並註冊至 [run_tests.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/run_tests.js) 與 [test_r1_r5_theme_pwa_css.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/test_r1_r5_theme_pwa_css.js)。
+  - 全量 `npm test` 通過，並經 `ego-browser` Chromium Canvas 2D 實測驗證水箭龜 ABB 與赫拉克羅斯範例圖 ABA（`473x1024`、`1080x2400` 含狀態列＋JPEG 0.75、`1440x3200` 含狀態列）以及全 20 種真實食材 PNG 雙鎖定 JPEG 0.78 合成測試 100% 通過，並同步至 [agent-docs walkthrough.md](file:///Users/yanli/.gemini/agent-docs/projects/pokemon-sleep-app/walkthrough.md)。
+
 ## 交接：2026-12-26 精簡比對彈窗（僅標注變更項）＋徹底修復批次上傳重複入庫與改為逐張人工確認佇列
 
 - **比對彈窗精簡化**：
