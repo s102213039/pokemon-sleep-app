@@ -827,6 +827,9 @@
       else sidebarScrollable.prepend(pantrySection);
     }
 
+    const prevBody = document.getElementById('pantry-content-body');
+    const wasCollapsed = !!(prevBody && prevBody.classList && prevBody.classList.contains('collapsed'));
+
     pantrySection.innerHTML = `
       <div class="sidebar-section-header pantry-section-header">
         <div class="pantry-header-title-row">
@@ -835,12 +838,12 @@
         </div>
         <div class="pantry-header-actions">
           <button type="button" id="pantry-clear-all-btn" class="sidebar-section-clear-btn">${window.I18N?.t?.('recipes.ui_pantry_clear_btn') ?? '清空'}</button>
-          <button type="button" id="pantry-collapse-toggle-btn" class="pantry-toggle-btn" aria-expanded="true" title="${window.I18N?.t?.('recipes.ui_pantry_toggle') ?? '收合/展開'}">
+          <button type="button" id="pantry-collapse-toggle-btn" class="pantry-toggle-btn${wasCollapsed ? ' rotated' : ''}" aria-expanded="${String(!wasCollapsed)}" title="${window.I18N?.t?.('recipes.ui_pantry_toggle') ?? '收合/展開'}">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
           </button>
         </div>
       </div>
-      <div id="pantry-content-body" class="pantry-body">
+      <div id="pantry-content-body" class="pantry-body${wasCollapsed ? ' collapsed' : ''}">
         <div class="pantry-quick-toolbar">
           <button type="button" class="pantry-quick-btn" id="pantry-fill-demo-btn">${window.I18N?.t?.('recipes.ui_pantry_fill_demo') ?? '+10 全食材'}</button>
           <button type="button" class="pantry-quick-btn" id="pantry-reset-zero-btn">${window.I18N?.t?.('recipes.ui_pantry_reset_zero') ?? '全設為 0'}</button>
@@ -1741,8 +1744,8 @@
   let _lastRecipesRenderSig = null;
 
   function _getRecipesRenderSig() {
-    const lang = (typeof window !== 'undefined' && window.I18N && typeof window.I18N.getLang === 'function')
-      ? window.I18N.getLang()
+    const lang = (typeof window !== 'undefined' && window.I18N && typeof window.I18N.getLanguage === 'function')
+      ? window.I18N.getLanguage()
       : ((typeof window !== 'undefined' && window.I18N && window.I18N.currentLang) || 'zh-TW');
     const isH5 = typeof document !== 'undefined' && document.body && document.body.classList.contains('mobile-h5-app');
     return [
@@ -2010,6 +2013,14 @@
       initCategoryFilters();
       initIngredientPicker();
       initPantryUI();
+      const recHandle = typeof document !== 'undefined' ? document.getElementById('recipe-sidebar-bookmark-handle') : null;
+      const recSidebar = typeof document !== 'undefined' ? document.getElementById('recipe-filter-sidebar') : null;
+      if (recHandle && recSidebar) {
+        const isCollapsed = recSidebar.classList.contains('collapsed');
+        recHandle.title = isCollapsed
+          ? (window.I18N?.t?.('recipes.ui_sidebar_expand') ?? '展開食譜篩選側邊欄')
+          : (window.I18N?.t?.('recipes.ui_sidebar_collapse') ?? '收合食譜篩選側邊欄');
+      }
       render(force);
     },
     calcEnergy: calcEnergy,

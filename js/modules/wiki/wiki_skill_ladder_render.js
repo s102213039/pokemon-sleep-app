@@ -16,7 +16,7 @@
 
   function renderSkillCoordinateLadder() {
     const allPkm = getAllSkillPokemonList();
-    const langKey = (typeof window !== 'undefined' && window.I18N && (typeof window.I18N.getLang === 'function' ? window.I18N.getLang() : window.I18N.currentLang)) || 'zh-TW';
+    const langKey = (typeof window !== 'undefined' && window.I18N && (typeof window.I18N.getLanguage === 'function' ? window.I18N.getLanguage() : (typeof window.I18N.getLang === 'function' ? window.I18N.getLang() : window.I18N.currentLang))) || 'zh-TW';
     const q = skillLadderSearchQuery ? skillLadderSearchQuery.toLowerCase().trim() : '';
     const cacheKey = [
       langKey,

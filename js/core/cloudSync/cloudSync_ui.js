@@ -717,6 +717,10 @@
         bootCloudSync();
       });
     }
+    window.addEventListener('appLanguageChanged', () => {
+      try { updateSyncUI(); } catch (e) {}
+      try { updateBoxAuthOverlay(); } catch (e) {}
+    });
   }
 
   /* ─── 全域命名空間匯出 ───────────────────────────────────── */
@@ -736,6 +740,7 @@
     openAuthModal,
     closeAuthModal,
     switchAuthView,
+    updateSyncUI,
     updateBoxAuthOverlay,
     dismissBoxAuthOverlay,
     getRememberedAuth,

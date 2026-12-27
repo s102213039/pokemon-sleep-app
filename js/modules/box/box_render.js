@@ -8,7 +8,19 @@
         }
       } catch (e) {}
     }
+    if (typeof renderBoxSpecialtyButtons === 'function') renderBoxSpecialtyButtons();
+    if (typeof renderBoxBerryButtons === 'function') renderBoxBerryButtons();
+    if (typeof renderBoxIngredientButtons === 'function') renderBoxIngredientButtons();
+    if (typeof renderBoxSkillButtons === 'function') renderBoxSkillButtons();
     if (typeof renderBoxQuickFilterChips === 'function') renderBoxQuickFilterChips();
+    const boxHandle = document.getElementById('box-sidebar-bookmark-handle');
+    const boxSidebar = document.getElementById('box-filter-sidebar');
+    if (boxHandle && boxSidebar) {
+      const isCollapsed = boxSidebar.classList.contains('collapsed');
+      boxHandle.title = isCollapsed
+        ? ((typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_expand_sidebar') : undefined) ?? '展開篩選側邊欄')
+        : ((typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_collapse_sidebar') : undefined) ?? '收合篩選側邊欄');
+    }
     syncBoxVisibility();
     updateBoxActiveFilterBadge();
     const container = document.getElementById('box-content-area');

@@ -1348,8 +1348,8 @@
 
   function formatAiListItem(text, item) {
     if (!text) return '';
-    const langKey = (typeof window !== 'undefined' && window.I18N && typeof window.I18N.getLang === 'function')
-      ? window.I18N.getLang()
+    const langKey = (typeof window !== 'undefined' && window.I18N && typeof window.I18N.getLanguage === 'function')
+      ? window.I18N.getLanguage()
       : 'zh-TW';
     const cacheKey = `${langKey}|${item && item.id ? item.id : ''}|${text}`;
     if (_formattedNewsItemCache.has(cacheKey)) {
@@ -1458,7 +1458,7 @@
         if (!newsLoadStarted) {
           loadNews();
         }
-        const lang = (window.I18N && typeof window.I18N.getLang === 'function') ? window.I18N.getLang() : 'zh-TW';
+        const lang = (window.I18N && typeof window.I18N.getLanguage === 'function') ? window.I18N.getLanguage() : 'zh-TW';
         const nextSig = `${lang}|${currentCategory}|${searchQuery}|${filterOnlyOngoing ? 1 : 0}|${calCurrentYear}-${calCurrentMonth}-${calSelectedDay}|${allNews.length}`;
         if (!force && allNews.length > 0 && _lastNewsTabSig === nextSig && newsListContainer && newsListContainer.firstChild) {
           return;

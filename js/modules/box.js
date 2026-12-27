@@ -399,7 +399,9 @@
     container.innerHTML = baseSkills.map(skillItem => {
       const isActive = boxSelectedSkills.has(skillItem.key);
       const label = (typeof window !== 'undefined' ? window.I18N?.field?.(skillItem, 'label') : undefined) || skillItem.label || '';
-      const fullTitle = (typeof window !== 'undefined' ? window.I18N?.getMainSkillName?.(skillItem.key || skillItem.label) : undefined) ?? label;
+      const resolvedFull = typeof window !== 'undefined' ? window.I18N?.getMainSkillName?.(skillItem.key || skillItem.label) : undefined;
+      const isEn = typeof window !== 'undefined' && window.I18N?.getLanguage?.() === 'en-US';
+      const fullTitle = (resolvedFull && (!isEn || !/[\u4e00-\u9fff]/.test(resolvedFull))) ? resolvedFull : label;
       return `
         <button type="button" class="subfilter-skill-btn ${isActive ? 'active' : ''}" data-skill="${skillItem.key}" title="${fullTitle}">
           <span class="subfilter-skill-name">${label}</span>
@@ -1572,7 +1574,19 @@
         }
       } catch (e) {}
     }
+    if (typeof renderBoxSpecialtyButtons === 'function') renderBoxSpecialtyButtons();
+    if (typeof renderBoxBerryButtons === 'function') renderBoxBerryButtons();
+    if (typeof renderBoxIngredientButtons === 'function') renderBoxIngredientButtons();
+    if (typeof renderBoxSkillButtons === 'function') renderBoxSkillButtons();
     if (typeof renderBoxQuickFilterChips === 'function') renderBoxQuickFilterChips();
+    const boxHandle = document.getElementById('box-sidebar-bookmark-handle');
+    const boxSidebar = document.getElementById('box-filter-sidebar');
+    if (boxHandle && boxSidebar) {
+      const isCollapsed = boxSidebar.classList.contains('collapsed');
+      boxHandle.title = isCollapsed
+        ? ((typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_expand_sidebar') : undefined) ?? '展開篩選側邊欄')
+        : ((typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_collapse_sidebar') : undefined) ?? '收合篩選側邊欄');
+    }
     syncBoxVisibility();
     updateBoxActiveFilterBadge();
     const container = document.getElementById('box-content-area');

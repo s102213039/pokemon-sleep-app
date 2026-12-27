@@ -2353,8 +2353,8 @@ function matchesPokemonSearch(p, query) {
   const rawCN = String((p.name && p.name.cn) || p.name_cn || '');
   const rawEN = String((p.name && p.name.en) || p.name_en || '');
   const rawJP = String((p.name && p.name.jp) || p.name_jp || '');
-  const curLang = (typeof window !== 'undefined' && window.I18N && typeof window.I18N.getLang === 'function')
-    ? window.I18N.getLang()
+  const curLang = (typeof window !== 'undefined' && window.I18N && typeof window.I18N.getLanguage === 'function')
+    ? window.I18N.getLanguage()
     : ((typeof window !== 'undefined' && window.I18N && window.I18N.currentLang) || 'zh-TW');
   let meta = p._searchMeta;
   if (!meta || meta.lang !== curLang || meta.rawCN !== rawCN || meta.rawEN !== rawEN || meta.rawJP !== rawJP) {
@@ -4224,9 +4224,10 @@ if (typeof document !== 'undefined') {
               bookmarkHandle.style.visibility = 'hidden';
             }
           }
-          if (window.PokemonApp && typeof window.PokemonApp.render === 'function' && (!panelPokemon.dataset || panelPokemon.dataset.lastTabSig !== ((window.I18N && window.I18N.getLang && window.I18N.getLang()) || ''))) {
+          const curDexLang = (window.I18N && typeof window.I18N.getLanguage === 'function' ? window.I18N.getLanguage() : '') || '';
+          if (window.PokemonApp && typeof window.PokemonApp.render === 'function' && (!panelPokemon.dataset || panelPokemon.dataset.lastTabSig !== curDexLang)) {
             try { window.PokemonApp.render(); } catch (e) {}
-            if (panelPokemon.dataset) panelPokemon.dataset.lastTabSig = (window.I18N && window.I18N.getLang && window.I18N.getLang()) || '';
+            if (panelPokemon.dataset) panelPokemon.dataset.lastTabSig = curDexLang;
           }
           syncSpaHistoryRoute('#pokemon', options);
         }
@@ -6130,9 +6131,11 @@ if (typeof document !== 'undefined') {
     let _lastDexTabSig = null;
 
     function _getDexLangKey() {
-      return (typeof window !== 'undefined' && window.I18N && typeof window.I18N.getLang === 'function')
-        ? window.I18N.getLang()
-        : ((typeof window !== 'undefined' && window.I18N && window.I18N.currentLang) || 'zh-TW');
+      if (typeof window !== 'undefined' && window.I18N) {
+        if (typeof window.I18N.getLanguage === 'function') return window.I18N.getLanguage();
+        if (window.I18N.currentLang) return window.I18N.currentLang;
+      }
+      return 'zh-TW';
     }
 
     function _buildDexTabSig() {
@@ -6443,6 +6446,14 @@ if (typeof document !== 'undefined') {
       if (typeof renderBerryButtons === 'function') renderBerryButtons();
       if (typeof renderIngredientButtons === 'function') renderIngredientButtons();
       if (typeof renderSkillButtons === 'function') renderSkillButtons();
+      const dexHandle = typeof document !== 'undefined' ? document.getElementById('sidebar-bookmark-handle') : null;
+      const dexSidebar = typeof document !== 'undefined' ? document.getElementById('pokemon-filter-sidebar') : null;
+      if (dexHandle && dexSidebar) {
+        const isCollapsed = dexSidebar.classList.contains('collapsed');
+        dexHandle.title = isCollapsed
+          ? (window.I18N?.t?.('dex.ui_expand_filter_sidebar') ?? 'dex.ui_expand_filter_sidebar')
+          : (window.I18N?.t?.('dex.ui_collapse_filter_sidebar') ?? 'dex.ui_collapse_filter_sidebar');
+      }
       if (typeof renderUI === 'function') renderUI();
     };
 
@@ -7726,10 +7737,12 @@ function getPokedexMainSkillYield(mainSkillName, skillLevel, dailyTriggers) {
     singleVal = helpTable[idx];
     const singleRolls = rollTable[idx];
     dailyTotal = dailyTriggers * singleVal;
-    const isEn = typeof window !== 'undefined' && window.I18N && window.I18N.getLang && window.I18N.getLang() === 'en-US';
-    label = isEn ? 'Skillful Help S' : '幫手照應S';
+    const pickText = (tw, en) => (typeof window !== 'undefined' && window.I18N && typeof window.I18N.pick === 'function')
+      ? window.I18N.pick({ 'zh-TW': tw, 'en-US': en })
+      : tw;
+    label = pickText('幫手照應S', 'Skillful Help S');
     valueText = tr('dex.ui_sy_extra_helpful_val', { val: dailyTotal.toFixed(1) });
-    singleText = isEn ? `${singleVal} helps + ${singleRolls} skill roll(s)` : `${singleVal} 次幫忙 + 抽 ${singleRolls} 次技能加成`;
+    singleText = pickText(`${singleVal} 次幫忙 + 抽 ${singleRolls} 次技能加成`, `${singleVal} helps + ${singleRolls} skill roll(s)`);
   }
   // 20. 幫手支援S
   else if (s.includes('幫手支援') || s.includes('Extra Helpful')) {
