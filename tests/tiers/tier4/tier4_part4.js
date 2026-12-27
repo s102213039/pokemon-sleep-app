@@ -2140,7 +2140,7 @@ function registerTier4Part4() {
     const labStateCode = fs.readFileSync(labStatePath, 'utf8');
     assert(labStateCode.includes("id: 'amber'"), 'lab_state.js must define amber island');
     assert(labStateCode.includes("name: '琥褐溪谷'"), 'lab_state.js must define 琥褐溪谷 in LAB_ISLANDS');
-    assert(labStateCode.includes('assets/islands/hd/amber.jpg'), 'lab_state.js must reference assets/islands/hd/amber.jpg');
+    assert(labStateCode.includes('assets/islands/hd/amber.webp'), 'lab_state.js must reference assets/islands/hd/amber.webp');
 
     // 2. Box desktop display block
     const boxMainPath = path.join(WORKSPACE_ROOT, 'js', 'modules', 'box', 'box_main.js');

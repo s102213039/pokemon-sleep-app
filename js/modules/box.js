@@ -338,6 +338,13 @@
     }).join('');
   }
 
+  function _resolveBoxFilterIcon(raw) {
+    if (!raw) return '';
+    return (typeof window !== 'undefined' && typeof window.resolveLocalAssetUrl === 'function')
+      ? window.resolveLocalAssetUrl(raw)
+      : raw;
+  }
+
   function renderBoxBerryButtons() {
     if (typeof document === 'undefined') return;
     const container = document.getElementById('box-berry-filter-tags');
@@ -348,9 +355,10 @@
       const isActive = boxSelectedBerries.has(b.name);
       const berryName = (typeof window !== 'undefined' ? window.I18N?.getBerryName?.(b.name) : undefined) ?? b.name;
       const typeName = (typeof window !== 'undefined' ? window.I18N?.getTypeName?.(b.type) : undefined) ?? b.type;
+      const iconUrl = _resolveBoxFilterIcon(b.icon);
       return `
         <button type="button" class="subfilter-icon-btn ${isActive ? 'active' : ''}" data-berry="${b.name}" title="${berryName} (${typeName})" aria-label="${berryName}">
-          ${b.icon ? `<img src="${b.icon}" class="subfilter-icon-img" width="22" height="22" alt="${berryName}" loading="lazy" decoding="async" onerror="this.style.display='none';">` : ''}
+          ${iconUrl ? `<img src="${iconUrl}" data-orig="${b.icon}" class="subfilter-icon-img" width="22" height="22" alt="${berryName}" loading="lazy" decoding="async">` : ''}
         </button>
       `;
     }).join('');
@@ -369,9 +377,10 @@
     container.innerHTML = uniqueIngs.map(ing => {
       const isActive = boxSelectedIngredients.has(ing.name);
       const ingName = typeof window !== 'undefined' && window.I18N ? window.I18N.getIngredientName(ing.name) : ing.name;
+      const iconUrl = _resolveBoxFilterIcon(ing.icon);
       return `
         <button type="button" class="subfilter-icon-btn ${isActive ? 'active' : ''}" data-ing="${ing.name}" title="${ingName}" aria-label="${ingName}">
-          ${ing.icon ? `<img src="${ing.icon}" class="subfilter-icon-img" width="22" height="22" alt="${ingName}" loading="lazy" decoding="async" onerror="this.style.display='none';">` : ''}
+          ${iconUrl ? `<img src="${iconUrl}" data-orig="${ing.icon}" class="subfilter-icon-img" width="22" height="22" alt="${ingName}" loading="lazy" decoding="async">` : ''}
         </button>
       `;
     }).join('');
@@ -1752,8 +1761,12 @@
         raw = `https://www.serebii.net/pokemonsleep/pokemon/icon/${pid.padStart(3, '0')}.png`;
       }
     }
-    if (raw && typeof window !== 'undefined' && typeof window.mapExternalToLocalAsset === 'function') {
-      raw = window.mapExternalToLocalAsset(raw) || raw;
+    if (raw && typeof window !== 'undefined') {
+      if (typeof window.resolveLocalAssetUrl === 'function') {
+        raw = window.resolveLocalAssetUrl(raw) || raw;
+      } else if (typeof window.mapExternalToLocalAsset === 'function') {
+        raw = window.mapExternalToLocalAsset(raw) || raw;
+      }
     }
     return raw;
   }
@@ -1761,7 +1774,8 @@
   function renderBoxGrid(list, container) {
     container.innerHTML = `
       <div class="box-grid">
-        ${list.map(p => {
+        ${list.map((p, idx) => {
+          const loadAttr = idx < 10 ? 'eager' : 'lazy';
           const base = findPokemonBase(p.pokemonId || p.name);
           const iconUrl = resolveBoxPokemonIcon(base, p);
           const natureObj = _getBoxNature(p.nature);
@@ -1788,7 +1802,7 @@
             <div class="box-card" data-uid="${p.uid}" title="${escapeHtml(stripHtml(prInfo.summaryNote || ''))}">
               <div class="box-card-header">
                 <div class="box-card-img-wrap">
-                  ${iconUrl ? `<img src="${iconUrl}" width="40" height="40" alt="${escapeHtml(pkmDisplayName)}" class="box-card-icon" loading="lazy" decoding="async" onerror="if(typeof handlePokemonIconError==='function'){handlePokemonIconError(this)}">` : ''}
+                  ${iconUrl ? `<img src="${iconUrl}" width="40" height="40" alt="${escapeHtml(pkmDisplayName)}" class="box-card-icon" loading="${loadAttr}" decoding="async" onerror="if(typeof handlePokemonIconError==='function'){handlePokemonIconError(this)}">` : ''}
                 </div>
                 <div class="box-card-info">
                   <div class="box-card-name-row">
@@ -1826,12 +1840,12 @@
                       ` : ''}
                       ${berry && berry.icon ? `
                       <span class="pkm-berry-icon-wrapper" title="${berryName}">
-                        <img src="${berry.icon}" width="18" height="18" alt="${berryName}" class="box-card-berry-icon" loading="lazy" decoding="async">
+                        <img src="${typeof window.resolveLocalAssetUrl === 'function' ? window.resolveLocalAssetUrl(berry.icon) : berry.icon}" width="18" height="18" alt="${berryName}" class="box-card-berry-icon" loading="${loadAttr}" decoding="async">
                       </span>` : ''}
                       ${(window.I18N && window.I18N.getSpecialtyIconHtml) ? window.I18N.getSpecialtyIconHtml(base ? base.specialty : p.specialty, 18) : `<span class="box-spec-tag ${specClass}">${specName}</span>`}
                       ${p.ribbon ? `
                         <span class="box-ribbon-tag" title="${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_ribbon_tier_title', { tier: p.ribbon }) : undefined) ?? '睡飽飽獎章'}">
-                          <img src="${(typeof window !== 'undefined' && window.__DATA_BASE_PATH__ ? window.__DATA_BASE_PATH__ : '')}assets/ribbons/ribbon_lv${p.ribbon}.png" class="box-ribbon-icon" width="20" height="20" loading="lazy" decoding="async" alt="Ribbon" />
+                          <img src="${(typeof window !== 'undefined' && window.__DATA_BASE_PATH__ ? window.__DATA_BASE_PATH__ : '')}assets/ribbons/ribbon_lv${p.ribbon}.webp" class="box-ribbon-icon" width="20" height="20" loading="lazy" decoding="async" alt="Ribbon" />
                         </span>
                       ` : ''}
                     </div>
@@ -1918,7 +1932,8 @@
             </tr>
           </thead>
           <tbody>
-            ${list.map(p => {
+            ${list.map((p, idx) => {
+              const loadAttr = idx < 10 ? 'eager' : 'lazy';
               const base = findPokemonBase(p.pokemonId || p.name);
               const iconUrl = resolveBoxPokemonIcon(base, p);
               const prInfo = calculatePokemonPR(p, base);
@@ -1933,7 +1948,7 @@
                 <tr data-uid="${p.uid}" title="${escapeHtml(stripHtml(prInfo.summaryNote || ''))}">
                   <td class="td-icon">
                     <div class="table-icon-wrapper box-table-icon-wrap">
-                      ${iconUrl ? `<img src="${iconUrl}" width="34" height="34" alt="${pkmDisplayName}" class="table-icon" loading="lazy" decoding="async" onerror="if(typeof handlePokemonIconError==='function'){handlePokemonIconError(this)}">` : ''}
+                      ${iconUrl ? `<img src="${iconUrl}" width="34" height="34" alt="${pkmDisplayName}" class="table-icon" loading="${loadAttr}" decoding="async" onerror="if(typeof handlePokemonIconError==='function'){handlePokemonIconError(this)}">` : ''}
                     </div>
                   </td>
                   <td class="box-td-center">
@@ -1950,7 +1965,7 @@
                     ${p.nickname ? `<div class="box-table-nickname">${escapeHtml(p.nickname)}</div>` : ''}
                   </td>
                   <td class="box-td-center">
-                    ${berry && berry.icon ? `<img src="${berry.icon}" width="22" height="22" class="table-berry-icon" alt="${berryName}" title="${berryName}" loading="lazy" decoding="async">` : `<span class="berry-name-text">${berryName || '--'}</span>`}
+                    ${berry && berry.icon ? `<img src="${typeof window.resolveLocalAssetUrl === 'function' ? window.resolveLocalAssetUrl(berry.icon) : berry.icon}" width="22" height="22" class="table-berry-icon" alt="${berryName}" title="${berryName}" loading="${loadAttr}" decoding="async">` : `<span class="berry-name-text">${berryName || '--'}</span>`}
                   </td>
                   ${renderBoxTableIngCell(p.ing1, base, 0, p.level || 1)}
                   ${renderBoxTableIngCell(p.ing2, base, 1, p.level || 1)}
@@ -2221,10 +2236,10 @@
 
     const optionsData = [
       { val: '0', text: (typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_form_ribbon_0') : undefined) ?? '未佩戴 (0h)', icon: '' },
-      { val: '1', text: (typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_form_ribbon_1') : undefined) ?? '200 小時 (+1 持有上限)', icon: `${base}assets/ribbons/ribbon_lv1.png` },
-      { val: '2', text: opt2Text, icon: `${base}assets/ribbons/ribbon_lv2.png` },
-      { val: '3', text: opt3Text, icon: `${base}assets/ribbons/ribbon_lv3.png` },
-      { val: '4', text: opt4Text, icon: `${base}assets/ribbons/ribbon_lv4.png` }
+      { val: '1', text: (typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_form_ribbon_1') : undefined) ?? '200 小時 (+1 持有上限)', icon: `${base}assets/ribbons/ribbon_lv1.webp` },
+      { val: '2', text: opt2Text, icon: `${base}assets/ribbons/ribbon_lv2.webp` },
+      { val: '3', text: opt3Text, icon: `${base}assets/ribbons/ribbon_lv3.webp` },
+      { val: '4', text: opt4Text, icon: `${base}assets/ribbons/ribbon_lv4.webp` }
     ];
 
     ribbonSelect.innerHTML = optionsData.map(o => `
@@ -2522,11 +2537,14 @@
           ? window.I18N.getPokemonName(p)
           : (p.name_cn || p.name_en || '');
         const isSelected = nameHidden.value === p.name_cn;
-        const avatarUrl = p.icon_url || p.icon || (p.formatted_no ? `https://www.serebii.net/pokemonsleep/pokemon/icon/${p.formatted_no}.png` : '') || 'assets/placeholder.svg';
+        const rawAvatar = p.icon_url || p.icon || (p.formatted_no ? `https://www.serebii.net/pokemonsleep/pokemon/icon/${p.formatted_no}.png` : '');
+        const avatarUrl = rawAvatar
+          ? ((typeof window !== 'undefined' && typeof window.resolveLocalAssetUrl === 'function') ? window.resolveLocalAssetUrl(rawAvatar) : rawAvatar)
+          : "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='40' fill='%2338bdf8'/></svg>";
 
         return `
           <div class="box-pkm-dropdown-item ${isSelected ? 'active' : ''}" data-id="${p.id}" data-name="${escapeHtml(p.name_cn)}">
-            <img src="${avatarUrl}" class="box-pkm-dropdown-avatar" width="24" height="24" alt="${escapeHtml(pkmDisplayName)}" loading="lazy" decoding="async" onerror="this.src='https://www.serebii.net/pokemonsleep/pokemon/icon/${p.formatted_no}.png'">
+            <img src="${avatarUrl}" class="box-pkm-dropdown-avatar" width="24" height="24" alt="${escapeHtml(pkmDisplayName)}" loading="lazy" decoding="async">
             <div class="box-pkm-dropdown-info">
               <div class="box-pkm-dropdown-name">
                 <span>No.${p.formatted_no} ${escapeHtml(pkmDisplayName)}</span>
@@ -2935,7 +2953,7 @@
         previewContainer.innerHTML = `
           <div class="box-screenshot-preview-wrap">
             <span class="box-screenshot-preview-tag">${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_original_screenshot') : undefined) ?? '原始截圖對照'}</span>
-            <img src="${screenshotSrc}" alt="Screenshot" class="box-screenshot-img" loading="lazy" decoding="async">
+            <img src="${screenshotSrc}" alt="Screenshot" class="box-screenshot-img" width="360" height="640" loading="lazy" decoding="async">
           </div>
         `;
         previewContainer.style.display = 'block';
@@ -3527,7 +3545,7 @@
       const isRibbonDiff = !!(diffMap.ribbon && !diffMap.ribbon.isSame);
       const ribbonHtml = newRibbon > 0 ? `
         <span class="conflict-ribbon-badge${isRibbonDiff ? ' is-diff' : ''}">
-          <img src="${basePath}assets/ribbons/ribbon_lv${newRibbon}.png" class="conflict-ribbon-icon" width="14" height="14" decoding="async" alt="Ribbon">
+          <img src="${basePath}assets/ribbons/ribbon_lv${newRibbon}.webp" class="conflict-ribbon-icon" width="14" height="14" decoding="async" alt="Ribbon">
           <span>+${ribbonCarry} ${escapeHtml(carryText)}</span>
         </span>
       ` : '';
@@ -3631,7 +3649,7 @@
                 <div class="conflict-name-line">
                   <span class="conflict-pkm-name">${escapeHtml(pkmDisplayName)}</span>
                   ${effectiveNick ? `<span class="conflict-pkm-nick">(${escapeHtml(effectiveNick)})</span>` : ''}
-                  ${berry && berry.icon ? `<img src="${berry.icon}" class="conflict-berry-icon" width="18" height="18" alt="${escapeHtml(berryName)}" title="${escapeHtml(berryName)}" decoding="async">` : ''}
+                  ${berry && berry.icon ? `<img src="${typeof window.resolveLocalAssetUrl === 'function' ? window.resolveLocalAssetUrl(berry.icon) : berry.icon}" class="conflict-berry-icon" width="18" height="18" alt="${escapeHtml(berryName)}" title="${escapeHtml(berryName)}" decoding="async">` : ''}
                   ${specIconHtml}
                   ${ribbonHtml}
                 </div>
@@ -6576,6 +6594,9 @@
     _sharedOcrIdleTimer = setTimeout(() => {
       releaseOcrWorker();
     }, OCR_IDLE_RELEASE_MS);
+    if (_sharedOcrIdleTimer && typeof _sharedOcrIdleTimer.unref === 'function') {
+      _sharedOcrIdleTimer.unref();
+    }
   }
 
   async function releaseOcrWorker() {

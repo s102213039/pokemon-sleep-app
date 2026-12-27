@@ -1958,14 +1958,14 @@ test('Tier 1 - Feature Coverage', 'Good-Night Ribbon i18n Dictionary and Box Mod
   assert(indexHtml.includes('class="box-form-select"'), 'index.html must use box-form-select class on dropdowns');
   assert(indexHtml.includes('value="0"'), 'modal-poke-ribbon must include value 0');
   assert(indexHtml.includes('value="4"'), 'modal-poke-ribbon must include value 4');
-  assert(indexHtml.includes('data-icon="assets/ribbons/ribbon_lv1.png"'), 'index.html must include ribbon_lv1 data-icon');
+  assert(indexHtml.includes('data-icon="assets/ribbons/ribbon_lv1.webp"'), 'index.html must include ribbon_lv1.webp data-icon');
   assert(!indexHtml.includes('專屬頭像'), 'index.html modal-poke-ribbon must not include 專屬頭像');
   assert(!indexHtml.includes('第 1 階段'), 'index.html modal-poke-ribbon must not include 第 1 階段');
 
   // Verify mobile app/index.html includes modal-poke-ribbon with data-icon
   const appHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'app', 'index.html'), 'utf8');
   assert(appHtml.includes('id="modal-poke-ribbon"'), 'app/index.html must include modal-poke-ribbon');
-  assert(appHtml.includes('data-icon="../assets/ribbons/ribbon_lv1.png"'), 'app/index.html must include ribbon_lv1 data-icon');
+  assert(appHtml.includes('data-icon="../assets/ribbons/ribbon_lv1.webp"'), 'app/index.html must include ribbon_lv1.webp data-icon');
   assert(!appHtml.includes('第 1 階段'), 'app/index.html modal-poke-ribbon must not include 第 1 階段');
 
   // Verify official ribbon assets exist on disk
@@ -2195,7 +2195,7 @@ test('Tier 1 - Feature Coverage', '7 Research Camps & EX Mode Data Coverage & i1
     assertEquals(i18n.getSpecialtyKey('技能'), 'skill', '技能 key must be skill');
 
     const berryHtml = i18n.getSpecialtyIconHtml('樹果', 20);
-    assert(berryHtml.includes('assets/specialty/berry.png') && berryHtml.includes('spec-berry'), 'berry icon HTML must include image and class');
+    assert(berryHtml.includes('assets/specialty/berry.webp') && berryHtml.includes('spec-berry'), 'berry icon HTML must include WebP image and class');
     assert(berryHtml.includes('specialty-icon-wrap'), 'icon must have specialty-icon-wrap class');
 
     // 3. Pokédex integration
@@ -2621,7 +2621,7 @@ test('Tier 1 - Feature Coverage', '7 Research Camps & EX Mode Data Coverage & i1
     assert(i18n.getSpecialtyKey('全能') === 'all', 'getSpecialtyKey(全能) must return all');
     assert(i18n.getSpecialtyKey('All-Rounder') === 'all', 'getSpecialtyKey(All-Rounder) must return all');
     const specAllIconHtml = i18n.getSpecialtyIconHtml('全部');
-    assert(specAllIconHtml.includes('assets/specialty/all.png'), 'getSpecialtyIconHtml(全部) must use all.png');
+    assert(specAllIconHtml.includes('assets/specialty/all.webp'), 'getSpecialtyIconHtml(全部) must use all.webp');
     assert(specAllIconHtml.includes('spec-all'), 'getSpecialtyIconHtml(全部) must include spec-all');
 
     // 6. CSS sort-arrow styling

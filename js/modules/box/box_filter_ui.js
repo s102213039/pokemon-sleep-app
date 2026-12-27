@@ -11,6 +11,13 @@
     }).join('');
   }
 
+  function _resolveBoxFilterIcon(raw) {
+    if (!raw) return '';
+    return (typeof window !== 'undefined' && typeof window.resolveLocalAssetUrl === 'function')
+      ? window.resolveLocalAssetUrl(raw)
+      : raw;
+  }
+
   function renderBoxBerryButtons() {
     if (typeof document === 'undefined') return;
     const container = document.getElementById('box-berry-filter-tags');
@@ -21,9 +28,10 @@
       const isActive = boxSelectedBerries.has(b.name);
       const berryName = (typeof window !== 'undefined' ? window.I18N?.getBerryName?.(b.name) : undefined) ?? b.name;
       const typeName = (typeof window !== 'undefined' ? window.I18N?.getTypeName?.(b.type) : undefined) ?? b.type;
+      const iconUrl = _resolveBoxFilterIcon(b.icon);
       return `
         <button type="button" class="subfilter-icon-btn ${isActive ? 'active' : ''}" data-berry="${b.name}" title="${berryName} (${typeName})" aria-label="${berryName}">
-          ${b.icon ? `<img src="${b.icon}" class="subfilter-icon-img" width="22" height="22" alt="${berryName}" loading="lazy" decoding="async" onerror="this.style.display='none';">` : ''}
+          ${iconUrl ? `<img src="${iconUrl}" data-orig="${b.icon}" class="subfilter-icon-img" width="22" height="22" alt="${berryName}" loading="lazy" decoding="async">` : ''}
         </button>
       `;
     }).join('');
@@ -42,9 +50,10 @@
     container.innerHTML = uniqueIngs.map(ing => {
       const isActive = boxSelectedIngredients.has(ing.name);
       const ingName = typeof window !== 'undefined' && window.I18N ? window.I18N.getIngredientName(ing.name) : ing.name;
+      const iconUrl = _resolveBoxFilterIcon(ing.icon);
       return `
         <button type="button" class="subfilter-icon-btn ${isActive ? 'active' : ''}" data-ing="${ing.name}" title="${ingName}" aria-label="${ingName}">
-          ${ing.icon ? `<img src="${ing.icon}" class="subfilter-icon-img" width="22" height="22" alt="${ingName}" loading="lazy" decoding="async" onerror="this.style.display='none';">` : ''}
+          ${iconUrl ? `<img src="${iconUrl}" data-orig="${ing.icon}" class="subfilter-icon-img" width="22" height="22" alt="${ingName}" loading="lazy" decoding="async">` : ''}
         </button>
       `;
     }).join('');

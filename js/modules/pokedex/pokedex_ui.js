@@ -221,9 +221,9 @@
     }
 
     function _dexAssetFallbackAttr(origUrl) {
-      if (!origUrl) return 'onerror="this.style.display=\'none\';"';
+      if (!origUrl) return '';
       const safe = String(origUrl).replace(/&/g, '&amp;').replace(/"/g, '&quot;');
-      return `data-orig="${safe}" onerror="if(!this.dataset.fb&&this.dataset.orig&&this.src!==this.dataset.orig){this.dataset.fb='1';this.src=this.dataset.orig;return;}this.style.display='none';"`;
+      return `data-orig="${safe}"`;
     }
 
     function renderGrid(data) {
@@ -231,7 +231,8 @@
 
       contentArea.innerHTML = `
         <div class="pokemon-grid">
-          ${data.map(p => {
+          ${data.map((p, idx) => {
+            const loadAttr = idx < 10 ? 'eager' : 'lazy';
             const iconUrl = getIconUrl(p);
             const pkmName = window.I18N?.getPokemonName?.(p) ?? (p.name_cn || p.name_en || '');
             const specName = window.I18N ? window.I18N.getSpecialtyName(p.specialty) : (p.specialty || '--');
@@ -255,7 +256,7 @@
             return `
             <div class="pokemon-card ${specClass}${isStatsPending ? ' is-stats-pending' : ''}" data-pkm-id="${p.id}">
               <div class="card-header">
-                ${iconUrl ? `<img class="pokemon-icon" src="${_resolveDexAsset(iconUrl)}" width="44" height="44" alt="${pkmName}" loading="lazy" decoding="async" onerror="handlePokemonIconError(this)" onclick="window.PokemonApp.openPokemonDetailModal('${p.id}')" title="${window.I18N ? window.I18N.t('pokedex.click_appraise', '點擊查看詳細資訊與強度評測') : '點擊查看詳細資訊與強度評測'}">` : ''}
+                ${iconUrl ? `<img class="pokemon-icon" src="${_resolveDexAsset(iconUrl)}" width="44" height="44" alt="${pkmName}" loading="${loadAttr}" decoding="async" onerror="handlePokemonIconError(this)" onclick="window.PokemonApp.openPokemonDetailModal('${p.id}')" title="${window.I18N ? window.I18N.t('pokedex.click_appraise', '點擊查看詳細資訊與強度評測') : '點擊查看詳細資訊與強度評測'}">` : ''}
                 <div class="card-title-group" onclick="window.PokemonApp.openPokemonDetailModal('${p.id}')" title="${window.I18N ? window.I18N.t('pokedex.click_appraise', '點擊查看詳細資訊與強度評測') : '點擊查看詳細資訊與強度評測'}">
                   <div class="pokemon-no">No.${p.formatted_no}${pendingBadgeHtml}</div>
                   <div class="pokemon-name">${pkmName}</div>
@@ -343,7 +344,8 @@
               </tr>
             </thead>
             <tbody>
-              ${data.map(p => {
+              ${data.map((p, idx) => {
+                const loadAttr = idx < 10 ? 'eager' : 'lazy';
                 const iconUrl = getIconUrl(p);
                 const pkmName = window.I18N?.getPokemonName?.(p) ?? (p.name_cn || p.name_en || '');
                 const specName = window.I18N ? window.I18N.getSpecialtyName(p.specialty) : (p.specialty || '--');
@@ -368,7 +370,7 @@
                 <tr data-pkm-id="${p.id}"${isStatsPending ? ' class="is-stats-pending"' : ''}>
                   ${isShowNo ? `<td class="td-no">${p.formatted_no}</td>` : ''}
                   <td class="td-icon">
-                    ${iconUrl ? `<img src="${_resolveDexAsset(iconUrl)}" width="34" height="34" class="table-icon" alt="${pkmName}" title="${window.I18N ? window.I18N.t('pokedex.click_appraise', '點擊查看詳細資訊與強度評測') : '點擊查看詳細資訊與強度評測'}" loading="lazy" decoding="async" onerror="handlePokemonIconError(this)" onclick="window.PokemonApp.openPokemonDetailModal('${p.id}')">` : ''}
+                    ${iconUrl ? `<img src="${_resolveDexAsset(iconUrl)}" width="34" height="34" class="table-icon" alt="${pkmName}" title="${window.I18N ? window.I18N.t('pokedex.click_appraise', '點擊查看詳細資訊與強度評測') : '點擊查看詳細資訊與強度評測'}" loading="${loadAttr}" decoding="async" onerror="handlePokemonIconError(this)" onclick="window.PokemonApp.openPokemonDetailModal('${p.id}')">` : ''}
                   </td>
                   <td class="td-name pokemon-name-cell" onclick="window.PokemonApp.openPokemonDetailModal('${p.id}')" title="${window.I18N ? window.I18N.t('pokedex.click_appraise', '點擊查看詳細資訊與強度評測') : '點擊查看詳細資訊與強度評測'}">${pkmName}${pendingBadgeHtml}</td>
                   <td class="td-berry">${berry.icon ? `<img src="${_resolveDexAsset(berry.icon)}" width="22" height="22" class="table-berry-icon" alt="${berryName}" title="${berryName}" loading="lazy" decoding="async" ${_dexAssetFallbackAttr(berry.icon)}>` : `<span class="berry-name-text">${berryName}</span>`}</td>

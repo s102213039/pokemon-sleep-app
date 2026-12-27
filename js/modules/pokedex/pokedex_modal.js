@@ -111,7 +111,7 @@ function renderPokedexDetailModalContent() {
                 <div class="pokedex-header-tags pokedex-header-berry-spec-group">
                   ${renderPokedexEvoItemChipsHTML(pkm)}
                   <span class="pokedex-tag pokedex-tag-berry" title="${escapeHtml(berryName)}">
-                    ${resolvedBerryIcon ? `<img src="${resolvedBerryIcon}" class="pokedex-berry-icon-img" width="22" height="22" alt="${escapeHtml(berryName)}" title="${escapeHtml(berryName)}" loading="lazy" decoding="async" data-orig="${escapeHtml(berry.icon)}" onerror="if(!this.dataset.fb&&this.dataset.orig&&this.src!==this.dataset.orig){this.dataset.fb='1';this.src=this.dataset.orig;return;}this.style.display='none';">` : ''}
+                    ${resolvedBerryIcon ? `<img src="${resolvedBerryIcon}" class="pokedex-berry-icon-img" width="22" height="22" alt="${escapeHtml(berryName)}" title="${escapeHtml(berryName)}" loading="lazy" decoding="async" data-orig="${escapeHtml(berry.icon)}">` : ''}
                   </span>
                   ${(window.I18N && window.I18N.getSpecialtyIconHtml) ? window.I18N.getSpecialtyIconHtml(pkm.specialty, 20, 'pokedex-tag pokedex-tag-spec') : `<span class="pokedex-tag pokedex-tag-spec ${specClass}">${escapeHtml(specName)}</span>`}
                 </div>

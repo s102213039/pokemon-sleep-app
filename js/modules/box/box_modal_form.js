@@ -128,10 +128,10 @@
 
     const optionsData = [
       { val: '0', text: (typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_form_ribbon_0') : undefined) ?? '未佩戴 (0h)', icon: '' },
-      { val: '1', text: (typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_form_ribbon_1') : undefined) ?? '200 小時 (+1 持有上限)', icon: `${base}assets/ribbons/ribbon_lv1.png` },
-      { val: '2', text: opt2Text, icon: `${base}assets/ribbons/ribbon_lv2.png` },
-      { val: '3', text: opt3Text, icon: `${base}assets/ribbons/ribbon_lv3.png` },
-      { val: '4', text: opt4Text, icon: `${base}assets/ribbons/ribbon_lv4.png` }
+      { val: '1', text: (typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_form_ribbon_1') : undefined) ?? '200 小時 (+1 持有上限)', icon: `${base}assets/ribbons/ribbon_lv1.webp` },
+      { val: '2', text: opt2Text, icon: `${base}assets/ribbons/ribbon_lv2.webp` },
+      { val: '3', text: opt3Text, icon: `${base}assets/ribbons/ribbon_lv3.webp` },
+      { val: '4', text: opt4Text, icon: `${base}assets/ribbons/ribbon_lv4.webp` }
     ];
 
     ribbonSelect.innerHTML = optionsData.map(o => `
@@ -429,11 +429,14 @@
           ? window.I18N.getPokemonName(p)
           : (p.name_cn || p.name_en || '');
         const isSelected = nameHidden.value === p.name_cn;
-        const avatarUrl = p.icon_url || p.icon || (p.formatted_no ? `https://www.serebii.net/pokemonsleep/pokemon/icon/${p.formatted_no}.png` : '') || 'assets/placeholder.svg';
+        const rawAvatar = p.icon_url || p.icon || (p.formatted_no ? `https://www.serebii.net/pokemonsleep/pokemon/icon/${p.formatted_no}.png` : '');
+        const avatarUrl = rawAvatar
+          ? ((typeof window !== 'undefined' && typeof window.resolveLocalAssetUrl === 'function') ? window.resolveLocalAssetUrl(rawAvatar) : rawAvatar)
+          : "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='40' fill='%2338bdf8'/></svg>";
 
         return `
           <div class="box-pkm-dropdown-item ${isSelected ? 'active' : ''}" data-id="${p.id}" data-name="${escapeHtml(p.name_cn)}">
-            <img src="${avatarUrl}" class="box-pkm-dropdown-avatar" width="24" height="24" alt="${escapeHtml(pkmDisplayName)}" loading="lazy" decoding="async" onerror="this.src='https://www.serebii.net/pokemonsleep/pokemon/icon/${p.formatted_no}.png'">
+            <img src="${avatarUrl}" class="box-pkm-dropdown-avatar" width="24" height="24" alt="${escapeHtml(pkmDisplayName)}" loading="lazy" decoding="async">
             <div class="box-pkm-dropdown-info">
               <div class="box-pkm-dropdown-name">
                 <span>No.${p.formatted_no} ${escapeHtml(pkmDisplayName)}</span>

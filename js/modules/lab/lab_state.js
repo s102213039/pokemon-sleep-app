@@ -170,7 +170,8 @@
       name: '萌綠之島',
       name_en: 'Greengrass Isle',
       color: '#22c55e',
-      image: 'assets/islands/hd/greengrass.jpg',
+      image: 'assets/islands/hd/greengrass.webp',
+      thumb: 'assets/islands/original/greengrassisle-location.webp',
       berries: ['桃桃果', '橙橙果', '櫻子果'],
       types: ['妖精', '水', '格鬥'],
       desc: '初始營地 · 自由全屬性'
@@ -180,7 +181,8 @@
       name: '天青沙灘',
       name_en: 'Cyan Beach',
       color: '#06b6d4',
-      image: 'assets/islands/hd/cyan.jpg',
+      image: 'assets/islands/hd/cyan.webp',
+      thumb: 'assets/islands/original/cyanbeach-location.webp',
       berries: ['橙橙果', '椰木果', '桃桃果'],
       types: ['水', '飛行', '妖精'],
       desc: '喜愛樹果：水、飛行、妖精 (2x 能量)'
@@ -190,7 +192,8 @@
       name: '灰褐洞窟',
       name_en: 'Taupe Hollow',
       color: '#f97316',
-      image: 'assets/islands/hd/taupe.jpg',
+      image: 'assets/islands/hd/taupe.webp',
+      thumb: 'assets/islands/original/taupehollow-location.webp',
       berries: ['蘋野果', '勿花果', '文柚果'],
       types: ['火', '地面', '岩石'],
       desc: '喜愛樹果：火、地面、岩石 (2x 能量)'
@@ -200,7 +203,8 @@
       name: '白花雪原',
       name_en: 'Snowdrop Tundra',
       color: '#38bdf8',
-      image: 'assets/islands/hd/snowdrop.jpg',
+      image: 'assets/islands/hd/snowdrop.webp',
+      thumb: 'assets/islands/original/snowdroptundra-location.webp',
       berries: ['柿仔果', '生薑果', '芭拉果'],
       types: ['一般', '冰', '惡'],
       desc: '喜愛樹果：一般、冰、惡 (2x 能量)'
@@ -210,7 +214,8 @@
       name: '寶藍湖畔',
       name_en: 'Lapis Lakeside',
       color: '#a855f7',
-      image: 'assets/islands/hd/lapis.jpg',
+      image: 'assets/islands/hd/lapis.webp',
+      thumb: 'assets/islands/original/lapislakeside-location.webp',
       berries: ['榴石果', '櫻子果', '芒念果'],
       types: ['草', '格鬥', '超能'],
       desc: '喜愛樹果：草、格鬥、超能 (2x 能量)'
@@ -220,7 +225,8 @@
       name: '黃金舊發電廠',
       name_en: 'Old Gold Power Plant',
       color: '#eab308',
-      image: 'assets/islands/hd/oldgold.jpg',
+      image: 'assets/islands/hd/oldgold.webp',
+      thumb: 'assets/islands/original/oldgoldpowerplant-location.webp',
       berries: ['異奇果', '檬果', '靛莓果'],
       types: ['電', '幽靈', '鋼'],
       desc: '喜愛樹果：電、幽靈、鋼 (2x 能量)'
@@ -230,7 +236,8 @@
       name: '琥褐溪谷',
       name_en: 'Amber Canyon',
       color: '#d97706',
-      image: 'assets/islands/hd/amber.jpg',
+      image: 'assets/islands/hd/amber.webp',
+      thumb: 'assets/islands/original/ambercanyon-location.webp',
       berries: ['零餘果', '木子果', '巧可果'],
       types: ['毒', '蟲', '龍'],
       desc: '喜愛樹果：毒、蟲、龍 (2x 能量)'

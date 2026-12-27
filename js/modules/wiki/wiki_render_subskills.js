@@ -179,28 +179,28 @@
           <div class="ribbon-compact-tiers">
             <div class="ribbon-compact-chip chip-bronze">
               <span class="chip-tier-tag ribbon-tier-tag-flex">
-                <img src="${base}assets/ribbons/ribbon_lv1.png" class="ribbon-tier-icon" width="18" height="18" loading="lazy" decoding="async" alt="" />
+                <img src="${base}assets/ribbons/ribbon_lv1.webp" class="ribbon-tier-icon" width="18" height="18" loading="lazy" decoding="async" alt="" />
                 200h
               </span>
               <span class="chip-effect-text">${window.I18N?.t?.('wiki.ui_ribbon_200h') ?? '+1 持有上限'}</span>
             </div>
             <div class="ribbon-compact-chip chip-silver">
               <span class="chip-tier-tag ribbon-tier-tag-flex">
-                <img src="${base}assets/ribbons/ribbon_lv2.png" class="ribbon-tier-icon" width="18" height="18" loading="lazy" decoding="async" alt="" />
+                <img src="${base}assets/ribbons/ribbon_lv2.webp" class="ribbon-tier-icon" width="18" height="18" loading="lazy" decoding="async" alt="" />
                 500h
               </span>
               <span class="chip-effect-text">${window.I18N?.t?.('wiki.ui_ribbon_500h') ?? '+2 持有, 幫速 -5% / -11%'}</span>
             </div>
             <div class="ribbon-compact-chip chip-gold">
               <span class="chip-tier-tag ribbon-tier-tag-flex">
-                <img src="${base}assets/ribbons/ribbon_lv3.png" class="ribbon-tier-icon" width="18" height="18" loading="lazy" decoding="async" alt="" />
+                <img src="${base}assets/ribbons/ribbon_lv3.webp" class="ribbon-tier-icon" width="18" height="18" loading="lazy" decoding="async" alt="" />
                 1,000h
               </span>
               <span class="chip-effect-text">${window.I18N?.t?.('wiki.ui_ribbon_1000h') ?? '+3 持有上限'}</span>
             </div>
             <div class="ribbon-compact-chip chip-platinum">
               <span class="chip-tier-tag ribbon-tier-tag-flex">
-                <img src="${base}assets/ribbons/ribbon_lv4.png" class="ribbon-tier-icon" width="18" height="18" loading="lazy" decoding="async" alt="" />
+                <img src="${base}assets/ribbons/ribbon_lv4.webp" class="ribbon-tier-icon" width="18" height="18" loading="lazy" decoding="async" alt="" />
                 2,000h
               </span>
               <span class="chip-effect-text">${window.I18N?.t?.('wiki.ui_ribbon_2000h') ?? '+2 持有, 幫速 -12% / -25%'}</span>

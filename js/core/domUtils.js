@@ -531,19 +531,41 @@
     });
   }
 
-  // 自動啟動 Service Worker 圖片與靜態資源快取
+  // 提前於 DOMContentLoaded / 即時階段啟動 Service Worker 圖片與靜態資源快取 (不等 window.load 阻塞)
   if (typeof global !== 'undefined') {
-    if (typeof document !== 'undefined' && document.readyState === 'complete') {
+    if (typeof document !== 'undefined' && document.readyState !== 'loading') {
       DataCacheManager.registerServiceWorker();
+    } else if (typeof document !== 'undefined' && document.addEventListener) {
+      document.addEventListener('DOMContentLoaded', function () {
+        DataCacheManager.registerServiceWorker();
+      }, { once: true });
     } else if (global.addEventListener) {
       global.addEventListener('load', function () {
         DataCacheManager.registerServiceWorker();
-      });
+      }, { once: true });
     }
   }
 
-  /* ─── 統一本地資產路徑與 WebP 解析器 (Local-First WebP Asset Resolver) ─── */
-  const _WEBP_CONVERTED_DIR_RE = /^(?:\.\.\/|\.\/|\/)?(assets\/(?:pokemon\/icon|meals|items|ingredients|berries|islands\/hd|islands\/original|guide)\/.+?)\.(png|jpg|jpeg)(\?[^#]*)?(#.*)?$/i;
+  /* ─── 統一本地資產路徑與 WebP 解析器 (Local-First WebP Asset Resolver + Bidirectional Online Fallback) ─── */
+  const _WEBP_CONVERTED_DIR_RE = /^(?:\.\.\/|\.\/|\/)?(assets\/(?:(?:pokemon\/icon|meals|items|ingredients|berries|islands\/hd|islands\/original|ribbons|specialty|flags|guide)\/.+?|star))\.(png|jpg|jpeg)(\?[^#]*)?(#.*)?$/i;
+  const _GH_RAW_ASSETS_BASE = 'https://raw.githubusercontent.com/s102213039/pokemon-sleep-app/main/';
+  const _ISLAND_HD_TO_SEREBII = {
+    greengrass: 'greengrassisle',
+    cyan: 'cyanbeach',
+    taupe: 'taupehollow',
+    snowdrop: 'snowdroptundra',
+    lapis: 'lapislakeside',
+    oldgold: 'oldgoldpowerplant',
+    amber: 'ambercanyon'
+  };
+  const _ITEM_ONLINE_EXCEPTIONS = {
+    sunstone: 'https://www.serebii.net/itemdex/sprites/sunstone.png',
+    kingsrock: "https://www.serebii.net/pokemonsleep/items/king'srock.png"
+  };
+  const _MEAL_ONLINE_EXCEPTIONS = {
+    jigglypuffsfruityflan: "https://www.serebii.net/pokemonsleep/meals/jigglypuff'sfruityflan.png",
+    nerolisrestorativetea: "https://www.serebii.net/pokemonsleep/meals/neroli'srestorativetea.png"
+  };
 
   function _sanitizeAssetFilename(raw) {
     if (!raw || typeof raw !== 'string') return '';
@@ -559,6 +581,13 @@
     return '';
   }
 
+  function _stripQuotesForLocalAsset(relPath) {
+    if (/^assets\/(?:meals|items)\//i.test(relPath)) {
+      return relPath.replace(/'/g, '');
+    }
+    return relPath;
+  }
+
   function resolveLocalAssetUrl(rawUrl, preferWebp) {
     if (!rawUrl || typeof rawUrl !== 'string') return rawUrl || '';
     const trimmed = rawUrl.trim();
@@ -566,20 +595,43 @@
     const useWebp = preferWebp !== false;
     const base = _getAssetBasePath();
 
-    // 1. Local relative assets/ path -> upgrade eligible PNG/JPG to resized .webp sibling
+    // 1. Local relative assets/ path -> handle /app/ base path, apostrophes, @2x specialty, and .webp upgrade
     if (!/^https?:\/\//i.test(trimmed)) {
-      if (useWebp) {
-        const lm = trimmed.match(_WEBP_CONVERTED_DIR_RE);
-        if (lm) {
-          const prefixMatch = trimmed.match(/^(\.\.\/|\.\/|\/)/);
-          const prefix = prefixMatch ? prefixMatch[1] : '';
-          return `${prefix}${lm[1]}.webp${lm[3] || ''}${lm[4] || ''}`;
+      const prefixMatch = trimmed.match(/^(\.\.\/|\.\/|\/)/);
+      const explicitPrefix = prefixMatch ? prefixMatch[1] : '';
+      let body = explicitPrefix ? trimmed.slice(explicitPrefix.length) : trimmed;
+      if (body.startsWith('assets/')) {
+        const finalPrefix = explicitPrefix || base;
+        body = _stripQuotesForLocalAsset(body);
+        if (useWebp) {
+          const lm = body.match(_WEBP_CONVERTED_DIR_RE);
+          if (lm) {
+            let stem = lm[1];
+            if (/^assets\/specialty\/[^/]+@2x$/i.test(stem)) {
+              stem = stem.replace(/@2x$/i, '');
+            }
+            return `${finalPrefix}${stem}.webp${lm[3] || ''}${lm[4] || ''}`;
+          }
         }
+        return `${finalPrefix}${body}`;
       }
       return trimmed;
     }
 
-    // 2. External Serebii URL -> map directly to local assets/ mirror (preferring .webp)
+    // 2. External FlagsAPI URL -> local assets/flags/{XX}.webp
+    if (trimmed.includes('flagsapi.com')) {
+      try {
+        const fp = new URL(trimmed).pathname || '';
+        const fm = fp.match(/^\/(TW|CN|US)\/flat\/64\.png$/i);
+        if (fm) {
+          const code = fm[1].toUpperCase();
+          return `${base}assets/flags/${code}.${useWebp ? 'webp' : 'png'}`;
+        }
+      } catch (e) {}
+      return trimmed;
+    }
+
+    // 3. External Serebii URL -> map directly to local assets/ mirror (preferring .webp)
     if (!trimmed.includes('serebii.net')) return trimmed;
     let pathname = '';
     try {
@@ -615,7 +667,7 @@
         rel = 'assets/islands/original/' + stem + '-location.jpg';
       }
     } else if (pathname.endsWith('/pokemonsleep/star.png')) {
-      rel = 'assets/star.png';
+      rel = useWebp ? 'assets/star.webp' : ('assets/star.' + 'png');
     }
 
     if (!rel) return trimmed;
@@ -625,7 +677,61 @@
     return base + rel;
   }
 
+  function resolveOnlineFallbackUrl(rawUrl) {
+    if (!rawUrl || typeof rawUrl !== 'string') return '';
+    let clean = rawUrl.trim().split('?')[0].split('#')[0];
+    if (!clean || clean.startsWith('data:') || clean.startsWith('blob:')) return '';
+    try { clean = decodeURIComponent(clean); } catch (e) {}
+
+    let rel = '';
+    if (/^https?:\/\//i.test(clean)) {
+      const idx = clean.indexOf('/assets/');
+      if (idx === -1) return '';
+      rel = clean.slice(idx + 1);
+    } else {
+      rel = clean.replace(/^(?:\.\.\/|\.\/|\/)+/, '');
+    }
+    if (!rel.startsWith('assets/') || rel.includes('..')) return '';
+
+    let m;
+    if ((m = rel.match(/^assets\/pokemon\/icon\/([a-zA-Z0-9_\-]+)\.(?:webp|png)$/i))) {
+      return `https://www.serebii.net/pokemonsleep/pokemon/icon/${m[1]}.png`;
+    }
+    if ((m = rel.match(/^assets\/berries\/([a-zA-Z0-9_\-]+)\.(?:webp|png)$/i))) {
+      return `https://www.serebii.net/pokemonsleep/berries/${m[1]}.png`;
+    }
+    if ((m = rel.match(/^assets\/ingredients\/([a-zA-Z0-9_\-]+)\.(?:webp|png)$/i))) {
+      return `https://www.serebii.net/pokemonsleep/ingredients/${m[1]}.png`;
+    }
+    if ((m = rel.match(/^assets\/meals\/([a-zA-Z0-9_\-']+)\.(?:webp|png)$/i))) {
+      const key = m[1].toLowerCase().replace(/'/g, '');
+      return _MEAL_ONLINE_EXCEPTIONS[key] || `https://www.serebii.net/pokemonsleep/meals/${m[1]}.png`;
+    }
+    if ((m = rel.match(/^assets\/items\/([a-zA-Z0-9_\-']+)\.(?:webp|png)$/i))) {
+      const key = m[1].toLowerCase().replace(/'/g, '');
+      return _ITEM_ONLINE_EXCEPTIONS[key] || `https://www.serebii.net/pokemonsleep/items/${m[1]}.png`;
+    }
+    if ((m = rel.match(/^assets\/islands\/hd\/([a-zA-Z0-9_\-]+)\.(?:webp|jpe?g)$/i))) {
+      const full = _ISLAND_HD_TO_SEREBII[m[1].toLowerCase()];
+      return full ? `https://www.serebii.net/pokemonsleep/locations/${full}.jpg` : `${_GH_RAW_ASSETS_BASE}assets/islands/hd/${m[1]}.jpg`;
+    }
+    if ((m = rel.match(/^assets\/islands\/original\/([a-zA-Z0-9_\-]+)-location\.(?:webp|jpe?g)$/i))) {
+      return `https://www.serebii.net/pokemonsleep/locations/${m[1]}.jpg`;
+    }
+    if (/^assets\/star\.(?:webp|png)$/i.test(rel)) {
+      return 'https://www.serebii.net/pokemonsleep/star.png';
+    }
+    if ((m = rel.match(/^assets\/flags\/(TW|CN|US)\.(?:webp|png)$/i))) {
+      return `https://flagsapi.com/${m[1].toUpperCase()}/flat/64.png`;
+    }
+    if ((m = rel.match(/^assets\/(ribbons|specialty|guide)\/([a-zA-Z0-9_\-@]+)\.(?:webp|png)$/i))) {
+      return `${_GH_RAW_ASSETS_BASE}assets/${m[1]}/${m[2]}.png`;
+    }
+    return '';
+  }
+
   DOMUtils.resolveLocalAssetUrl = resolveLocalAssetUrl;
+  DOMUtils.resolveOnlineFallbackUrl = resolveOnlineFallbackUrl;
   DOMUtils.DataCacheManager = DataCacheManager;
 
   if (typeof module !== 'undefined' && module.exports) {
@@ -635,5 +741,6 @@
     global.DOMUtils = DOMUtils;
     global.DataCacheManager = DataCacheManager;
     global.resolveLocalAssetUrl = resolveLocalAssetUrl;
+    global.resolveOnlineFallbackUrl = resolveOnlineFallbackUrl;
   }
 })(typeof window !== 'undefined' ? window : (typeof global !== 'undefined' ? global : this));

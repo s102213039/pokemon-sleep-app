@@ -248,39 +248,123 @@ function mapExternalToLocalAsset(rawUrl) {
     return `${base}${cleanUrl}`;
   }
 
+  if (typeof window !== 'undefined' && typeof window.resolveLocalAssetUrl === 'function') {
+    const resolved = window.resolveLocalAssetUrl(cleanUrl);
+    if (resolved && resolved !== cleanUrl) return resolved;
+  }
+
+  if (cleanUrl.includes('flagsapi.com')) {
+    const fm = cleanUrl.match(/\/(TW|CN|US)\/flat\/64\.png$/i);
+    if (fm) return `${base}assets/flags/${fm[1].toUpperCase()}.webp`;
+  }
   if (cleanUrl.includes('/pokemonsleep/pokemon/icon/')) {
     const fn = cleanUrl.split('/pokemonsleep/pokemon/icon/')[1];
-    if (fn) return `${base}assets/pokemon/icon/${fn}`;
+    if (fn) return `${base}assets/pokemon/icon/${fn.replace(/\.png$/i, '.webp')}`;
   }
   if (cleanUrl.includes('/pokemonsleep/items/')) {
     const fn = cleanUrl.split('/pokemonsleep/items/')[1];
-    if (fn) return `${base}assets/items/${fn.replace(/'/g, '')}`;
+    if (fn) return `${base}assets/items/${fn.replace(/'/g, '').replace(/\.png$/i, '.webp')}`;
   }
   if (cleanUrl.includes('/itemdex/sprites/')) {
     const fn = cleanUrl.split('/itemdex/sprites/')[1];
-    if (fn) return `${base}assets/items/${fn.replace(/'/g, '')}`;
+    if (fn) return `${base}assets/items/${fn.replace(/'/g, '').replace(/\.png$/i, '.webp')}`;
   }
   if (cleanUrl.includes('/pokemonsleep/locations/')) {
     const fn = cleanUrl.split('/pokemonsleep/locations/')[1];
     if (fn) {
       const stem = fn.replace(/\.(jpg|jpeg|png|webp)$/i, '');
-      return `${base}assets/islands/original/${stem}-location.jpg`;
+      return `${base}assets/islands/original/${stem}-location.webp`;
     }
   }
   if (cleanUrl.includes('/pokemonsleep/berries/')) {
     const fn = cleanUrl.split('/pokemonsleep/berries/')[1];
-    if (fn) return `${base}assets/berries/${fn}`;
+    if (fn) return `${base}assets/berries/${fn.replace(/\.png$/i, '.webp')}`;
   }
   if (cleanUrl.includes('/pokemonsleep/ingredients/')) {
     const fn = cleanUrl.split('/pokemonsleep/ingredients/')[1];
-    if (fn) return `${base}assets/ingredients/${fn}`;
+    if (fn) return `${base}assets/ingredients/${fn.replace(/\.png$/i, '.webp')}`;
   }
   if (cleanUrl.includes('/pokemonsleep/meals/')) {
     const fn = cleanUrl.split('/pokemonsleep/meals/')[1];
-    if (fn) return `${base}assets/meals/${fn}`;
+    if (fn) return `${base}assets/meals/${fn.replace(/'/g, '').replace(/\.png$/i, '.webp')}`;
   }
   if (cleanUrl.endsWith('/pokemonsleep/star.png')) {
-    return `${base}assets/star.png`;
+    return `${base}assets/star.webp`;
+  }
+  return '';
+}
+
+const _PB_GH_RAW_ASSETS_BASE = 'https://raw.githubusercontent.com/s102213039/pokemon-sleep-app/main/';
+const _PB_ISLAND_HD_TO_SEREBII = {
+  greengrass: 'greengrassisle',
+  cyan: 'cyanbeach',
+  taupe: 'taupehollow',
+  snowdrop: 'snowdroptundra',
+  lapis: 'lapislakeside',
+  oldgold: 'oldgoldpowerplant',
+  amber: 'ambercanyon'
+};
+const _PB_ITEM_ONLINE_EXCEPTIONS = {
+  sunstone: 'https://www.serebii.net/itemdex/sprites/sunstone.png',
+  kingsrock: "https://www.serebii.net/pokemonsleep/items/king'srock.png"
+};
+const _PB_MEAL_ONLINE_EXCEPTIONS = {
+  jigglypuffsfruityflan: "https://www.serebii.net/pokemonsleep/meals/jigglypuff'sfruityflan.png",
+  nerolisrestorativetea: "https://www.serebii.net/pokemonsleep/meals/neroli'srestorativetea.png"
+};
+
+function _resolveOnlineFallbackForAsset(rawUrl) {
+  if (typeof window !== 'undefined' && typeof window.resolveOnlineFallbackUrl === 'function') {
+    const r = window.resolveOnlineFallbackUrl(rawUrl);
+    if (r) return r;
+  }
+  if (!rawUrl || typeof rawUrl !== 'string') return '';
+  let clean = rawUrl.trim().split('?')[0].split('#')[0];
+  if (!clean || clean.startsWith('data:') || clean.startsWith('blob:')) return '';
+  try { clean = decodeURIComponent(clean); } catch (e) {}
+  let rel = '';
+  if (/^https?:\/\//i.test(clean)) {
+    const idx = clean.indexOf('/assets/');
+    if (idx === -1) return '';
+    rel = clean.slice(idx + 1);
+  } else {
+    rel = clean.replace(/^(?:\.\.\/|\.\/|\/)+/, '');
+  }
+  if (!rel.startsWith('assets/') || rel.includes('..')) return '';
+
+  let m;
+  if ((m = rel.match(/^assets\/pokemon\/icon\/([a-zA-Z0-9_\-]+)\.(?:webp|png)$/i))) {
+    return `https://www.serebii.net/pokemonsleep/pokemon/icon/${m[1]}.png`;
+  }
+  if ((m = rel.match(/^assets\/berries\/([a-zA-Z0-9_\-]+)\.(?:webp|png)$/i))) {
+    return `https://www.serebii.net/pokemonsleep/berries/${m[1]}.png`;
+  }
+  if ((m = rel.match(/^assets\/ingredients\/([a-zA-Z0-9_\-]+)\.(?:webp|png)$/i))) {
+    return `https://www.serebii.net/pokemonsleep/ingredients/${m[1]}.png`;
+  }
+  if ((m = rel.match(/^assets\/meals\/([a-zA-Z0-9_\-']+)\.(?:webp|png)$/i))) {
+    const key = m[1].toLowerCase().replace(/'/g, '');
+    return _PB_MEAL_ONLINE_EXCEPTIONS[key] || `https://www.serebii.net/pokemonsleep/meals/${m[1]}.png`;
+  }
+  if ((m = rel.match(/^assets\/items\/([a-zA-Z0-9_\-']+)\.(?:webp|png)$/i))) {
+    const key = m[1].toLowerCase().replace(/'/g, '');
+    return _PB_ITEM_ONLINE_EXCEPTIONS[key] || `https://www.serebii.net/pokemonsleep/items/${m[1]}.png`;
+  }
+  if ((m = rel.match(/^assets\/islands\/hd\/([a-zA-Z0-9_\-]+)\.(?:webp|jpe?g)$/i))) {
+    const full = _PB_ISLAND_HD_TO_SEREBII[m[1].toLowerCase()];
+    return full ? `https://www.serebii.net/pokemonsleep/locations/${full}.jpg` : `${_PB_GH_RAW_ASSETS_BASE}assets/islands/hd/${m[1]}.jpg`;
+  }
+  if ((m = rel.match(/^assets\/islands\/original\/([a-zA-Z0-9_\-]+)-location\.(?:webp|jpe?g)$/i))) {
+    return `https://www.serebii.net/pokemonsleep/locations/${m[1]}.jpg`;
+  }
+  if (/^assets\/star\.(?:webp|png)$/i.test(rel)) {
+    return 'https://www.serebii.net/pokemonsleep/star.png';
+  }
+  if ((m = rel.match(/^assets\/flags\/(TW|CN|US)\.(?:webp|png)$/i))) {
+    return `https://flagsapi.com/${m[1].toUpperCase()}/flat/64.png`;
+  }
+  if ((m = rel.match(/^assets\/(ribbons|specialty|guide)\/([a-zA-Z0-9_\-@]+)\.(?:webp|png)$/i))) {
+    return `${_PB_GH_RAW_ASSETS_BASE}assets/${m[1]}/${m[2]}.png`;
   }
   return '';
 }
@@ -381,7 +465,9 @@ function recoverFailedAssets(reason) {
     const targetSrc = _stripRetryQuery(img.dataset.retrySrc || (!isSvgPlaceholder ? rawAttr : ''));
     if (!targetSrc || targetSrc.startsWith('data:')) return;
 
-    const preferredSrc = mapExternalToLocalAsset(targetSrc) || targetSrc;
+    const preferredSrc = (typeof window !== 'undefined' && typeof window.resolveLocalAssetUrl === 'function' && /^https?:\/\//i.test(targetSrc))
+      ? window.resolveLocalAssetUrl(targetSrc)
+      : (mapExternalToLocalAsset(targetSrc) || targetSrc);
     const targetKey = _normalizeAssetKey(preferredSrc);
     img.dataset.retrySrc = preferredSrc;
     delete img.dataset.fb;
@@ -423,15 +509,42 @@ function recoverFailedAssets(reason) {
  * 全站通用圖片載入錯誤安全降級 (Universal Asset Fallback Loader)
  * 自動清除污染快取並優先切換至同源本地 assets/ 鏡像；若仍失敗則降級為乾淨 SVG 向量圖並保留原網址供網路恢復自動重載
  */
-function handleAssetImageError(img) {
+function _pickOnlineFallbackCandidate(img, cleanCurrent) {
+  const rawOrig = (img.dataset && img.dataset.orig) ? _stripRetryQuery(img.dataset.orig.trim()) : '';
+  if (rawOrig && /^https?:\/\//i.test(rawOrig) && rawOrig !== cleanCurrent) {
+    return rawOrig;
+  }
+  const byCurrent = _resolveOnlineFallbackForAsset(cleanCurrent);
+  if (byCurrent && byCurrent !== cleanCurrent) return byCurrent;
+  const retrySrc = (img.dataset && img.dataset.retrySrc) ? _stripRetryQuery(img.dataset.retrySrc) : '';
+  if (retrySrc && retrySrc !== cleanCurrent) {
+    const byRetry = _resolveOnlineFallbackForAsset(retrySrc);
+    if (byRetry && byRetry !== cleanCurrent) return byRetry;
+  }
+  return '';
+}
+
+function handleAssetImageError(img, ev) {
   if (!img) return;
   const currentSrc = img.getAttribute ? (img.getAttribute('src') || img.src || '') : (img.src || '');
   if (!currentSrc || currentSrc.startsWith('data:image/svg+xml')) return;
+
+  // 若同一 error 事件已於 capture 階段切換過 src，略過緊接而來的 inline onerror 重複觸發
+  if (!ev && img.__pkCaptureHandledSrc && img.__pkCaptureHandledSrc === currentSrc) {
+    return;
+  }
 
   if (!img.dataset) img.dataset = {};
   const cleanCurrent = _stripRetryQuery(currentSrc);
   if (!img.dataset.retrySrc && cleanCurrent) {
     img.dataset.retrySrc = mapExternalToLocalAsset(cleanCurrent) || cleanCurrent;
+  }
+
+  if (img.style) {
+    if (img.style.opacity === '0.3') img.style.opacity = '';
+    if (img.style.display === 'none' && img.dataset.pkRestoreDisplay === '1') {
+      img.style.display = '';
+    }
   }
 
   if (typeof caches !== 'undefined' && img.src) {
@@ -446,48 +559,44 @@ function handleAssetImageError(img) {
     } catch (e) {}
   }
 
+  const commitNextSrc = (nextSrc, nextStage) => {
+    img.dataset.fb = nextStage;
+    if (ev) {
+      img.__pkCaptureHandledSrc = nextSrc;
+      Promise.resolve().then(() => {
+        if (img.__pkCaptureHandledSrc === nextSrc) delete img.__pkCaptureHandledSrc;
+      });
+    }
+    img.src = nextSrc;
+  };
+
   if (!img.dataset.fb) {
-    img.dataset.fb = '1';
-    if (img.style && img.style.opacity === '0.3') {
-      img.style.opacity = '';
-    }
-    const mappedLocal = mapExternalToLocalAsset(cleanCurrent) || mapExternalToLocalAsset(_stripRetryQuery(img.src || ''));
-    if (mappedLocal && _stripRetryQuery(mappedLocal) !== cleanCurrent) {
-      img.dataset.retrySrc = mappedLocal;
-      img.src = mappedLocal;
-      return;
-    }
-    const base = (typeof window !== 'undefined' && window.__DATA_BASE_PATH__) ? window.__DATA_BASE_PATH__ : '';
-    const srcParts = (cleanCurrent || '').split('/');
-    const rawFilename = srcParts[srcParts.length - 1] || '';
-    const cleanFn = rawFilename.split('?')[0] || '';
-    if (cleanFn) {
-      const isNonPokemonAsset = /(?:^|\/)(?:assets\/(?:items|berries|ingredients|meals|islands|icons|ribbons|guide)\/|pokemonsleep\/(?:items|berries|ingredients|meals|islands)\/|itemdex\/)/i.test(cleanCurrent);
-      const isPokemonIconPath = !isNonPokemonAsset && (
-        /pokemon\/icon\//i.test(cleanCurrent) ||
-        /^\d+(?:-[a-z0-9_-]+)?\.(?:png|webp)$/i.test(cleanFn)
-      );
-      if (isPokemonIconPath) {
-        const localGuess = `${base}assets/pokemon/icon/${cleanFn}`;
-        if (localGuess !== cleanCurrent) {
-          img.src = localGuess;
-          return;
-        }
-        // Fallback to original remote URL (e.g. serebii.net) before degrading to SVG placeholder
-        // Keep dataset.retrySrc pointing at the local mirror for weak-net/online recovery
-        const pngFn = cleanFn.replace(/\.webp$/i, '.png');
-        const origUrl = (img.dataset && img.dataset.orig) ? img.dataset.orig : `https://www.serebii.net/pokemonsleep/pokemon/icon/${pngFn}`;
-        if (origUrl && _stripRetryQuery(origUrl) !== cleanCurrent) {
-          img.src = origUrl;
-          return;
-        }
+    // Stage 1: 若外部網址失敗，優先切本地 .webp 鏡像；若本地 .webp 失敗，立即切線上兜底網址
+    if (/^https?:\/\//i.test(cleanCurrent)) {
+      const mappedLocal = mapExternalToLocalAsset(cleanCurrent);
+      if (mappedLocal && _stripRetryQuery(mappedLocal) !== cleanCurrent) {
+        img.dataset.retrySrc = mappedLocal;
+        commitNextSrc(mappedLocal, '1');
+        return;
       }
     }
-  } else if (img.dataset.fb === '1' && img.dataset.orig && _stripRetryQuery(img.dataset.orig) !== cleanCurrent) {
-    img.dataset.fb = '2';
-    img.src = img.dataset.orig;
-    return;
+    const onlineFallback = _pickOnlineFallbackCandidate(img, cleanCurrent);
+    if (onlineFallback) {
+      commitNextSrc(onlineFallback, '1');
+      return;
+    }
+  } else if (img.dataset.fb === '1') {
+    // Stage 2: 若 Stage 1 切向本地鏡像仍失敗，進一步切向線上兜底 (已嘗試線上則直接進 Stage 3)
+    if (!/^https?:\/\//i.test(cleanCurrent)) {
+      const onlineFallback = _pickOnlineFallbackCandidate(img, cleanCurrent);
+      if (onlineFallback) {
+        commitNextSrc(onlineFallback, '2');
+        return;
+      }
+    }
   }
+
+  // Stage 3: 本地與線上兜底均失敗，安全降級為向量佔位圖並保留 retrySrc 供網路恢復自動重載
   img.dataset.fb = '2';
   img.dataset.pkImgFailed = '1';
   if (img.style && img.style.display === 'none') {
@@ -530,7 +639,7 @@ if (typeof window !== 'undefined') {
     window.addEventListener('error', function (ev) {
       const target = ev && ev.target;
       if (target && target.tagName === 'IMG') {
-        handleAssetImageError(target);
+        handleAssetImageError(target, ev);
       }
     }, true);
 
@@ -585,21 +694,7 @@ if (typeof window !== 'undefined') {
     });
   }
 
-  // 啟動時主動清除所有舊版或曾遭 Opaque 回應污染的歷史圖片快取 (pksleep-img-cache)
-  if (typeof caches !== 'undefined' && typeof caches.keys === 'function') {
-    try {
-      caches.keys().then(function (keys) {
-        keys.forEach(function (k) {
-          if (
-            k === 'pksleep-static-cache-v1' ||
-            (k.startsWith('pksleep-img-cache') && k !== 'pksleep-img-cache-v20261117_02')
-          ) {
-            caches.delete(k).catch(function () {});
-          }
-        });
-      }).catch(function () {});
-    } catch (e) {}
-  }
+  // 舊版圖片快取清理由 sw.js activate 事件透過 VALID_CACHES 統一接管，不再於前端硬編碼刪除當前快取桶
 }
 
 /* ─── 樹果與屬性對應字典 (Berry & Type Mapping) ───────── */

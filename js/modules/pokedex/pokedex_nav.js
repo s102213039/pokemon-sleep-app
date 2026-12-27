@@ -220,6 +220,51 @@
       }
       if (typeof window !== 'undefined') window.loadLazyCssForTab = loadLazyCssForTab;
 
+      let _uiIconWarmupDone = false;
+      function scheduleIdleUiIconWarmup() {
+        if (_uiIconWarmupDone || typeof window === 'undefined' || typeof fetch !== 'function') return;
+        if (typeof navigator !== 'undefined') {
+          if (navigator.onLine === false) return;
+          if (navigator.connection && navigator.connection.saveData) return;
+        }
+        _uiIconWarmupDone = true;
+        const base = (window.__DATA_BASE_PATH__) || (typeof location !== 'undefined' && location.pathname && location.pathname.includes('/app/') ? '../' : '');
+        const urls = [];
+        if (typeof BERRY_DATA !== 'undefined' && Array.isArray(BERRY_DATA)) {
+          BERRY_DATA.forEach((b) => {
+            if (b && b.icon) urls.push(typeof window.resolveLocalAssetUrl === 'function' ? window.resolveLocalAssetUrl(b.icon) : b.icon);
+          });
+        }
+        const ingStems = [
+          'fancyapple', 'moomoomilk', 'greengrasssoybeans', 'honey', 'beansausage',
+          'warmingginger', 'snoozytomato', 'fancyegg', 'pureoil', 'softpotato',
+          'fieryherb', 'greengrasscorn', 'soothingcacao', 'rousingcoffee', 'glossyavocado',
+          'tastymushroom', 'largeleek', 'plumppumpkin', 'slowpoketail', 'snackablenuts'
+        ];
+        ingStems.forEach((s) => urls.push(`${base}assets/ingredients/${s}.webp`));
+        ['ribbon_lv1', 'ribbon_lv2', 'ribbon_lv3', 'ribbon_lv4'].forEach((r) => urls.push(`${base}assets/ribbons/${r}.webp`));
+        ['all', 'berry', 'ingredient', 'skill'].forEach((s) => urls.push(`${base}assets/specialty/${s}.webp`));
+        ['TW', 'CN', 'US'].forEach((f) => urls.push(`${base}assets/flags/${f}.webp`));
+        urls.push(`${base}assets/star.webp`);
+
+        const unique = Array.from(new Set(urls.filter(Boolean)));
+        let cursor = 0;
+        const pump = () => {
+          if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+          const batch = unique.slice(cursor, cursor + 6);
+          cursor += batch.length;
+          if (batch.length === 0) return;
+          Promise.all(batch.map((u) => fetch(u, { credentials: 'same-origin' }).catch(() => {}))).then(() => {
+            if (cursor < unique.length) {
+              if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(pump, { timeout: 2500 });
+              else setTimeout(pump, 120);
+            }
+          });
+        };
+        if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(pump, { timeout: 4000 });
+        else setTimeout(pump, 2000);
+      }
+
       function scheduleIdleModulePreload() {
         if (typeof window === 'undefined' || typeof document === 'undefined' || !document.head) return;
         const conn = typeof navigator !== 'undefined' ? navigator.connection : null;
@@ -245,6 +290,7 @@
         const prefetch = () => {
           emitPrefetch(cssMap, 'style');
           emitPrefetch(jsMap, 'script');
+          scheduleIdleUiIconWarmup();
         };
         if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(prefetch, { timeout: 3500 });
         else setTimeout(prefetch, 1500);

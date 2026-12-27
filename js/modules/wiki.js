@@ -3267,12 +3267,12 @@
             : (r.category === '甜點'
               ? (window.I18N?.t?.('wiki.ldr_badge_dessert') ?? '甜點')
               : (window.I18N?.text?.(r.category) ?? (r.category || ''))));
-        const recipeIconUrl = (typeof window.mapExternalToLocalAsset === 'function' ? window.mapExternalToLocalAsset(r.icon) : r.icon) || r.icon;
+        const recipeIconUrl = (typeof window.resolveLocalAssetUrl === 'function' ? window.resolveLocalAssetUrl(r.icon) : (typeof window.mapExternalToLocalAsset === 'function' ? window.mapExternalToLocalAsset(r.icon) : r.icon)) || r.icon;
         return `
           <div class="ladder-recipe-card ${isCurrent ? 'selected' : ''}" onclick="window.WikiDB.selectLadderHighlightRecipe('${r.name_cn}')" role="button" tabindex="0">
             <div class="recipe-card-top">
               <span class="recipe-card-rank">${rIdx + 1}</span>
-              <img src="${recipeIconUrl}" class="recipe-card-icon" alt="${displayName}" width="48" height="48" loading="lazy" decoding="async" onerror="this.style.opacity='0.3';">
+              <img src="${recipeIconUrl}" data-orig="${r.icon || ''}" class="recipe-card-icon" alt="${displayName}" width="48" height="48" loading="lazy" decoding="async">
               <div class="recipe-card-meta">
                 <div class="recipe-card-name-row">
                   <span class="recipe-card-name">${displayName}</span>
@@ -3290,10 +3290,10 @@
                 const ingDisplayName = (typeof window !== 'undefined' && window.I18N && typeof window.I18N.getIngredientName === 'function')
                   ? (window.I18N.getIngredientName(ing.name) || (window.I18N?.text?.(ing.name) ?? ing.name))
                   : (window.I18N?.text?.(ing.name) ?? ing.name);
-                const ingIconUrl = (typeof window.mapExternalToLocalAsset === 'function' ? window.mapExternalToLocalAsset(ing.icon) : ing.icon) || ing.icon;
+                const ingIconUrl = (typeof window.resolveLocalAssetUrl === 'function' ? window.resolveLocalAssetUrl(ing.icon) : (typeof window.mapExternalToLocalAsset === 'function' ? window.mapExternalToLocalAsset(ing.icon) : ing.icon)) || ing.icon;
                 return `
                   <span class="recipe-card-ing-chip" title="${ingDisplayName}">
-                    <img src="${ingIconUrl}" class="recipe-card-ing-icon" alt="${ingDisplayName}" width="19" height="19" loading="lazy" decoding="async" onerror="this.style.display='none';">
+                    <img src="${ingIconUrl}" data-orig="${ing.icon || ''}" class="recipe-card-ing-icon" alt="${ingDisplayName}" width="19" height="19" loading="lazy" decoding="async">
                     <span class="ing-chip-count">×${ing.count}</span>
                   </span>
                 `;
@@ -4040,7 +4040,7 @@
     const perDayText = window.I18N?.t?.('wiki.ui_per_day') ?? '顆/天';
     const spacePerDayText = window.I18N?.t?.('wiki.ui_space_per_day') ?? ' 顆/天';
     const assetBase = (typeof window !== 'undefined' && window.__DATA_BASE_PATH__) ? window.__DATA_BASE_PATH__ : '';
-    const ribbonLv4Icon = `${assetBase}assets/ribbons/ribbon_lv4.png`;
+    const ribbonLv4Icon = `${assetBase}assets/ribbons/ribbon_lv4.webp`;
     const itemsHTML = rankedList.length === 0 ? `
       <div class="ing-rank-empty">
         <p>${window.I18N?.t?.('wiki.ui_ladder_modal_empty') ?? '當前篩選條件下查無符合之寶可夢。'}</p>
@@ -4063,7 +4063,7 @@
                   #${rank}
                 </div>
                 <div class="ing-rank-avatar-box ${rankClass} ${item.isRibbon2000h ? 'is-ribbon-2000h' : ''}">
-                  <img src="${_resolveImg(item.icon)}" class="ing-rank-avatar-img" width="32" height="32" alt="${pkmDisplayName}" loading="lazy" decoding="async" data-orig="${item.icon || ''}" onerror="if(!this.dataset.fb&&this.dataset.orig&&this.src!==this.dataset.orig){this.dataset.fb='1';this.src=this.dataset.orig;}">
+                  <img src="${_resolveImg(item.icon)}" class="ing-rank-avatar-img" width="32" height="32" alt="${pkmDisplayName}" loading="lazy" decoding="async" data-orig="${item.icon || ''}">
                 </div>
                 <span class="node-recipe-tag-inline recipe-tag-${item.recipe.toLowerCase()}">${item.recipe}</span>
                 ${item.isRibbon2000h ? `
@@ -4091,10 +4091,10 @@
       <div class="ing-rank-dialog" onclick="event.stopPropagation()">
         <div class="ing-rank-header">
           <div class="ing-rank-title-group">
-            <img src="${resolvedIngHeaderIcon}" class="ing-rank-header-icon" width="28" height="28" decoding="async" alt="${ingName}" data-orig="${ingData.icon || ''}" onerror="if(!this.dataset.fb&&this.dataset.orig&&this.src!==this.dataset.orig){this.dataset.fb='1';this.src=this.dataset.orig;}">
+            <img src="${resolvedIngHeaderIcon}" class="ing-rank-header-icon" width="28" height="28" decoding="async" alt="${ingName}" data-orig="${ingData.icon || ''}">
             <div class="ing-rank-header-text">
               <div class="ing-rank-header-title">${ingName} <span class="ing-rank-header-energy">[${window.I18N?.t?.('wiki.ui_energy_label') ?? '能量'} ${ingData.energy || ''}]</span></div>
-              <div class="ing-rank-header-sub"><span>${window.I18N?.t?.('wiki.ui_key_dish_colon') ?? '核心大菜：'}</span>${resolvedDishIcon ? `<img src="${resolvedDishIcon}" class="ing-rank-dish-icon" width="22" height="22" alt="${dishName}" title="${dishName}" loading="lazy" decoding="async" data-orig="${dishIcon || ''}" onerror="if(!this.dataset.fb&&this.dataset.orig&&this.src!==this.dataset.orig){this.dataset.fb='1';this.src=this.dataset.orig;}">` : `<span>${dishName}</span>`}<span>(${dishInfo.need}${window.I18N?.t?.('wiki.ui_per_meal') ?? '顆/餐'}) · ${window.I18N?.t?.('wiki.ui_ideal_energy') ?? '滿活力 (0.45x)'} · ${rankingList.length} ${window.I18N?.t?.('wiki.ui_pkm_count_suffix') ?? '隻寶可夢'}</span></div>
+              <div class="ing-rank-header-sub"><span>${window.I18N?.t?.('wiki.ui_key_dish_colon') ?? '核心大菜：'}</span>${resolvedDishIcon ? `<img src="${resolvedDishIcon}" class="ing-rank-dish-icon" width="22" height="22" alt="${dishName}" title="${dishName}" loading="lazy" decoding="async" data-orig="${dishIcon || ''}">` : `<span>${dishName}</span>`}<span>(${dishInfo.need}${window.I18N?.t?.('wiki.ui_per_meal') ?? '顆/餐'}) · ${window.I18N?.t?.('wiki.ui_ideal_energy') ?? '滿活力 (0.45x)'} · ${rankingList.length} ${window.I18N?.t?.('wiki.ui_pkm_count_suffix') ?? '隻寶可夢'}</span></div>
             </div>
           </div>
           <button type="button" class="ing-rank-close-btn" onclick="window.WikiDB.closeIngredientRankingModal()" title="${window.I18N?.t?.('wiki.ui_close') ?? '關閉'}" aria-label="Close">
@@ -5296,7 +5296,7 @@
       name: "灰褐洞窟",
       name_en: "Taupe Hollow",
       image: "https://www.serebii.net/pokemonsleep/locations/taupehollow.jpg",
-      imageScene: "assets/islands/hd/taupe.jpg",
+      imageScene: "assets/islands/hd/taupe.webp",
       badgeColor: "#f97316",
       unlockGoal: 70,
       unlockGoalText: "登錄 70 種睡姿",
@@ -5354,7 +5354,7 @@
       name: "白花雪原",
       name_en: "Snowdrop Tundra",
       image: "https://www.serebii.net/pokemonsleep/locations/snowdroptundra.jpg",
-      imageScene: "assets/islands/hd/snowdrop.jpg",
+      imageScene: "assets/islands/hd/snowdrop.webp",
       badgeColor: "#38bdf8",
       unlockGoal: 150,
       unlockGoalText: "登錄 150 種睡姿",
@@ -5409,7 +5409,7 @@
       name: "寶藍湖畔",
       name_en: "Lapis Lakeside",
       image: "https://www.serebii.net/pokemonsleep/locations/lapislakeside.jpg",
-      imageScene: "assets/islands/hd/lapis.jpg",
+      imageScene: "assets/islands/hd/lapis.webp",
       badgeColor: "#10b981",
       unlockGoal: 240,
       unlockGoalText: "登錄 240 種睡姿",
@@ -5466,7 +5466,7 @@
       name: "黃金舊發電廠",
       name_en: "Old Gold Power Plant",
       image: "https://www.serebii.net/pokemonsleep/locations/oldgoldpowerplant.jpg",
-      imageScene: "assets/islands/hd/oldgold.jpg",
+      imageScene: "assets/islands/hd/oldgold.webp",
       badgeColor: "#a855f7",
       unlockGoal: 340,
       unlockGoalText: "登錄 340 種睡姿",
@@ -5520,7 +5520,7 @@
       name: "琥褐溪谷",
       name_en: "Amber Canyon",
       image: "https://www.serebii.net/pokemonsleep/locations/ambercanyon.jpg",
-      imageScene: "assets/islands/hd/amber.jpg",
+      imageScene: "assets/islands/hd/amber.webp",
       badgeColor: "#d97706",
       unlockGoal: 450,
       unlockGoalText: "登錄 450 種睡姿",
@@ -5578,7 +5578,7 @@
       name: "萌綠之島",
       name_en: "Greengrass Isle",
       image: "https://www.serebii.net/pokemonsleep/locations/greengrassisle.jpg",
-      imageScene: "assets/islands/hd/greengrass.jpg",
+      imageScene: "assets/islands/hd/greengrass.webp",
       badgeColor: "#22c55e",
       unlockGoal: 0,
       unlockGoalText: "初始營地 (0種睡姿)",
@@ -5702,7 +5702,7 @@
       name: "天青沙灘",
       name_en: "Cyan Beach",
       image: "https://www.serebii.net/pokemonsleep/locations/cyanbeach.jpg",
-      imageScene: "assets/islands/hd/cyan.jpg",
+      imageScene: "assets/islands/hd/cyan.webp",
       badgeColor: "#06b6d4",
       unlockGoal: 20,
       unlockGoalText: "登錄 20 種睡姿",
@@ -6623,7 +6623,7 @@
         : ((typeof window !== 'undefined' && typeof window.mapExternalToLocalAsset === 'function') ? (window.mapExternalToLocalAsset(isl.image) || isl.image) : isl.image);
       return `
         <button type="button" class="island-tab-btn ${isActive ? 'active' : ''}" onclick="window.WikiDB.selectIsland('${isl.id}', false)" title="${islName}" aria-label="${islName}">
-          <img src="${thumbSrc}" class="island-tab-thumb" alt="${islName}" width="48" height="48" loading="lazy" decoding="async" data-orig="${isl.image || ''}" onerror="if(!this.dataset.fb&&this.dataset.orig&&this.src!==this.dataset.orig){this.dataset.fb='1';this.src=this.dataset.orig;}else if(typeof handleAssetImageError==='function'){handleAssetImageError(this);}">
+          <img src="${thumbSrc}" class="island-tab-thumb" alt="${islName}" width="48" height="48" loading="lazy" decoding="async" data-orig="${isl.image || ''}">
           <span class="island-tab-indicator"></span>
         </button>
       `;
@@ -6640,7 +6640,7 @@
       return `
         <button type="button" class="island-tab-btn island-tab-ex-item ${isActive ? 'active' : ''}" onclick="window.WikiDB.selectIsland('${isl.id}', true)" title="${islName}" aria-label="${islName}">
           <div class="island-tab-thumb-wrapper">
-            <img src="${thumbSrc}" class="island-tab-thumb" alt="${islName}" width="48" height="48" loading="lazy" decoding="async" data-orig="${isl.image || ''}" onerror="if(!this.dataset.fb&&this.dataset.orig&&this.src!==this.dataset.orig){this.dataset.fb='1';this.src=this.dataset.orig;}else if(typeof handleAssetImageError==='function'){handleAssetImageError(this);}">
+            <img src="${thumbSrc}" class="island-tab-thumb" alt="${islName}" width="48" height="48" loading="lazy" decoding="async" data-orig="${isl.image || ''}">
             <span class="island-tab-ex-tag">EX</span>
           </div>
           <span class="island-tab-indicator"></span>
@@ -6676,7 +6676,7 @@
         const typeLabel = window.I18N?.getTypeName?.(rawType) || (window.I18N?.text?.(rawType) ?? rawType);
         return `
           <div class="island-berry-chip island-berry-icon-only" title="${displayName} (${typeLabel})">
-            ${iconSrc ? `<img src="${iconSrc}" class="island-berry-icon" alt="${displayName}" width="38" height="38" loading="lazy" decoding="async" data-orig="${rawIconSrc}" onerror="if(!this.dataset.fb&&this.dataset.orig&&this.src!==this.dataset.orig){this.dataset.fb='1';this.src=this.dataset.orig;}else if(typeof handleAssetImageError==='function'){handleAssetImageError(this);}">` : ''}
+            ${iconSrc ? `<img src="${iconSrc}" class="island-berry-icon" alt="${displayName}" width="38" height="38" loading="lazy" decoding="async" data-orig="${rawIconSrc}">` : ''}
           </div>
         `;
       }).join('');
@@ -6940,7 +6940,7 @@
           <tr data-sleep-type="${p.sleepType || ''}">
             <td class="island-spawn-td">
               <div class="island-pkm-item island-pkm-icon-only" title="${tooltipText}">
-                <img src="${pkmAvatar}" class="island-pkm-avatar" alt="${pName}" title="${tooltipText}" width="32" height="32" loading="lazy" decoding="async" data-orig="${rawPkmAvatar}" onerror="if(!this.dataset.fb&&this.dataset.orig&&this.src!==this.dataset.orig){this.dataset.fb='1';this.src=this.dataset.orig;}else if(typeof handlePokemonIconError==='function'){handlePokemonIconError(this);}else{this.style.opacity='0.5';}">
+                <img src="${pkmAvatar}" class="island-pkm-avatar" alt="${pName}" title="${tooltipText}" width="32" height="32" loading="lazy" decoding="async" data-orig="${rawPkmAvatar}">
               </div>
             </td>
             <td class="island-spawn-td">${renderIslandSleepCell(p, 1, p.s1)}</td>
@@ -6958,7 +6958,7 @@
     const slumberingCount = slumberingList.length;
 
     const basePath = (typeof window !== 'undefined' && window.__DATA_BASE_PATH__) || '';
-    const starImgSrc = `${basePath}assets/star.png`;
+    const starImgSrc = `${basePath}assets/star.webp`;
 
     function renderIslandSortTh(colKey, labelHtml, titleText, extraClass) {
       const isSorted = islandSpawnsSortCol === colKey;
@@ -7002,10 +7002,11 @@
     const sceneSrc = (rawSceneSrc && typeof window !== 'undefined' && typeof window.resolveLocalAssetUrl === 'function')
       ? window.resolveLocalAssetUrl(rawSceneSrc)
       : rawSceneSrc;
+    const islImageFallback = island.image || '';
     const heroIslandTitle = isExpert ? (getLocIslandName(island) + ' EX') : getLocIslandName(island);
     return `
       <div class="island-scene-layer" aria-hidden="true">
-        <img class="island-scene-photo" src="${sceneSrc}" alt="" width="2560" height="1372" decoding="async" data-orig="${rawSceneSrc}" onerror="if(!this.dataset.fb&&this.dataset.orig&&this.src!==this.dataset.orig){this.dataset.fb='1';this.src=this.dataset.orig;}else if(typeof handleAssetImageError==='function'){handleAssetImageError(this);}">
+        <img class="island-scene-photo" src="${sceneSrc}" alt="" width="1280" height="686" fetchpriority="high" decoding="async" data-orig="${islImageFallback}">
         <div class="island-scene-fade"></div>
       </div>
       <div class="island-nav-strip">
@@ -7125,7 +7126,7 @@
             <thead>
               <tr>
                 ${renderIslandSortTh('pokemon', `<span>${window.I18N?.t?.('wiki.ui_pkm_col') ?? '寶可夢'}</span>`, window.I18N?.t?.('wiki.ui_island_sort_pkm_title') ?? '點選依寶可夢編號排序 (降冪 -> 升冪 -> 回復預設)', 'island-th-pkm')}
-                ${[1, 2, 3, 4].map(star => renderIslandSortTh(`s${star}`, `<span class="sleep-star-label">${star}<img src="${starImgSrc}" class="sleep-style-star-icon" alt="Star" width="14" height="14" decoding="async" onerror="if(!this.dataset.fallback){this.dataset.fallback='1';this.src='https://www.serebii.net/pokemonsleep/star.png';}"></span>`, window.I18N?.t?.('wiki.ui_island_sort_star_title', { star }) ?? `點選依 ${star} 星睡姿門檻排序 (降冪 -> 升冪 -> 回復預設)`, 'island-th-center')).join('')}
+                ${[1, 2, 3, 4].map(star => renderIslandSortTh(`s${star}`, `<span class="sleep-star-label">${star}<img src="${starImgSrc}" class="sleep-style-star-icon" alt="Star" width="14" height="14" decoding="async" data-orig="https://www.serebii.net/pokemonsleep/star.png"></span>`, window.I18N?.t?.('wiki.ui_island_sort_star_title', { star }) ?? `點選依 ${star} 星睡姿門檻排序 (降冪 -> 升冪 -> 回復預設)`, 'island-th-center')).join('')}
               </tr>
             </thead>
             <tbody>
@@ -7577,7 +7578,7 @@
   // 獨立美味尾巴專屬天梯子渲染器 (Standalone Slowpoke Tail Ladder Sub-Renderer)
   function renderTailStandaloneLadder(tailIng, highlightMarks, highlightedIngMap, mult) {
             const assetBase = (typeof window !== 'undefined' && window.__DATA_BASE_PATH__) ? window.__DATA_BASE_PATH__ : '';
-            const ribbonLv4Icon = `${assetBase}assets/ribbons/ribbon_lv4.png`;
+            const ribbonLv4Icon = `${assetBase}assets/ribbons/ribbon_lv4.webp`;
             const tailReqMarks = highlightMarks.get('美味尾巴') || highlightMarks.get('Slowpoke Tail') || [];
             const tailReqCount = highlightedIngMap ? (highlightedIngMap.get('美味尾巴') || highlightedIngMap.get('Slowpoke Tail')) : null;
             const isTailHighlighted = tailReqMarks.length > 0;
@@ -7943,7 +7944,7 @@
     const liveRecLen = (typeof window !== 'undefined' && ((window.allRecipes && window.allRecipes.length) || (window.__RECIPES_CACHE__ && window.__RECIPES_CACHE__.length))) || 0;
     const isH5Surface = typeof document !== 'undefined' && document.body && document.body.classList && document.body.classList.contains('mobile-h5-app');
     const assetBase = (typeof window !== 'undefined' && window.__DATA_BASE_PATH__) ? window.__DATA_BASE_PATH__ : '';
-    const ribbonLv4Icon = `${assetBase}assets/ribbons/ribbon_lv4.png`;
+    const ribbonLv4Icon = `${assetBase}assets/ribbons/ribbon_lv4.webp`;
     const mainCanvasWidthPx = getEstimatedLadderCanvasWidth(false);
     const mainTopMinGapPx = (isH5Surface || mainCanvasWidthPx < 520) ? 20 : 28;
     const cacheKey = isDefaultData ? [
@@ -8239,7 +8240,7 @@
                   return `
                     <div class="ladder-recipe-banner-recipe-chip" title="${recName}">
                       ${activeHighlightRecipes.length > 1 ? `<span class="ladder-recipe-banner-recipe-dot" style="background:${style.color}"></span>` : ''}
-                      <img src="${recIconUrl}" class="ladder-recipe-banner-icon" alt="${recName}" width="34" height="34" decoding="async" data-orig="${escapeHtml(recIconRaw)}" onerror="if(!this.dataset.fb&&this.dataset.orig&&this.src!==this.dataset.orig){this.dataset.fb='1';this.src=this.dataset.orig;}">
+                      <img src="${recIconUrl}" class="ladder-recipe-banner-icon" alt="${recName}" width="34" height="34" decoding="async" data-orig="${escapeHtml(recIconRaw)}">
                     </div>
                   `;
                 }).join('')}
@@ -8338,7 +8339,7 @@
                    ${isDimmed ? 'tabindex="-1"' : `onclick="window.WikiDB.openIngredientRankingModal('${ing.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.WikiDB.openIngredientRankingModal('${ing.id}');}" role="button" tabindex="0"`} 
                    title="${ingName} (${window.I18N?.t?.('wiki.ldr_base_energy') ?? '基礎能量'} ${ing.energy}) · ${isHighlighted ? (window.I18N?.t?.('wiki.ldr_selected_dish') ?? '選定料理: ') + targetDishName + ` (${targetDishNeed}${window.I18N?.t?.('wiki.ldr_per_meal') ?? '顆/餐'})` : (isDimmed ? (window.I18N?.t?.('wiki.ldr_not_in_recipe') ?? '非此料理所需食材') : (window.I18N?.t?.('wiki.ldr_key_dish') ?? '核心大菜: ') + dishName)} · ${window.I18N?.t?.('wiki.ldr_click_view_yield_rank') ?? '點擊查看產量排名'}">
                 <div class="ladder-track-ing-main">
-                  <img src="${(typeof window.resolveLocalAssetUrl === 'function' ? window.resolveLocalAssetUrl(ing.icon) : (typeof window.mapExternalToLocalAsset === 'function' ? window.mapExternalToLocalAsset(ing.icon) : ing.icon)) || ing.icon}" class="ladder-ing-icon" alt="${ingName}" width="24" height="24" decoding="async" data-orig="${escapeHtml(ing.icon || '')}" onerror="if(!this.dataset.fb&&this.dataset.orig&&this.src!==this.dataset.orig){this.dataset.fb='1';this.src=this.dataset.orig;}">
+                  <img src="${(typeof window.resolveLocalAssetUrl === 'function' ? window.resolveLocalAssetUrl(ing.icon) : (typeof window.mapExternalToLocalAsset === 'function' ? window.mapExternalToLocalAsset(ing.icon) : ing.icon)) || ing.icon}" class="ladder-ing-icon" alt="${ingName}" width="24" height="24" decoding="async" data-orig="${escapeHtml(ing.icon || '')}">
                 </div>
               </div>
 
@@ -8469,7 +8470,7 @@
                              data-recipe="${node.v.recipe}"${isRibbon2000h ? ` data-ribbon-2000h="1" data-ribbon-pct="${ribbonSpeedPct}"` : ''}
                              style="left: ${leftStyle}; z-index: ${effectiveZIndex};">
                           <div class="node-avatar-wrapper">
-                            <img src="${(typeof window.resolveLocalAssetUrl === 'function' ? window.resolveLocalAssetUrl(node.p.icon) : node.p.icon) || node.p.icon}" class="node-avatar-img" alt="${node.pkmDisplayName}" width="22" height="22" loading="lazy" decoding="async" data-orig="${escapeHtml(node.p.icon || '')}" onerror="if(!this.dataset.fb&&this.dataset.orig&&this.src!==this.dataset.orig){this.dataset.fb='1';this.src=this.dataset.orig;}">
+                            <img src="${(typeof window.resolveLocalAssetUrl === 'function' ? window.resolveLocalAssetUrl(node.p.icon) : node.p.icon) || node.p.icon}" class="node-avatar-img" alt="${node.pkmDisplayName}" width="22" height="22" loading="lazy" decoding="async" data-orig="${escapeHtml(node.p.icon || '')}">
                             ${isRibbon2000h ? `<img src="${ribbonLv4Icon}" class="node-ribbon-corner-icon" alt="" width="11" height="11" loading="lazy" decoding="async" aria-hidden="true">` : ''}
                           </div>
                           <div class="node-count-badge${showCountBadge ? '' : ' node-count-hover-only'}${hasIngSelectSkill ? ' badge-ing-select' : ''}${hasSkillDraw ? ' badge-skill-draw' : ''}${isRibbon2000h ? ' badge-ribbon-2000h' : ''}"${badgeTitleAttr ? ` ${badgeTitleAttr}` : ''}>
@@ -8502,7 +8503,7 @@
 
                             <!-- 料理供貨能力指標 (動態對應選定料理，以料理圖示代替名稱) -->
                             <div class="tooltip-dish-box">
-                              <div class="tooltip-dish-title">${dishLabel}${targetDishIcon ? `<img src="${(typeof window.resolveLocalAssetUrl === 'function' ? window.resolveLocalAssetUrl(targetDishIcon) : targetDishIcon) || targetDishIcon}" class="tooltip-dish-icon" alt="${escapeHtml(targetDishName)}" title="${escapeHtml(targetDishName)}" loading="lazy" width="24" height="24" decoding="async" data-orig="${escapeHtml(targetDishIcon)}" onerror="if(!this.dataset.fb&&this.dataset.orig&&this.src!==this.dataset.orig){this.dataset.fb='1';this.src=this.dataset.orig;}">` : `<span class="text-white font-bold">${targetDishName}</span>`} (${targetDishNeed}${window.I18N?.t?.('wiki.ldr_per_meal') ?? '顆/餐'})</div>
+                              <div class="tooltip-dish-title">${dishLabel}${targetDishIcon ? `<img src="${(typeof window.resolveLocalAssetUrl === 'function' ? window.resolveLocalAssetUrl(targetDishIcon) : targetDishIcon) || targetDishIcon}" class="tooltip-dish-icon" alt="${escapeHtml(targetDishName)}" title="${escapeHtml(targetDishName)}" loading="lazy" width="24" height="24" decoding="async" data-orig="${escapeHtml(targetDishIcon)}">` : `<span class="text-white font-bold">${targetDishName}</span>`} (${targetDishNeed}${window.I18N?.t?.('wiki.ldr_per_meal') ?? '顆/餐'})</div>
                               <div class="tooltip-dish-badge ${dishBadgeClass}">${dishTag}</div>
                             </div>
 
@@ -9190,7 +9191,7 @@
         basePath = '../';
       }
     }
-    return `<span class="box-spec-tag spec-${key} specialty-icon-wrap node-specialty-tag specialty-${key}" title="${disp}" style="display:inline-flex;align-items:center;justify-content:center;background:transparent;border:none;padding:0;line-height:1;vertical-align:middle;"><img src="${basePath}assets/specialty/${key}.png" srcset="${basePath}assets/specialty/${key}@2x.png 2x" class="specialty-icon spec-${key}" width="${s}" height="${s}" alt="${disp}" loading="lazy" style="width:${s}px;height:${s}px;object-fit:contain;vertical-align:middle;display:inline-block;pointer-events:none;" /></span>`;
+    return `<span class="box-spec-tag spec-${key} specialty-icon-wrap node-specialty-tag specialty-${key}" title="${disp}" style="display:inline-flex;align-items:center;justify-content:center;background:transparent;border:none;padding:0;line-height:1;vertical-align:middle;"><img src="${basePath}assets/specialty/${key}.webp" class="specialty-icon spec-${key}" width="${s}" height="${s}" alt="${disp}" loading="lazy" decoding="async" style="width:${s}px;height:${s}px;object-fit:contain;vertical-align:middle;display:inline-block;pointer-events:none;" /></span>`;
   }
 
   // =========================================================================
@@ -11306,12 +11307,15 @@
           ? (window.I18N?.getPokemonName?.(p) ?? (p.name_cn || p.name || p.name_en || ''))
           : `Pokemon #${pkmId}`;
         const pkmNo = p ? (p.formatted_no || String(p.id).padStart(3, '0')) : padId;
-        const iconUrl = (p && typeof window !== 'undefined' && typeof window.getItemIcon === 'function')
+        const rawIconUrl = (p && typeof window !== 'undefined' && typeof window.getItemIcon === 'function')
           ? window.getItemIcon(p)
           : (p && p.icon_url ? p.icon_url : `https://www.serebii.net/pokemonsleep/pokemon/icon/${pkmNo}.png`);
+        const iconUrl = (typeof window !== 'undefined' && typeof window.resolveLocalAssetUrl === 'function')
+          ? window.resolveLocalAssetUrl(rawIconUrl)
+          : rawIconUrl;
         return `
           <div class="wiki-item-evo-chip" title="${escapeHtml(pkmName)}">
-            <img src="${iconUrl}" class="wiki-item-evo-avatar" alt="${escapeHtml(pkmName)}" width="28" height="28" loading="lazy" decoding="async" onerror="if(typeof handlePokemonIconError==='function'){handlePokemonIconError(this);}else{this.style.opacity='0.5';}" />
+            <img src="${iconUrl}" class="wiki-item-evo-avatar" alt="${escapeHtml(pkmName)}" width="28" height="28" loading="lazy" decoding="async" />
           </div>
         `;
       }).join('');
@@ -11326,15 +11330,17 @@
     }
 
     const rawIcon = item.icon_url || '';
-    const iconUrl = (typeof window !== 'undefined' && typeof window.mapExternalToLocalAsset === 'function')
-      ? (window.mapExternalToLocalAsset(rawIcon) || rawIcon)
-      : rawIcon;
+    const iconUrl = (typeof window !== 'undefined' && typeof window.resolveLocalAssetUrl === 'function')
+      ? (window.resolveLocalAssetUrl(rawIcon) || rawIcon)
+      : ((typeof window !== 'undefined' && typeof window.mapExternalToLocalAsset === 'function')
+        ? (window.mapExternalToLocalAsset(rawIcon) || rawIcon)
+        : rawIcon);
 
     return `
       <div class="wiki-item-card" data-item-id="${item.id}" onclick="window.WikiDB.openItemDetailModal('${item.id}')" role="button" tabindex="0">
         <div class="wiki-item-card-header">
           <div class="wiki-item-card-icon-wrap">
-            <img src="${iconUrl}" class="wiki-item-card-icon" alt="${name}" width="44" height="44" loading="lazy" decoding="async" onerror="if(typeof handleAssetImageError==='function'){handleAssetImageError(this);}else{this.style.opacity='0.3';}" />
+            <img src="${iconUrl}" data-orig="${rawIcon}" class="wiki-item-card-icon" alt="${name}" width="44" height="44" loading="lazy" decoding="async" />
           </div>
           <div class="wiki-item-card-title-group">
             <h4 class="wiki-item-card-name" title="${name}">${name}</h4>
@@ -11622,28 +11628,28 @@
           <div class="ribbon-compact-tiers">
             <div class="ribbon-compact-chip chip-bronze">
               <span class="chip-tier-tag ribbon-tier-tag-flex">
-                <img src="${base}assets/ribbons/ribbon_lv1.png" class="ribbon-tier-icon" width="18" height="18" loading="lazy" decoding="async" alt="" />
+                <img src="${base}assets/ribbons/ribbon_lv1.webp" class="ribbon-tier-icon" width="18" height="18" loading="lazy" decoding="async" alt="" />
                 200h
               </span>
               <span class="chip-effect-text">${window.I18N?.t?.('wiki.ui_ribbon_200h') ?? '+1 持有上限'}</span>
             </div>
             <div class="ribbon-compact-chip chip-silver">
               <span class="chip-tier-tag ribbon-tier-tag-flex">
-                <img src="${base}assets/ribbons/ribbon_lv2.png" class="ribbon-tier-icon" width="18" height="18" loading="lazy" decoding="async" alt="" />
+                <img src="${base}assets/ribbons/ribbon_lv2.webp" class="ribbon-tier-icon" width="18" height="18" loading="lazy" decoding="async" alt="" />
                 500h
               </span>
               <span class="chip-effect-text">${window.I18N?.t?.('wiki.ui_ribbon_500h') ?? '+2 持有, 幫速 -5% / -11%'}</span>
             </div>
             <div class="ribbon-compact-chip chip-gold">
               <span class="chip-tier-tag ribbon-tier-tag-flex">
-                <img src="${base}assets/ribbons/ribbon_lv3.png" class="ribbon-tier-icon" width="18" height="18" loading="lazy" decoding="async" alt="" />
+                <img src="${base}assets/ribbons/ribbon_lv3.webp" class="ribbon-tier-icon" width="18" height="18" loading="lazy" decoding="async" alt="" />
                 1,000h
               </span>
               <span class="chip-effect-text">${window.I18N?.t?.('wiki.ui_ribbon_1000h') ?? '+3 持有上限'}</span>
             </div>
             <div class="ribbon-compact-chip chip-platinum">
               <span class="chip-tier-tag ribbon-tier-tag-flex">
-                <img src="${base}assets/ribbons/ribbon_lv4.png" class="ribbon-tier-icon" width="18" height="18" loading="lazy" decoding="async" alt="" />
+                <img src="${base}assets/ribbons/ribbon_lv4.webp" class="ribbon-tier-icon" width="18" height="18" loading="lazy" decoding="async" alt="" />
                 2,000h
               </span>
               <span class="chip-effect-text">${window.I18N?.t?.('wiki.ui_ribbon_2000h') ?? '+2 持有, 幫速 -12% / -25%'}</span>
@@ -12094,9 +12100,11 @@
     const descText = getItemFlavorDescription(item);
     const channels = getItemAcquisitionList(item);
     const rawIcon = item.icon_url || '';
-    const iconUrl = (typeof window !== 'undefined' && typeof window.mapExternalToLocalAsset === 'function')
-      ? (window.mapExternalToLocalAsset(rawIcon) || rawIcon)
-      : rawIcon;
+    const iconUrl = (typeof window !== 'undefined' && typeof window.resolveLocalAssetUrl === 'function')
+      ? (window.resolveLocalAssetUrl(rawIcon) || rawIcon)
+      : ((typeof window !== 'undefined' && typeof window.mapExternalToLocalAsset === 'function')
+        ? (window.mapExternalToLocalAsset(rawIcon) || rawIcon)
+        : rawIcon);
 
     const closeLabel = window.I18N?.t?.('common.close') ?? '關閉';
     const effectTitle = window.I18N?.t?.('wiki.item_effect_title') ?? '效果與說明';
@@ -12340,9 +12348,12 @@
                 ? (window.I18N?.getPokemonName?.(p) ?? (p.name_cn || p.name || p.name_en || ''))
                 : `Pokemon #${pkmId}`;
               const pkmNo = p ? (p.formatted_no || String(p.id).padStart(3, '0')) : padId;
-              const pkmIcon = (p && typeof window !== 'undefined' && typeof window.getItemIcon === 'function')
+              const rawPkmIcon = (p && typeof window !== 'undefined' && typeof window.getItemIcon === 'function')
                 ? window.getItemIcon(p)
                 : (p && p.icon_url ? p.icon_url : `https://www.serebii.net/pokemonsleep/pokemon/icon/${pkmNo}.png`);
+              const pkmIcon = (typeof window !== 'undefined' && typeof window.resolveLocalAssetUrl === 'function')
+                ? window.resolveLocalAssetUrl(rawPkmIcon)
+                : rawPkmIcon;
               const targetId = p ? p.id : pkmId;
               const viewTitle = window.I18N?.t?.('wiki.ui_item_view_pkm', { name: escapeHtml(pkmName) })
                 ?? `查看 ${escapeHtml(pkmName)} 圖鑑評測`;
@@ -12351,7 +12362,7 @@
                 <button type="button" class="wiki-item-pkm-card"
                   onclick="window.WikiDB.navigateToPokemonDex('${targetId}'); if (window.PokemonApp && window.PokemonApp.openPokemonDetailModal) { window.PokemonApp.openPokemonDetailModal('${targetId}'); }"
                   title="${viewTitle}">
-                  <img src="${pkmIcon}" class="wiki-item-pkm-avatar" alt="${escapeHtml(pkmName)}" width="40" height="40" loading="lazy" decoding="async" onerror="if(typeof handlePokemonIconError==='function'){handlePokemonIconError(this);}else{this.style.opacity='0.5';}" />
+                  <img src="${pkmIcon}" class="wiki-item-pkm-avatar" alt="${escapeHtml(pkmName)}" width="40" height="40" loading="lazy" decoding="async" />
                   <div class="wiki-item-pkm-info">
                     <span class="wiki-item-pkm-no font-mono">No.${pkmNo}</span>
                     <span class="wiki-item-pkm-name">${escapeHtml(pkmName)}</span>

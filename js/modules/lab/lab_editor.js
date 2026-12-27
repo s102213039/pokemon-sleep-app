@@ -359,7 +359,10 @@
       dropdown.innerHTML = matched.map(p => {
         const pkmDisplayName = window.I18N?.getPokemonName?.(p) ?? (window.I18N?.field?.(p, 'name') || p.name_cn || p.name_en || '');
         const isSelected = p.id === currentPkm.id;
-        const avatarUrl = p.icon_url || p.icon || (p.formatted_no ? `https://www.serebii.net/pokemonsleep/pokemon/icon/${p.formatted_no}.png` : '') || 'assets/placeholder.svg';
+        const rawAvatar = p.icon_url || p.icon || (p.formatted_no ? `https://www.serebii.net/pokemonsleep/pokemon/icon/${p.formatted_no}.png` : '');
+        const avatarUrl = rawAvatar
+          ? ((typeof window !== 'undefined' && typeof window.resolveLocalAssetUrl === 'function') ? window.resolveLocalAssetUrl(rawAvatar) : rawAvatar)
+          : "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='40' fill='%2338bdf8'/></svg>";
         return `
           <div class="box-pkm-dropdown-item ${isSelected ? 'active' : ''}" data-id="${p.id}" data-name="${escapeHtml(p.name_cn)}" style="display:flex;align-items:center;gap:8px;padding:6px 10px;cursor:pointer;">
             <img src="${avatarUrl}" class="box-pkm-dropdown-avatar" width="28" height="28" style="width:28px;height:28px;object-fit:contain;" alt="${escapeHtml(pkmDisplayName)}" loading="lazy" decoding="async">

@@ -4549,7 +4549,7 @@ registerResources({
     const basePath = (typeof window !== 'undefined' && window.__DATA_BASE_PATH__) ? window.__DATA_BASE_PATH__ : (typeof window !== 'undefined' && window.location && window.location.pathname.includes('/app/') ? '../' : '');
     const title = getSpecialtyName(spec) || spec || '';
     const s = size || 20;
-    return `<span class="box-spec-tag ${specClass} specialty-icon-wrap ${extraClass}" title="${safeEscape(title)}" style="display:inline-flex;align-items:center;justify-content:center;background:transparent;border:none;padding:0;line-height:1;vertical-align:middle;"><img src="${basePath}assets/specialty/${key}.png" srcset="${basePath}assets/specialty/${key}@2x.png 2x" class="specialty-icon spec-${key}" width="${s}" height="${s}" alt="${safeEscape(title)}" loading="lazy" decoding="async" style="width:${s}px;height:${s}px;object-fit:contain;vertical-align:middle;display:inline-block;pointer-events:none;" /></span>`;
+    return `<span class="box-spec-tag ${specClass} specialty-icon-wrap ${extraClass}" title="${safeEscape(title)}" style="display:inline-flex;align-items:center;justify-content:center;background:transparent;border:none;padding:0;line-height:1;vertical-align:middle;"><img src="${basePath}assets/specialty/${key}.webp" class="specialty-icon spec-${key}" width="${s}" height="${s}" alt="${safeEscape(title)}" loading="lazy" decoding="async" style="width:${s}px;height:${s}px;object-fit:contain;vertical-align:middle;display:inline-block;pointer-events:none;" /></span>`;
   }
 
   const INGREDIENT_ICONS = {
@@ -4578,6 +4578,10 @@ registerResources({
   function getIngredientIcon(ing) {
     if (!ing) return '';
     const icon = INGREDIENT_ICONS[ing] || '';
+    if (!icon) return '';
+    if (typeof window !== 'undefined' && typeof window.resolveLocalAssetUrl === 'function') {
+      return window.resolveLocalAssetUrl(icon);
+    }
     if (icon.startsWith('assets/')) {
       const base = (typeof window !== 'undefined' && window.__DATA_BASE_PATH__)
         ? window.__DATA_BASE_PATH__
@@ -4975,6 +4979,7 @@ registerResources({
   }
   // ─── 設定彈窗靜態模板建構器 (Settings Modal Shell Templates) ───
   function _getSettingsModalHtml(isMobileH5) {
+    const flagBase = isMobileH5 ? '../assets/flags/' : 'assets/flags/';
     return isMobileH5 ? `<div class="settings-modal-container app-settings-dialog">
 <div class="settings-modal-header">
 <h3 class="settings-modal-title">
@@ -5048,15 +5053,15 @@ registerResources({
 </div>
 <div class="app-segmented-lang">
 <button type="button" id="lang-btn-zh" class="lang-btn app-segment-btn active" data-lang-val="zh-TW">
-<img src="https://flagsapi.com/TW/flat/64.png" alt="TW" class="lang-flag-icon" width="18" height="18" loading="lazy" decoding="async" onerror="this.style.display='none'">
+<img src="${flagBase}TW.webp" data-orig="https://flagsapi.com/TW/flat/64.png" alt="TW" class="lang-flag-icon" width="18" height="18" loading="lazy" decoding="async">
 <span data-i18n="settings.lang_zh">繁體中文</span>
 </button>
 <button type="button" id="lang-btn-zh-cn" class="lang-btn app-segment-btn" data-lang-val="zh-CN">
-<img src="https://flagsapi.com/CN/flat/64.png" alt="CN" class="lang-flag-icon" width="18" height="18" loading="lazy" decoding="async" onerror="this.style.display='none'">
+<img src="${flagBase}CN.webp" data-orig="https://flagsapi.com/CN/flat/64.png" alt="CN" class="lang-flag-icon" width="18" height="18" loading="lazy" decoding="async">
 <span data-i18n="settings.lang_zh_cn">简体中文</span>
 </button>
 <button type="button" id="lang-btn-en" class="lang-btn app-segment-btn" data-lang-val="en-US">
-<img src="https://flagsapi.com/US/flat/64.png" alt="US" class="lang-flag-icon" width="18" height="18" loading="lazy" decoding="async" onerror="this.style.display='none'">
+<img src="${flagBase}US.webp" data-orig="https://flagsapi.com/US/flat/64.png" alt="US" class="lang-flag-icon" width="18" height="18" loading="lazy" decoding="async">
 <span data-i18n="settings.lang_en">English</span>
 </button>
 </div>
@@ -5219,15 +5224,15 @@ registerResources({
 </div>
 <div class="lang-switcher-row">
 <button type="button" id="lang-btn-zh" class="lang-btn active" data-lang-val="zh-TW">
-<img src="https://flagsapi.com/TW/flat/64.png" alt="TW" class="lang-flag-icon" width="22" height="22" loading="lazy" decoding="async" onerror="this.style.display='none'">
+<img src="${flagBase}TW.webp" data-orig="https://flagsapi.com/TW/flat/64.png" alt="TW" class="lang-flag-icon" width="22" height="22" loading="lazy" decoding="async">
 <span data-i18n="settings.lang_zh">繁體中文</span>
 </button>
 <button type="button" id="lang-btn-zh-cn" class="lang-btn" data-lang-val="zh-CN">
-<img src="https://flagsapi.com/CN/flat/64.png" alt="CN" class="lang-flag-icon" width="22" height="22" loading="lazy" decoding="async" onerror="this.style.display='none'">
+<img src="${flagBase}CN.webp" data-orig="https://flagsapi.com/CN/flat/64.png" alt="CN" class="lang-flag-icon" width="22" height="22" loading="lazy" decoding="async">
 <span data-i18n="settings.lang_zh_cn">简体中文</span>
 </button>
 <button type="button" id="lang-btn-en" class="lang-btn" data-lang-val="en-US">
-<img src="https://flagsapi.com/US/flat/64.png" alt="US" class="lang-flag-icon" width="22" height="22" loading="lazy" decoding="async" onerror="this.style.display='none'">
+<img src="${flagBase}US.webp" data-orig="https://flagsapi.com/US/flat/64.png" alt="US" class="lang-flag-icon" width="22" height="22" loading="lazy" decoding="async">
 <span data-i18n="settings.lang_en">English</span>
 </button>
 </div>
@@ -5343,7 +5348,7 @@ registerResources({
 <div id="box-guide-body" class="box-guide-body" style="display:none;">
 <div class="box-guide-thumb-col">
 <div class="box-guide-thumb-wrap" id="box-guide-thumb-wrap">
-<img src="../assets/guide/standard_screenshot_guide.webp" alt="標準截圖示範例" class="box-guide-thumb-img" loading="lazy" decoding="async">
+<img src="../assets/guide/standard_screenshot_guide.webp" alt="標準截圖示範例" class="box-guide-thumb-img" width="472" height="1024" loading="lazy" decoding="async">
 </div>
 </div>
 </div>` : `<div class="box-guide-header">
@@ -5360,7 +5365,7 @@ registerResources({
 <div id="box-guide-body" class="box-guide-body">
 <div class="box-guide-thumb-col">
 <div class="box-guide-thumb-wrap" id="box-guide-thumb-wrap" title="點擊放大查看標準截圖範例" data-i18n-title="box.guide_click_zoom">
-<img src="assets/guide/standard_screenshot_guide.webp" alt="標準截圖示範例" class="box-guide-thumb-img" loading="lazy" decoding="async">
+<img src="assets/guide/standard_screenshot_guide.webp" alt="標準截圖示範例" class="box-guide-thumb-img" width="472" height="1024" loading="lazy" decoding="async">
 <div class="box-guide-thumb-overlay">
 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
 <circle cx="11" cy="11" r="8"></circle>
@@ -5424,10 +5429,10 @@ registerResources({
     if (guideLightbox && (!guideLightbox.children || guideLightbox.children.length === 0)) {
       guideLightbox.innerHTML = isMobileH5 ? `<div class="box-guide-lightbox-dialog">
 <button type="button" id="box-guide-lightbox-close" class="box-guide-lightbox-close" aria-label="關閉大圖" data-i18n-aria="common.close" data-i18n-title="common.close">✕</button>
-<img src="../assets/guide/standard_screenshot_guide.webp" alt="標準截圖完整大圖" class="box-guide-lightbox-img" loading="lazy" decoding="async">
+<img src="../assets/guide/standard_screenshot_guide.webp" alt="標準截圖完整大圖" class="box-guide-lightbox-img" width="472" height="1024" loading="lazy" decoding="async">
 </div>` : `<div class="box-guide-lightbox-dialog">
 <button type="button" id="box-guide-lightbox-close" class="box-guide-lightbox-close" aria-label="關閉大圖" data-i18n-aria="common.close" data-i18n-title="common.close">✕</button>
-<img src="assets/guide/standard_screenshot_guide.webp" alt="標準截圖完整大圖" class="box-guide-lightbox-img" loading="lazy" decoding="async">
+<img src="assets/guide/standard_screenshot_guide.webp" alt="標準截圖完整大圖" class="box-guide-lightbox-img" width="472" height="1024" loading="lazy" decoding="async">
 </div>`;
     }
 

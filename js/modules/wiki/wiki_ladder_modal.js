@@ -232,12 +232,12 @@
             : (r.category === '甜點'
               ? (window.I18N?.t?.('wiki.ldr_badge_dessert') ?? '甜點')
               : (window.I18N?.text?.(r.category) ?? (r.category || ''))));
-        const recipeIconUrl = (typeof window.mapExternalToLocalAsset === 'function' ? window.mapExternalToLocalAsset(r.icon) : r.icon) || r.icon;
+        const recipeIconUrl = (typeof window.resolveLocalAssetUrl === 'function' ? window.resolveLocalAssetUrl(r.icon) : (typeof window.mapExternalToLocalAsset === 'function' ? window.mapExternalToLocalAsset(r.icon) : r.icon)) || r.icon;
         return `
           <div class="ladder-recipe-card ${isCurrent ? 'selected' : ''}" onclick="window.WikiDB.selectLadderHighlightRecipe('${r.name_cn}')" role="button" tabindex="0">
             <div class="recipe-card-top">
               <span class="recipe-card-rank">${rIdx + 1}</span>
-              <img src="${recipeIconUrl}" class="recipe-card-icon" alt="${displayName}" width="48" height="48" loading="lazy" decoding="async" onerror="this.style.opacity='0.3';">
+              <img src="${recipeIconUrl}" data-orig="${r.icon || ''}" class="recipe-card-icon" alt="${displayName}" width="48" height="48" loading="lazy" decoding="async">
               <div class="recipe-card-meta">
                 <div class="recipe-card-name-row">
                   <span class="recipe-card-name">${displayName}</span>
@@ -255,10 +255,10 @@
                 const ingDisplayName = (typeof window !== 'undefined' && window.I18N && typeof window.I18N.getIngredientName === 'function')
                   ? (window.I18N.getIngredientName(ing.name) || (window.I18N?.text?.(ing.name) ?? ing.name))
                   : (window.I18N?.text?.(ing.name) ?? ing.name);
-                const ingIconUrl = (typeof window.mapExternalToLocalAsset === 'function' ? window.mapExternalToLocalAsset(ing.icon) : ing.icon) || ing.icon;
+                const ingIconUrl = (typeof window.resolveLocalAssetUrl === 'function' ? window.resolveLocalAssetUrl(ing.icon) : (typeof window.mapExternalToLocalAsset === 'function' ? window.mapExternalToLocalAsset(ing.icon) : ing.icon)) || ing.icon;
                 return `
                   <span class="recipe-card-ing-chip" title="${ingDisplayName}">
-                    <img src="${ingIconUrl}" class="recipe-card-ing-icon" alt="${ingDisplayName}" width="19" height="19" loading="lazy" decoding="async" onerror="this.style.display='none';">
+                    <img src="${ingIconUrl}" data-orig="${ing.icon || ''}" class="recipe-card-ing-icon" alt="${ingDisplayName}" width="19" height="19" loading="lazy" decoding="async">
                     <span class="ing-chip-count">×${ing.count}</span>
                   </span>
                 `;

@@ -1,7 +1,7 @@
   // 獨立美味尾巴專屬天梯子渲染器 (Standalone Slowpoke Tail Ladder Sub-Renderer)
   function renderTailStandaloneLadder(tailIng, highlightMarks, highlightedIngMap, mult) {
             const assetBase = (typeof window !== 'undefined' && window.__DATA_BASE_PATH__) ? window.__DATA_BASE_PATH__ : '';
-            const ribbonLv4Icon = `${assetBase}assets/ribbons/ribbon_lv4.png`;
+            const ribbonLv4Icon = `${assetBase}assets/ribbons/ribbon_lv4.webp`;
             const tailReqMarks = highlightMarks.get('美味尾巴') || highlightMarks.get('Slowpoke Tail') || [];
             const tailReqCount = highlightedIngMap ? (highlightedIngMap.get('美味尾巴') || highlightedIngMap.get('Slowpoke Tail')) : null;
             const isTailHighlighted = tailReqMarks.length > 0;

@@ -27,7 +27,7 @@
         previewContainer.innerHTML = `
           <div class="box-screenshot-preview-wrap">
             <span class="box-screenshot-preview-tag">${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_original_screenshot') : undefined) ?? '原始截圖對照'}</span>
-            <img src="${screenshotSrc}" alt="Screenshot" class="box-screenshot-img" loading="lazy" decoding="async">
+            <img src="${screenshotSrc}" alt="Screenshot" class="box-screenshot-img" width="360" height="640" loading="lazy" decoding="async">
           </div>
         `;
         previewContainer.style.display = 'block';
@@ -619,7 +619,7 @@
       const isRibbonDiff = !!(diffMap.ribbon && !diffMap.ribbon.isSame);
       const ribbonHtml = newRibbon > 0 ? `
         <span class="conflict-ribbon-badge${isRibbonDiff ? ' is-diff' : ''}">
-          <img src="${basePath}assets/ribbons/ribbon_lv${newRibbon}.png" class="conflict-ribbon-icon" width="14" height="14" decoding="async" alt="Ribbon">
+          <img src="${basePath}assets/ribbons/ribbon_lv${newRibbon}.webp" class="conflict-ribbon-icon" width="14" height="14" decoding="async" alt="Ribbon">
           <span>+${ribbonCarry} ${escapeHtml(carryText)}</span>
         </span>
       ` : '';
@@ -723,7 +723,7 @@
                 <div class="conflict-name-line">
                   <span class="conflict-pkm-name">${escapeHtml(pkmDisplayName)}</span>
                   ${effectiveNick ? `<span class="conflict-pkm-nick">(${escapeHtml(effectiveNick)})</span>` : ''}
-                  ${berry && berry.icon ? `<img src="${berry.icon}" class="conflict-berry-icon" width="18" height="18" alt="${escapeHtml(berryName)}" title="${escapeHtml(berryName)}" decoding="async">` : ''}
+                  ${berry && berry.icon ? `<img src="${typeof window.resolveLocalAssetUrl === 'function' ? window.resolveLocalAssetUrl(berry.icon) : berry.icon}" class="conflict-berry-icon" width="18" height="18" alt="${escapeHtml(berryName)}" title="${escapeHtml(berryName)}" decoding="async">` : ''}
                   ${specIconHtml}
                   ${ribbonHtml}
                 </div>

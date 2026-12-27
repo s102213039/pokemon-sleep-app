@@ -705,15 +705,16 @@ console.log('\n[Suite 10] Specialty Icons in Tooltips & Ranking Modal');
 
   // Helper tests
   const skillIcon = getIcon('skill', '技能型', 16);
-  assert(skillIcon.includes('assets/specialty/skill.png') && skillIcon.includes('assets/specialty/skill@2x.png 2x'), 'Specialty icon for skill includes 1x and 2x images');
+  assert(skillIcon.includes('assets/specialty/skill.webp') && !skillIcon.includes('srcset='), 'Specialty icon for skill uses single crisp 128px WebP without redundant @2x srcset');
+  assert(skillIcon.includes('decoding="async"'), 'Specialty icon includes decoding="async"');
   assert(skillIcon.includes('class="specialty-icon spec-skill"'), 'Specialty icon contains .specialty-icon class');
   assert(skillIcon.includes('title="技能型"') && skillIcon.includes('alt="技能型"'), 'Specialty icon sets title and alt attributes');
 
   const berryIcon = getIcon('berry', '樹果型', 16);
-  assert(berryIcon.includes('assets/specialty/berry.png'), 'Specialty icon for berry includes assets/specialty/berry.png');
+  assert(berryIcon.includes('assets/specialty/berry.webp'), 'Specialty icon for berry includes assets/specialty/berry.webp');
 
   const ingIcon = getIcon('ingredient', '食材型', 16);
-  assert(ingIcon.includes('assets/specialty/ingredient.png'), 'Specialty icon for ingredient includes assets/specialty/ingredient.png');
+  assert(ingIcon.includes('assets/specialty/ingredient.webp'), 'Specialty icon for ingredient includes assets/specialty/ingredient.webp');
 
   // Verify rendered ladder tooltips remove top specialty icon & name per user spec
   const html = sandbox.renderSkillCoordinateLadder();

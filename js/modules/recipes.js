@@ -1344,7 +1344,7 @@
         const ingIcon = _resolveRecipeAssetUrl(i.icon);
         return `
         <div class="recipe-ing-chip" title="${ingDisplayName} × ${count}">
-          ${ingIcon ? `<img src="${ingIcon}" class="recipe-ing-icon" width="20" height="20" alt="${ingDisplayName}" loading="lazy" decoding="async" onerror="this.style.display='none';">` : ''}
+          ${ingIcon ? `<img src="${ingIcon}" data-orig="${String(i.icon || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;')}" class="recipe-ing-icon" width="20" height="20" alt="${ingDisplayName}" loading="lazy" decoding="async">` : ''}
           <span class="recipe-ing-count">×${count}</span>
         </div>
       `;
@@ -1586,7 +1586,7 @@
         const ingTitle = window.I18N ? window.I18N.getIngredientName(name) : name;
         const origAttr = rawIcon ? ` data-orig="${rawIcon}"` : '';
         return `<button class="ing-picker-btn ${active}" data-name="${name}" title="${ingTitle}">
-          ${icon ? `<img src="${icon}" class="ing-picker-icon" width="22" height="22" loading="lazy" decoding="async" alt="${ingTitle}"${origAttr} onerror="if(!this.dataset.fb&&this.dataset.orig&&this.src!==this.dataset.orig){this.dataset.fb='1';this.src=this.dataset.orig;}">` : ''}
+          ${icon ? `<img src="${icon}" class="ing-picker-icon" width="22" height="22" loading="lazy" decoding="async" alt="${ingTitle}"${origAttr}>` : ''}
         </button>`;
       }).join('');
     };
@@ -1821,7 +1821,8 @@
             </tr>
           </thead>
           <tbody>
-            ${recipes.map(r => {
+            ${recipes.map((r, idx) => {
+              const loadAttr = idx < 10 ? 'eager' : 'lazy';
               const finalE        = calcEnergy(r.base_energy, recipeLevel, islandBonus, eventBonus);
               const primaryName   = getRecipeName(r);
               const cnAlt         = (r.name_cn && r.name_cn !== primaryName) ? r.name_cn : '';
@@ -1833,7 +1834,7 @@
               return `
               <tr>
                 <td class="recipe-td-icon">
-                  <img src="${_resolveRecipeAssetUrl(r.icon)}" class="recipe-table-icon" width="58" height="58" alt="${primaryName}" loading="lazy" decoding="async" onerror="this.style.opacity='0.3';">
+                  <img src="${_resolveRecipeAssetUrl(r.icon)}" data-orig="${String(r.icon || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;')}" class="recipe-table-icon" width="58" height="58" alt="${primaryName}" loading="${loadAttr}" decoding="async">
                 </td>
                 <td class="recipe-name-cell">
                   <div class="recipe-name-wrapper">
@@ -1876,7 +1877,8 @@
     if (isMobileH5) {
       contentArea.innerHTML = `
         <div class="h5-recipe-cards-list">
-          ${recipes.map(r => {
+          ${recipes.map((r, idx) => {
+            const loadAttr = idx < 10 ? 'eager' : 'lazy';
             const finalE = calcEnergy(r.base_energy, recipeLevel, islandBonus, eventBonus);
             const primaryName = getRecipeName(r);
             const pantryBadgeHTML = renderPantryBadge(r);
@@ -1884,7 +1886,7 @@
             <div class="h5-recipe-card cat-${r.category}">
               <div class="h5-recipe-left-col">
                 <div class="h5-recipe-top-row">
-                  <img class="h5-recipe-img" src="${_resolveRecipeAssetUrl(r.icon)}" width="44" height="44" alt="${primaryName}" loading="lazy" decoding="async" onerror="this.style.display='none';">
+                  <img class="h5-recipe-img" src="${_resolveRecipeAssetUrl(r.icon)}" data-orig="${String(r.icon || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;')}" width="44" height="44" alt="${primaryName}" loading="${loadAttr}" decoding="async">
                   <div class="h5-recipe-title-meta">
                     <span class="h5-recipe-name">${primaryName}</span>
                     <div class="h5-recipe-tags-row">
@@ -1914,14 +1916,15 @@
 
     contentArea.innerHTML = `
       <div class="pokemon-grid">
-        ${recipes.map(r => {
+        ${recipes.map((r, idx) => {
+          const loadAttr = idx < 10 ? 'eager' : 'lazy';
           const finalE = calcEnergy(r.base_energy, recipeLevel, islandBonus, eventBonus);
           const primaryName = getRecipeName(r);
           const pantryBadgeHTML = renderPantryBadge(r);
           return `
           <div class="pokemon-card recipe-desktop-card cat-${r.category}">
             <div class="card-header recipe-card-header">
-              <img class="card-icon recipe-card-icon" src="${_resolveRecipeAssetUrl(r.icon)}" width="56" height="56" alt="${primaryName}" loading="lazy" decoding="async" onerror="this.style.opacity='0.3';">
+              <img class="card-icon recipe-card-icon" src="${_resolveRecipeAssetUrl(r.icon)}" data-orig="${String(r.icon || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;')}" width="56" height="56" alt="${primaryName}" loading="${loadAttr}" decoding="async">
               <div class="card-title-group recipe-card-title-group">
                 <h3 class="pokemon-name recipe-card-name">${primaryName}</h3>
                 <div class="recipe-card-badges-row">
@@ -1960,7 +1963,7 @@
                   const resolvedIngIcon = _resolveRecipeAssetUrl(i.icon);
                   return `
                   <div class="recipe-ing-chip compact-chip" title="${ingDisplayName} × ${count}">
-                    ${resolvedIngIcon ? `<img src="${resolvedIngIcon}" class="recipe-ing-icon" width="20" height="20" alt="${ingDisplayName}" loading="lazy" decoding="async" data-orig="${String(i.icon || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;')}" onerror="if(!this.dataset.fb&&this.dataset.orig&&this.src!==this.dataset.orig){this.dataset.fb='1';this.src=this.dataset.orig;return;}this.style.display='none';">` : ''}
+                    ${resolvedIngIcon ? `<img src="${resolvedIngIcon}" class="recipe-ing-icon" width="20" height="20" alt="${ingDisplayName}" loading="lazy" decoding="async" data-orig="${String(i.icon || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;')}">` : ''}
                     <span class="recipe-ing-count">×${count}</span>
                   </div>
                 `;

@@ -28,7 +28,7 @@
             <div class="appraisal-h5-header-summary">
               <div class="appraisal-h5-profile-row">
                 <div class="appraisal-h5-avatar-wrap">
-                  <img src="${pkmData.icon_url}" class="appraisal-avatar-img" width="66" height="66" decoding="async" alt="${displayName}">
+                  <img src="${typeof window.resolveLocalAssetUrl === 'function' ? window.resolveLocalAssetUrl(pkmData.icon_url) : pkmData.icon_url}" class="appraisal-avatar-img" width="66" height="66" decoding="async" alt="${displayName}">
                   <span class="appraisal-level-badge">Lv. ${currentLv}</span>
                 </div>
                 <div class="appraisal-h5-info-col">
@@ -37,12 +37,12 @@
                     <span class="appraisal-h5-pkm-name font-bold">${displayName}</span>
                     ${nickname ? `<span class="appraisal-h5-nick">(${escapeHtml(nickname)})</span>` : ''}
                     <span class="appraisal-berry-tag" title="${escapeHtml(berryName)}">
-                      ${berry.icon ? `<img src="${berry.icon}" class="appraisal-berry-icon-sm" width="18" height="18" decoding="async" alt="${escapeHtml(berryName)}">` : ''}
+                      ${berry.icon ? `<img src="${typeof window.resolveLocalAssetUrl === 'function' ? window.resolveLocalAssetUrl(berry.icon) : berry.icon}" class="appraisal-berry-icon-sm" width="18" height="18" decoding="async" alt="${escapeHtml(berryName)}">` : ''}
                     </span>
                     ${(window.I18N && window.I18N.getSpecialtyIconHtml) ? window.I18N.getSpecialtyIconHtml(pkmData.specialty, 18, 'appraisal-spec-icon-wrap') : `<span class="appraisal-spec-tag ${specClass}">${specTypeLabel}</span>`}
                     ${ribbonLevel > 0 ? `
                       <div class="appraisal-ribbon-badge is-compact">
-                        <img src="${(typeof window !== 'undefined' && window.__DATA_BASE_PATH__ ? window.__DATA_BASE_PATH__ : '')}assets/ribbons/ribbon_lv${ribbonLevel}.png" class="appraisal-ribbon-icon" width="14" height="14" decoding="async" alt="Ribbon" />
+                        <img src="${(typeof window !== 'undefined' && window.__DATA_BASE_PATH__ ? window.__DATA_BASE_PATH__ : '')}assets/ribbons/ribbon_lv${ribbonLevel}.webp" class="appraisal-ribbon-icon" width="14" height="14" decoding="async" alt="Ribbon" />
                         <span>+${evaluation.ribbonBonus.carry} ${window.I18N?.t?.('lab.t_carry') ?? 'lab.t_carry'}${evaluation.ribbonBonus.speedDiscount > 0 ? ` · ${window.I18N?.t?.('lab.t_ribbon_spd', { pct: Math.round(evaluation.ribbonBonus.speedDiscount * 100) }) ?? 'lab.t_ribbon_spd'}` : ''}</span>
                       </div>
                     ` : ''}
@@ -214,19 +214,19 @@
             <div class="appraisal-left-col">
               <div class="appraisal-profile-card">
                 <div class="appraisal-avatar-wrapper">
-                  <img src="${pkmData.icon_url}" class="appraisal-avatar-img" width="108" height="108" decoding="async" alt="${displayName}">
+                  <img src="${typeof window.resolveLocalAssetUrl === 'function' ? window.resolveLocalAssetUrl(pkmData.icon_url) : pkmData.icon_url}" class="appraisal-avatar-img" width="108" height="108" decoding="async" alt="${displayName}">
                   <span class="appraisal-level-badge">Lv. ${currentLv}</span>
                 </div>
                 
                 <!-- 樹果與專長 + 睡飽飽獎章 (與 H5 版本同排並行) -->
                 <div class="appraisal-specialty-row is-wrap">
                   <span class="appraisal-berry-tag" title="${escapeHtml(berryName)}">
-                    ${berry.icon ? `<img src="${berry.icon}" class="appraisal-berry-icon-md" width="22" height="22" decoding="async" alt="${escapeHtml(berryName)}">` : ''}
+                    ${berry.icon ? `<img src="${typeof window.resolveLocalAssetUrl === 'function' ? window.resolveLocalAssetUrl(berry.icon) : berry.icon}" class="appraisal-berry-icon-md" width="22" height="22" decoding="async" alt="${escapeHtml(berryName)}">` : ''}
                   </span>
                   ${(window.I18N && window.I18N.getSpecialtyIconHtml) ? window.I18N.getSpecialtyIconHtml(pkmData.specialty, 22, 'appraisal-spec-icon-wrap') : `<span class="appraisal-spec-tag ${specClass}">${specTypeLabel}</span>`}
                   ${ribbonLevel > 0 ? `
                     <div class="appraisal-ribbon-badge">
-                      <img src="${(typeof window !== 'undefined' && window.__DATA_BASE_PATH__ ? window.__DATA_BASE_PATH__ : '')}assets/ribbons/ribbon_lv${ribbonLevel}.png" class="appraisal-ribbon-icon" width="16" height="16" decoding="async" alt="Ribbon" />
+                      <img src="${(typeof window !== 'undefined' && window.__DATA_BASE_PATH__ ? window.__DATA_BASE_PATH__ : '')}assets/ribbons/ribbon_lv${ribbonLevel}.webp" class="appraisal-ribbon-icon" width="16" height="16" decoding="async" alt="Ribbon" />
                       <span>+${evaluation.ribbonBonus.carry} ${window.I18N?.t?.('lab.t_carry') ?? 'lab.t_carry'}${evaluation.ribbonBonus.speedDiscount > 0 ? ` · ${window.I18N?.t?.('lab.t_ribbon_spd', { pct: Math.round(evaluation.ribbonBonus.speedDiscount * 100) }) ?? 'lab.t_ribbon_spd'}` : ''}</span>
                     </div>
                   ` : ''}

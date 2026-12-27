@@ -6,19 +6,23 @@ Converts PNG/JPG assets into resized WebP siblings while KEEPING all original
 source PNG/JPG files intact for sync_local_assets.js and existing test suites.
 Never touches assets/icons/ or favicon.ico.
 
-For pokemon/icon only, optionally applies local 4x super-resolution via
-RealESRGAN_x4plus_anime_6B (with RGB edge-bleeding and independent Lanczos
-alpha upscaling) before downsampling to max 160px.
+Applies local 4x super-resolution via RealESRGAN_x4plus_anime_6B (with 12-iter
+RGB edge-bleeding and independent Lanczos alpha upscaling) to low-resolution
+source icon tiers (< 256px) before Lanczos supersampled downsampling:
+  - assets/pokemon/icon/*.png   -> .webp (max 160px, q80, m6, aq90, AI SR <256px)
+  - assets/berries/*.png        -> .webp (max 160px, q80, m6, aq90, AI SR <256px)
+  - assets/ingredients/*.png    -> .webp (max 160px, q80, m6, aq90, AI SR <256px)
+  - assets/ribbons/*.png        -> .webp (max 160px, q82, m6, aq90, AI SR <256px)
+  - assets/specialty/*@2x.png   -> {key}.webp (max 128px, q84, m6, aq90, AI SR)
+  - assets/star.png             -> star.webp (max 64px, q85, m6, aq90, AI SR)
 
-Targets:
-  - assets/pokemon/icon/*.png   -> .webp (max 160px, q80, m6, aq90, optional RealESRGAN 4x)
-  - assets/meals/*.png          -> .webp (max 128px, q82)
-  - assets/items/*.png          -> .webp (max 128px, q82)
-  - assets/ingredients/*.png    -> .webp (max 128px, q82)
-  - assets/berries/*.png        -> .webp (max 128px, q82)
-  - assets/islands/hd/*.jpg     -> .webp (max 1280px width, q80)
-  - assets/islands/original/*.jpg -> .webp (max 256px, q82)
-  - assets/guide/standard_screenshot_guide.png -> .webp (q82)
+Clean Lanczos / m6 WebP encoding (no AI SR needed):
+  - assets/meals/*.png          -> .webp (max 160px, q80, m6, aq90)
+  - assets/items/*.png          -> .webp (max 160px, q80, m6, aq90)
+  - assets/islands/hd/*.jpg     -> .webp (max 1280px width, q80, m6)
+  - assets/islands/original/*.jpg -> .webp (max 256px, q82, m6)
+  - assets/flags/*.png          -> .webp (max 64px, q85, m6, aq90)
+  - assets/guide/standard_screenshot_guide.png -> .webp (q82, m6)
 """
 
 import argparse
@@ -31,23 +35,28 @@ from PIL import Image
 ROOT_DIR = Path(__file__).resolve().parent.parent
 ASSETS_DIR = ROOT_DIR / "assets"
 MODEL_FILENAME = "RealESRGAN_x4plus_anime_6B.pth"
+AI_MIN_SKIP_DIM = 256
 
 # Tuple fields:
 #   (rel_dir, exts, max_dim, max_width, quality, method, alpha_quality, allow_ai)
 DIR_SPECS = [
     ("pokemon/icon", (".png",), 160, None, 80, 6, 90, True),
-    ("meals", (".png",), 128, None, 82, 4, None, False),
-    ("items", (".png",), 128, None, 82, 4, None, False),
-    ("ingredients", (".png",), 128, None, 82, 4, None, False),
-    ("berries", (".png",), 128, None, 82, 4, None, False),
-    ("islands/hd", (".jpg", ".jpeg"), None, 1280, 80, 4, None, False),
-    ("islands/original", (".jpg", ".jpeg"), 256, None, 82, 4, None, False),
+    ("berries", (".png",), 160, None, 80, 6, 90, True),
+    ("ingredients", (".png",), 160, None, 80, 6, 90, True),
+    ("ribbons", (".png",), 160, None, 82, 6, 90, True),
+    ("specialty", (".png",), 128, None, 84, 6, 90, True),
+    ("meals", (".png",), 160, None, 80, 6, 90, False),
+    ("items", (".png",), 160, None, 80, 6, 90, False),
+    ("islands/hd", (".jpg", ".jpeg"), None, 1280, 80, 6, None, False),
+    ("islands/original", (".jpg", ".jpeg"), 256, None, 82, 6, None, False),
+    ("flags", (".png",), 64, None, 85, 6, 90, False),
 ]
 
 # Tuple fields:
 #   (rel_file, max_dim, max_width, quality, method, alpha_quality, allow_ai)
 SINGLE_FILES = [
-    ("guide/standard_screenshot_guide.png", None, None, 82, 4, None, False),
+    ("star.png", 64, None, 85, 6, 90, True),
+    ("guide/standard_screenshot_guide.png", None, None, 82, 6, None, False),
 ]
 
 
@@ -214,8 +223,9 @@ def convert_image(
     alpha_quality,
     force: bool,
     upscaler=None,
+    dest_path: Path | None = None,
 ):
-    dest_path = src_path.with_suffix(".webp")
+    dest_path = dest_path or src_path.with_suffix(".webp")
     src_bytes = src_path.stat().st_size
 
     if not force and dest_path.exists():
@@ -231,7 +241,7 @@ def convert_image(
         elif im.mode == "L":
             im = im.convert("RGB")
 
-        if upscaler is not None:
+        if upscaler is not None and max(im.size) < AI_MIN_SKIP_DIM:
             if im.mode != "RGBA":
                 im = im.convert("RGBA")
             im = upscaler.upscale_rgba(im)
@@ -341,8 +351,17 @@ def main():
         for entry in sorted(target_dir.iterdir()):
             if not entry.is_file() or entry.suffix.lower() not in exts:
                 continue
+            if rel_dir == "specialty" and entry.stem.endswith("@2x"):
+                continue
+            actual_src = entry
+            dest_override = None
+            if rel_dir == "specialty":
+                hi_res = target_dir / f"{entry.stem}@2x{entry.suffix}"
+                if hi_res.is_file():
+                    actual_src = hi_res
+                    dest_override = entry.with_suffix(".webp")
             status, sb, wb = convert_image(
-                entry,
+                actual_src,
                 max_dim,
                 max_width,
                 quality,
@@ -350,6 +369,7 @@ def main():
                 alpha_quality,
                 args.force,
                 upscaler=dir_upscaler,
+                dest_path=dest_override,
             )
             if status == "converted":
                 converted += 1

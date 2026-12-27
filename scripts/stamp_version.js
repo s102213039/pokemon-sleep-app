@@ -67,28 +67,98 @@ function applyVersion(version, fileHashes) {
   replaceInFile('sw.js', /pksleep-static-v[0-9A-Za-z_]+/g, `pksleep-static-v${version}`);
 }
 
+function listWebpAssets() {
+  const assetsRoot = path.join(ROOT_DIR, 'assets');
+  const results = [];
+  if (!fs.existsSync(assetsRoot)) return results;
+  function walk(dir) {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else if (entry.isFile() && entry.name.toLowerCase().endsWith('.webp')) results.push(full);
+    }
+  }
+  walk(assetsRoot);
+  return results.sort();
+}
+
+function computeWebpAssetsHash() {
+  const webpFiles = listWebpAssets();
+  const h = crypto.createHash('sha256');
+  for (const f of webpFiles) {
+    const rel = path.relative(ROOT_DIR, f).split(path.sep).join('/');
+    h.update(rel);
+    h.update('\0');
+    h.update(fs.readFileSync(f));
+  }
+  return { webpHash: h.digest('hex'), webpCount: webpFiles.length };
+}
+
+function readCurrentImgCacheName() {
+  const swPath = path.join(ROOT_DIR, 'sw.js');
+  if (!fs.existsSync(swPath)) return 'pksleep-img-cache-v20261227_01';
+  const src = fs.readFileSync(swPath, 'utf8');
+  const m = src.match(/const\s+IMG_CACHE_NAME\s*=\s*['"](pksleep-img-cache-v(\d{8})_(\d{2}))['"]/);
+  return m ? m[1] : 'pksleep-img-cache-v20261227_01';
+}
+
+function nextImgCacheName(currentName) {
+  const d = new Date();
+  const p = (n) => String(n).padStart(2, '0');
+  const today = `${d.getUTCFullYear()}${p(d.getUTCMonth() + 1)}${p(d.getUTCDate())}`;
+  const m = String(currentName || '').match(/^pksleep-img-cache-v(\d{8})_(\d{2})$/);
+  if (!m) return `pksleep-img-cache-v${today}_01`;
+  const curDate = m[1];
+  const curSeq = parseInt(m[2], 10) || 1;
+  if (today > curDate) {
+    return `pksleep-img-cache-v${today}_01`;
+  }
+  return `pksleep-img-cache-v${curDate}_${String(curSeq + 1).padStart(2, '0')}`;
+}
+
+function applyImgCacheVersion(imgCacheName) {
+  replaceInFile(
+    'sw.js',
+    /const\s+IMG_CACHE_NAME\s*=\s*['"]pksleep-img-cache-v[0-9A-Za-z_]+['"]/,
+    `const IMG_CACHE_NAME = '${imgCacheName}'`
+  );
+}
+
 function stamp() {
   const files = listBundles();
   const { hash, fileHashes } = computeFileHashes(files);
+  const { webpHash, webpCount } = computeWebpAssetsHash();
   let state = {};
   try { state = JSON.parse(fs.readFileSync(STATE_FILE, 'utf8')); } catch (e) {}
 
-  if (state.hash === hash && state.version) {
-    applyVersion(state.version, fileHashes);
-    if (!state.fileHashes) {
-      fs.writeFileSync(STATE_FILE, JSON.stringify({ hash, version: state.version, fileHashes }, null, 2) + '\n', 'utf8');
-    }
-    return { changed: false, version: state.version, fileHashes };
-  }
-  const version = makeVersion();
+  const bundlesUnchanged = (state.hash === hash && !!state.version);
+  const currentImgCache = readCurrentImgCacheName();
+  const webpUnchanged = (state.webpHash === webpHash && !!state.imgCacheVersion);
+
+  const version = bundlesUnchanged ? state.version : makeVersion();
+  const imgCacheVersion = webpUnchanged
+    ? state.imgCacheVersion
+    : nextImgCacheName(currentImgCache);
+
   applyVersion(version, fileHashes);
-  fs.writeFileSync(STATE_FILE, JSON.stringify({ hash, version, fileHashes }, null, 2) + '\n', 'utf8');
-  return { changed: true, version, fileHashes };
+  if (!webpUnchanged || currentImgCache !== imgCacheVersion) {
+    applyImgCacheVersion(imgCacheVersion);
+  }
+
+  const changed = !bundlesUnchanged || !webpUnchanged;
+  if (changed || !state.fileHashes || !state.webpHash || state.imgCacheVersion !== imgCacheVersion) {
+    fs.writeFileSync(
+      STATE_FILE,
+      JSON.stringify({ hash, version, fileHashes, webpHash, webpCount, imgCacheVersion }, null, 2) + '\n',
+      'utf8'
+    );
+  }
+  return { changed, version, fileHashes, webpHash, webpCount, imgCacheVersion, imgCacheChanged: !webpUnchanged };
 }
 
 if (require.main === module) {
   const r = stamp();
-  console.log(`[stamp_version] ${r.changed ? 'New' : 'Unchanged'} version: ${r.version}`);
+  console.log(`[stamp_version] ${r.changed ? 'New' : 'Unchanged'} version: ${r.version} | imgCache: ${r.imgCacheVersion} (${r.webpCount} WebPs${r.imgCacheChanged ? ', bumped' : ''})`);
 }
 
-module.exports = { stamp };
+module.exports = { stamp, computeWebpAssetsHash, nextImgCacheName };

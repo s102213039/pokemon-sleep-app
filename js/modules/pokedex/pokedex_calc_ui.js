@@ -119,10 +119,10 @@ function renderPokedexRibbonOptionsHTML(pkm, currentRibbon) {
   const base = (typeof window !== 'undefined' && window.__DATA_BASE_PATH__) ? window.__DATA_BASE_PATH__ : (typeof window !== 'undefined' && window.location && window.location.pathname.includes('/app/') ? '../' : '');
   const optionsData = [
     { val: 0, text: tr('dex.ui_ribbon_lv0'), icon: '' },
-    { val: 1, text: tr('dex.ui_ribbon_lv1'), icon: `${base}assets/ribbons/ribbon_lv1.png` },
-    { val: 2, text: opt2Text, icon: `${base}assets/ribbons/ribbon_lv2.png` },
-    { val: 3, text: opt3Text, icon: `${base}assets/ribbons/ribbon_lv3.png` },
-    { val: 4, text: opt4Text, icon: `${base}assets/ribbons/ribbon_lv4.png` }
+    { val: 1, text: tr('dex.ui_ribbon_lv1'), icon: `${base}assets/ribbons/ribbon_lv1.webp` },
+    { val: 2, text: opt2Text, icon: `${base}assets/ribbons/ribbon_lv2.webp` },
+    { val: 3, text: opt3Text, icon: `${base}assets/ribbons/ribbon_lv3.webp` },
+    { val: 4, text: opt4Text, icon: `${base}assets/ribbons/ribbon_lv4.webp` }
   ];
 
   return optionsData.map(o => `

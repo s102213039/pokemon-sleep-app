@@ -87,7 +87,7 @@
     const basePath = (typeof window !== 'undefined' && window.__DATA_BASE_PATH__) ? window.__DATA_BASE_PATH__ : (typeof window !== 'undefined' && window.location && window.location.pathname.includes('/app/') ? '../' : '');
     const title = getSpecialtyName(spec) || spec || '';
     const s = size || 20;
-    return `<span class="box-spec-tag ${specClass} specialty-icon-wrap ${extraClass}" title="${safeEscape(title)}" style="display:inline-flex;align-items:center;justify-content:center;background:transparent;border:none;padding:0;line-height:1;vertical-align:middle;"><img src="${basePath}assets/specialty/${key}.png" srcset="${basePath}assets/specialty/${key}@2x.png 2x" class="specialty-icon spec-${key}" width="${s}" height="${s}" alt="${safeEscape(title)}" loading="lazy" decoding="async" style="width:${s}px;height:${s}px;object-fit:contain;vertical-align:middle;display:inline-block;pointer-events:none;" /></span>`;
+    return `<span class="box-spec-tag ${specClass} specialty-icon-wrap ${extraClass}" title="${safeEscape(title)}" style="display:inline-flex;align-items:center;justify-content:center;background:transparent;border:none;padding:0;line-height:1;vertical-align:middle;"><img src="${basePath}assets/specialty/${key}.webp" class="specialty-icon spec-${key}" width="${s}" height="${s}" alt="${safeEscape(title)}" loading="lazy" decoding="async" style="width:${s}px;height:${s}px;object-fit:contain;vertical-align:middle;display:inline-block;pointer-events:none;" /></span>`;
   }
 
   const INGREDIENT_ICONS = {
@@ -116,6 +116,10 @@
   function getIngredientIcon(ing) {
     if (!ing) return '';
     const icon = INGREDIENT_ICONS[ing] || '';
+    if (!icon) return '';
+    if (typeof window !== 'undefined' && typeof window.resolveLocalAssetUrl === 'function') {
+      return window.resolveLocalAssetUrl(icon);
+    }
     if (icon.startsWith('assets/')) {
       const base = (typeof window !== 'undefined' && window.__DATA_BASE_PATH__)
         ? window.__DATA_BASE_PATH__

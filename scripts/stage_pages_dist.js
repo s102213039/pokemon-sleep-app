@@ -88,6 +88,11 @@ function copyFilePreservingRel(relPath, outDir, seen) {
   return fs.statSync(srcAbs).size;
 }
 
+const LEGACY_SKIP_BUNDLES = new Set([
+  'css/styles.min.css',
+  'js/core/i18n.min.js'
+]);
+
 function stagePagesDist(outDir) {
   if (fs.existsSync(outDir)) {
     const existing = fs.readdirSync(outDir);
@@ -113,17 +118,19 @@ function stagePagesDist(outDir) {
     totalBytes += copyFilePreservingRel(rel, outDir, seen);
   }
 
-  // 2. Minified CSS only (no .map, no unminified CSS)
+  // 2. Minified CSS only (no .map, no unminified CSS, skip unused legacy styles.min.css)
   const cssMinFiles = collectFilesRecursive(path.join(ROOT_DIR, 'css'), (f) => f.endsWith('.min.css'))
-    .map((f) => path.relative(ROOT_DIR, f).split(path.sep).join('/'));
+    .map((f) => path.relative(ROOT_DIR, f).split(path.sep).join('/'))
+    .filter((rel) => !LEGACY_SKIP_BUNDLES.has(rel));
   for (const rel of cssMinFiles) {
     totalBytes += copyFilePreservingRel(rel, outDir, seen);
     textBundlesToScan.push(rel);
   }
 
-  // 3. Minified JS only (no .map, no unminified JS)
+  // 3. Minified JS only (no .map, no unminified JS, skip unused legacy i18n.min.js)
   const jsMinFiles = collectFilesRecursive(path.join(ROOT_DIR, 'js'), (f) => f.endsWith('.min.js'))
-    .map((f) => path.relative(ROOT_DIR, f).split(path.sep).join('/'));
+    .map((f) => path.relative(ROOT_DIR, f).split(path.sep).join('/'))
+    .filter((rel) => !LEGACY_SKIP_BUNDLES.has(rel));
   for (const rel of jsMinFiles) {
     totalBytes += copyFilePreservingRel(rel, outDir, seen);
     textBundlesToScan.push(rel);
@@ -142,16 +149,23 @@ function stagePagesDist(outDir) {
   const literalRefs = collectReferencedAssetPaths(textBundlesToScan);
 
   // 6. Runtime assets:
-  //    - ALWAYS include assets/icons/, assets/ribbons/, assets/star.png, ALL .webp
-  //    - Include any .png/.jpg/.jpeg/.svg/.gif/.ico WITHOUT a .webp sibling (skip assets/islands/original/)
+  //    - EXCLUDE unused assets/islands/hd-snorlax/
+  //    - ALWAYS include assets/icons/, assets/fonts/*.woff2, ALL .webp, .svg, .ico
+  //    - Skip superseded .png/.jpg/.jpeg whenever a .webp sibling exists (including specialty/*@2x.png -> {key}.webp)
   //    - Include any literally referenced fallback file even if a .webp sibling exists
   const allAssetFiles = collectFilesRecursive(path.join(ROOT_DIR, 'assets'));
   let skippedSuperseded = 0;
   let keptLiteralFallbacks = 0;
   let skippedOriginalIslands = 0;
+  let skippedUnusedDirs = 0;
 
   for (const abs of allAssetFiles) {
     const rel = path.relative(ROOT_DIR, abs).split(path.sep).join('/');
+    if (rel.startsWith('assets/islands/hd-snorlax/')) {
+      skippedUnusedDirs++;
+      continue;
+    }
+
     if (rel.startsWith('assets/islands/original/')) {
       if (rel.toLowerCase().endsWith('.webp') || literalRefs.has(rel)) {
         if (!rel.toLowerCase().endsWith('.webp')) keptLiteralFallbacks++;
@@ -165,9 +179,10 @@ function stagePagesDist(outDir) {
     const lower = rel.toLowerCase();
     const isAlwaysIncluded =
       rel.startsWith('assets/icons/') ||
-      rel.startsWith('assets/ribbons/') ||
-      rel === 'assets/star.png' ||
       lower.endsWith('.webp') ||
+      lower.endsWith('.woff2') ||
+      lower.endsWith('.woff') ||
+      lower.endsWith('.ttf') ||
       lower.endsWith('.svg') ||
       lower.endsWith('.ico');
 
@@ -177,7 +192,10 @@ function stagePagesDist(outDir) {
     }
 
     if (/\.(png|jpg|jpeg)$/i.test(rel)) {
-      const webpSiblingAbs = abs.replace(/\.(png|jpg|jpeg)$/i, '.webp');
+      const normalizedAbs = rel.startsWith('assets/specialty/')
+        ? abs.replace(/@2x\.png$/i, '.png')
+        : abs;
+      const webpSiblingAbs = normalizedAbs.replace(/\.(png|jpg|jpeg)$/i, '.webp');
       const hasWebpSibling = fs.existsSync(webpSiblingAbs);
       if (!hasWebpSibling) {
         totalBytes += copyFilePreservingRel(rel, outDir, seen);
@@ -202,9 +220,9 @@ function stagePagesDist(outDir) {
   console.log(`[stage_pages_dist] Staged ${seen.size} runtime files (${totalMB} MB) -> ${outDir}`);
   console.log(`  - css/*.min.css: ${cssMinFiles.length} | js/**/*.min.js: ${jsMinFiles.length} | data/*.json: ${RUNTIME_DATA_FILES.length}`);
   console.log(`  - skipped superseded PNG/JPG (have .webp sibling): ${skippedSuperseded}`);
-  console.log(`  - skipped assets/islands/original/: ${skippedOriginalIslands}`);
+  console.log(`  - skipped assets/islands/original/ JPGs: ${skippedOriginalIslands} | skipped unused hd-snorlax/: ${skippedUnusedDirs}`);
   console.log(`  - kept literal PNG/JPG fallbacks referenced by runtime code: ${keptLiteralFallbacks}`);
-  return { filesCount: seen.size, totalBytes, totalMB, skippedSuperseded, skippedOriginalIslands, keptLiteralFallbacks };
+  return { filesCount: seen.size, totalBytes, totalMB, skippedSuperseded, skippedOriginalIslands, skippedUnusedDirs, keptLiteralFallbacks };
 }
 
 if (require.main === module) {

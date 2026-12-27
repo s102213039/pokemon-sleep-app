@@ -1463,9 +1463,10 @@ const TARGET_TOP_RECIPES = [
   function formatSummaryRecipeChip(rec) {
     if (!rec) return '';
     const name = window.I18N?.getRecipeName?.(rec) ?? (rec.name_cn || rec.name_en || '');
-    const icon = rec.icon || rec.icon_url || '';
-    if (!icon) return window.I18N?.t?.('lab.t_recipe_quote', { name }) ?? 'lab.t_recipe_quote';
-    return `<span class="appraisal-summary-recipe-chip" title="${name}"><img src="${icon}" class="appraisal-summary-recipe-icon" width="22" height="22" alt="${name}" loading="lazy" decoding="async" onerror="this.style.display='none'; if (this.nextElementSibling) { this.nextElementSibling.style.position='static'; this.nextElementSibling.style.clip='auto'; this.nextElementSibling.style.width='auto'; this.nextElementSibling.style.height='auto'; }"><span class="sr-only">${name}</span></span>`;
+    const rawIcon = rec.icon || rec.icon_url || '';
+    if (!rawIcon) return window.I18N?.t?.('lab.t_recipe_quote', { name }) ?? 'lab.t_recipe_quote';
+    const icon = (typeof window !== 'undefined' && typeof window.resolveLocalAssetUrl === 'function') ? window.resolveLocalAssetUrl(rawIcon) : rawIcon;
+    return `<span class="appraisal-summary-recipe-chip" title="${name}"><img src="${icon}" data-orig="${rawIcon}" class="appraisal-summary-recipe-icon" width="22" height="22" alt="${name}" loading="lazy" decoding="async"><span class="sr-only">${name}</span></span>`;
   }
 
   function getSignatureRecipeRecommendations(ingredients) {
@@ -2222,7 +2223,8 @@ const TARGET_TOP_RECIPES = [
       name: '萌綠之島',
       name_en: 'Greengrass Isle',
       color: '#22c55e',
-      image: 'assets/islands/hd/greengrass.jpg',
+      image: 'assets/islands/hd/greengrass.webp',
+      thumb: 'assets/islands/original/greengrassisle-location.webp',
       berries: ['桃桃果', '橙橙果', '櫻子果'],
       types: ['妖精', '水', '格鬥'],
       desc: '初始營地 · 自由全屬性'
@@ -2232,7 +2234,8 @@ const TARGET_TOP_RECIPES = [
       name: '天青沙灘',
       name_en: 'Cyan Beach',
       color: '#06b6d4',
-      image: 'assets/islands/hd/cyan.jpg',
+      image: 'assets/islands/hd/cyan.webp',
+      thumb: 'assets/islands/original/cyanbeach-location.webp',
       berries: ['橙橙果', '椰木果', '桃桃果'],
       types: ['水', '飛行', '妖精'],
       desc: '喜愛樹果：水、飛行、妖精 (2x 能量)'
@@ -2242,7 +2245,8 @@ const TARGET_TOP_RECIPES = [
       name: '灰褐洞窟',
       name_en: 'Taupe Hollow',
       color: '#f97316',
-      image: 'assets/islands/hd/taupe.jpg',
+      image: 'assets/islands/hd/taupe.webp',
+      thumb: 'assets/islands/original/taupehollow-location.webp',
       berries: ['蘋野果', '勿花果', '文柚果'],
       types: ['火', '地面', '岩石'],
       desc: '喜愛樹果：火、地面、岩石 (2x 能量)'
@@ -2252,7 +2256,8 @@ const TARGET_TOP_RECIPES = [
       name: '白花雪原',
       name_en: 'Snowdrop Tundra',
       color: '#38bdf8',
-      image: 'assets/islands/hd/snowdrop.jpg',
+      image: 'assets/islands/hd/snowdrop.webp',
+      thumb: 'assets/islands/original/snowdroptundra-location.webp',
       berries: ['柿仔果', '生薑果', '芭拉果'],
       types: ['一般', '冰', '惡'],
       desc: '喜愛樹果：一般、冰、惡 (2x 能量)'
@@ -2262,7 +2267,8 @@ const TARGET_TOP_RECIPES = [
       name: '寶藍湖畔',
       name_en: 'Lapis Lakeside',
       color: '#a855f7',
-      image: 'assets/islands/hd/lapis.jpg',
+      image: 'assets/islands/hd/lapis.webp',
+      thumb: 'assets/islands/original/lapislakeside-location.webp',
       berries: ['榴石果', '櫻子果', '芒念果'],
       types: ['草', '格鬥', '超能'],
       desc: '喜愛樹果：草、格鬥、超能 (2x 能量)'
@@ -2272,7 +2278,8 @@ const TARGET_TOP_RECIPES = [
       name: '黃金舊發電廠',
       name_en: 'Old Gold Power Plant',
       color: '#eab308',
-      image: 'assets/islands/hd/oldgold.jpg',
+      image: 'assets/islands/hd/oldgold.webp',
+      thumb: 'assets/islands/original/oldgoldpowerplant-location.webp',
       berries: ['異奇果', '檬果', '靛莓果'],
       types: ['電', '幽靈', '鋼'],
       desc: '喜愛樹果：電、幽靈、鋼 (2x 能量)'
@@ -2282,7 +2289,8 @@ const TARGET_TOP_RECIPES = [
       name: '琥褐溪谷',
       name_en: 'Amber Canyon',
       color: '#d97706',
-      image: 'assets/islands/hd/amber.jpg',
+      image: 'assets/islands/hd/amber.webp',
+      thumb: 'assets/islands/original/ambercanyon-location.webp',
       berries: ['零餘果', '木子果', '巧可果'],
       types: ['毒', '蟲', '龍'],
       desc: '喜愛樹果：毒、蟲、龍 (2x 能量)'
@@ -2370,7 +2378,7 @@ const TARGET_TOP_RECIPES = [
             <div class="appraisal-h5-header-summary">
               <div class="appraisal-h5-profile-row">
                 <div class="appraisal-h5-avatar-wrap">
-                  <img src="${pkmData.icon_url}" class="appraisal-avatar-img" width="66" height="66" decoding="async" alt="${displayName}">
+                  <img src="${typeof window.resolveLocalAssetUrl === 'function' ? window.resolveLocalAssetUrl(pkmData.icon_url) : pkmData.icon_url}" class="appraisal-avatar-img" width="66" height="66" decoding="async" alt="${displayName}">
                   <span class="appraisal-level-badge">Lv. ${currentLv}</span>
                 </div>
                 <div class="appraisal-h5-info-col">
@@ -2379,12 +2387,12 @@ const TARGET_TOP_RECIPES = [
                     <span class="appraisal-h5-pkm-name font-bold">${displayName}</span>
                     ${nickname ? `<span class="appraisal-h5-nick">(${escapeHtml(nickname)})</span>` : ''}
                     <span class="appraisal-berry-tag" title="${escapeHtml(berryName)}">
-                      ${berry.icon ? `<img src="${berry.icon}" class="appraisal-berry-icon-sm" width="18" height="18" decoding="async" alt="${escapeHtml(berryName)}">` : ''}
+                      ${berry.icon ? `<img src="${typeof window.resolveLocalAssetUrl === 'function' ? window.resolveLocalAssetUrl(berry.icon) : berry.icon}" class="appraisal-berry-icon-sm" width="18" height="18" decoding="async" alt="${escapeHtml(berryName)}">` : ''}
                     </span>
                     ${(window.I18N && window.I18N.getSpecialtyIconHtml) ? window.I18N.getSpecialtyIconHtml(pkmData.specialty, 18, 'appraisal-spec-icon-wrap') : `<span class="appraisal-spec-tag ${specClass}">${specTypeLabel}</span>`}
                     ${ribbonLevel > 0 ? `
                       <div class="appraisal-ribbon-badge is-compact">
-                        <img src="${(typeof window !== 'undefined' && window.__DATA_BASE_PATH__ ? window.__DATA_BASE_PATH__ : '')}assets/ribbons/ribbon_lv${ribbonLevel}.png" class="appraisal-ribbon-icon" width="14" height="14" decoding="async" alt="Ribbon" />
+                        <img src="${(typeof window !== 'undefined' && window.__DATA_BASE_PATH__ ? window.__DATA_BASE_PATH__ : '')}assets/ribbons/ribbon_lv${ribbonLevel}.webp" class="appraisal-ribbon-icon" width="14" height="14" decoding="async" alt="Ribbon" />
                         <span>+${evaluation.ribbonBonus.carry} ${window.I18N?.t?.('lab.t_carry') ?? 'lab.t_carry'}${evaluation.ribbonBonus.speedDiscount > 0 ? ` · ${window.I18N?.t?.('lab.t_ribbon_spd', { pct: Math.round(evaluation.ribbonBonus.speedDiscount * 100) }) ?? 'lab.t_ribbon_spd'}` : ''}</span>
                       </div>
                     ` : ''}
@@ -2556,19 +2564,19 @@ const TARGET_TOP_RECIPES = [
             <div class="appraisal-left-col">
               <div class="appraisal-profile-card">
                 <div class="appraisal-avatar-wrapper">
-                  <img src="${pkmData.icon_url}" class="appraisal-avatar-img" width="108" height="108" decoding="async" alt="${displayName}">
+                  <img src="${typeof window.resolveLocalAssetUrl === 'function' ? window.resolveLocalAssetUrl(pkmData.icon_url) : pkmData.icon_url}" class="appraisal-avatar-img" width="108" height="108" decoding="async" alt="${displayName}">
                   <span class="appraisal-level-badge">Lv. ${currentLv}</span>
                 </div>
                 
                 <!-- 樹果與專長 + 睡飽飽獎章 (與 H5 版本同排並行) -->
                 <div class="appraisal-specialty-row is-wrap">
                   <span class="appraisal-berry-tag" title="${escapeHtml(berryName)}">
-                    ${berry.icon ? `<img src="${berry.icon}" class="appraisal-berry-icon-md" width="22" height="22" decoding="async" alt="${escapeHtml(berryName)}">` : ''}
+                    ${berry.icon ? `<img src="${typeof window.resolveLocalAssetUrl === 'function' ? window.resolveLocalAssetUrl(berry.icon) : berry.icon}" class="appraisal-berry-icon-md" width="22" height="22" decoding="async" alt="${escapeHtml(berryName)}">` : ''}
                   </span>
                   ${(window.I18N && window.I18N.getSpecialtyIconHtml) ? window.I18N.getSpecialtyIconHtml(pkmData.specialty, 22, 'appraisal-spec-icon-wrap') : `<span class="appraisal-spec-tag ${specClass}">${specTypeLabel}</span>`}
                   ${ribbonLevel > 0 ? `
                     <div class="appraisal-ribbon-badge">
-                      <img src="${(typeof window !== 'undefined' && window.__DATA_BASE_PATH__ ? window.__DATA_BASE_PATH__ : '')}assets/ribbons/ribbon_lv${ribbonLevel}.png" class="appraisal-ribbon-icon" width="16" height="16" decoding="async" alt="Ribbon" />
+                      <img src="${(typeof window !== 'undefined' && window.__DATA_BASE_PATH__ ? window.__DATA_BASE_PATH__ : '')}assets/ribbons/ribbon_lv${ribbonLevel}.webp" class="appraisal-ribbon-icon" width="16" height="16" decoding="async" alt="Ribbon" />
                       <span>+${evaluation.ribbonBonus.carry} ${window.I18N?.t?.('lab.t_carry') ?? 'lab.t_carry'}${evaluation.ribbonBonus.speedDiscount > 0 ? ` · ${window.I18N?.t?.('lab.t_ribbon_spd', { pct: Math.round(evaluation.ribbonBonus.speedDiscount * 100) }) ?? 'lab.t_ribbon_spd'}` : ''}</span>
                     </div>
                   ` : ''}
@@ -3391,7 +3399,10 @@ const TARGET_TOP_RECIPES = [
       dropdown.innerHTML = matched.map(p => {
         const pkmDisplayName = window.I18N?.getPokemonName?.(p) ?? (window.I18N?.field?.(p, 'name') || p.name_cn || p.name_en || '');
         const isSelected = p.id === currentPkm.id;
-        const avatarUrl = p.icon_url || p.icon || (p.formatted_no ? `https://www.serebii.net/pokemonsleep/pokemon/icon/${p.formatted_no}.png` : '') || 'assets/placeholder.svg';
+        const rawAvatar = p.icon_url || p.icon || (p.formatted_no ? `https://www.serebii.net/pokemonsleep/pokemon/icon/${p.formatted_no}.png` : '');
+        const avatarUrl = rawAvatar
+          ? ((typeof window !== 'undefined' && typeof window.resolveLocalAssetUrl === 'function') ? window.resolveLocalAssetUrl(rawAvatar) : rawAvatar)
+          : "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='40' fill='%2338bdf8'/></svg>";
         return `
           <div class="box-pkm-dropdown-item ${isSelected ? 'active' : ''}" data-id="${p.id}" data-name="${escapeHtml(p.name_cn)}" style="display:flex;align-items:center;gap:8px;padding:6px 10px;cursor:pointer;">
             <img src="${avatarUrl}" class="box-pkm-dropdown-avatar" width="28" height="28" style="width:28px;height:28px;object-fit:contain;" alt="${escapeHtml(pkmDisplayName)}" loading="lazy" decoding="async">
@@ -5367,9 +5378,10 @@ const TARGET_TOP_RECIPES = [
       const cls = ['lab-gg-berry-tile'];
       if (isSel) cls.push('selected');
       if (isDimmed) cls.push('is-dimmed');
+      const bIconUrl = (b.icon && typeof window !== 'undefined' && typeof window.resolveLocalAssetUrl === 'function') ? window.resolveLocalAssetUrl(b.icon) : b.icon;
       return `
         <button type="button" class="${cls.join(' ')}" data-berry="${escapeHtml(b.name)}" aria-label="${escapeHtml(bDisp)} (${escapeHtml(tDisp)})" aria-pressed="${isSel ? 'true' : 'false'}" ${isDimmed ? 'disabled aria-disabled="true"' : ''} onclick="window.AppraisalLab.toggleGreengrassBerry('${escapeHtml(b.name)}')" title="${escapeHtml(bDisp)} (${escapeHtml(tDisp)})">
-          ${b.icon ? `<img src="${b.icon}" class="lab-gg-berry-icon" width="26" height="26" loading="lazy" decoding="async" alt="${escapeHtml(bDisp)}">` : ''}
+          ${bIconUrl ? `<img src="${bIconUrl}" class="lab-gg-berry-icon" width="26" height="26" loading="lazy" decoding="async" alt="${escapeHtml(bDisp)}">` : ''}
         </button>
       `;
     }).join('');
@@ -5391,9 +5403,17 @@ const TARGET_TOP_RECIPES = [
     const simulation = simulateTeamPerformance(teamItems, labState.teamIslandId);
 
     const basePath = (typeof window !== 'undefined' && window.__DATA_BASE_PATH__) || '';
+    const resolveLabImg = (raw) => {
+      if (!raw) return '';
+      if (typeof window !== 'undefined' && typeof window.resolveLocalAssetUrl === 'function') {
+        return window.resolveLocalAssetUrl(raw);
+      }
+      return /^https?:\/\//i.test(raw) ? raw : (basePath + raw);
+    };
     const islandPillsHtml = LAB_ISLANDS.map(isl => {
       const isActive = labState.teamIslandId === isl.id;
-      const islImgUrl = isl.image ? (basePath + isl.image) : '';
+      const pillSrc = isl.thumb || isl.image;
+      const islImgUrl = pillSrc ? resolveLabImg(pillSrc) : '';
       const islName = window.I18N?.getIslandName?.(isl.name) ?? (window.I18N?.field?.(isl, 'name') || isl.name);
       return `
         <button type="button" class="lab-island-circle-btn ${isActive ? 'active' : ''}" style="${islImgUrl ? `background-image:url('${islImgUrl}');` : `background-color:${isl.color};`}${isActive ? `border-color:${isl.color};box-shadow:0 0 10px ${isl.color}99;` : ''}" onclick="window.AppraisalLab.setTeamIsland('${isl.id}')" title="${escapeHtml(islName)}">
@@ -5406,9 +5426,10 @@ const TARGET_TOP_RECIPES = [
       const bObj = _findLabBerryData(bName) || {};
       const canonicalName = bObj.name || bName;
       const bDisplayName = window.I18N?.getBerryName?.(canonicalName) ?? canonicalName;
+      const bIcon = resolveLabImg(bObj.icon);
       return `
         <span class="lab-favored-berry-icon-wrap" title="${escapeHtml(bDisplayName)}">
-          ${bObj.icon ? `<img src="${bObj.icon}" class="lab-favored-berry-img" width="22" height="22" loading="lazy" decoding="async" alt="${escapeHtml(bDisplayName)}">` : ''}
+          ${bIcon ? `<img src="${bIcon}" class="lab-favored-berry-img" width="22" height="22" loading="lazy" decoding="async" alt="${escapeHtml(bDisplayName)}">` : ''}
         </span>
       `;
     }).join('');
@@ -5691,7 +5712,7 @@ const TARGET_TOP_RECIPES = [
           <div class="lab-slot-main-row">
             <div class="lab-slot-identity-group">
               <div class="lab-slot-avatar-wrap">
-                <img src="${avatarUrl}" class="lab-slot-avatar-img" width="36" height="36" alt="${escapeHtml(displayName)}" loading="lazy" decoding="async" onerror="if(typeof handlePokemonIconError==='function'){handlePokemonIconError(this)}">
+                <img src="${resolveLabImg(avatarUrl)}" class="lab-slot-avatar-img" width="36" height="36" alt="${escapeHtml(displayName)}" loading="eager" decoding="async" onerror="if(typeof handlePokemonIconError==='function'){handlePokemonIconError(this)}">
                 <span class="lab-slot-lv-badge">Lv.${item.level || 1}</span>
               </div>
               <div class="lab-slot-name-col">
@@ -5702,7 +5723,7 @@ const TARGET_TOP_RECIPES = [
                 <div class="lab-slot-spec-left">
                   ${specialtyIconHtml}
                   <div class="lab-slot-berry-wrap ${isFav ? 'favored' : ''}" title="${escapeHtml(berryDisp)}${isFav ? ' (2x)' : ''}">
-                    ${berry.icon ? `<img src="${berry.icon}" class="lab-slot-berry-icon" width="15" height="15" loading="lazy" decoding="async" alt="Berry">` : ''}
+                    ${berry.icon ? `<img src="${resolveLabImg(berry.icon)}" class="lab-slot-berry-icon" width="15" height="15" loading="lazy" decoding="async" alt="Berry">` : ''}
                     ${isFav ? `<span class="lab-slot-fav-badge">2x</span>` : ''}
                   </div>
                   <span class="lab-slot-nature-name">${escapeHtml(natureDisplayName)}${(item.cleanseMint || item.mint) ? ` (${window.I18N?.t?.('lab.t_mint_short') ?? 'lab.t_mint_short'})` : ''}</span>
@@ -5771,7 +5792,7 @@ const TARGET_TOP_RECIPES = [
     if (targetAnalysis && Array.isArray(targetAnalysis.items)) {
       const itemsHtml = targetAnalysis.items.map(item => {
         const iDisplayName = window.I18N?.getIngredientName?.(item.name) ?? item.name;
-        const iconUrl = item.icon || (window.I18N && typeof window.I18N.getIngredientIcon === 'function' ? window.I18N.getIngredientIcon(item.name) : '');
+        const iconUrl = resolveLabImg(item.icon || (window.I18N && typeof window.I18N.getIngredientIcon === 'function' ? window.I18N.getIngredientIcon(item.name) : ''));
         const isSurplus = item.diff >= 0;
         const diffText = isSurplus
           ? `+${item.diff} ${window.I18N?.t?.('lab.t_supply_surplus') ?? 'lab.t_supply_surplus'}`
@@ -5814,7 +5835,7 @@ const TARGET_TOP_RECIPES = [
         <div class="lab-recipe-supply-board ${supplyCatClass}" id="lab-team-recipe-supply-demand">
           <div class="lab-supply-board-header">
             <div class="lab-supply-board-title-group">
-              ${targetRecipe.icon ? `<img src="${targetRecipe.icon}" class="lab-supply-dish-icon" width="44" height="44" loading="lazy" decoding="async" alt="${escapeHtml(targetRecipeDisplayName)}" title="${escapeHtml(targetRecipeDisplayName)}">` : ''}
+              ${targetRecipe.icon ? `<img src="${resolveLabImg(targetRecipe.icon)}" class="lab-supply-dish-icon" width="44" height="44" loading="lazy" decoding="async" alt="${escapeHtml(targetRecipeDisplayName)}" title="${escapeHtml(targetRecipeDisplayName)}">` : ''}
               <div>
                 <div class="lab-supply-dish-title-row">
                   <span class="sr-only">${escapeHtml(targetRecipeDisplayName)}</span>
@@ -5848,16 +5869,13 @@ const TARGET_TOP_RECIPES = [
     }
 
     const islandNameDisplay = window.I18N?.getIslandName?.(island.name) ?? (window.I18N?.field?.(island, 'name') || island.name);
-    const baseDataPath = (typeof window !== 'undefined' && window.__DATA_BASE_PATH__) || '';
-    const islandSceneUrl = (island && island.image)
-      ? (/^https?:\/\//.test(island.image) ? island.image : `${baseDataPath}${island.image}`)
-      : '';
+    const islandSceneUrl = (island && island.image) ? resolveLabImg(island.image) : '';
 
     return `
       <div class="lab-team-view-container${islandSceneUrl ? ' has-lab-island-scene' : ''}">
         ${islandSceneUrl ? `
           <div class="lab-island-scene-layer" aria-hidden="true">
-            <img class="lab-island-scene-photo" src="${escapeHtml(islandSceneUrl)}" width="2560" height="1372" decoding="async" alt="">
+            <img class="lab-island-scene-photo" src="${escapeHtml(islandSceneUrl)}" width="1280" height="686" fetchpriority="high" decoding="async" alt="">
             <div class="lab-island-scene-fade"></div>
           </div>
         ` : ''}

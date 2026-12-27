@@ -1470,7 +1470,7 @@ test('Tier 4 - Real-World Application Scenarios', 'Island Spawns Unified Nationa
   // 5. Verify Cyan (fixed berries) renders inside hero banner with shortened label
   assert(htmlCyan.includes('喜好樹果:'), 'Cyan must render shortened label 喜好樹果:');
   assert(/<div class="island-hero-banner"[^>]*>[\s\S]*?<div class="island-title-group">[\s\S]*?<div class="island-berries-section">/.test(htmlCyan), 'Hero banner must contain title group followed by berries section');
-  assert(htmlCyan.includes('class="island-scene-layer"') && htmlCyan.includes('assets/islands/hd/cyan.jpg'), 'Island scene must be a separate photo layer using local HD camp artwork');
+  assert(htmlCyan.includes('class="island-scene-layer"') && htmlCyan.includes('assets/islands/hd/cyan.webp'), 'Island scene must be a separate photo layer using local HD WebP camp artwork');
   assert(cssCode.includes('.island-scene-layer') && cssCode.includes('z-index: 0') && cssCode.includes('position: absolute'), 'Island photo layer sits above page color and below content');
   assert(!cssCode.includes('#panel-wiki.island-scene-host'), 'Island artwork must not be applied as a full panel background-image');
   assert(wikiCode.includes('function placeIslandSceneLayer') && wikiCode.includes('isH5 ? islandsPanel : panelWiki'), 'Desktop island scene hosts on panel-wiki; H5 stays on wiki-subpanel-islands');
@@ -1961,7 +1961,7 @@ test('Tier 4 - Real-World Application Scenarios', 'Box Manual Add Combobox Numbe
   assert(luxray, 'Luxray #405 must exist in data.json');
   boxApp.updateRibbonSelectOptions(luxray);
   const luxrayHtml = ribbonSelect.innerHTML;
-  assert(luxrayHtml.includes('data-icon="assets/ribbons/ribbon_lv1.png"'), 'Ribbon options must include official ribbon_lv1 icon');
+  assert(luxrayHtml.includes('data-icon="assets/ribbons/ribbon_lv1.webp"'), 'Ribbon options must include official ribbon_lv1.webp icon');
   assert(!luxrayHtml.includes('第 1 階段'), 'Ribbon options must NOT have 第 1 階段');
   assert(luxrayHtml.includes('+3 持有上限'), 'Final evolution must have +3 持有上限');
   assert(!luxrayHtml.includes('幫速加成'), 'Final evolution must NOT have 幫速加成');

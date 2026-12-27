@@ -62,10 +62,18 @@
       return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
+    function resolveIcon(raw) {
+      if (!raw) return '';
+      if (typeof global !== 'undefined' && typeof global.resolveLocalAssetUrl === 'function') {
+        return global.resolveLocalAssetUrl(raw);
+      }
+      return raw;
+    }
+
     function syncUI() {
       const options = selectElement.options ? Array.from(selectElement.options) : [];
       const selected = (selectElement.selectedIndex >= 0 && options[selectElement.selectedIndex]) || options[0] || null;
-      const selectedIcon = selected ? selected.getAttribute('data-icon') : null;
+      const selectedIcon = selected ? resolveIcon(selected.getAttribute('data-icon')) : '';
       if (selectedIcon) {
         labelSpan.innerHTML = '<img src="' + escapeAttr(selectedIcon) + '" class="custom-select-icon" width="20" height="20" decoding="async" alt="" /><span>' + escapeHtml(selected ? selected.text : '') + '</span>';
       } else {
@@ -81,7 +89,7 @@
         }
         item.setAttribute('role', 'option');
         item.setAttribute('data-value', opt.value);
-        const optIcon = opt.getAttribute('data-icon');
+        const optIcon = resolveIcon(opt.getAttribute('data-icon'));
         item.innerHTML =
           '<div class="custom-select-item-content">' +
             (optIcon ? '<img src="' + escapeAttr(optIcon) + '" class="custom-select-icon" width="20" height="20" loading="lazy" decoding="async" alt="" />' : '') +

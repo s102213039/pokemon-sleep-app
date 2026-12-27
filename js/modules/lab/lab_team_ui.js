@@ -97,9 +97,10 @@
       const cls = ['lab-gg-berry-tile'];
       if (isSel) cls.push('selected');
       if (isDimmed) cls.push('is-dimmed');
+      const bIconUrl = (b.icon && typeof window !== 'undefined' && typeof window.resolveLocalAssetUrl === 'function') ? window.resolveLocalAssetUrl(b.icon) : b.icon;
       return `
         <button type="button" class="${cls.join(' ')}" data-berry="${escapeHtml(b.name)}" aria-label="${escapeHtml(bDisp)} (${escapeHtml(tDisp)})" aria-pressed="${isSel ? 'true' : 'false'}" ${isDimmed ? 'disabled aria-disabled="true"' : ''} onclick="window.AppraisalLab.toggleGreengrassBerry('${escapeHtml(b.name)}')" title="${escapeHtml(bDisp)} (${escapeHtml(tDisp)})">
-          ${b.icon ? `<img src="${b.icon}" class="lab-gg-berry-icon" width="26" height="26" loading="lazy" decoding="async" alt="${escapeHtml(bDisp)}">` : ''}
+          ${bIconUrl ? `<img src="${bIconUrl}" class="lab-gg-berry-icon" width="26" height="26" loading="lazy" decoding="async" alt="${escapeHtml(bDisp)}">` : ''}
         </button>
       `;
     }).join('');
@@ -121,9 +122,17 @@
     const simulation = simulateTeamPerformance(teamItems, labState.teamIslandId);
 
     const basePath = (typeof window !== 'undefined' && window.__DATA_BASE_PATH__) || '';
+    const resolveLabImg = (raw) => {
+      if (!raw) return '';
+      if (typeof window !== 'undefined' && typeof window.resolveLocalAssetUrl === 'function') {
+        return window.resolveLocalAssetUrl(raw);
+      }
+      return /^https?:\/\//i.test(raw) ? raw : (basePath + raw);
+    };
     const islandPillsHtml = LAB_ISLANDS.map(isl => {
       const isActive = labState.teamIslandId === isl.id;
-      const islImgUrl = isl.image ? (basePath + isl.image) : '';
+      const pillSrc = isl.thumb || isl.image;
+      const islImgUrl = pillSrc ? resolveLabImg(pillSrc) : '';
       const islName = window.I18N?.getIslandName?.(isl.name) ?? (window.I18N?.field?.(isl, 'name') || isl.name);
       return `
         <button type="button" class="lab-island-circle-btn ${isActive ? 'active' : ''}" style="${islImgUrl ? `background-image:url('${islImgUrl}');` : `background-color:${isl.color};`}${isActive ? `border-color:${isl.color};box-shadow:0 0 10px ${isl.color}99;` : ''}" onclick="window.AppraisalLab.setTeamIsland('${isl.id}')" title="${escapeHtml(islName)}">
@@ -136,9 +145,10 @@
       const bObj = _findLabBerryData(bName) || {};
       const canonicalName = bObj.name || bName;
       const bDisplayName = window.I18N?.getBerryName?.(canonicalName) ?? canonicalName;
+      const bIcon = resolveLabImg(bObj.icon);
       return `
         <span class="lab-favored-berry-icon-wrap" title="${escapeHtml(bDisplayName)}">
-          ${bObj.icon ? `<img src="${bObj.icon}" class="lab-favored-berry-img" width="22" height="22" loading="lazy" decoding="async" alt="${escapeHtml(bDisplayName)}">` : ''}
+          ${bIcon ? `<img src="${bIcon}" class="lab-favored-berry-img" width="22" height="22" loading="lazy" decoding="async" alt="${escapeHtml(bDisplayName)}">` : ''}
         </span>
       `;
     }).join('');
@@ -421,7 +431,7 @@
           <div class="lab-slot-main-row">
             <div class="lab-slot-identity-group">
               <div class="lab-slot-avatar-wrap">
-                <img src="${avatarUrl}" class="lab-slot-avatar-img" width="36" height="36" alt="${escapeHtml(displayName)}" loading="lazy" decoding="async" onerror="if(typeof handlePokemonIconError==='function'){handlePokemonIconError(this)}">
+                <img src="${resolveLabImg(avatarUrl)}" class="lab-slot-avatar-img" width="36" height="36" alt="${escapeHtml(displayName)}" loading="eager" decoding="async" onerror="if(typeof handlePokemonIconError==='function'){handlePokemonIconError(this)}">
                 <span class="lab-slot-lv-badge">Lv.${item.level || 1}</span>
               </div>
               <div class="lab-slot-name-col">
@@ -432,7 +442,7 @@
                 <div class="lab-slot-spec-left">
                   ${specialtyIconHtml}
                   <div class="lab-slot-berry-wrap ${isFav ? 'favored' : ''}" title="${escapeHtml(berryDisp)}${isFav ? ' (2x)' : ''}">
-                    ${berry.icon ? `<img src="${berry.icon}" class="lab-slot-berry-icon" width="15" height="15" loading="lazy" decoding="async" alt="Berry">` : ''}
+                    ${berry.icon ? `<img src="${resolveLabImg(berry.icon)}" class="lab-slot-berry-icon" width="15" height="15" loading="lazy" decoding="async" alt="Berry">` : ''}
                     ${isFav ? `<span class="lab-slot-fav-badge">2x</span>` : ''}
                   </div>
                   <span class="lab-slot-nature-name">${escapeHtml(natureDisplayName)}${(item.cleanseMint || item.mint) ? ` (${window.I18N?.t?.('lab.t_mint_short') ?? 'lab.t_mint_short'})` : ''}</span>
@@ -501,7 +511,7 @@
     if (targetAnalysis && Array.isArray(targetAnalysis.items)) {
       const itemsHtml = targetAnalysis.items.map(item => {
         const iDisplayName = window.I18N?.getIngredientName?.(item.name) ?? item.name;
-        const iconUrl = item.icon || (window.I18N && typeof window.I18N.getIngredientIcon === 'function' ? window.I18N.getIngredientIcon(item.name) : '');
+        const iconUrl = resolveLabImg(item.icon || (window.I18N && typeof window.I18N.getIngredientIcon === 'function' ? window.I18N.getIngredientIcon(item.name) : ''));
         const isSurplus = item.diff >= 0;
         const diffText = isSurplus
           ? `+${item.diff} ${window.I18N?.t?.('lab.t_supply_surplus') ?? 'lab.t_supply_surplus'}`
@@ -544,7 +554,7 @@
         <div class="lab-recipe-supply-board ${supplyCatClass}" id="lab-team-recipe-supply-demand">
           <div class="lab-supply-board-header">
             <div class="lab-supply-board-title-group">
-              ${targetRecipe.icon ? `<img src="${targetRecipe.icon}" class="lab-supply-dish-icon" width="44" height="44" loading="lazy" decoding="async" alt="${escapeHtml(targetRecipeDisplayName)}" title="${escapeHtml(targetRecipeDisplayName)}">` : ''}
+              ${targetRecipe.icon ? `<img src="${resolveLabImg(targetRecipe.icon)}" class="lab-supply-dish-icon" width="44" height="44" loading="lazy" decoding="async" alt="${escapeHtml(targetRecipeDisplayName)}" title="${escapeHtml(targetRecipeDisplayName)}">` : ''}
               <div>
                 <div class="lab-supply-dish-title-row">
                   <span class="sr-only">${escapeHtml(targetRecipeDisplayName)}</span>
@@ -578,16 +588,13 @@
     }
 
     const islandNameDisplay = window.I18N?.getIslandName?.(island.name) ?? (window.I18N?.field?.(island, 'name') || island.name);
-    const baseDataPath = (typeof window !== 'undefined' && window.__DATA_BASE_PATH__) || '';
-    const islandSceneUrl = (island && island.image)
-      ? (/^https?:\/\//.test(island.image) ? island.image : `${baseDataPath}${island.image}`)
-      : '';
+    const islandSceneUrl = (island && island.image) ? resolveLabImg(island.image) : '';
 
     return `
       <div class="lab-team-view-container${islandSceneUrl ? ' has-lab-island-scene' : ''}">
         ${islandSceneUrl ? `
           <div class="lab-island-scene-layer" aria-hidden="true">
-            <img class="lab-island-scene-photo" src="${escapeHtml(islandSceneUrl)}" width="2560" height="1372" decoding="async" alt="">
+            <img class="lab-island-scene-photo" src="${escapeHtml(islandSceneUrl)}" width="1280" height="686" fetchpriority="high" decoding="async" alt="">
             <div class="lab-island-scene-fade"></div>
           </div>
         ` : ''}

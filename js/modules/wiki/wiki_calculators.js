@@ -136,7 +136,7 @@
     const perDayText = window.I18N?.t?.('wiki.ui_per_day') ?? '顆/天';
     const spacePerDayText = window.I18N?.t?.('wiki.ui_space_per_day') ?? ' 顆/天';
     const assetBase = (typeof window !== 'undefined' && window.__DATA_BASE_PATH__) ? window.__DATA_BASE_PATH__ : '';
-    const ribbonLv4Icon = `${assetBase}assets/ribbons/ribbon_lv4.png`;
+    const ribbonLv4Icon = `${assetBase}assets/ribbons/ribbon_lv4.webp`;
     const itemsHTML = rankedList.length === 0 ? `
       <div class="ing-rank-empty">
         <p>${window.I18N?.t?.('wiki.ui_ladder_modal_empty') ?? '當前篩選條件下查無符合之寶可夢。'}</p>
@@ -159,7 +159,7 @@
                   #${rank}
                 </div>
                 <div class="ing-rank-avatar-box ${rankClass} ${item.isRibbon2000h ? 'is-ribbon-2000h' : ''}">
-                  <img src="${_resolveImg(item.icon)}" class="ing-rank-avatar-img" width="32" height="32" alt="${pkmDisplayName}" loading="lazy" decoding="async" data-orig="${item.icon || ''}" onerror="if(!this.dataset.fb&&this.dataset.orig&&this.src!==this.dataset.orig){this.dataset.fb='1';this.src=this.dataset.orig;}">
+                  <img src="${_resolveImg(item.icon)}" class="ing-rank-avatar-img" width="32" height="32" alt="${pkmDisplayName}" loading="lazy" decoding="async" data-orig="${item.icon || ''}">
                 </div>
                 <span class="node-recipe-tag-inline recipe-tag-${item.recipe.toLowerCase()}">${item.recipe}</span>
                 ${item.isRibbon2000h ? `
@@ -187,10 +187,10 @@
       <div class="ing-rank-dialog" onclick="event.stopPropagation()">
         <div class="ing-rank-header">
           <div class="ing-rank-title-group">
-            <img src="${resolvedIngHeaderIcon}" class="ing-rank-header-icon" width="28" height="28" decoding="async" alt="${ingName}" data-orig="${ingData.icon || ''}" onerror="if(!this.dataset.fb&&this.dataset.orig&&this.src!==this.dataset.orig){this.dataset.fb='1';this.src=this.dataset.orig;}">
+            <img src="${resolvedIngHeaderIcon}" class="ing-rank-header-icon" width="28" height="28" decoding="async" alt="${ingName}" data-orig="${ingData.icon || ''}">
             <div class="ing-rank-header-text">
               <div class="ing-rank-header-title">${ingName} <span class="ing-rank-header-energy">[${window.I18N?.t?.('wiki.ui_energy_label') ?? '能量'} ${ingData.energy || ''}]</span></div>
-              <div class="ing-rank-header-sub"><span>${window.I18N?.t?.('wiki.ui_key_dish_colon') ?? '核心大菜：'}</span>${resolvedDishIcon ? `<img src="${resolvedDishIcon}" class="ing-rank-dish-icon" width="22" height="22" alt="${dishName}" title="${dishName}" loading="lazy" decoding="async" data-orig="${dishIcon || ''}" onerror="if(!this.dataset.fb&&this.dataset.orig&&this.src!==this.dataset.orig){this.dataset.fb='1';this.src=this.dataset.orig;}">` : `<span>${dishName}</span>`}<span>(${dishInfo.need}${window.I18N?.t?.('wiki.ui_per_meal') ?? '顆/餐'}) · ${window.I18N?.t?.('wiki.ui_ideal_energy') ?? '滿活力 (0.45x)'} · ${rankingList.length} ${window.I18N?.t?.('wiki.ui_pkm_count_suffix') ?? '隻寶可夢'}</span></div>
+              <div class="ing-rank-header-sub"><span>${window.I18N?.t?.('wiki.ui_key_dish_colon') ?? '核心大菜：'}</span>${resolvedDishIcon ? `<img src="${resolvedDishIcon}" class="ing-rank-dish-icon" width="22" height="22" alt="${dishName}" title="${dishName}" loading="lazy" decoding="async" data-orig="${dishIcon || ''}">` : `<span>${dishName}</span>`}<span>(${dishInfo.need}${window.I18N?.t?.('wiki.ui_per_meal') ?? '顆/餐'}) · ${window.I18N?.t?.('wiki.ui_ideal_energy') ?? '滿活力 (0.45x)'} · ${rankingList.length} ${window.I18N?.t?.('wiki.ui_pkm_count_suffix') ?? '隻寶可夢'}</span></div>
             </div>
           </div>
           <button type="button" class="ing-rank-close-btn" onclick="window.WikiDB.closeIngredientRankingModal()" title="${window.I18N?.t?.('wiki.ui_close') ?? '關閉'}" aria-label="Close">

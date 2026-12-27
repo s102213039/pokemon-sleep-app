@@ -354,12 +354,15 @@
           ? (window.I18N?.getPokemonName?.(p) ?? (p.name_cn || p.name || p.name_en || ''))
           : `Pokemon #${pkmId}`;
         const pkmNo = p ? (p.formatted_no || String(p.id).padStart(3, '0')) : padId;
-        const iconUrl = (p && typeof window !== 'undefined' && typeof window.getItemIcon === 'function')
+        const rawIconUrl = (p && typeof window !== 'undefined' && typeof window.getItemIcon === 'function')
           ? window.getItemIcon(p)
           : (p && p.icon_url ? p.icon_url : `https://www.serebii.net/pokemonsleep/pokemon/icon/${pkmNo}.png`);
+        const iconUrl = (typeof window !== 'undefined' && typeof window.resolveLocalAssetUrl === 'function')
+          ? window.resolveLocalAssetUrl(rawIconUrl)
+          : rawIconUrl;
         return `
           <div class="wiki-item-evo-chip" title="${escapeHtml(pkmName)}">
-            <img src="${iconUrl}" class="wiki-item-evo-avatar" alt="${escapeHtml(pkmName)}" width="28" height="28" loading="lazy" decoding="async" onerror="if(typeof handlePokemonIconError==='function'){handlePokemonIconError(this);}else{this.style.opacity='0.5';}" />
+            <img src="${iconUrl}" class="wiki-item-evo-avatar" alt="${escapeHtml(pkmName)}" width="28" height="28" loading="lazy" decoding="async" />
           </div>
         `;
       }).join('');
@@ -374,15 +377,17 @@
     }
 
     const rawIcon = item.icon_url || '';
-    const iconUrl = (typeof window !== 'undefined' && typeof window.mapExternalToLocalAsset === 'function')
-      ? (window.mapExternalToLocalAsset(rawIcon) || rawIcon)
-      : rawIcon;
+    const iconUrl = (typeof window !== 'undefined' && typeof window.resolveLocalAssetUrl === 'function')
+      ? (window.resolveLocalAssetUrl(rawIcon) || rawIcon)
+      : ((typeof window !== 'undefined' && typeof window.mapExternalToLocalAsset === 'function')
+        ? (window.mapExternalToLocalAsset(rawIcon) || rawIcon)
+        : rawIcon);
 
     return `
       <div class="wiki-item-card" data-item-id="${item.id}" onclick="window.WikiDB.openItemDetailModal('${item.id}')" role="button" tabindex="0">
         <div class="wiki-item-card-header">
           <div class="wiki-item-card-icon-wrap">
-            <img src="${iconUrl}" class="wiki-item-card-icon" alt="${name}" width="44" height="44" loading="lazy" decoding="async" onerror="if(typeof handleAssetImageError==='function'){handleAssetImageError(this);}else{this.style.opacity='0.3';}" />
+            <img src="${iconUrl}" data-orig="${rawIcon}" class="wiki-item-card-icon" alt="${name}" width="44" height="44" loading="lazy" decoding="async" />
           </div>
           <div class="wiki-item-card-title-group">
             <h4 class="wiki-item-card-name" title="${name}">${name}</h4>

@@ -11,8 +11,8 @@
  */
 
 // 歷史快取標記：用於 activate 事件自動清理歷史舊版快取 pksleep-img-cache-v1 與 pksleep-static-cache-v1
-const IMG_CACHE_NAME = 'pksleep-img-cache-v20261227_01';
-const STATIC_CACHE_NAME = 'pksleep-static-v20261227_0530';
+const IMG_CACHE_NAME = 'pksleep-img-cache-v20261227_02';
+const STATIC_CACHE_NAME = 'pksleep-static-v20261227_0656';
 const CDN_CACHE_NAME = 'pksleep-cdn-v1';
 const VALID_CACHES = [IMG_CACHE_NAME, STATIC_CACHE_NAME, CDN_CACHE_NAME];
 const TRUSTED_CDN_HOSTS = [
@@ -96,8 +96,8 @@ function isStaticHeavyAsset(url) {
   if (isSameOrigin && url.searchParams && url.searchParams.has('v') && (pathname.endsWith('.css') || pathname.endsWith('.js'))) {
     return true;
   }
-  // 針對受信任 CDN 的 JS / WASM 函式庫啟用持久化快取
-  if (isTrustedCdn && (pathname.endsWith('.js') || pathname.endsWith('.wasm'))) {
+  // 針對受信任 CDN 的 JS / WASM 函式庫 (含無副檔名的 @supabase/supabase-js 入口) 啟用持久化快取
+  if (isTrustedCdn && (pathname.endsWith('.js') || pathname.endsWith('.wasm') || pathname.includes('/npm/@supabase/supabase-js'))) {
     return true;
   }
   return false;
@@ -164,10 +164,20 @@ function mapSerebiiToLocalRelPath(url) {
   return '';
 }
 
-const WEBP_ELIGIBLE_REL_RE = /^assets\/(?:pokemon\/icon|meals|items|ingredients|berries|islands\/hd|islands\/original|guide)\/.+\.(png|jpg|jpeg)$/i;
+function mapFlagsApiToLocalRelPath(url) {
+  if (!url || !url.hostname || !url.hostname.includes('flagsapi.com')) return '';
+  const m = String(url.pathname || '').match(/^\/(TW|CN|US)\/flat\/64\.png$/i);
+  if (!m) return '';
+  return 'assets/flags/' + m[1].toUpperCase() + '.png';
+}
+
+const WEBP_ELIGIBLE_REL_RE = /^assets\/(?:(?:pokemon\/icon|meals|items|ingredients|berries|islands\/hd|islands\/original|ribbons|specialty|flags|guide)\/.+|star)\.(png|jpg|jpeg)$/i;
 
 function getLocalWebpRelPath(localRelPath) {
   if (!localRelPath || !WEBP_ELIGIBLE_REL_RE.test(localRelPath)) return '';
+  if (/^assets\/specialty\/[^/]+@2x\.png$/i.test(localRelPath)) {
+    return localRelPath.replace(/@2x\.png$/i, '.webp');
+  }
   return localRelPath.replace(/\.(png|jpg|jpeg)$/i, '.webp');
 }
 
@@ -288,7 +298,7 @@ self.addEventListener('fetch', (event) => {
   if (isImageRequest(request, url)) {
     const isRetryRequest = !!(url.searchParams && url.searchParams.has('__retry'));
     const cleanReqUrl = stripRetryParam(url);
-    const localRelPath = mapSerebiiToLocalRelPath(url);
+    const localRelPath = mapSerebiiToLocalRelPath(url) || mapFlagsApiToLocalRelPath(url);
     const scopeBase = (self.registration && self.registration.scope)
       ? self.registration.scope
       : (self.location.origin + '/');

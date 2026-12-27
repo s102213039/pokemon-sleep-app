@@ -1,5 +1,6 @@
   // ─── 設定彈窗靜態模板建構器 (Settings Modal Shell Templates) ───
   function _getSettingsModalHtml(isMobileH5) {
+    const flagBase = isMobileH5 ? '../assets/flags/' : 'assets/flags/';
     return isMobileH5 ? `<div class="settings-modal-container app-settings-dialog">
 <div class="settings-modal-header">
 <h3 class="settings-modal-title">
@@ -73,15 +74,15 @@
 </div>
 <div class="app-segmented-lang">
 <button type="button" id="lang-btn-zh" class="lang-btn app-segment-btn active" data-lang-val="zh-TW">
-<img src="https://flagsapi.com/TW/flat/64.png" alt="TW" class="lang-flag-icon" width="18" height="18" loading="lazy" decoding="async" onerror="this.style.display='none'">
+<img src="${flagBase}TW.webp" data-orig="https://flagsapi.com/TW/flat/64.png" alt="TW" class="lang-flag-icon" width="18" height="18" loading="lazy" decoding="async">
 <span data-i18n="settings.lang_zh">繁體中文</span>
 </button>
 <button type="button" id="lang-btn-zh-cn" class="lang-btn app-segment-btn" data-lang-val="zh-CN">
-<img src="https://flagsapi.com/CN/flat/64.png" alt="CN" class="lang-flag-icon" width="18" height="18" loading="lazy" decoding="async" onerror="this.style.display='none'">
+<img src="${flagBase}CN.webp" data-orig="https://flagsapi.com/CN/flat/64.png" alt="CN" class="lang-flag-icon" width="18" height="18" loading="lazy" decoding="async">
 <span data-i18n="settings.lang_zh_cn">简体中文</span>
 </button>
 <button type="button" id="lang-btn-en" class="lang-btn app-segment-btn" data-lang-val="en-US">
-<img src="https://flagsapi.com/US/flat/64.png" alt="US" class="lang-flag-icon" width="18" height="18" loading="lazy" decoding="async" onerror="this.style.display='none'">
+<img src="${flagBase}US.webp" data-orig="https://flagsapi.com/US/flat/64.png" alt="US" class="lang-flag-icon" width="18" height="18" loading="lazy" decoding="async">
 <span data-i18n="settings.lang_en">English</span>
 </button>
 </div>
@@ -244,15 +245,15 @@
 </div>
 <div class="lang-switcher-row">
 <button type="button" id="lang-btn-zh" class="lang-btn active" data-lang-val="zh-TW">
-<img src="https://flagsapi.com/TW/flat/64.png" alt="TW" class="lang-flag-icon" width="22" height="22" loading="lazy" decoding="async" onerror="this.style.display='none'">
+<img src="${flagBase}TW.webp" data-orig="https://flagsapi.com/TW/flat/64.png" alt="TW" class="lang-flag-icon" width="22" height="22" loading="lazy" decoding="async">
 <span data-i18n="settings.lang_zh">繁體中文</span>
 </button>
 <button type="button" id="lang-btn-zh-cn" class="lang-btn" data-lang-val="zh-CN">
-<img src="https://flagsapi.com/CN/flat/64.png" alt="CN" class="lang-flag-icon" width="22" height="22" loading="lazy" decoding="async" onerror="this.style.display='none'">
+<img src="${flagBase}CN.webp" data-orig="https://flagsapi.com/CN/flat/64.png" alt="CN" class="lang-flag-icon" width="22" height="22" loading="lazy" decoding="async">
 <span data-i18n="settings.lang_zh_cn">简体中文</span>
 </button>
 <button type="button" id="lang-btn-en" class="lang-btn" data-lang-val="en-US">
-<img src="https://flagsapi.com/US/flat/64.png" alt="US" class="lang-flag-icon" width="22" height="22" loading="lazy" decoding="async" onerror="this.style.display='none'">
+<img src="${flagBase}US.webp" data-orig="https://flagsapi.com/US/flat/64.png" alt="US" class="lang-flag-icon" width="22" height="22" loading="lazy" decoding="async">
 <span data-i18n="settings.lang_en">English</span>
 </button>
 </div>

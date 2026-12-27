@@ -1064,8 +1064,13 @@ check('Box batch summary avatar fallback, AI WebP pipeline guard & SW IMG_CACHE_
   const iconSpecMatch = convertWebpPy.match(/\(\s*["']pokemon\/icon["']\s*,\s*\([^)]+\)\s*,\s*(\d+)/);
   assert(iconSpecMatch && parseInt(iconSpecMatch[1], 10) <= 160, 'scripts/convert_assets_webp.py pokemon/icon max_dim must stay <= 160');
   assert(
-    /(?:rel_dir\s*==\s*["']pokemon\/icon["']|["']pokemon\/icon["']\s*in\s*[A-Za-z0-9_]*AI[A-Za-z0-9_]*|AI_[A-Z_]+\s*=\s*[(\[{"']?\s*["']pokemon\/icon["']|use_ai\s*=|allow_ai|ai_eligible|ai_dirs)/i.test(convertWebpPy),
-    'scripts/convert_assets_webp.py must explicitly restrict AI enhancement to pokemon/icon'
+    /(?:allow_ai|AI_MIN_SKIP_DIM)/i.test(convertWebpPy) &&
+    convertWebpPy.includes('"berries"') &&
+    convertWebpPy.includes('"ribbons"') &&
+    convertWebpPy.includes('"specialty"') &&
+    convertWebpPy.includes('"flags"') &&
+    convertWebpPy.includes('"star.png"'),
+    'scripts/convert_assets_webp.py must define tiered AI + WebP targets across all static asset categories'
   );
 
   const swJs = fs.readFileSync(path.join(ROOT_DIR, 'sw.js'), 'utf8');
@@ -1086,6 +1091,143 @@ check('Box batch summary avatar fallback, AI WebP pipeline guard & SW IMG_CACHE_
     totalWebpBytes += sz;
   }
   assert(totalWebpBytes <= 1792 * 1024, `Total assets/pokemon/icon/*.webp size (${(totalWebpBytes / 1024).toFixed(1)} KB) exceeds 1792 KB ceiling`);
+});
+
+check('Unified Local-First WebP Resolution, Bidirectional Online Fallback, Bug #1-#3 & Self-Hosted Font Guards', () => {
+  // 1. Self-hosted Inter font & zero external Google Fonts dependencies in HTML
+  const interWoff2 = path.join(ROOT_DIR, 'assets', 'fonts', 'inter-latin-var.woff2');
+  assert(fs.existsSync(interWoff2) && fs.statSync(interWoff2).size > 20000, 'assets/fonts/inter-latin-var.woff2 must exist');
+  assert(fs.readFileSync(interWoff2).subarray(0, 4).toString('ascii') === 'wOF2', 'inter-latin-var.woff2 must have valid WOFF2 header');
+  const baseCss = readMod('base.css');
+  assert(baseCss.includes("@font-face") && baseCss.includes("../assets/fonts/inter-latin-var.woff2") && baseCss.includes("font-display: swap"), 'base.css must self-host Inter with font-display: swap');
+  for (const [label, html] of [['index.html', indexHtml], ['app/index.html', appHtml]]) {
+    assert(!html.includes('fonts.googleapis.com') && !html.includes('fonts.gstatic.com'), `${label} must not reference external Google Fonts`);
+  }
+
+  // 2. Active Bug #1: stale cache-wipe loop removed from pokedex_base.js
+  const pokedexBaseJs = fs.readFileSync(path.join(ROOT_DIR, 'js', 'modules', 'pokedex', 'pokedex_base.js'), 'utf8');
+  assert(!pokedexBaseJs.includes('pksleep-img-cache-v20261117_02'), 'pokedex_base.js must NOT contain stale pksleep-img-cache-v20261117_02 cache-wipe loop');
+
+  // 3. Active Bug #2: dead placeholder.svg removed & capture-phase deduplication present
+  const boxFormJs = fs.readFileSync(path.join(ROOT_DIR, 'js', 'modules', 'box', 'box_modal_form.js'), 'utf8');
+  const labEditorJs = fs.readFileSync(path.join(ROOT_DIR, 'js', 'modules', 'lab', 'lab_editor.js'), 'utf8');
+  assert(!boxFormJs.includes('placeholder.svg') && !labEditorJs.includes('placeholder.svg'), 'box_modal_form.js and lab_editor.js must not reference dead assets/placeholder.svg');
+  assert(pokedexBaseJs.includes('__pkCaptureHandledSrc'), 'pokedex_base.js must guard capture-phase vs inline onerror double execution');
+
+  // 4. Active Bug #3: Lab island selector pills use lightweight original/*.webp, zero HD .jpg refs in runtime modules
+  const labStateJs = fs.readFileSync(path.join(ROOT_DIR, 'js', 'modules', 'lab', 'lab_state.js'), 'utf8');
+  const labTeamUiJs = fs.readFileSync(path.join(ROOT_DIR, 'js', 'modules', 'lab', 'lab_team_ui.js'), 'utf8');
+  const wikiCampsCfgJs = fs.readFileSync(path.join(ROOT_DIR, 'js', 'modules', 'wiki', 'wiki_camps_config.js'), 'utf8');
+  const wikiCampsStdJs = fs.readFileSync(path.join(ROOT_DIR, 'js', 'modules', 'wiki', 'wiki_camps_islands_std.js'), 'utf8');
+  for (const [lbl, src] of [['lab_state.js', labStateJs], ['wiki_camps_config.js', wikiCampsCfgJs], ['wiki_camps_islands_std.js', wikiCampsStdJs]]) {
+    assert(!/assets\/islands\/hd\/[a-z]+\.jpg/i.test(src), `${lbl} must not contain literal assets/islands/hd/*.jpg`);
+  }
+  assert(labStateJs.includes('assets/islands/original/greengrassisle-location.webp') && labTeamUiJs.includes('isl.thumb || isl.image'), 'Lab island selector pills must use lightweight assets/islands/original/*.webp');
+
+  // 5. Supabase SDK SW caching & early SW registration
+  const cloudSyncDataJs = fs.readFileSync(path.join(ROOT_DIR, 'js', 'core', 'cloudSync', 'cloudSync_data.js'), 'utf8');
+  const swJs = fs.readFileSync(path.join(ROOT_DIR, 'sw.js'), 'utf8');
+  const domUtilsJs = fs.readFileSync(path.join(ROOT_DIR, 'js', 'core', 'domUtils.js'), 'utf8');
+  assert(cloudSyncDataJs.includes('supabase.min.js'), 'cloudSync_data.js must load explicit supabase.min.js URL');
+  assert(swJs.includes('/npm/@supabase/supabase-js') && swJs.includes('mapFlagsApiToLocalRelPath'), 'sw.js must cache Supabase SDK and map flagsapi.com');
+  assert(domUtilsJs.includes('DOMContentLoaded') && domUtilsJs.includes("document.readyState !== 'loading'"), 'domUtils.js must register Service Worker on DOMContentLoaded/immediate');
+
+  // 6. Behavioral VM test for resolveLocalAssetUrl (desktop + /app/) & resolveOnlineFallbackUrl & handleAssetImageError
+  const domSb = {
+    window: { __DATA_BASE_PATH__: '../' },
+    location: { pathname: '/pokemon-sleep-app/app/index.html', protocol: 'https:', href: 'https://s102213039.github.io/pokemon-sleep-app/app/index.html' },
+    document: { readyState: 'loading', addEventListener() {} },
+    navigator: {},
+    URL,
+    decodeURIComponent,
+    module: { exports: {} }
+  };
+  domSb.global = domSb;
+  vm.createContext(domSb);
+  vm.runInContext(domUtilsJs, domSb);
+  const { resolveLocalAssetUrl, resolveOnlineFallbackUrl } = domSb.module.exports;
+
+  // /app/ relative & external resolution
+  assert.strictEqual(resolveLocalAssetUrl('assets/ribbons/ribbon_lv1.png'), '../assets/ribbons/ribbon_lv1.webp');
+  assert.strictEqual(resolveLocalAssetUrl('../assets/specialty/berry@2x.png'), '../assets/specialty/berry.webp');
+  assert.strictEqual(resolveLocalAssetUrl("assets/items/king'srock.png"), '../assets/items/kingsrock.webp');
+  assert.strictEqual(resolveLocalAssetUrl('https://flagsapi.com/TW/flat/64.png'), '../assets/flags/TW.webp');
+  assert.strictEqual(resolveLocalAssetUrl('https://www.serebii.net/pokemonsleep/star.png'), '../assets/star.webp');
+  assert.strictEqual(resolveLocalAssetUrl("https://www.serebii.net/pokemonsleep/meals/jigglypuff'sfruityflan.png"), '../assets/meals/jigglypuffsfruityflan.webp');
+
+  // Bidirectional online fallback reverse map
+  assert.strictEqual(resolveOnlineFallbackUrl('../assets/items/sunstone.webp'), 'https://www.serebii.net/itemdex/sprites/sunstone.png');
+  assert.strictEqual(resolveOnlineFallbackUrl('assets/items/kingsrock.webp'), "https://www.serebii.net/pokemonsleep/items/king'srock.png");
+  assert.strictEqual(resolveOnlineFallbackUrl('assets/meals/jigglypuffsfruityflan.webp'), "https://www.serebii.net/pokemonsleep/meals/jigglypuff'sfruityflan.png");
+  assert.strictEqual(resolveOnlineFallbackUrl('assets/meals/nerolisrestorativetea.webp'), "https://www.serebii.net/pokemonsleep/meals/neroli'srestorativetea.png");
+  assert.strictEqual(resolveOnlineFallbackUrl('assets/islands/hd/oldgold.webp'), 'https://www.serebii.net/pokemonsleep/locations/oldgoldpowerplant.jpg');
+  assert.strictEqual(resolveOnlineFallbackUrl('assets/islands/hd/amber.webp'), 'https://www.serebii.net/pokemonsleep/locations/ambercanyon.jpg');
+  assert.strictEqual(resolveOnlineFallbackUrl('assets/flags/CN.webp'), 'https://flagsapi.com/CN/flat/64.png');
+  assert.strictEqual(resolveOnlineFallbackUrl('assets/star.webp'), 'https://www.serebii.net/pokemonsleep/star.png');
+  assert.strictEqual(resolveOnlineFallbackUrl('assets/ribbons/ribbon_lv4.webp'), 'https://raw.githubusercontent.com/s102213039/pokemon-sleep-app/main/assets/ribbons/ribbon_lv4.png');
+  assert.strictEqual(resolveOnlineFallbackUrl('assets/specialty/skill.webp'), 'https://raw.githubusercontent.com/s102213039/pokemon-sleep-app/main/assets/specialty/skill.png');
+  assert.strictEqual(resolveOnlineFallbackUrl('assets/guide/standard_screenshot_guide.webp'), 'https://raw.githubusercontent.com/s102213039/pokemon-sleep-app/main/assets/guide/standard_screenshot_guide.png');
+
+  // Capture-phase 3-stage fallback & inline onerror dedup behavioral test
+  const errSb = {
+    window: { __DATA_BASE_PATH__: '', resolveLocalAssetUrl, resolveOnlineFallbackUrl, addEventListener() {} },
+    document: { querySelectorAll: () => [], addEventListener() {} },
+    navigator: { onLine: true },
+    location: { href: 'https://s102213039.github.io/pokemon-sleep-app/index.html' },
+    URL,
+    Date,
+    Promise,
+    setTimeout: () => 1,
+    clearTimeout: () => {},
+    console
+  };
+  errSb.window.window = errSb.window;
+  errSb.globalThis = errSb;
+  vm.createContext(errSb);
+  vm.runInContext(pokedexBaseJs, errSb);
+
+  const imgSun = { tagName: 'IMG', src: 'assets/items/sunstone.webp', dataset: {}, style: {}, getAttribute(k) { return k === 'src' ? this.src : null; } };
+  // Capture-phase error transitions local .webp -> Serebii itemdex sprite
+  errSb.window.handleAssetImageError(imgSun, { type: 'error' });
+  assert.strictEqual(imgSun.src, 'https://www.serebii.net/itemdex/sprites/sunstone.png', 'sunstone.webp must fall back to Serebii itemdex sprite on first error');
+  // Duplicate inline call on same tick must be ignored (no premature SVG degradation)
+  errSb.window.handleAssetImageError(imgSun);
+  assert.strictEqual(imgSun.src, 'https://www.serebii.net/itemdex/sprites/sunstone.png', 'Duplicate inline onerror on same tick must be deduplicated');
+  // Subsequent real online failure degrades cleanly to DEFAULT_SVG_ICON while preserving retrySrc
+  delete imgSun.__pkCaptureHandledSrc;
+  errSb.window.handleAssetImageError(imgSun, { type: 'error' });
+  assert(imgSun.src.startsWith('data:image/svg+xml'), 'Online fallback failure must degrade to DEFAULT_SVG_ICON');
+  assert.strictEqual(imgSun.dataset.retrySrc, 'assets/items/sunstone.webp', 'retrySrc must preserve local .webp path');
+
+  // 7. Full WebP parity across all 12 static asset categories
+  const webpDirs = [
+    ['berries', '.png'],
+    ['ingredients', '.png'],
+    ['ribbons', '.png'],
+    ['meals', '.png'],
+    ['items', '.png'],
+    ['islands/hd', '.jpg'],
+    ['islands/original', '.jpg'],
+    ['flags', '.png']
+  ];
+  for (const [relDir, ext] of webpDirs) {
+    const dirAbs = path.join(ROOT_DIR, 'assets', relDir);
+    const srcs = fs.readdirSync(dirAbs).filter(f => f.toLowerCase().endsWith(ext));
+    assert(srcs.length > 0, `assets/${relDir} must have ${ext} sources`);
+    for (const s of srcs) {
+      const wp = path.join(dirAbs, s.slice(0, -ext.length) + '.webp');
+      assert(fs.existsSync(wp) && fs.statSync(wp).size > 0, `Missing WebP sibling: assets/${relDir}/${path.basename(wp)}`);
+    }
+  }
+  for (const sp of ['all', 'berry', 'ingredient', 'skill']) {
+    const wp = path.join(ROOT_DIR, 'assets', 'specialty', `${sp}.webp`);
+    assert(fs.existsSync(wp) && fs.statSync(wp).size > 0, `Missing assets/specialty/${sp}.webp`);
+  }
+  assert(fs.existsSync(path.join(ROOT_DIR, 'assets', 'star.webp')), 'Missing assets/star.webp');
+  assert(fs.existsSync(path.join(ROOT_DIR, 'assets', 'guide', 'standard_screenshot_guide.webp')), 'Missing assets/guide/standard_screenshot_guide.webp');
+  for (const code of ['TW', 'CN', 'US']) {
+    assert(fs.existsSync(path.join(ROOT_DIR, 'assets', 'flags', `${code}.png`)) && fs.existsSync(path.join(ROOT_DIR, 'assets', 'flags', `${code}.webp`)), `Missing flag PNG/WebP for ${code}`);
+  }
 });
 
 check('Zero Emoji & Zero Decorative Glyphs compliance in all modified R1-R5 & M2 files', () => {

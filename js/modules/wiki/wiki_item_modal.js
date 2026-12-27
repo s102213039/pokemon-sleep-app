@@ -54,9 +54,11 @@
     const descText = getItemFlavorDescription(item);
     const channels = getItemAcquisitionList(item);
     const rawIcon = item.icon_url || '';
-    const iconUrl = (typeof window !== 'undefined' && typeof window.mapExternalToLocalAsset === 'function')
-      ? (window.mapExternalToLocalAsset(rawIcon) || rawIcon)
-      : rawIcon;
+    const iconUrl = (typeof window !== 'undefined' && typeof window.resolveLocalAssetUrl === 'function')
+      ? (window.resolveLocalAssetUrl(rawIcon) || rawIcon)
+      : ((typeof window !== 'undefined' && typeof window.mapExternalToLocalAsset === 'function')
+        ? (window.mapExternalToLocalAsset(rawIcon) || rawIcon)
+        : rawIcon);
 
     const closeLabel = window.I18N?.t?.('common.close') ?? '關閉';
     const effectTitle = window.I18N?.t?.('wiki.item_effect_title') ?? '效果與說明';
@@ -300,9 +302,12 @@
                 ? (window.I18N?.getPokemonName?.(p) ?? (p.name_cn || p.name || p.name_en || ''))
                 : `Pokemon #${pkmId}`;
               const pkmNo = p ? (p.formatted_no || String(p.id).padStart(3, '0')) : padId;
-              const pkmIcon = (p && typeof window !== 'undefined' && typeof window.getItemIcon === 'function')
+              const rawPkmIcon = (p && typeof window !== 'undefined' && typeof window.getItemIcon === 'function')
                 ? window.getItemIcon(p)
                 : (p && p.icon_url ? p.icon_url : `https://www.serebii.net/pokemonsleep/pokemon/icon/${pkmNo}.png`);
+              const pkmIcon = (typeof window !== 'undefined' && typeof window.resolveLocalAssetUrl === 'function')
+                ? window.resolveLocalAssetUrl(rawPkmIcon)
+                : rawPkmIcon;
               const targetId = p ? p.id : pkmId;
               const viewTitle = window.I18N?.t?.('wiki.ui_item_view_pkm', { name: escapeHtml(pkmName) })
                 ?? `查看 ${escapeHtml(pkmName)} 圖鑑評測`;
@@ -311,7 +316,7 @@
                 <button type="button" class="wiki-item-pkm-card"
                   onclick="window.WikiDB.navigateToPokemonDex('${targetId}'); if (window.PokemonApp && window.PokemonApp.openPokemonDetailModal) { window.PokemonApp.openPokemonDetailModal('${targetId}'); }"
                   title="${viewTitle}">
-                  <img src="${pkmIcon}" class="wiki-item-pkm-avatar" alt="${escapeHtml(pkmName)}" width="40" height="40" loading="lazy" decoding="async" onerror="if(typeof handlePokemonIconError==='function'){handlePokemonIconError(this);}else{this.style.opacity='0.5';}" />
+                  <img src="${pkmIcon}" class="wiki-item-pkm-avatar" alt="${escapeHtml(pkmName)}" width="40" height="40" loading="lazy" decoding="async" />
                   <div class="wiki-item-pkm-info">
                     <span class="wiki-item-pkm-no font-mono">No.${pkmNo}</span>
                     <span class="wiki-item-pkm-name">${escapeHtml(pkmName)}</span>

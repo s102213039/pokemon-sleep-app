@@ -698,6 +698,9 @@
     _sharedOcrIdleTimer = setTimeout(() => {
       releaseOcrWorker();
     }, OCR_IDLE_RELEASE_MS);
+    if (_sharedOcrIdleTimer && typeof _sharedOcrIdleTimer.unref === 'function') {
+      _sharedOcrIdleTimer.unref();
+    }
   }
 
   async function releaseOcrWorker() {

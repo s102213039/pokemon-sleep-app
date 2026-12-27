@@ -202,8 +202,12 @@
         raw = `https://www.serebii.net/pokemonsleep/pokemon/icon/${pid.padStart(3, '0')}.png`;
       }
     }
-    if (raw && typeof window !== 'undefined' && typeof window.mapExternalToLocalAsset === 'function') {
-      raw = window.mapExternalToLocalAsset(raw) || raw;
+    if (raw && typeof window !== 'undefined') {
+      if (typeof window.resolveLocalAssetUrl === 'function') {
+        raw = window.resolveLocalAssetUrl(raw) || raw;
+      } else if (typeof window.mapExternalToLocalAsset === 'function') {
+        raw = window.mapExternalToLocalAsset(raw) || raw;
+      }
     }
     return raw;
   }
@@ -211,7 +215,8 @@
   function renderBoxGrid(list, container) {
     container.innerHTML = `
       <div class="box-grid">
-        ${list.map(p => {
+        ${list.map((p, idx) => {
+          const loadAttr = idx < 10 ? 'eager' : 'lazy';
           const base = findPokemonBase(p.pokemonId || p.name);
           const iconUrl = resolveBoxPokemonIcon(base, p);
           const natureObj = _getBoxNature(p.nature);
@@ -238,7 +243,7 @@
             <div class="box-card" data-uid="${p.uid}" title="${escapeHtml(stripHtml(prInfo.summaryNote || ''))}">
               <div class="box-card-header">
                 <div class="box-card-img-wrap">
-                  ${iconUrl ? `<img src="${iconUrl}" width="40" height="40" alt="${escapeHtml(pkmDisplayName)}" class="box-card-icon" loading="lazy" decoding="async" onerror="if(typeof handlePokemonIconError==='function'){handlePokemonIconError(this)}">` : ''}
+                  ${iconUrl ? `<img src="${iconUrl}" width="40" height="40" alt="${escapeHtml(pkmDisplayName)}" class="box-card-icon" loading="${loadAttr}" decoding="async" onerror="if(typeof handlePokemonIconError==='function'){handlePokemonIconError(this)}">` : ''}
                 </div>
                 <div class="box-card-info">
                   <div class="box-card-name-row">
@@ -276,12 +281,12 @@
                       ` : ''}
                       ${berry && berry.icon ? `
                       <span class="pkm-berry-icon-wrapper" title="${berryName}">
-                        <img src="${berry.icon}" width="18" height="18" alt="${berryName}" class="box-card-berry-icon" loading="lazy" decoding="async">
+                        <img src="${typeof window.resolveLocalAssetUrl === 'function' ? window.resolveLocalAssetUrl(berry.icon) : berry.icon}" width="18" height="18" alt="${berryName}" class="box-card-berry-icon" loading="${loadAttr}" decoding="async">
                       </span>` : ''}
                       ${(window.I18N && window.I18N.getSpecialtyIconHtml) ? window.I18N.getSpecialtyIconHtml(base ? base.specialty : p.specialty, 18) : `<span class="box-spec-tag ${specClass}">${specName}</span>`}
                       ${p.ribbon ? `
                         <span class="box-ribbon-tag" title="${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_ribbon_tier_title', { tier: p.ribbon }) : undefined) ?? '睡飽飽獎章'}">
-                          <img src="${(typeof window !== 'undefined' && window.__DATA_BASE_PATH__ ? window.__DATA_BASE_PATH__ : '')}assets/ribbons/ribbon_lv${p.ribbon}.png" class="box-ribbon-icon" width="20" height="20" loading="lazy" decoding="async" alt="Ribbon" />
+                          <img src="${(typeof window !== 'undefined' && window.__DATA_BASE_PATH__ ? window.__DATA_BASE_PATH__ : '')}assets/ribbons/ribbon_lv${p.ribbon}.webp" class="box-ribbon-icon" width="20" height="20" loading="lazy" decoding="async" alt="Ribbon" />
                         </span>
                       ` : ''}
                     </div>
@@ -368,7 +373,8 @@
             </tr>
           </thead>
           <tbody>
-            ${list.map(p => {
+            ${list.map((p, idx) => {
+              const loadAttr = idx < 10 ? 'eager' : 'lazy';
               const base = findPokemonBase(p.pokemonId || p.name);
               const iconUrl = resolveBoxPokemonIcon(base, p);
               const prInfo = calculatePokemonPR(p, base);
@@ -383,7 +389,7 @@
                 <tr data-uid="${p.uid}" title="${escapeHtml(stripHtml(prInfo.summaryNote || ''))}">
                   <td class="td-icon">
                     <div class="table-icon-wrapper box-table-icon-wrap">
-                      ${iconUrl ? `<img src="${iconUrl}" width="34" height="34" alt="${pkmDisplayName}" class="table-icon" loading="lazy" decoding="async" onerror="if(typeof handlePokemonIconError==='function'){handlePokemonIconError(this)}">` : ''}
+                      ${iconUrl ? `<img src="${iconUrl}" width="34" height="34" alt="${pkmDisplayName}" class="table-icon" loading="${loadAttr}" decoding="async" onerror="if(typeof handlePokemonIconError==='function'){handlePokemonIconError(this)}">` : ''}
                     </div>
                   </td>
                   <td class="box-td-center">
@@ -400,7 +406,7 @@
                     ${p.nickname ? `<div class="box-table-nickname">${escapeHtml(p.nickname)}</div>` : ''}
                   </td>
                   <td class="box-td-center">
-                    ${berry && berry.icon ? `<img src="${berry.icon}" width="22" height="22" class="table-berry-icon" alt="${berryName}" title="${berryName}" loading="lazy" decoding="async">` : `<span class="berry-name-text">${berryName || '--'}</span>`}
+                    ${berry && berry.icon ? `<img src="${typeof window.resolveLocalAssetUrl === 'function' ? window.resolveLocalAssetUrl(berry.icon) : berry.icon}" width="22" height="22" class="table-berry-icon" alt="${berryName}" title="${berryName}" loading="${loadAttr}" decoding="async">` : `<span class="berry-name-text">${berryName || '--'}</span>`}
                   </td>
                   ${renderBoxTableIngCell(p.ing1, base, 0, p.level || 1)}
                   ${renderBoxTableIngCell(p.ing2, base, 1, p.level || 1)}
