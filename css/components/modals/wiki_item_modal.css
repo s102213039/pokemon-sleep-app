@@ -460,15 +460,19 @@
 
 /* Interactive Evolution Item Chip in Pokedex Detail Modal */
 .pokedex-evo-item-btn {
+  appearance: none !important;
+  -webkit-appearance: none !important;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 22px;
-  height: 22px;
+  width: 16px;
+  height: 16px;
   padding: 0 !important;
-  border-radius: 9999px;
+  margin: 0 !important;
+  border-radius: 0;
   background: transparent !important;
   border: none !important;
+  box-shadow: none !important;
   color: inherit;
   cursor: pointer;
   text-decoration: none;
@@ -477,12 +481,15 @@
   box-sizing: border-box;
   flex-shrink: 0;
   vertical-align: middle;
+  overflow: visible;
 }
 
 .pokedex-evo-item-btn:hover {
   background: transparent !important;
-  transform: scale(1.15);
-  opacity: 0.9;
+  border: none !important;
+  box-shadow: none !important;
+  transform: scale(1.12);
+  opacity: 0.92;
 }
 
 .pokedex-evo-item-btn:active {
@@ -490,10 +497,12 @@
 }
 
 .pokedex-evo-item-icon {
-  width: 20px;
-  height: 20px;
+  width: 16px;
+  height: 16px;
   object-fit: contain;
   flex-shrink: 0;
+  transform: scale(1.35);
+  transform-origin: center center;
 }
 
 .pokedex-evo-item-name {

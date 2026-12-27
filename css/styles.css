@@ -33305,6 +33305,85 @@ body:not(.mobile-h5-app) .island-sleep-cell-wrap:hover {
   display: none !important;
 }
 
+/* Frameless Evolution Stone Icon Button in Pokedex Detail Modal Header */
+#pokedex-detail-modal .pokedex-evo-item-btn,
+.pokedex-header-top-row .pokedex-header-tags .pokedex-evo-item-btn {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 16px !important;
+  height: 16px !important;
+  min-width: 16px !important;
+  min-height: 16px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  outline: none;
+  color: inherit;
+  line-height: 1 !important;
+  cursor: pointer;
+  text-decoration: none;
+  font-family: inherit;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  vertical-align: middle;
+  overflow: visible;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+#pokedex-detail-modal .pokedex-evo-item-btn:hover,
+.pokedex-header-top-row .pokedex-header-tags .pokedex-evo-item-btn:hover {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  transform: scale(1.12);
+  opacity: 0.92;
+}
+
+#pokedex-detail-modal .pokedex-evo-item-btn:active,
+.pokedex-header-top-row .pokedex-header-tags .pokedex-evo-item-btn:active {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  transform: scale(0.95);
+}
+
+#pokedex-detail-modal .pokedex-evo-item-btn:focus-visible,
+.pokedex-header-top-row .pokedex-header-tags .pokedex-evo-item-btn:focus-visible {
+  outline: 1.5px solid var(--accent-color, #38bdf8);
+  outline-offset: 2px;
+  border-radius: 4px !important;
+}
+
+#pokedex-detail-modal .pokedex-evo-item-btn .pokedex-evo-item-icon,
+.pokedex-header-top-row .pokedex-header-tags .pokedex-evo-item-icon {
+  width: 16px !important;
+  height: 16px !important;
+  object-fit: contain !important;
+  display: block;
+  flex-shrink: 0;
+  pointer-events: none;
+  transform: scale(1.35);
+  transform-origin: center center;
+}
+
+#pokedex-detail-modal .pokedex-evo-item-name {
+  display: none !important;
+}
+
+:root[data-surface="light"] #pokedex-detail-modal .pokedex-evo-item-btn,
+:root[data-surface="light"] #pokedex-detail-modal .pokedex-evo-item-btn:hover,
+:root[data-surface="light"] #pokedex-detail-modal .pokedex-evo-item-btn:active {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
 /* 頂部橫向基礎數值條 (無不必要外框與深色底色，乾淨簡潔，文字放大) */
 .pokedex-header-stats-row {
   display: inline-flex;
@@ -36488,6 +36567,26 @@ body:not(.mobile-h5-app) .island-sleep-cell-wrap:hover {
   .pokedex-header-top-row .pokedex-berry-icon-img {
     width: 15px !important;
     height: 15px !important;
+  }
+
+  #pokedex-detail-modal .pokedex-evo-item-btn,
+  .pokedex-header-top-row .pokedex-header-tags .pokedex-evo-item-btn {
+    width: 15px !important;
+    height: 15px !important;
+    min-width: 15px !important;
+    min-height: 15px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  #pokedex-detail-modal .pokedex-evo-item-btn .pokedex-evo-item-icon,
+  .pokedex-header-top-row .pokedex-header-tags .pokedex-evo-item-icon {
+    width: 15px !important;
+    height: 15px !important;
+    transform: scale(1.35);
   }
 
   .pokedex-header-top-row .pokedex-header-tags svg {
@@ -40001,15 +40100,19 @@ body:not(.mobile-h5-app) #pokedex-detail-modal .pokedex-calc-unified-box {
 
 /* Interactive Evolution Item Chip in Pokedex Detail Modal */
 .pokedex-evo-item-btn {
+  appearance: none !important;
+  -webkit-appearance: none !important;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 22px;
-  height: 22px;
+  width: 16px;
+  height: 16px;
   padding: 0 !important;
-  border-radius: 9999px;
+  margin: 0 !important;
+  border-radius: 0;
   background: transparent !important;
   border: none !important;
+  box-shadow: none !important;
   color: inherit;
   cursor: pointer;
   text-decoration: none;
@@ -40018,12 +40121,15 @@ body:not(.mobile-h5-app) #pokedex-detail-modal .pokedex-calc-unified-box {
   box-sizing: border-box;
   flex-shrink: 0;
   vertical-align: middle;
+  overflow: visible;
 }
 
 .pokedex-evo-item-btn:hover {
   background: transparent !important;
-  transform: scale(1.15);
-  opacity: 0.9;
+  border: none !important;
+  box-shadow: none !important;
+  transform: scale(1.12);
+  opacity: 0.92;
 }
 
 .pokedex-evo-item-btn:active {
@@ -40031,10 +40137,12 @@ body:not(.mobile-h5-app) #pokedex-detail-modal .pokedex-calc-unified-box {
 }
 
 .pokedex-evo-item-icon {
-  width: 20px;
-  height: 20px;
+  width: 16px;
+  height: 16px;
   object-fit: contain;
   flex-shrink: 0;
+  transform: scale(1.35);
+  transform-origin: center center;
 }
 
 .pokedex-evo-item-name {
