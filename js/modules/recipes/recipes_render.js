@@ -504,8 +504,8 @@
   let _lastRecipesRenderSig = null;
 
   function _getRecipesRenderSig() {
-    const lang = (typeof window !== 'undefined' && window.I18N && typeof window.I18N.getLang === 'function')
-      ? window.I18N.getLang()
+    const lang = (typeof window !== 'undefined' && window.I18N && typeof window.I18N.getLanguage === 'function')
+      ? window.I18N.getLanguage()
       : ((typeof window !== 'undefined' && window.I18N && window.I18N.currentLang) || 'zh-TW');
     const isH5 = typeof document !== 'undefined' && document.body && document.body.classList.contains('mobile-h5-app');
     return [
@@ -773,6 +773,14 @@
       initCategoryFilters();
       initIngredientPicker();
       initPantryUI();
+      const recHandle = typeof document !== 'undefined' ? document.getElementById('recipe-sidebar-bookmark-handle') : null;
+      const recSidebar = typeof document !== 'undefined' ? document.getElementById('recipe-filter-sidebar') : null;
+      if (recHandle && recSidebar) {
+        const isCollapsed = recSidebar.classList.contains('collapsed');
+        recHandle.title = isCollapsed
+          ? (window.I18N?.t?.('recipes.ui_sidebar_expand') ?? '展開食譜篩選側邊欄')
+          : (window.I18N?.t?.('recipes.ui_sidebar_collapse') ?? '收合食譜篩選側邊欄');
+      }
       render(force);
     },
     calcEnergy: calcEnergy,

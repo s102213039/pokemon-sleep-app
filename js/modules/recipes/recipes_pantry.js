@@ -13,6 +13,9 @@
       else sidebarScrollable.prepend(pantrySection);
     }
 
+    const prevBody = document.getElementById('pantry-content-body');
+    const wasCollapsed = !!(prevBody && prevBody.classList && prevBody.classList.contains('collapsed'));
+
     pantrySection.innerHTML = `
       <div class="sidebar-section-header pantry-section-header">
         <div class="pantry-header-title-row">
@@ -21,12 +24,12 @@
         </div>
         <div class="pantry-header-actions">
           <button type="button" id="pantry-clear-all-btn" class="sidebar-section-clear-btn">${window.I18N?.t?.('recipes.ui_pantry_clear_btn') ?? '清空'}</button>
-          <button type="button" id="pantry-collapse-toggle-btn" class="pantry-toggle-btn" aria-expanded="true" title="${window.I18N?.t?.('recipes.ui_pantry_toggle') ?? '收合/展開'}">
+          <button type="button" id="pantry-collapse-toggle-btn" class="pantry-toggle-btn${wasCollapsed ? ' rotated' : ''}" aria-expanded="${String(!wasCollapsed)}" title="${window.I18N?.t?.('recipes.ui_pantry_toggle') ?? '收合/展開'}">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
           </button>
         </div>
       </div>
-      <div id="pantry-content-body" class="pantry-body">
+      <div id="pantry-content-body" class="pantry-body${wasCollapsed ? ' collapsed' : ''}">
         <div class="pantry-quick-toolbar">
           <button type="button" class="pantry-quick-btn" id="pantry-fill-demo-btn">${window.I18N?.t?.('recipes.ui_pantry_fill_demo') ?? '+10 全食材'}</button>
           <button type="button" class="pantry-quick-btn" id="pantry-reset-zero-btn">${window.I18N?.t?.('recipes.ui_pantry_reset_zero') ?? '全設為 0'}</button>

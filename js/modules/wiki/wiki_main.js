@@ -34,6 +34,28 @@
     }
     container._renderWikiSubpanelBody = _renderWikiSubpanelBody;
 
+    // 清除先前在 Mobile H5 透過 portalMobileOverlays 搬移至 document.body 的舊語系覆蓋層，避免 pruneOverlayDuplicates 保留舊語系側邊欄
+    const WIKI_OVERLAY_IDS = [
+      'ladder-recipe-modal',
+      'ladder-filter-sidebar',
+      'ladder-sidebar-backdrop',
+      'ladder-sidebar-bookmark-handle',
+      'ladder-recipe-highlight-fab',
+      'skill-ladder-filter-sidebar',
+      'skill-ladder-sidebar-backdrop',
+      'skill-ladder-sidebar-bookmark-handle',
+      'wiki-item-detail-modal'
+    ];
+    if (typeof document !== 'undefined' && typeof document.querySelectorAll === 'function') {
+      WIKI_OVERLAY_IDS.forEach((oid) => {
+        document.querySelectorAll('[id="' + oid + '"]').forEach((node) => {
+          if (node && node.parentNode && (!container || !container.contains || !container.contains(node))) {
+            try { node.parentNode.removeChild(node); } catch (e) {}
+          }
+        });
+      });
+    }
+
     container.innerHTML = _buildWikiLayoutHtml({
       isMobileH5,
       isWikiMainActive,
@@ -47,17 +69,7 @@
     });
 
     if (typeof window.pruneOverlayDuplicates === 'function') {
-      window.pruneOverlayDuplicates([
-        'ladder-recipe-modal',
-        'ladder-filter-sidebar',
-        'ladder-sidebar-backdrop',
-        'ladder-sidebar-bookmark-handle',
-        'ladder-recipe-highlight-fab',
-        'skill-ladder-filter-sidebar',
-        'skill-ladder-sidebar-backdrop',
-        'skill-ladder-sidebar-bookmark-handle',
-        'wiki-item-detail-modal'
-      ]);
+      window.pruneOverlayDuplicates(WIKI_OVERLAY_IDS);
     }
 
     try {

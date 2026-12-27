@@ -90,9 +90,11 @@
     let _lastDexTabSig = null;
 
     function _getDexLangKey() {
-      return (typeof window !== 'undefined' && window.I18N && typeof window.I18N.getLang === 'function')
-        ? window.I18N.getLang()
-        : ((typeof window !== 'undefined' && window.I18N && window.I18N.currentLang) || 'zh-TW');
+      if (typeof window !== 'undefined' && window.I18N) {
+        if (typeof window.I18N.getLanguage === 'function') return window.I18N.getLanguage();
+        if (window.I18N.currentLang) return window.I18N.currentLang;
+      }
+      return 'zh-TW';
     }
 
     function _buildDexTabSig() {
@@ -403,6 +405,14 @@
       if (typeof renderBerryButtons === 'function') renderBerryButtons();
       if (typeof renderIngredientButtons === 'function') renderIngredientButtons();
       if (typeof renderSkillButtons === 'function') renderSkillButtons();
+      const dexHandle = typeof document !== 'undefined' ? document.getElementById('sidebar-bookmark-handle') : null;
+      const dexSidebar = typeof document !== 'undefined' ? document.getElementById('pokemon-filter-sidebar') : null;
+      if (dexHandle && dexSidebar) {
+        const isCollapsed = dexSidebar.classList.contains('collapsed');
+        dexHandle.title = isCollapsed
+          ? (window.I18N?.t?.('dex.ui_expand_filter_sidebar') ?? 'dex.ui_expand_filter_sidebar')
+          : (window.I18N?.t?.('dex.ui_collapse_filter_sidebar') ?? 'dex.ui_collapse_filter_sidebar');
+      }
       if (typeof renderUI === 'function') renderUI();
     };
 

@@ -72,7 +72,9 @@
     container.innerHTML = baseSkills.map(skillItem => {
       const isActive = boxSelectedSkills.has(skillItem.key);
       const label = (typeof window !== 'undefined' ? window.I18N?.field?.(skillItem, 'label') : undefined) || skillItem.label || '';
-      const fullTitle = (typeof window !== 'undefined' ? window.I18N?.getMainSkillName?.(skillItem.key || skillItem.label) : undefined) ?? label;
+      const resolvedFull = typeof window !== 'undefined' ? window.I18N?.getMainSkillName?.(skillItem.key || skillItem.label) : undefined;
+      const isEn = typeof window !== 'undefined' && window.I18N?.getLanguage?.() === 'en-US';
+      const fullTitle = (resolvedFull && (!isEn || !/[\u4e00-\u9fff]/.test(resolvedFull))) ? resolvedFull : label;
       return `
         <button type="button" class="subfilter-skill-btn ${isActive ? 'active' : ''}" data-skill="${skillItem.key}" title="${fullTitle}">
           <span class="subfilter-skill-name">${label}</span>

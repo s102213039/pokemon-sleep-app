@@ -88,8 +88,8 @@ function matchesPokemonSearch(p, query) {
   const rawCN = String((p.name && p.name.cn) || p.name_cn || '');
   const rawEN = String((p.name && p.name.en) || p.name_en || '');
   const rawJP = String((p.name && p.name.jp) || p.name_jp || '');
-  const curLang = (typeof window !== 'undefined' && window.I18N && typeof window.I18N.getLang === 'function')
-    ? window.I18N.getLang()
+  const curLang = (typeof window !== 'undefined' && window.I18N && typeof window.I18N.getLanguage === 'function')
+    ? window.I18N.getLanguage()
     : ((typeof window !== 'undefined' && window.I18N && window.I18N.currentLang) || 'zh-TW');
   let meta = p._searchMeta;
   if (!meta || meta.lang !== curLang || meta.rawCN !== rawCN || meta.rawEN !== rawEN || meta.rawJP !== rawJP) {

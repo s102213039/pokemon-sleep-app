@@ -112,10 +112,10 @@
     // 通知各模組刷新
     if (typeof window !== 'undefined') {
       if (window.PokemonApp && typeof window.PokemonApp.render === 'function') {
-        window.PokemonApp.render();
+        window.PokemonApp.render(true);
       }
       if (window.RecipesApp && typeof window.RecipesApp.render === 'function') {
-        window.RecipesApp.render();
+        window.RecipesApp.render(true);
       }
       if (window.WikiDB && typeof window.WikiDB.renderWikiLayout === 'function') {
         const wikiPanel = document.getElementById('panel-wiki');
@@ -135,11 +135,19 @@
         window.PokemonBoxApp.renderBox();
       }
       if (window.NewsApp && typeof window.NewsApp.render === 'function') {
-        window.NewsApp.render();
+        window.NewsApp.render(true);
       }
       if (window.AppraisalLab && typeof window.AppraisalLab.renderLab === 'function') {
         const labCont = document.getElementById('appraisal-lab-container');
         if (labCont) window.AppraisalLab.renderLab(labCont);
+      }
+      if (window.CloudSync) {
+        if (typeof window.CloudSync.updateSyncUI === 'function') {
+          try { window.CloudSync.updateSyncUI(); } catch (e) {}
+        }
+        if (typeof window.CloudSync.updateBoxAuthOverlay === 'function') {
+          try { window.CloudSync.updateBoxAuthOverlay(); } catch (e) {}
+        }
       }
       if (typeof CustomEvent !== 'undefined' && typeof window.dispatchEvent === 'function') {
         window.dispatchEvent(new CustomEvent('appLanguageChanged', { detail: { lang: currentLang } }));
@@ -503,6 +511,13 @@
       }
     });
 
+    document.querySelectorAll('.lang-btn[data-lang-val]').forEach(btn => {
+      const isMatch = btn.getAttribute('data-lang-val') === currentLang;
+      if (btn.classList && typeof btn.classList.toggle === 'function') {
+        btn.classList.toggle('active', isMatch);
+      }
+    });
+
     if (typeof Event !== 'undefined') {
       document.querySelectorAll('select').forEach(sel => {
         try { sel.dispatchEvent(new Event('sync-ui')); } catch (e) {}
@@ -620,7 +635,8 @@
 
   const I18NExport = {
     t, STR, field, pick, text, getDateLocale, registerResources,
-    getLanguage, setLanguage, toSimplified: toSimplifiedChinese, updateSearchInputHighlight,
+    getLanguage, getLang: getLanguage, get currentLang() { return currentLang; },
+    setLanguage, toSimplified: toSimplifiedChinese, updateSearchInputHighlight,
     getTypeName, getTypeIconSvg, TYPE_SVG_PATHS, TYPE_CANONICAL_MAP,
     getSpecialtyName, getSpecialtyKey, getSpecialtyIconHtml,
     getIngredientName, getIngredientIcon, getRecipeName, getBerryName, getNatureName,

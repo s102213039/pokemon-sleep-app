@@ -29,7 +29,7 @@
 <span data-i18n="box.auth_guest_login_btn">立即登入 / 註冊帳號</span>
 </button>
 <div class="box-auth-prompt-guest-row" onclick="event.stopPropagation()">
-<button type="button" class="box-auth-guest-link" onclick="window.CloudSync && window.CloudSync.dismissBoxAuthOverlay()">以本機訪客模式暫時使用 (離線模式)</button>
+<button type="button" class="box-auth-guest-link" data-i18n="cloud.ui_prompt_guest" onclick="window.CloudSync && window.CloudSync.dismissBoxAuthOverlay()">以本機訪客模式暫時使用 (離線模式)</button>
 </div>
 </div>`;
     }

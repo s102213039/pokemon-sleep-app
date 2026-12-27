@@ -232,10 +232,12 @@ function getPokedexMainSkillYield(mainSkillName, skillLevel, dailyTriggers) {
     singleVal = helpTable[idx];
     const singleRolls = rollTable[idx];
     dailyTotal = dailyTriggers * singleVal;
-    const isEn = typeof window !== 'undefined' && window.I18N && window.I18N.getLang && window.I18N.getLang() === 'en-US';
-    label = isEn ? 'Skillful Help S' : '幫手照應S';
+    const pickText = (tw, en) => (typeof window !== 'undefined' && window.I18N && typeof window.I18N.pick === 'function')
+      ? window.I18N.pick({ 'zh-TW': tw, 'en-US': en })
+      : tw;
+    label = pickText('幫手照應S', 'Skillful Help S');
     valueText = tr('dex.ui_sy_extra_helpful_val', { val: dailyTotal.toFixed(1) });
-    singleText = isEn ? `${singleVal} helps + ${singleRolls} skill roll(s)` : `${singleVal} 次幫忙 + 抽 ${singleRolls} 次技能加成`;
+    singleText = pickText(`${singleVal} 次幫忙 + 抽 ${singleRolls} 次技能加成`, `${singleVal} helps + ${singleRolls} skill roll(s)`);
   }
   // 20. 幫手支援S
   else if (s.includes('幫手支援') || s.includes('Extra Helpful')) {
