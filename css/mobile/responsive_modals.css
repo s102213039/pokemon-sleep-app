@@ -118,6 +118,26 @@
     height: 15px !important;
   }
 
+  #pokedex-detail-modal .pokedex-evo-item-btn,
+  .pokedex-header-top-row .pokedex-header-tags .pokedex-evo-item-btn {
+    width: 15px !important;
+    height: 15px !important;
+    min-width: 15px !important;
+    min-height: 15px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  #pokedex-detail-modal .pokedex-evo-item-btn .pokedex-evo-item-icon,
+  .pokedex-header-top-row .pokedex-header-tags .pokedex-evo-item-icon {
+    width: 15px !important;
+    height: 15px !important;
+    transform: scale(1.35);
+  }
+
   .pokedex-header-top-row .pokedex-header-tags svg {
     width: 14px !important;
     height: 14px !important;

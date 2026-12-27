@@ -107,6 +107,11 @@ check('B4-1: Split CSS bundles cover 100% of CSS_MODULES, keep @layer tokens fre
   // Specialty icon borderless override & on-demand AppraisalLab loader in Pokédex modal
   const dexHeroCss = readMod('components/modals/pokedex_modal_hero.css');
   assert(dexHeroCss.includes('.pokedex-tag-spec.specialty-icon-wrap') && dexHeroCss.includes('background: transparent !important;') && dexHeroCss.includes('border: none !important;'), 'pokedex_modal_hero.css must keep specialty icon borderless');
+  // Evolution stone icon frameless & size-matched in core-desktop and core-mobile (dark & light)
+  assert(dexHeroCss.includes('#pokedex-detail-modal .pokedex-evo-item-btn') && dexHeroCss.includes(':root[data-surface="light"] #pokedex-detail-modal .pokedex-evo-item-btn') && dexHeroCss.includes('#pokedex-detail-modal .pokedex-evo-item-btn .pokedex-evo-item-icon'), 'pokedex_modal_hero.css must define frameless evolution stone button & size-matched icon');
+  assert(split['core-desktop'].includes('.pokedex-evo-item-btn') && split['core-mobile'].includes('.pokedex-evo-item-btn'), 'core-desktop and core-mobile must include frameless .pokedex-evo-item-btn rules before wiki CSS lazy-loads');
+  const responsiveModalsCss = readMod('mobile/responsive_modals.css');
+  assert(responsiveModalsCss.includes('#pokedex-detail-modal .pokedex-evo-item-btn') && responsiveModalsCss.includes('#pokedex-detail-modal .pokedex-evo-item-btn .pokedex-evo-item-icon'), 'responsive_modals.css must match mobile evolution stone icon size to berry and type icons');
   const dexModalJs = fs.readFileSync(path.join(ROOT_DIR, 'js', 'modules', 'pokedex', 'pokedex_modal.js'), 'utf8');
   assert(dexModalJs.includes("window.ensureTabModules('box')") && dexModalJs.includes('updatePokedexModalAppraisalLive()'), 'pokedex_modal.js must lazy-load AppraisalLab via ensureTabModules and refresh rating live');
   // Dark themes keep pure white --accent-btn-text; Slowpoke Tail tooltip escapes stacking context; H5 picker ingredients borderless
