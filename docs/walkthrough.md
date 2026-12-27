@@ -23,6 +23,10 @@
   - 以 `ego-browser` 於 Desktop 與 Mobile H5（394x806）實機驗證 5 顆懸浮球拖曳鬆手 `maxYJump = 0px`、吸附平滑無誤觸、食材天梯無夢幻／達克萊伊、倉庫靈感種子選擇器切換與防溢版全數通過。
 - **料理高亮彈窗「目前選取」改為右上角貼合圓角 Corner Tag**：
   - [wiki_ladder_modal.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/wiki/wiki_ladder_modal.js)、[wiki_ladder_meals.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/wiki/wiki_ladder_meals.css) 與 [wiki_ladder_meals_h5.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/wiki_ladder_meals_h5.css)：將 `.recipe-card-active-pill` 移出標題列，改以 `position: absolute; top: 0; right: 0; border-radius: 0 11px 0 9px;` 貼合卡片右上圓角（卡片加 `position: relative; overflow: hidden`、僅留左／下邊框，深淺色主題同步），徹底消除選中時擠壓換行導致卡片變高的問題。
+- **三語 README 與專案介紹文件全面翻新＋桌面／H5 實機畫面截圖**：
+  - 更新 [README.md](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/README.md)（繁體中文）並新增 [README.zh-CN.md](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/README.zh-CN.md)（简体中文）與 [README.en.md](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/README.en.md)（English），改以玩家攻略輔助網站視角編排，以精簡文字搭配徽章、痛點情境表、收錄規模數據表、百科 8 大分頁對照表與 8 種深淺配色表呈現。
+  - 盤點並對齊最新開發進度（258 隻寶可夢／133 隻最終進化、81 道食譜、20 食材／18 樹果、35 種主技能／40 種型態、12 組合技能發動機率矩陣、9 島嶼研究區域含 2 EX 模式、34 種道具、Lv.70 上限與 8 主題）；同步更新 [docs/README.md](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/docs/README.md)、[package.json](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/package.json)（修正 `description` 與 `license: "MIT"`）及 [agent-docs README.md](file:///Users/yanli/.gemini/agent-docs/projects/pokemon-sleep-app/README.md)。
+  - 擷取 11 張實機畫面並壓縮為 WebP 存於 `docs/screenshots/`（總計 987 KB）：桌面版 7 張（圖鑑、料理、食材天梯、島嶼營地、寶可夢倉庫、深度研究室、最新公告日曆）與手機 H5 App 4 張（2x2 展示圖鑑、料理、百科島嶼、倉庫）。
 
 ## 交接：2026-12-27 全站靜態資產本地化、分層 AI WebP、雙向線上兜底與三大生產 Bug 修復
 

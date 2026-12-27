@@ -1,7 +1,7 @@
 {
   "name": "pokemon-sleep-app",
   "version": "1.0.0",
-  "description": "<div align=\"center\">",
+  "description": "All-in-one Pokémon Sleep companion & strategy database web app (Desktop Web + Mobile H5 PWA).",
   "main": "index.js",
   "directories": {
     "doc": "docs",
@@ -34,7 +34,7 @@
   },
   "keywords": [],
   "author": "",
-  "license": "ISC",
+  "license": "MIT",
   "bugs": {
     "url": "https://github.com/s102213039/pokemon-sleep-app/issues"
   },
