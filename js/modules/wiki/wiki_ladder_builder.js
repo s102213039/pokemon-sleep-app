@@ -380,6 +380,7 @@
   function buildDynamicIngredientLadder(pokemonList, options) {
     const opts = options || {};
     const finalOnly = opts.finalOnly !== undefined ? !!opts.finalOnly : true;
+    const includeMythicals = !!opts.includeMythicals;
     const minFinalSafetyFloor = opts.minFinalSafetyFloor !== undefined ? opts.minFinalSafetyFloor : 2;
     const list = Array.isArray(pokemonList) ? pokemonList : [];
 
@@ -442,10 +443,20 @@
     //    strictly beats their final evolution in Lv.60 daily ingredient helps, upgrading their entry.
     const evoCtx = _buildLadderEvolutionContext(list);
     const EEVEELUTION_NAMES = new Set(['水伊布', '雷伊布', '火伊布', '太陽伊布', '月亮伊布', '葉伊布', '冰伊布', '仙子伊布']);
+    const HIDDEN_MYTHICAL_IDS = new Set(['151', '491']);
+    const HIDDEN_MYTHICAL_NAMES = new Set(['夢幻', '梦幻', 'Mew', '達克萊伊', '达克莱伊', 'Darkrai']);
     const dedupeBuckets = new Map();
     const bucketOrder = [];
     list.forEach((p, rawIdx) => {
       if (!p || !Array.isArray(p.ingredients) || p.ingredients.length === 0) return;
+      if (!includeMythicals) {
+        const pid = String(p.id || p.formatted_no || '').trim().replace(/^0+(?=\d)/, '');
+        const pcn = String(p.name_cn || p.name || '').trim();
+        const pen = String(p.name_en || '').trim();
+        if (HIDDEN_MYTHICAL_IDS.has(pid) || HIDDEN_MYTHICAL_NAMES.has(pcn) || HIDDEN_MYTHICAL_NAMES.has(pen)) {
+          return;
+        }
+      }
       const baseIntervalSec = _parseLadderIntervalSec(p.interval || p.help_interval || p.frequency);
       const ingRate = _parseLadderIngRate(p.ingredient_rate || p.ingredientRate);
       if (baseIntervalSec <= 0 || ingRate <= 0) return;

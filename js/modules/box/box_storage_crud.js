@@ -597,6 +597,11 @@
           return (item && item.name) ? item.name : (typeof item === 'string' ? item : '');
         }
         const base = findPokemonBase(p.pokemonId || p.name);
+        const gc = (typeof globalThis !== 'undefined' && globalThis.GAME_CONFIG) ||
+                   (typeof window !== 'undefined' && window.GAME_CONFIG) || null;
+        if (slotIdx > 0 && base && gc && typeof gc.isMythicalVariableIngredientPokemon === 'function' && gc.isMythicalVariableIngredientPokemon(base)) {
+          return '';
+        }
         if (base && Array.isArray(base.ingredients) && base.ingredients[slotIdx]) {
           return base.ingredients[slotIdx].name || '';
         }

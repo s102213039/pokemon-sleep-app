@@ -472,47 +472,6 @@
         "name_en": "Golduck"
       },
       {
-        "name": "夢幻",
-        "specialty": "全部",
-        "icon": "https://www.serebii.net/pokemonsleep/pokemon/icon/151.png",
-        "recipe": "AAA",
-        "count": 35,
-        "note": "AAA 特選蘋果 純種產出",
-        "isTop": false,
-        "isFinal": true,
-        "variants": [
-          {
-            "recipe": "AAA",
-            "count": 35,
-            "note": "AAA 特選蘋果 純種產出"
-          },
-          {
-            "recipe": "ABA",
-            "count": 25,
-            "note": "ABA 雙特選蘋果 產出"
-          },
-          {
-            "recipe": "AAX",
-            "count": 15,
-            "note": "AAX 雙特選蘋果 產出",
-            "origRecipes": [
-              "AAB",
-              "AAC"
-            ]
-          },
-          {
-            "recipe": "ABX",
-            "count": 5,
-            "note": "ABX 單特選蘋果 混產",
-            "origRecipes": [
-              "ABB",
-              "ABC"
-            ]
-          }
-        ],
-        "name_en": "Mew"
-      },
-      {
         "name": "顫弦蠑螈（高調的樣子）",
         "specialty": "技能",
         "icon": "https://www.serebii.net/pokemonsleep/pokemon/icon/849.png",
@@ -2584,38 +2543,6 @@
           }
         ],
         "name_en": "Wigglytuff"
-      },
-      {
-        "name": "夢幻",
-        "specialty": "全部",
-        "icon": "https://www.serebii.net/pokemonsleep/pokemon/icon/151.png",
-        "recipe": "ABB",
-        "count": 30,
-        "note": "ABB 甜甜蜜 主力產出",
-        "isTop": false,
-        "isFinal": true,
-        "variants": [
-          {
-            "recipe": "ABB",
-            "count": 30,
-            "note": "ABB 甜甜蜜 主力產出"
-          },
-          {
-            "recipe": "AAB",
-            "count": 20,
-            "note": "AAB 甜甜蜜 後期主力"
-          },
-          {
-            "recipe": "ABX",
-            "count": 10,
-            "note": "ABX 甜甜蜜 兼顧",
-            "origRecipes": [
-              "ABA",
-              "ABC"
-            ]
-          }
-        ],
-        "name_en": "Mew"
       },
       {
         "name": "夢夢蝕",
@@ -8238,28 +8165,6 @@
         "name_en": "Magnezone"
       },
       {
-        "name": "達克萊伊",
-        "specialty": "全部",
-        "icon": "https://www.serebii.net/pokemonsleep/pokemon/icon/491.png",
-        "recipe": "XXC",
-        "count": 19,
-        "note": "XXC 單火辣香草 補足",
-        "isTop": false,
-        "isFinal": true,
-        "variants": [
-          {
-            "recipe": "XXC",
-            "count": 19,
-            "note": "XXC 單火辣香草 補足",
-            "origRecipes": [
-              "AAC",
-              "ABC"
-            ]
-          }
-        ],
-        "name_en": "Darkrai"
-      },
-      {
         "name": "阿柏怪",
         "specialty": "樹果",
         "icon": "https://www.serebii.net/pokemonsleep/pokemon/icon/024.png",
@@ -9429,28 +9334,6 @@
         "name_en": "Eevee Evolutions (8 Forms)"
       },
       {
-        "name": "夢幻",
-        "specialty": "全部",
-        "icon": "https://www.serebii.net/pokemonsleep/pokemon/icon/151.png",
-        "recipe": "XXC",
-        "count": 15,
-        "note": "XXC 單放鬆可可 補足",
-        "isTop": false,
-        "isFinal": true,
-        "variants": [
-          {
-            "recipe": "XXC",
-            "count": 15,
-            "note": "XXC 單放鬆可可 補足",
-            "origRecipes": [
-              "AAC",
-              "ABC"
-            ]
-          }
-        ],
-        "name_en": "Mew"
-      },
-      {
         "name": "咚咚鼠",
         "specialty": "技能",
         "icon": "https://www.serebii.net/pokemonsleep/pokemon/icon/702.png",
@@ -9716,47 +9599,6 @@
           }
         ],
         "name_en": "Clodsire"
-      },
-      {
-        "name": "達克萊伊",
-        "specialty": "全部",
-        "icon": "https://www.serebii.net/pokemonsleep/pokemon/icon/491.png",
-        "recipe": "AAA",
-        "count": 34,
-        "note": "AAA 醒腦咖啡豆 純種產出",
-        "isTop": false,
-        "isFinal": true,
-        "variants": [
-          {
-            "recipe": "AAA",
-            "count": 34,
-            "note": "AAA 醒腦咖啡豆 純種產出"
-          },
-          {
-            "recipe": "ABA",
-            "count": 24,
-            "note": "ABA 雙醒腦咖啡豆 產出"
-          },
-          {
-            "recipe": "AAX",
-            "count": 14,
-            "note": "AAX 雙醒腦咖啡豆 產出",
-            "origRecipes": [
-              "AAB",
-              "AAC"
-            ]
-          },
-          {
-            "recipe": "ABX",
-            "count": 5,
-            "note": "ABX 單醒腦咖啡豆 混產",
-            "origRecipes": [
-              "ABB",
-              "ABC"
-            ]
-          }
-        ],
-        "name_en": "Darkrai"
       },
       {
         "name": "倫琴貓",
@@ -10629,38 +10471,6 @@
           }
         ],
         "name_en": "Golem"
-      },
-      {
-        "name": "達克萊伊",
-        "specialty": "全部",
-        "icon": "https://www.serebii.net/pokemonsleep/pokemon/icon/491.png",
-        "recipe": "ABB",
-        "count": 24,
-        "note": "ABB 品鮮蘑菇 主力產出",
-        "isTop": false,
-        "isFinal": true,
-        "variants": [
-          {
-            "recipe": "ABB",
-            "count": 24,
-            "note": "ABB 品鮮蘑菇 主力產出"
-          },
-          {
-            "recipe": "AAB",
-            "count": 14,
-            "note": "AAB 品鮮蘑菇 後期主力"
-          },
-          {
-            "recipe": "ABX",
-            "count": 10,
-            "note": "ABX 品鮮蘑菇 兼顧",
-            "origRecipes": [
-              "ABA",
-              "ABC"
-            ]
-          }
-        ],
-        "name_en": "Darkrai"
       },
       {
         "name": "勾魂眼",

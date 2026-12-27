@@ -2702,6 +2702,12 @@ const TARGET_TOP_RECIPES = [
   }
 
   function getIngCountFromBase(basePkm, slotIdx, ingName) {
+    const gc = (typeof globalThis !== 'undefined' && globalThis.GAME_CONFIG) ||
+               (typeof window !== 'undefined' && window.GAME_CONFIG) || null;
+    if (gc && typeof gc.getMythicalIngredientCount === 'function' && basePkm && ingName) {
+      const mythicalCount = gc.getMythicalIngredientCount(basePkm, slotIdx, ingName);
+      if (typeof mythicalCount === 'number' && mythicalCount > 0) return mythicalCount;
+    }
     if (!basePkm || !basePkm.ingredients) {
       return slotIdx === 0 ? 1 : (slotIdx === 1 ? 2 : 4);
     }

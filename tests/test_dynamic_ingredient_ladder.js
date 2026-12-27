@@ -155,6 +155,7 @@ console.log('\n[Suite 2] Zero Missing Final Evolutions Across All Tracks');
   const tracks = WikiDB.getActiveCoordinateLadderData(true);
   const byTrackName = new Map(tracks.map(t => [t.name, new Set(t.pokemon.map(p => p.name))]));
   const eeveelutions = new Set(['水伊布', '雷伊布', '火伊布', '太陽伊布', '月亮伊布', '葉伊布', '冰伊布', '仙子伊布']);
+  const hiddenMythicals = new Set(['夢幻', '達克萊伊']);
 
   let missingCount = 0;
   let finalWithStats = 0;
@@ -168,6 +169,7 @@ console.log('\n[Suite 2] Zero Missing Final Evolutions Across All Tracks');
       finalWithStats++;
       finalIngredientPairs += namedIngs.length;
     }
+    if (hiddenMythicals.has(p.name_cn) || String(p.id) === '151' || String(p.id) === '491') return;
     const expectedName = eeveelutions.has(p.name_cn)
       ? '伊布家族（8種進化）'
       : (p.name_cn.startsWith('南瓜怪人') ? '南瓜怪人' : p.name_cn);
@@ -204,8 +206,14 @@ console.log('\n[Suite 2] Zero Missing Final Evolutions Across All Tracks');
   assert(whimTomato && whimTomato.count === 66 && whimTomato.recipe === 'XXC', 'Whimsicott ranks in tomato (XXC 66)');
   assert(amoongussTomato && amoongussTomato.count === 47 && amoongussTomato.recipe === 'XXC', 'Amoonguss ranks in tomato (XXC 47)');
   assert(mewtwoSoy && mewtwoSoy.count === 35, 'Mewtwo appears in soybeans (35)');
-  assert(mewApple && mewApple.count === 35 && mewApple.specialty === '全部', 'Mew appears in apple (35, specialty 全部)');
-  assert(darkraiCoffee && darkraiCoffee.count === 34 && darkraiCoffee.specialty === '全部', 'Darkrai appears in coffee (34, specialty 全部)');
+  assert(!mewApple, 'Mew (151) is hidden by default in the Ingredient Ladder');
+  assert(!darkraiCoffee, 'Darkrai (491) is hidden by default in the Ingredient Ladder');
+  assert(!tracks.some(t => t.pokemon.some(p => p.name === '夢幻' || p.name === '達克萊伊')), 'Neither Mew nor Darkrai appears on any default Ingredient Ladder track');
+  const tracksWithMythicals = WikiDB.buildDynamicIngredientLadder(DATA_JSON, { finalOnly: true, includeMythicals: true });
+  const mewOptIn = tracksWithMythicals.find(t => t.id === 'apple').pokemon.find(p => p.name === '夢幻');
+  const darkraiOptIn = tracksWithMythicals.find(t => t.id === 'coffee').pokemon.find(p => p.name === '達克萊伊');
+  assert(mewOptIn && mewOptIn.specialty === '全部', 'Mew can still be opt-in included when includeMythicals: true');
+  assert(darkraiOptIn && darkraiOptIn.specialty === '全部', 'Darkrai can still be opt-in included when includeMythicals: true');
   assert(toxicroakSausage && toxicroakSausage.count === 64 && toxicroakSausage.recipe === 'ABB', 'Toxicroak B==C slot sausage calculates ABB 64 cleanly');
 }
 

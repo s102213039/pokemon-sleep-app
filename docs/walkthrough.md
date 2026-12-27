@@ -5,6 +5,23 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-27 全站懸浮球零跳動拖曳吸附修復、食材天梯隱藏幻之寶可夢（夢幻／達克萊伊）與倉庫靈感種子食材選擇面板
+
+- **全頁面懸浮球鬆手跳動根因修復與全補齊拖曳磁吸**：
+  - [pokedex_sort.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/pokedex/pokedex_sort.js)（編譯至 `app.js`）：重構 `makeFloatingDraggable` 放手吸附序列——原本在 `pointerup` 同幀清空 `transform`、切換 `top` 與 `left` 並同時套用 `left/top/transform` 過渡導致位移與變形互相拉扯產生不規則跳動；改為先於 `transition: none !important` 下同步落位 `(pendingLeft, pendingTop)` 與 `transform: none`、強制觸發 `void el.offsetWidth` 版面刷新後，再僅針對 `left` 執行水平磁吸過渡（`left 0.24s cubic-bezier(0.22, 1, 0.36, 1)`），並於拖曳期間加上 `.fab-dragging` 隔離 `:active` / `:hover` 縮放衝突、加入 capture-phase 拖曳後誤觸攔截、清除舊版行內 `onclick`，以及 `window.resize` 自動重新貼邊。
+  - [wiki_render_ratings.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/wiki/wiki_render_ratings.js) 與 [wiki_ladder_meals.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/wiki/wiki_ladder_meals.css)：為食材天梯「料理高亮懸浮球」（`#ladder-recipe-highlight-fab`）於桌面網頁版與行動端 H5 全面綁定 `makeFloatingDraggable` 並移除鎖死 `right`/`left` 的 `!important`。
+  - [recipes_render.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/recipes/recipes_render.js) 與 [h5_fab_drawer.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/h5_fab_drawer.css)：補齊料理頁 H5 篩選懸浮球（`#recipe-sidebar-bookmark-handle`）拖曳磁吸綁定，並為所有懸浮球加上 `.fab-dragging` 與 `:active:not(.fab-dragging)` 樣式隔離。
+- **幻之寶可夢（夢幻 `#151`／達克萊伊 `#491`）食材天梯研究與預設隱藏**：
+  - 依官方 Serebii 靈感種子（Eureka Seed）實際食材池與 Slot 1/2/3 產量精算：達克萊伊 8 種食材滿配 AAA 產量均落於該軌第一名之 46.6%–66.3%（無一項進入前二或達 3 餐/日）；夢幻除純 AAA 粗枝大蔥（45/日，#2）與嫩亮酪梨（45/日，#3）外，三格獨立 1/7–1/8 靈感種子抽齊純種成本極高且皆未達第一名或 3 餐/日。
+  - 於 [wiki_ladder_builder.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/wiki/wiki_ladder_builder.js) 與 [build_ingredient_ladder.py](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/scripts/build_ingredient_ladder.py) 預設隱藏夢幻與達克萊伊（保留 `includeMythicals` 擴充參數），同步重建 `data/ladder_lv60.json` 與 `js/data/ladder_data.js`（JS/Python 100% 一致）。
+- **倉庫 Tab 幻之寶可夢靈感種子專屬食材選擇器與正確產量連動**：
+  - [gameConfig.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/core/gameConfig.js)：建立 `MYTHICAL_VARIABLE_INGREDIENT_POOLS` 單一真相來源與 `getMythicalIngredientPool` / `isMythicalVariableIngredientPokemon` / `getMythicalIngredientCount`（涵蓋達克萊伊 8 種全槽位食材與夢幻 7 種通用＋Lv.60 限定美味尾巴）。
+  - 新增獨立模組 [box_mythical_ing.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/box/box_mythical_ing.js) 並整合至 [box_modal_form.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/box/box_modal_form.js)、[build_box.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/scripts/build_box.js)、[box_subskills.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/box/box_subskills.css)、[box_sheet_controls.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/box_sheet_controls.css) 與 [res_cloud_box.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/core/i18n/res_cloud_box.js)：選中夢幻或達克萊伊時自動切換為「3 格 Lv.1/Lv.30/Lv.60 互動槽位 ＋ 4x2 官方靈感種子食材盤」（支援單擊自動跳格、顯示該格實際 `x2`~`x7` 產量、夢幻美味尾巴於 Lv.1/Lv.30 自動鎖定標示 `Lv.60限定`、Lv.30/Lv.60 支援「設為未解鎖」），切回一般寶可夢時無縫恢復原本單行條列。
+  - [box_render.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/box/box_render.js)、[box_storage_crud.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/box/box_storage_crud.js) 與 [lab_modal.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/lab/lab_modal.js)：串接 `getMythicalIngredientCount` 並保留幻之寶可夢未解鎖欄位空值。
+- **驗證與測試**：
+  - 新增 [test_fab_drag_and_mythical_ing.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/test_fab_drag_and_mythical_ing.js)（38/38 通過），並通過 `npm test`（302/302）、`test_dynamic_ingredient_ladder.js`（447/447）、`test_wiki_skill_ladder.js`（994/994）、`npm run test:data`（25/25）、`test_r1_r5_theme_pwa_css.js`、`test_box_import_dedup.js`、`test_security_audit.js`。
+  - 以 `ego-browser` 於 Desktop 與 Mobile H5（394x806）實機驗證 5 顆懸浮球拖曳鬆手 `maxYJump = 0px`、吸附平滑無誤觸、食材天梯無夢幻／達克萊伊、倉庫靈感種子選擇器切換與防溢版全數通過。
+
 ## 交接：2026-12-27 全站靜態資產本地化、分層 AI WebP、雙向線上兜底與三大生產 Bug 修復
 
 - **全站靜態資產本地化與分層 AI 超解析 WebP 管線（詳見 [STATIC_ASSETS_FALLBACK_REPORT.md](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/docs/STATIC_ASSETS_FALLBACK_REPORT.md)）**：

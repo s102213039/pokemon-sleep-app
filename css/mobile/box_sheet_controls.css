@@ -74,6 +74,80 @@
   object-fit: contain !important;
 }
 
+/* H5 幻之寶可夢（夢幻 / 達克萊伊）靈感種子食材選擇面板 */
+.mobile-h5-app .mobile-box-sheet .box-ing-strip.is-mythical-ing-mode {
+  display: block !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  width: 100% !important;
+  padding: 2px 0 !important;
+}
+
+.mobile-h5-app .mobile-box-sheet .box-mythical-slots-row {
+  gap: 5px !important;
+}
+
+.mobile-h5-app .mobile-box-sheet .box-mythical-slot-btn {
+  min-height: 46px !important;
+  padding: 4px 4px !important;
+  background: var(--table-row-odd-solid, #0d1527) !important;
+}
+
+.mobile-h5-app .mobile-box-sheet .box-mythical-slot-btn.active {
+  border-color: var(--color-primary, #6366f1) !important;
+  background: rgba(99, 102, 241, 0.14) !important;
+  box-shadow: 0 0 0 1px var(--color-primary, #6366f1) !important;
+}
+
+.mobile-h5-app .mobile-box-sheet .box-mythical-slot-name {
+  font-size: 10.5px !important;
+}
+
+.mobile-h5-app .mobile-box-sheet .box-mythical-ing-grid {
+  grid-template-columns: repeat(4, 1fr) !important;
+  gap: 5px !important;
+}
+
+.mobile-h5-app .mobile-box-sheet .box-mythical-ing-opt {
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  gap: 2px !important;
+  padding: 6px 3px !important;
+  background: var(--table-row-odd-solid, #0d1527) !important;
+}
+
+.mobile-h5-app .mobile-box-sheet .box-mythical-ing-opt.active {
+  border-color: var(--color-primary, #6366f1) !important;
+  background: rgba(99, 102, 241, 0.18) !important;
+  box-shadow: 0 0 0 1px var(--color-primary, #6366f1) !important;
+}
+
+.mobile-h5-app .mobile-box-sheet .box-mythical-opt-meta {
+  align-items: center !important;
+  width: 100% !important;
+}
+
+.mobile-h5-app .mobile-box-sheet .box-mythical-opt-name {
+  font-size: 10px !important;
+  max-width: 100% !important;
+}
+
+:root[data-surface="light"] .mobile-h5-app .mobile-box-sheet .box-mythical-slot-btn,
+:root[data-surface="light"] .mobile-h5-app .mobile-box-sheet .box-mythical-ing-opt {
+  background: #f8fafc !important;
+  border-color: #e2e8f0 !important;
+  color: #0f172a !important;
+}
+
+:root[data-surface="light"] .mobile-h5-app .mobile-box-sheet .box-mythical-slot-btn.active,
+:root[data-surface="light"] .mobile-h5-app .mobile-box-sheet .box-mythical-ing-opt.active {
+  background: #e0f2fe !important;
+  border-color: #0284c7 !important;
+  box-shadow: 0 0 0 1px rgba(2, 132, 199, 0.3) !important;
+}
+
 /* 副技能插槽 5 格 */
 .mobile-h5-app .mobile-box-sheet .box-subskill-slots-row {
   display: grid !important;

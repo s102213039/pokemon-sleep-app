@@ -20,6 +20,7 @@ const BOX_MODULES = [
   'box_filter_ui.js',
   'box_storage_crud.js',
   'box_render.js',
+  'box_mythical_ing.js',
   'box_modal_form.js',
   'box_modal_conflict.js',
   'box_batch_review.js',

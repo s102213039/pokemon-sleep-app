@@ -581,6 +581,7 @@
 
   /* ─── 解鎖食材組合平鋪選擇器 (符合官方解鎖規則：Lv.1=A, Lv.30=A/B, Lv.60=A/B/C) ── */
   function renderTiledIngredientPickers(basePkm, existingItem = null) {
+    const stripShell = document.getElementById('box-ing-strip-shell');
     const slots = [
       { key: 'ing1', level: 1, containerId: 'modal-ing-options-1' },
       { key: 'ing2', level: 30, containerId: 'modal-ing-options-2' },
@@ -588,6 +589,7 @@
     ];
 
     if (!basePkm) {
+      _restoreStandardIngStripLayout(stripShell);
       slots.forEach(slot => {
         const hiddenInput = document.getElementById(`modal-${slot.key}`);
         const container = document.getElementById(slot.containerId);
@@ -596,6 +598,15 @@
       });
       return;
     }
+
+    // 幻之寶可夢（夢幻 / 達克萊伊）：切換至靈感種子多選食材面板
+    const mythicalPool = _getMythicalPoolForBox(basePkm);
+    if (mythicalPool && stripShell) {
+      renderMythicalIngredientPicker(basePkm, mythicalPool, existingItem);
+      return;
+    }
+
+    _restoreStandardIngStripLayout(stripShell);
 
     const ingList = (basePkm && basePkm.ingredients && basePkm.ingredients.length > 0)
       ? basePkm.ingredients

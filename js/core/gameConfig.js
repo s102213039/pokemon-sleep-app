@@ -557,14 +557,119 @@
     return 9999999;
   }
 
+  // Official Mythical Pokemon Eureka Seed variable ingredient pools (Serebii verified).
+  // Both Mew (#151) and Darkrai (#491) have All-specialty variable slots unlocked/rerolled via Eureka Seeds.
+  const _RAW_MYTHICAL_VARIABLE_INGREDIENT_POOLS = {
+    '151': {
+      id: '151',
+      name_cn: '夢幻',
+      name_en: 'Mew',
+      hideFromIngredientLadder: true,
+      allowLockedSlots: true,
+      defaultIng1: '粗枝大蔥',
+      ingredients: [
+        { name: '粗枝大蔥', l1: 2, l30: 3, l60: 4 },
+        { name: '特選蛋', l1: 2, l30: 4, l60: 6 },
+        { name: '火辣香草', l1: 2, l30: 4, l60: 5 },
+        { name: '豆製肉', l1: 2, l30: 4, l60: 7 },
+        { name: '純粹油', l1: 2, l30: 4, l60: 6 },
+        { name: '萌綠大豆', l1: 2, l30: 5, l60: 7 },
+        { name: '嫩亮酪梨', l1: 2, l30: 3, l60: 4 },
+        { name: '美味尾巴', l1: null, l30: null, l60: 2 }
+      ]
+    },
+    '491': {
+      id: '491',
+      name_cn: '達克萊伊',
+      name_en: 'Darkrai',
+      hideFromIngredientLadder: true,
+      allowLockedSlots: true,
+      defaultIng1: '豆製肉',
+      ingredients: [
+        { name: '豆製肉', l1: 2, l30: 4, l60: 6 },
+        { name: '特選蘋果', l1: 2, l30: 5, l60: 7 },
+        { name: '火辣香草', l1: 2, l30: 3, l60: 5 },
+        { name: '哞哞鮮奶', l1: 2, l30: 4, l60: 6 },
+        { name: '甜甜蜜', l1: 2, l30: 4, l60: 6 },
+        { name: '萌綠大豆', l1: 2, l30: 4, l60: 6 },
+        { name: '萌綠玉米', l1: 2, l30: 3, l60: 4 },
+        { name: '醒腦咖啡豆', l1: 2, l30: 3, l60: 4 }
+      ]
+    }
+  };
+
+  const MYTHICAL_VARIABLE_INGREDIENT_POOLS = _deepFreeze(
+    Object.keys(_RAW_MYTHICAL_VARIABLE_INGREDIENT_POOLS).reduce((acc, pid) => {
+      const cfg = _RAW_MYTHICAL_VARIABLE_INGREDIENT_POOLS[pid];
+      const enriched = cfg.ingredients.map((item) => {
+        const rec = _resolveCanonicalRecord(_INGREDIENT_LOOKUP, item.name);
+        return {
+          id: rec ? rec.entry.id : '',
+          name: item.name,
+          enName: rec ? rec.entry.enName : item.name,
+          icon: rec ? rec.entry.icon : '',
+          l1: item.l1,
+          l30: item.l30,
+          l60: item.l60
+        };
+      });
+      acc[pid] = {
+        ...cfg,
+        ingredients: enriched
+      };
+      return acc;
+    }, {})
+  );
+
+  function getMythicalIngredientPool(pkmOrId) {
+    if (!pkmOrId) return null;
+    if (typeof pkmOrId === 'string' || typeof pkmOrId === 'number') {
+      const raw = String(pkmOrId).trim();
+      const numId = raw.replace(/^0+(?=\d)/, '');
+      if (MYTHICAL_VARIABLE_INGREDIENT_POOLS[numId]) return MYTHICAL_VARIABLE_INGREDIENT_POOLS[numId];
+      const low = raw.toLowerCase();
+      if (raw === '夢幻' || raw === '梦幻' || low === 'mew') return MYTHICAL_VARIABLE_INGREDIENT_POOLS['151'];
+      if (raw === '達克萊伊' || raw === '达克莱伊' || low === 'darkrai') return MYTHICAL_VARIABLE_INGREDIENT_POOLS['491'];
+      return null;
+    }
+    if (typeof pkmOrId === 'object') {
+      const idStr = String(pkmOrId.id || pkmOrId.pokemonId || pkmOrId.formatted_no || '').trim().replace(/^0+(?=\d)/, '');
+      if (idStr && MYTHICAL_VARIABLE_INGREDIENT_POOLS[idStr]) return MYTHICAL_VARIABLE_INGREDIENT_POOLS[idStr];
+      const cn = String(pkmOrId.name_cn || pkmOrId.name || '').trim();
+      const en = String(pkmOrId.name_en || '').trim().toLowerCase();
+      if (cn === '夢幻' || cn === '梦幻' || en === 'mew') return MYTHICAL_VARIABLE_INGREDIENT_POOLS['151'];
+      if (cn === '達克萊伊' || cn === '达克莱伊' || en === 'darkrai') return MYTHICAL_VARIABLE_INGREDIENT_POOLS['491'];
+    }
+    return null;
+  }
+
+  function isMythicalVariableIngredientPokemon(pkmOrId) {
+    return Boolean(getMythicalIngredientPool(pkmOrId));
+  }
+
+  function getMythicalIngredientCount(pkmOrId, slotIdx, ingName) {
+    const pool = getMythicalIngredientPool(pkmOrId);
+    if (!pool || !ingName) return null;
+    const rec = _resolveCanonicalRecord(_INGREDIENT_LOOKUP, ingName);
+    const targetName = rec ? rec.entry.name : String(ingName).trim();
+    const found = pool.ingredients.find((item) => item.name === targetName);
+    if (!found) return null;
+    const val = slotIdx === 0 ? found.l1 : (slotIdx === 1 ? found.l30 : found.l60);
+    return (typeof val === 'number' && Number.isFinite(val)) ? val : null;
+  }
+
   return {
     CAPS,
     RECIPE_LEVEL_BONUS_TABLE,
     CANONICAL_INGREDIENTS,
     CANONICAL_BERRIES,
     OFFICIAL_DEX_FORM_OVERRIDES,
+    MYTHICAL_VARIABLE_INGREDIENT_POOLS,
     getCaps: getActiveCaps,
     getOfficialPokemonDexOrder,
+    getMythicalIngredientPool,
+    isMythicalVariableIngredientPokemon,
+    getMythicalIngredientCount,
     getPokemonLevelCap,
     getRecipeLevelCap,
     getTheoreticalMaxLevel,

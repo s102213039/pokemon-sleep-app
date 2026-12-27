@@ -322,7 +322,7 @@ def _num(v):
         return 0
 
 
-def build_dynamic_ingredient_ladder(pokemon_list, final_only=True, min_final_safety_floor=2):
+def build_dynamic_ingredient_ladder(pokemon_list, final_only=True, min_final_safety_floor=2, include_mythicals=False):
     meta_by_name = {}
     used_ids = set()
     ordered_tracks = []
@@ -358,11 +358,19 @@ def build_dynamic_ingredient_ladder(pokemon_list, final_only=True, min_final_saf
     # strictly beats their final evolution in Lv.60 daily ingredient helps, upgrading their entry.
     evaluate_ribbon_2000h = _build_ladder_evolution_context(pokemon_list)
     eeveelution_names = {'水伊布', '雷伊布', '火伊布', '太陽伊布', '月亮伊布', '葉伊布', '冰伊布', '仙子伊布'}
+    hidden_mythical_ids = {'151', '491'}
+    hidden_mythical_names = {'夢幻', '梦幻', 'Mew', '達克萊伊', '达克莱伊', 'Darkrai'}
     dedupe_buckets = {}
     bucket_order = []
     for raw_idx, p in enumerate(pokemon_list):
         if not p or not isinstance(p.get('ingredients'), list) or len(p['ingredients']) == 0:
             continue
+        if not include_mythicals:
+            pid = str(p.get('id') or p.get('formatted_no') or '').strip().lstrip('0') or '0'
+            pcn = str(p.get('name_cn') or p.get('name') or '').strip()
+            pen = str(p.get('name_en') or '').strip()
+            if pid in hidden_mythical_ids or pcn in hidden_mythical_names or pen in hidden_mythical_names:
+                continue
         base_interval_sec = parse_interval_sec(p.get('interval') or p.get('help_interval') or p.get('frequency'))
         ing_rate = parse_ing_rate(p.get('ingredient_rate') if 'ingredient_rate' in p else p.get('ingredientRate'))
         if base_interval_sec <= 0 or ing_rate <= 0:

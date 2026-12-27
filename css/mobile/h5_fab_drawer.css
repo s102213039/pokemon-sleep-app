@@ -330,9 +330,16 @@ body.box-lab-active .box-fab-container,
   pointer-events: none !important;
 }
 
-.mobile-h5-app .sidebar-bookmark-handle:active,
-.mobile-h5-app .sidebar-fab-btn:active {
+.mobile-h5-app .sidebar-bookmark-handle:active:not(.fab-dragging),
+.mobile-h5-app .sidebar-fab-btn:active:not(.fab-dragging) {
   transform: scale(0.92) !important;
+}
+
+.sidebar-bookmark-handle.fab-dragging,
+.sidebar-fab-btn.fab-dragging,
+.ladder-recipe-highlight-fab.fab-dragging {
+  transition: none !important;
+  cursor: grabbing !important;
 }
 
 /* 盒子頁面篩選按鈕：置於新增寶可夢 FAB (box-fab-container) 的上方，避免初始重疊覆蓋 */

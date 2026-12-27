@@ -2742,6 +2742,12 @@
     'box.ui_no_matching_pokemon': ['找不到符合之寶可夢', 'No matching Pokémon'],
     'box.ui_slot_empty': ['-- 未解鎖 --', '-- None --'],
     'box.ui_already_selected': ['（已選用）', ' (Already Selected)'],
+    'box.ui_mythical_ing_pool': ['靈感種子自選池', 'Eureka Seed Pool'],
+    'box.ui_mythical_ing_locked': ['未解鎖', 'Locked'],
+    'box.ui_mythical_lock_slot': ['設為未解鎖', 'Set Locked'],
+    'box.ui_mythical_lv60_only': ['Lv.60限定', 'Lv.60 Only'],
+    'box.ui_mythical_mew_hint': ['美味尾巴僅限 Lv.60', 'Slowpoke Tail: Lv.60 only'],
+    'box.ui_mythical_darkrai_hint': ['全 3 格皆可由靈感種子自選', 'All 3 slots rollable via Eureka Seed'],
 
     // Box: PR Appraisal Highlights & Baseline Messages
     'box.pr_fail_berry_speed_down': ['性格減慢幫忙速度，未達樹果手及格線（且前三格無樹果S/幫手獎勵補救）', 'Speed down nature without BFS / HB to compensate'],

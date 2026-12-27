@@ -249,7 +249,11 @@
 
     if (bookmarkHandle && !bookmarkHandle._hasListener) {
       bookmarkHandle._hasListener = true;
-      bookmarkHandle.addEventListener('click', (e) => { e.stopPropagation(); toggleRecipeSidebar(); });
+      if (typeof window !== 'undefined' && typeof window.makeFloatingDraggable === 'function' && isMobileH5) {
+        window.makeFloatingDraggable(bookmarkHandle, () => toggleRecipeSidebar());
+      } else {
+        bookmarkHandle.addEventListener('click', (e) => { e.stopPropagation(); toggleRecipeSidebar(); });
+      }
     }
     if (closeBtn && !closeBtn._hasListener) {
       closeBtn._hasListener = true;

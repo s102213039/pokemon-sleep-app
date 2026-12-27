@@ -1,6 +1,15 @@
   function bindWikiFloatingFabs() {
+    if (typeof window === 'undefined' || typeof window.makeFloatingDraggable !== 'function') return;
     const isMobileH5 = typeof document !== 'undefined' && document.body && document.body.classList.contains('mobile-h5-app');
-    if (!isMobileH5 || typeof window.makeFloatingDraggable !== 'function') return;
+
+    // 食材天梯料理高亮懸浮球：桌面網頁版與行動端 H5 皆支援平滑拖曳與左右磁吸
+    const recipeHighlightFab = document.getElementById('ladder-recipe-highlight-fab');
+    if (recipeHighlightFab && !recipeHighlightFab._hasDraggable) {
+      recipeHighlightFab._hasDraggable = true;
+      window.makeFloatingDraggable(recipeHighlightFab, () => openLadderRecipeModal());
+    }
+
+    if (!isMobileH5) return;
     const ladderFab = document.getElementById('ladder-sidebar-bookmark-handle-fab') || document.getElementById('ladder-sidebar-bookmark-handle');
     if (ladderFab && !ladderFab._hasDraggable) {
       ladderFab._hasDraggable = true;
