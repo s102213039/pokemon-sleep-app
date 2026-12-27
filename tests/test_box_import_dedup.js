@@ -272,4 +272,109 @@ runTest('isExactPokemonMatch auto-passes 100% identical items and stages edits l
   assert.strictEqual(getUserBox().find(p => p.uid === 'pkm_exact_01').level, 69, 'Existing Pokemon must be updated in-place to Lv.69');
 });
 
+// 9. Batch summary modal resolves Pokemon avatar icons via resolveBoxPokemonIcon (numeric, regional, special, failed, root & /app/)
+runTest('openBatchSummaryModal resolves numeric, regional, special, and failed avatars via resolveBoxPokemonIcon', () => {
+  const { setAllPokemons, setUserBox, startBatchReviewQueue, getActiveBatchSession, openBatchSummaryModal, discardBatchSession } = UserBox;
+  assert.strictEqual(typeof openBatchSummaryModal, 'function', 'openBatchSummaryModal must be exposed');
+
+  const pkmData = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'data', 'data.json'), 'utf8'));
+  setAllPokemons(pkmData);
+
+  const existingBlastoise = {
+    uid: 'pkm_summary_009', pokemonId: '9', name: '水箭龜', type: '水', specialty: '食材',
+    level: 65, skillLevel: 2, nickname: '', nature: '浮躁', cleanseMint: false, ribbon: 0,
+    ing1: '哞哞鮮奶', ing2: '放鬆可可', ing3: '放鬆可可',
+    subskills: ['持有上限提升L', '食材機率提升M', '幫忙速度M', '持有上限提升S', '技能機率提升S']
+  };
+  setUserBox([existingBlastoise], true);
+
+  const exactBlastoise = {
+    pokemonId: '009', name: '水箭龜', level: 65, skillLevel: 2, nature: '浮躁', cleanseMint: false, ribbon: 0,
+    ing1: '哞哞鮮奶', ing2: '放鬆可可', ing3: '放鬆可可',
+    subskills: ['持有上限提升L', '食材機率提升M', '幫忙速度M', '持有上限提升S', '技能機率提升S']
+  };
+
+  const mockModalEl = {
+    id: 'box-batch-summary-modal',
+    innerHTML: '',
+    style: { display: 'none' },
+    querySelector: () => null,
+    querySelectorAll: () => []
+  };
+
+  const origGetElementById = sandbox.document.getElementById;
+  const origGetItemIcon = sandbox.window.getItemIcon;
+  const origMapExternal = sandbox.window.mapExternalToLocalAsset;
+  const origLocation = sandbox.window.location;
+
+  try {
+    sandbox.document.getElementById = (id) => (id === 'box-batch-summary-modal' ? mockModalEl : origGetElementById(id));
+    sandbox.window.getItemIcon = (item) => {
+      if (!item) return '';
+      const id = String(item.id || '');
+      if (id === '7006') return 'https://www.serebii.net/pokemonsleep/pokemon/icon/037-alolanvulpix.png';
+      if (id === '9001') return 'https://www.serebii.net/pokemonsleep/pokemon/icon/025-halloween.png';
+      return item.icon_url || '';
+    };
+    sandbox.window.mapExternalToLocalAsset = (raw) => {
+      if (!raw) return '';
+      const prefix = (sandbox.window.location && sandbox.window.location.pathname && sandbox.window.location.pathname.includes('/app/')) ? '../' : '';
+      const match = String(raw).match(/\/pokemonsleep\/pokemon\/icon\/([^/?#]+)$/);
+      return match ? `${prefix}assets/pokemon/icon/${match[1]}` : raw;
+    };
+
+    sandbox.window.location = { pathname: '/' };
+    startBatchReviewQueue([{ fileName: 'blastoise.jpg', imgSrc: null, parsed: exactBlastoise }], []);
+    const session = getActiveBatchSession();
+    assert(session && Array.isArray(session.stagedItems) && session.stagedItems.length === 1, 'Session must stage auto-pass item');
+
+    session.stagedItems.push(
+      {
+        index: 1, fileName: 'alolan_vulpix.jpg', imgSrc: null, parsed: null, action: 'add',
+        targetUid: '', existingSnapshot: null,
+        draftData: { pokemonId: '7006', name: '六尾（阿羅拉的樣子）', level: 15, nature: '膽小', ing1: '特選蘋果', subskills: [] },
+        diffCount: 0
+      },
+      {
+        index: 2, fileName: 'halloween_pika.jpg', imgSrc: null, parsed: null, action: 'add',
+        targetUid: '', existingSnapshot: null,
+        draftData: { pokemonId: '9001', name: '皮卡丘（萬聖節）', level: 25, nature: '固執', ing1: '特選蘋果', subskills: [] },
+        diffCount: 0
+      },
+      {
+        index: 3, fileName: 'bad_crop.jpg', imgSrc: null, parsed: null, action: 'failed',
+        targetUid: '', existingSnapshot: null,
+        draftData: null,
+        diffCount: 0
+      }
+    );
+
+    openBatchSummaryModal();
+    const rootHtml = mockModalEl.innerHTML;
+    assert(rootHtml.includes('src="assets/pokemon/icon/009.png"'), 'Root pathname must resolve numeric ID 009/9 to assets/pokemon/icon/009.png');
+    assert(rootHtml.includes('src="assets/pokemon/icon/037-alolanvulpix.png"'), 'Root pathname must resolve regional ID 7006 to assets/pokemon/icon/037-alolanvulpix.png');
+    assert(rootHtml.includes('src="assets/pokemon/icon/025-halloween.png"'), 'Root pathname must resolve special ID 9001 to assets/pokemon/icon/025-halloween.png');
+    assert(!rootHtml.includes('assets/pokemon/9.png'), 'Summary modal must never emit legacy assets/pokemon/9.png fallback');
+    assert(!rootHtml.includes('assets/pokemon/7006.png'), 'Summary modal must never emit legacy assets/pokemon/7006.png fallback');
+    assert(rootHtml.includes('onerror="if(typeof handlePokemonIconError===\'function\'){handlePokemonIconError(this)}"'), 'Summary avatar img must include handlePokemonIconError onerror handler');
+    assert(rootHtml.includes('box-summary-avatar-fallback'), 'Failed row with draftData: null must render box-summary-avatar-fallback');
+
+    sandbox.window.location = { pathname: '/app/index.html' };
+    openBatchSummaryModal();
+    const appHtml = mockModalEl.innerHTML;
+    assert(appHtml.includes('src="../assets/pokemon/icon/009.png"'), 'H5 /app/ pathname must resolve numeric ID 009/9 to ../assets/pokemon/icon/009.png');
+    assert(appHtml.includes('src="../assets/pokemon/icon/037-alolanvulpix.png"'), 'H5 /app/ pathname must resolve regional ID 7006 to ../assets/pokemon/icon/037-alolanvulpix.png');
+    assert(appHtml.includes('src="../assets/pokemon/icon/025-halloween.png"'), 'H5 /app/ pathname must resolve special ID 9001 to ../assets/pokemon/icon/025-halloween.png');
+    assert(!appHtml.includes('assets/pokemon/9.png'), 'H5 summary modal must never emit legacy assets/pokemon/9.png fallback');
+    assert(!appHtml.includes('assets/pokemon/7006.png'), 'H5 summary modal must never emit legacy assets/pokemon/7006.png fallback');
+  } finally {
+    discardBatchSession(true);
+    sandbox.document.getElementById = origGetElementById;
+    sandbox.window.getItemIcon = origGetItemIcon;
+    sandbox.window.mapExternalToLocalAsset = origMapExternal;
+    sandbox.window.location = origLocation;
+    setUserBox([], true);
+  }
+});
+
 console.log(`\nAll ${passedTests} tests passed successfully.`);

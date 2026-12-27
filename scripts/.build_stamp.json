@@ -1,6 +1,6 @@
 {
-  "hash": "8d3bc8d6317189c5c6acbe4d8852f405e6f1e55804b5a9428a844d7b37119148",
-  "version": "20261226_1441",
+  "hash": "effcd186f24d57afeecbd4a17ce4f7265c42ae8390fdc1491c4b408fa8887c1d",
+  "version": "20261227_0530",
   "fileHashes": {
     "css/core-desktop.min.css": "4e399892",
     "css/core-mobile.min.css": "8ab26c31",
@@ -25,7 +25,7 @@
     "js/data/ladder_data.min.js": "9f2b429b",
     "js/modules/app.min.js": "02400589",
     "js/modules/appraisal.min.js": "8fb8eafd",
-    "js/modules/box.min.js": "6f32a37d",
+    "js/modules/box.min.js": "816b533f",
     "js/modules/news.min.js": "ee5b9b24",
     "js/modules/recipes.min.js": "73d5ccbc",
     "js/modules/wiki.min.js": "0c147a93"

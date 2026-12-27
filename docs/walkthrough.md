@@ -5,6 +5,21 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-27 寶可夢頭像 AI 超解析 WebP 重製流程與批次上傳總覽頭像修復
+
+- **本機 AI 超解析 WebP 重製流程（`scripts/convert_assets_webp.py`）**：
+  - 於 [convert_assets_webp.py](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/scripts/convert_assets_webp.py) 實作本機離線 AI 超解析管線（無任何寫死 `/Users/` 路徑、無任何隱式網路下載），並嚴格將 AI 增強範圍鎖定於 `pokemon/icon`（`meals`、`items`、`ingredients`、`berries`、`islands/*` 與 `guide/standard_screenshot_guide.png` 維持原 Lanczos 規則不變）。
+  - 採用 `RealESRGAN_x4plus_anime_6B` 4x 超解析模型於 Apple M4 MPS 本機加速推論，先執行 12 次迭代 RGB 邊緣色彩滲色（`alpha <= 8`）防止黑邊光暈，搭配獨立 Lanczos Alpha 通道 4x 放大後再以 Lanczos 降採樣至目標解析度 `160px`，並以 WebP `q=80`、`m=6`、`aq=90` 壓縮輸出。
+  - **前後數據實測（詳見 [POKEMON_ICON_WEBP_REPORT.md](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/docs/POKEMON_ICON_WEBP_REPORT.md)）**：全數 `252` 張來源 PNG 檔位元組零改動；WebP 輸出維持 `252` 檔（`251` 張 `160x160`、`1` 張 `160x146`），總容量由 `1,201.53 KB` 增至 `1,610.25 KB`（`+34.02%`，仍較 `4,885.50 KB` 原生 PNG 節省 `67.04%`），平均單檔 `4.77 KB` -> `6.39 KB`，最大單檔 `8.22 KB` -> `11.17 KB`，全數符合容量上限。
+- **批次上傳總覽頭像修復、Service Worker 快取更新與建置同步**：
+  - [box_batch_summary.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/box/box_batch_summary.js)：移除原本未定義的 `getPokemonImage` 與錯誤的 `assets/pokemon/${pkmId}.png` 回退路徑，改由共用的 `resolveBoxPokemonIcon(base, draft)` 解析頭像並於 `<img>` 補上 `onerror` 的 `handlePokemonIconError` 備援處理。
+  - [sw.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/sw.js)：將 `IMG_CACHE_NAME` 推進至 `'pksleep-img-cache-v20261227_01'`（保留歷史 `pksleep-img-cache-v1` 註解），確保舊裝置更新後自動清除舊版 128px 圖片快取。
+  - 執行 `npm run build` 同步更新打包產物 [box.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/box.js)、[box.min.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/box.min.js) 與版本戳記。
+- **回歸測試補強與文件同步**：
+  - [test_box_import_dedup.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/test_box_import_dedup.js)：新增 `openBatchSummaryModal` 頭像解析測試（涵蓋純數字編號、地區形態 `7006`、特殊外觀 `9001`、辨識失敗 `draftData: null` 佔位以及 `/` 與 `/app/index.html` 雙路徑）。
+  - [test_r1_r5_theme_pwa_css.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/test_r1_r5_theme_pwa_css.js)：新增 `box_batch_summary.js` 頭像呼叫防護、`convert_assets_webp.py` 無硬編碼／無網路下載／`pokemon/icon` 範圍隔離與 `160px`／`1792 KB` 容量上限檢查，以及 `sw.js` `IMG_CACHE_NAME` 版本推進驗證。
+  - 同步更新本紀錄與 [agent-docs walkthrough.md](file:///Users/yanli/.gemini/agent-docs/projects/pokemon-sleep-app/walkthrough.md) 並確認兩者位元組完全一致。
+
 ## 交接：2026-12-26 截圖上傳改採「100% 相同自動略過 ＋ 本地暫存 ＋ 最終上傳總覽清單送出才寫庫」流程
 
 - **100% 完全一致自動略過（Auto-Pass）**：

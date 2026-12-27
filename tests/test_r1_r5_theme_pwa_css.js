@@ -1050,6 +1050,44 @@ check('Telemetry error bar dismiss button & Box OCR edit-before-overwrite regres
   assert(boxBatchJs.includes('onEditOverwrite:') && boxBatchJs.includes('currentEditIsOverwrite'), 'box_batch_review.js must support edit-before-overwrite in batch queue');
 });
 
+check('Box batch summary avatar fallback, AI WebP pipeline guard & SW IMG_CACHE_NAME bump', () => {
+  const boxBatchSummaryJs = fs.readFileSync(path.join(ROOT_DIR, 'js', 'modules', 'box', 'box_batch_summary.js'), 'utf8');
+  assert(boxBatchSummaryJs.includes('resolveBoxPokemonIcon(base, draft)'), 'box_batch_summary.js must resolve avatar via resolveBoxPokemonIcon(base, draft)');
+  assert(boxBatchSummaryJs.includes('handlePokemonIconError'), 'box_batch_summary.js avatar img must include handlePokemonIconError fallback');
+  assert(!boxBatchSummaryJs.includes('assets/pokemon/${'), 'box_batch_summary.js must not contain assets/pokemon/${ fallback template');
+  assert(!boxBatchSummaryJs.includes('getPokemonImage'), 'box_batch_summary.js must not call undefined getPokemonImage');
+
+  const convertWebpPy = fs.readFileSync(path.join(ROOT_DIR, 'scripts', 'convert_assets_webp.py'), 'utf8');
+  assert(!convertWebpPy.includes('/Users/'), 'scripts/convert_assets_webp.py must not hardcode /Users/ paths');
+  assert(!/\b(urllib|requests|httpx|aiohttp|curl|wget)\b|https?:\/\//i.test(convertWebpPy), 'scripts/convert_assets_webp.py must not perform implicit network downloads');
+  assert(convertWebpPy.includes('RealESRGAN_x4plus_anime_6B'), 'scripts/convert_assets_webp.py must reference RealESRGAN_x4plus_anime_6B model');
+  const iconSpecMatch = convertWebpPy.match(/\(\s*["']pokemon\/icon["']\s*,\s*\([^)]+\)\s*,\s*(\d+)/);
+  assert(iconSpecMatch && parseInt(iconSpecMatch[1], 10) <= 160, 'scripts/convert_assets_webp.py pokemon/icon max_dim must stay <= 160');
+  assert(
+    /(?:rel_dir\s*==\s*["']pokemon\/icon["']|["']pokemon\/icon["']\s*in\s*[A-Za-z0-9_]*AI[A-Za-z0-9_]*|AI_[A-Z_]+\s*=\s*[(\[{"']?\s*["']pokemon\/icon["']|use_ai\s*=|allow_ai|ai_eligible|ai_dirs)/i.test(convertWebpPy),
+    'scripts/convert_assets_webp.py must explicitly restrict AI enhancement to pokemon/icon'
+  );
+
+  const swJs = fs.readFileSync(path.join(ROOT_DIR, 'sw.js'), 'utf8');
+  const imgCacheMatch = swJs.match(/const\s+IMG_CACHE_NAME\s*=\s*['"](pksleep-img-cache-v([^'"]+))['"]/);
+  assert(imgCacheMatch && imgCacheMatch[1] > 'pksleep-img-cache-v20261223_01', 'sw.js must bump IMG_CACHE_NAME beyond pksleep-img-cache-v20261223_01');
+  assert(swJs.includes('pksleep-img-cache-v1'), 'sw.js must preserve pksleep-img-cache-v1 historical comment');
+
+  const iconDir = path.join(ROOT_DIR, 'assets', 'pokemon', 'icon');
+  const iconEntries = fs.readdirSync(iconDir);
+  const pngFiles = iconEntries.filter(f => f.toLowerCase().endsWith('.png'));
+  assert(pngFiles.length > 0, 'assets/pokemon/icon must contain PNG sources');
+  let totalWebpBytes = 0;
+  for (const png of pngFiles) {
+    const webpPath = path.join(iconDir, png.replace(/\.png$/i, '.webp'));
+    assert(fs.existsSync(webpPath), `Missing WebP sibling for ${png}`);
+    const sz = fs.statSync(webpPath).size;
+    assert(sz > 0, `Empty WebP sibling for ${png}`);
+    totalWebpBytes += sz;
+  }
+  assert(totalWebpBytes <= 1792 * 1024, `Total assets/pokemon/icon/*.webp size (${(totalWebpBytes / 1024).toFixed(1)} KB) exceeds 1792 KB ceiling`);
+});
+
 check('Zero Emoji & Zero Decorative Glyphs compliance in all modified R1-R5 & M2 files', () => {
   const emojiRe = /[\u{1F300}-\u{1FAFF}\u23F1\u2605\u2606\u2B50\u2728\u2764\uFE0F\u20E3]/u;
   const glyphRe = /[★☆]|\[★\]|\[☆\]|\[\*\]|\[\+\]|\[#\]/;

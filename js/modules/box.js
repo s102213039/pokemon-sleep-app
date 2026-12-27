@@ -4549,10 +4549,9 @@
     const base = draft && typeof findPokemonBase === 'function'
       ? findPokemonBase(draft.pokemonId || draft.name)
       : null;
-    const pkmId = (base && base.id) || (draft && draft.pokemonId) || '';
-    const avatarUrl = (typeof getPokemonImage === 'function' && base)
-      ? getPokemonImage(base)
-      : (pkmId ? ((typeof window !== 'undefined' && window.location && window.location.pathname && window.location.pathname.includes('/app/')) ? `../assets/pokemon/${pkmId}.png` : `assets/pokemon/${pkmId}.png`) : '');
+    const avatarUrl = (typeof resolveBoxPokemonIcon === 'function')
+      ? resolveBoxPokemonIcon(base, draft)
+      : '';
     const pkmName = draft
       ? ((typeof window !== 'undefined' && window.I18N && typeof window.I18N.getPokemonName === 'function')
         ? (base ? window.I18N.getPokemonName(base) : window.I18N.getPokemonName(draft.name || ''))
@@ -4605,7 +4604,7 @@
         <div class="box-summary-row-main" data-summary-edit="${idx}" role="button" tabindex="0">
           <div class="box-summary-avatar-wrap">
             ${avatarUrl
-              ? `<img src="${avatarUrl}" class="box-summary-avatar" width="40" height="40" alt="${escapeHtml(pkmName)}" loading="lazy" decoding="async">`
+              ? `<img src="${avatarUrl}" class="box-summary-avatar" width="40" height="40" alt="${escapeHtml(pkmName)}" loading="lazy" decoding="async" onerror="if(typeof handlePokemonIconError==='function'){handlePokemonIconError(this)}">`
               : `<span class="box-summary-avatar-fallback">?</span>`}
             <span class="box-summary-lv">${escapeHtml(lvText)}</span>
           </div>
