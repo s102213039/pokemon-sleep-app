@@ -135,7 +135,8 @@
       const islImgUrl = pillSrc ? resolveLabImg(pillSrc) : '';
       const islName = window.I18N?.getIslandName?.(isl.name) ?? (window.I18N?.field?.(isl, 'name') || isl.name);
       return `
-        <button type="button" class="lab-island-circle-btn ${isActive ? 'active' : ''}" style="${islImgUrl ? `background-image:url('${islImgUrl}');` : `background-color:${isl.color};`}${isActive ? `border-color:${isl.color};box-shadow:0 0 10px ${isl.color}99;` : ''}" onclick="window.AppraisalLab.setTeamIsland('${isl.id}')" title="${escapeHtml(islName)}">
+        <button type="button" class="lab-island-circle-btn ${isActive ? 'active' : ''}" style="background-color:${isl.color};${isActive ? `border-color:${isl.color};box-shadow:0 0 10px ${isl.color}99;` : ''}" onclick="window.AppraisalLab.setTeamIsland('${isl.id}')" title="${escapeHtml(islName)}">
+          ${islImgUrl ? `<img src="${islImgUrl}" class="lab-island-circle-img" width="38" height="38" loading="lazy" decoding="async" alt="" style="width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;">` : ''}
           <span class="sr-only">${escapeHtml(islName)}</span>
         </button>
       `;

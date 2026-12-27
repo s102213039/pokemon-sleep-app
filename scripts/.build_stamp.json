@@ -1,6 +1,6 @@
 {
-  "hash": "0e5497965a8bb471e3d24e4a540051eadb7f18c04ccceb92ee0cbded4a1d3516",
-  "version": "20261227_0656",
+  "hash": "3da2283461d0a99110ac1c53e1f7717fc62fe5f5d9b9b393fe2d7adcc3f32e23",
+  "version": "20261227_0708",
   "fileHashes": {
     "css/core-desktop.min.css": "748a64ee",
     "css/core-mobile.min.css": "467b71c4",
@@ -23,12 +23,12 @@
     "js/core/telemetry.min.js": "303ca34e",
     "js/data/items.min.js": "6d3b5133",
     "js/data/ladder_data.min.js": "9f2b429b",
-    "js/modules/app.min.js": "ccc72101",
-    "js/modules/appraisal.min.js": "91965be3",
-    "js/modules/box.min.js": "7a852e7f",
+    "js/modules/app.min.js": "342737a6",
+    "js/modules/appraisal.min.js": "636be9fd",
+    "js/modules/box.min.js": "ef0d553e",
     "js/modules/news.min.js": "ee5b9b24",
     "js/modules/recipes.min.js": "7907339b",
-    "js/modules/wiki.min.js": "e561a618"
+    "js/modules/wiki.min.js": "8cebc913"
   },
   "webpHash": "ac0d4eabab938c5229832ee0db2e645b579b455708c1d134d2da9f6cfe1d8102",
   "webpCount": 435,

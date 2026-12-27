@@ -467,7 +467,10 @@ function calculatePokedexIngredientFormulas(customState) {
   const berryObj = (typeof getPokemonBerry === 'function') ? getPokemonBerry(pkm) : { name: '', icon: '' };
   const berryName = window.I18N ? window.I18N.getBerryName(berryObj.name) : berryObj.name;
   const berryRawName = berryObj.name || '';
-  const berryIcon = berryObj.icon || '';
+  const _rawBerryIcon = berryObj.icon || '';
+  const berryIcon = (_rawBerryIcon && typeof window !== 'undefined' && typeof window.resolveLocalAssetUrl === 'function')
+    ? window.resolveLocalAssetUrl(_rawBerryIcon)
+    : _rawBerryIcon;
   const berryBaseEnergy = getBerryBaseEnergy(berryRawName || pkm.type);
   const singleBerryEnergy = calculateSingleBerryEnergy(berryBaseEnergy, currentLevel);
 
@@ -514,17 +517,21 @@ function calculatePokedexIngredientFormulas(customState) {
 
     const ingName = window.I18N ? window.I18N.getIngredientName(ingData.name) : ingData.name;
     const ingDailyCount = (dailyIngDrops * (count / unlockedSlotCount));
+    const rawIngIcon = ingData.icon || '';
+    const resolvedIngIcon = (rawIngIcon && typeof window !== 'undefined' && typeof window.resolveLocalAssetUrl === 'function')
+      ? window.resolveLocalAssetUrl(rawIngIcon)
+      : rawIngIcon;
 
     activeIngredientDetails.push({
       slot: s + 1,
       name: ingName,
       rawName: ingData.name,
-      icon: ingData.icon || '',
+      icon: resolvedIngIcon,
       count: count,
       dailyYield: ingDailyCount
     });
 
-    const prev = summaryYieldMap.get(ingData.name) || { name: ingName, icon: ingData.icon || '', daily: 0 };
+    const prev = summaryYieldMap.get(ingData.name) || { name: ingName, icon: resolvedIngIcon, daily: 0 };
     prev.daily += ingDailyCount;
     summaryYieldMap.set(ingData.name, prev);
   }
@@ -700,10 +707,13 @@ function getPokemonEvolutionItems(pkm) {
           iconUrl = itemRecord.icon_url;
         }
       }
+      const resolvedIconUrl = (iconUrl && typeof window !== 'undefined' && typeof window.resolveLocalAssetUrl === 'function')
+        ? window.resolveLocalAssetUrl(iconUrl)
+        : iconUrl;
       matched.push({
         id: def.id,
         name: displayName,
-        icon_url: iconUrl
+        icon_url: resolvedIconUrl
       });
     }
   }

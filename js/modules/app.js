@@ -244,13 +244,13 @@ function mapExternalToLocalAsset(rawUrl) {
     ? window.__DATA_BASE_PATH__
     : ((typeof window !== 'undefined' && window.location && window.location.pathname && window.location.pathname.includes('/app/')) ? '../' : '');
 
-  if (cleanUrl.startsWith('assets/')) {
-    return `${base}${cleanUrl}`;
-  }
-
   if (typeof window !== 'undefined' && typeof window.resolveLocalAssetUrl === 'function') {
     const resolved = window.resolveLocalAssetUrl(cleanUrl);
     if (resolved && resolved !== cleanUrl) return resolved;
+  }
+
+  if (cleanUrl.startsWith('assets/')) {
+    return `${base}${cleanUrl}`;
   }
 
   if (cleanUrl.includes('flagsapi.com')) {
@@ -510,18 +510,27 @@ function recoverFailedAssets(reason) {
  * 自動清除污染快取並優先切換至同源本地 assets/ 鏡像；若仍失敗則降級為乾淨 SVG 向量圖並保留原網址供網路恢復自動重載
  */
 function _pickOnlineFallbackCandidate(img, cleanCurrent) {
-  const rawOrig = (img.dataset && img.dataset.orig) ? _stripRetryQuery(img.dataset.orig.trim()) : '';
-  if (rawOrig && /^https?:\/\//i.test(rawOrig) && rawOrig !== cleanCurrent) {
-    return rawOrig;
-  }
   const byCurrent = _resolveOnlineFallbackForAsset(cleanCurrent);
   if (byCurrent && byCurrent !== cleanCurrent) return byCurrent;
+  const rawOrig = (img.dataset && img.dataset.orig) ? _stripRetryQuery(img.dataset.orig.trim()) : '';
+  if (rawOrig && /^https?:\/\//i.test(rawOrig) && rawOrig !== cleanCurrent) {
+    const mappedLocal = mapExternalToLocalAsset(rawOrig);
+    const normalizedOrig = mappedLocal ? _resolveOnlineFallbackForAsset(mappedLocal) : '';
+    if (normalizedOrig && normalizedOrig !== cleanCurrent) return normalizedOrig;
+    return rawOrig;
+  }
   const retrySrc = (img.dataset && img.dataset.retrySrc) ? _stripRetryQuery(img.dataset.retrySrc) : '';
   if (retrySrc && retrySrc !== cleanCurrent) {
     const byRetry = _resolveOnlineFallbackForAsset(retrySrc);
     if (byRetry && byRetry !== cleanCurrent) return byRetry;
   }
   return '';
+}
+
+function _isExternalOriginUrl(url) {
+  if (!/^https?:\/\//i.test(url)) return false;
+  if (url.includes('/assets/')) return false;
+  return true;
 }
 
 function handleAssetImageError(img, ev) {
@@ -538,6 +547,9 @@ function handleAssetImageError(img, ev) {
   const cleanCurrent = _stripRetryQuery(currentSrc);
   if (!img.dataset.retrySrc && cleanCurrent) {
     img.dataset.retrySrc = mapExternalToLocalAsset(cleanCurrent) || cleanCurrent;
+  }
+  if (_isExternalOriginUrl(cleanCurrent)) {
+    img.dataset.pkTriedOnline = '1';
   }
 
   if (img.style) {
@@ -561,11 +573,27 @@ function handleAssetImageError(img, ev) {
 
   const commitNextSrc = (nextSrc, nextStage) => {
     img.dataset.fb = nextStage;
+    if (_isExternalOriginUrl(nextSrc)) {
+      img.dataset.pkTriedOnline = '1';
+    }
     if (ev) {
       img.__pkCaptureHandledSrc = nextSrc;
       Promise.resolve().then(() => {
         if (img.__pkCaptureHandledSrc === nextSrc) delete img.__pkCaptureHandledSrc;
       });
+    }
+    if (typeof img.addEventListener === 'function' && !nextSrc.startsWith('data:')) {
+      const clearFallbackFlags = function () {
+        img.removeEventListener('load', clearFallbackFlags);
+        if (img.dataset) {
+          delete img.dataset.fb;
+          delete img.dataset.pkImgFailed;
+          delete img.dataset.pkImgFallback;
+          delete img.dataset.pkTriedOnline;
+          delete img.dataset.retrySrc;
+        }
+      };
+      img.addEventListener('load', clearFallbackFlags, { once: true });
     }
     img.src = nextSrc;
   };
@@ -580,14 +608,16 @@ function handleAssetImageError(img, ev) {
         return;
       }
     }
-    const onlineFallback = _pickOnlineFallbackCandidate(img, cleanCurrent);
-    if (onlineFallback) {
-      commitNextSrc(onlineFallback, '1');
-      return;
+    if (img.dataset.pkTriedOnline !== '1') {
+      const onlineFallback = _pickOnlineFallbackCandidate(img, cleanCurrent);
+      if (onlineFallback) {
+        commitNextSrc(onlineFallback, '1');
+        return;
+      }
     }
   } else if (img.dataset.fb === '1') {
-    // Stage 2: 若 Stage 1 切向本地鏡像仍失敗，進一步切向線上兜底 (已嘗試線上則直接進 Stage 3)
-    if (!/^https?:\/\//i.test(cleanCurrent)) {
+    // Stage 2: 若 Stage 1 切向本地鏡像仍失敗且尚未嘗試線上兜底，才進一步切向線上兜底
+    if (img.dataset.pkTriedOnline !== '1' && !/^https?:\/\//i.test(cleanCurrent)) {
       const onlineFallback = _pickOnlineFallbackCandidate(img, cleanCurrent);
       if (onlineFallback) {
         commitNextSrc(onlineFallback, '2');
@@ -1998,7 +2028,10 @@ function renderSkillWithTooltip(skillName, pkm, opts) {
       const separator = i18n?.t?.('dex.ui_list_sep_html') ?? '<span class="skill-tooltip-sep">、</span>';
       const ingIconsHtml = targetIngs.map(ig => {
         const ingName = i18n ? (i18n.getIngredientName(ig.name) || ig.name) : ig.name;
-        const icon = ig.icon || (i18n && i18n.getIngredientIcon(ig.name)) || '';
+        const rawIcon = ig.icon || (i18n && i18n.getIngredientIcon(ig.name)) || '';
+        const icon = (rawIcon && typeof window !== 'undefined' && typeof window.resolveLocalAssetUrl === 'function')
+          ? window.resolveLocalAssetUrl(rawIcon)
+          : rawIcon;
         return icon ? `<img src="${icon}" class="skill-tooltip-inline-ing" width="24" height="24" loading="lazy" decoding="async" alt="${ingName}" title="${ingName}">` : '';
       }).filter(Boolean).join(separator);
 
@@ -7811,7 +7844,10 @@ function calculatePokedexIngredientFormulas(customState) {
   const berryObj = (typeof getPokemonBerry === 'function') ? getPokemonBerry(pkm) : { name: '', icon: '' };
   const berryName = window.I18N ? window.I18N.getBerryName(berryObj.name) : berryObj.name;
   const berryRawName = berryObj.name || '';
-  const berryIcon = berryObj.icon || '';
+  const _rawBerryIcon = berryObj.icon || '';
+  const berryIcon = (_rawBerryIcon && typeof window !== 'undefined' && typeof window.resolveLocalAssetUrl === 'function')
+    ? window.resolveLocalAssetUrl(_rawBerryIcon)
+    : _rawBerryIcon;
   const berryBaseEnergy = getBerryBaseEnergy(berryRawName || pkm.type);
   const singleBerryEnergy = calculateSingleBerryEnergy(berryBaseEnergy, currentLevel);
 
@@ -7858,17 +7894,21 @@ function calculatePokedexIngredientFormulas(customState) {
 
     const ingName = window.I18N ? window.I18N.getIngredientName(ingData.name) : ingData.name;
     const ingDailyCount = (dailyIngDrops * (count / unlockedSlotCount));
+    const rawIngIcon = ingData.icon || '';
+    const resolvedIngIcon = (rawIngIcon && typeof window !== 'undefined' && typeof window.resolveLocalAssetUrl === 'function')
+      ? window.resolveLocalAssetUrl(rawIngIcon)
+      : rawIngIcon;
 
     activeIngredientDetails.push({
       slot: s + 1,
       name: ingName,
       rawName: ingData.name,
-      icon: ingData.icon || '',
+      icon: resolvedIngIcon,
       count: count,
       dailyYield: ingDailyCount
     });
 
-    const prev = summaryYieldMap.get(ingData.name) || { name: ingName, icon: ingData.icon || '', daily: 0 };
+    const prev = summaryYieldMap.get(ingData.name) || { name: ingName, icon: resolvedIngIcon, daily: 0 };
     prev.daily += ingDailyCount;
     summaryYieldMap.set(ingData.name, prev);
   }
@@ -8044,10 +8084,13 @@ function getPokemonEvolutionItems(pkm) {
           iconUrl = itemRecord.icon_url;
         }
       }
+      const resolvedIconUrl = (iconUrl && typeof window !== 'undefined' && typeof window.resolveLocalAssetUrl === 'function')
+        ? window.resolveLocalAssetUrl(iconUrl)
+        : iconUrl;
       matched.push({
         id: def.id,
         name: displayName,
-        icon_url: iconUrl
+        icon_url: resolvedIconUrl
       });
     }
   }

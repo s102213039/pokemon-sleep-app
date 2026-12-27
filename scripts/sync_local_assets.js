@@ -29,8 +29,10 @@ const TARGET_FILES = [
   'js/modules/wiki/wiki_camps_island.js'
 ];
 
-// Fallback sources for known 404s (none currently needed; Serebii hosts all released icons)
-const URL_FALLBACKS = {};
+// Fallback sources for known 404s on Serebii
+const URL_FALLBACKS = {
+  'https://www.serebii.net/pokemonsleep/items/sunstone.png': 'https://www.serebii.net/itemdex/sprites/sunstone.png'
+};
 
 function collectSerebiiUrls() {
   const urls = new Set();

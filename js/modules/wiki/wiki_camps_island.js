@@ -416,6 +416,9 @@
     const basePath = (typeof window !== 'undefined' && window.__DATA_BASE_PATH__) || '';
     const rel = island && (island.imageScene || island.image);
     if (!rel) return '';
+    if (typeof window !== 'undefined' && typeof window.resolveLocalAssetUrl === 'function') {
+      return window.resolveLocalAssetUrl(rel);
+    }
     if (/^https?:\/\//.test(rel)) return rel;
     return `${basePath}${rel}`;
   }
@@ -427,7 +430,7 @@
       layer = document.createElement('div');
       layer.className = 'island-scene-layer';
       layer.setAttribute('aria-hidden', 'true');
-      layer.innerHTML = '<img class="island-scene-photo" width="2560" height="1372" decoding="async" alt=""><div class="island-scene-fade"></div>';
+      layer.innerHTML = '<img class="island-scene-photo" width="1280" height="686" fetchpriority="high" decoding="async" alt=""><div class="island-scene-fade"></div>';
     }
     if (!layer) return null;
     if (host && layer.parentElement !== host && typeof host.insertBefore === 'function') {
@@ -468,7 +471,18 @@
     const src = islandSceneSrc(island);
     if (layer.classList) layer.classList.remove('island-scene-hidden');
     const img = layer.querySelector && layer.querySelector('.island-scene-photo');
-    if (img && src) img.src = src;
+    if (img && src) {
+      if (img.dataset) {
+        delete img.dataset.fb;
+        delete img.dataset.retrySrc;
+        delete img.dataset.pkImgFailed;
+        delete img.dataset.pkImgFallback;
+        delete img.dataset.pkTriedOnline;
+        if (island && island.image) img.dataset.orig = island.image;
+        else delete img.dataset.orig;
+      }
+      img.src = src;
+    }
     host.classList.add('has-island-scene');
     if (panelWiki !== host) clearHost(panelWiki);
     if (islandsPanel !== host) clearHost(islandsPanel);

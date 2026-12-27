@@ -464,9 +464,12 @@
       const bName = window.I18N?.getBerryName?.(b.name) || (window.I18N?.text?.(b.name) ?? b.name);
       const bType = window.I18N?.getTypeName?.(b.type) || (window.I18N?.text?.(b.type) ?? b.type);
       const bonusStr = currentIslandBonus > 0 ? (window.I18N?.t?.('wiki.ui_island_bonus_inline', { bonus: currentIslandBonus }) ?? ` +${currentIslandBonus}%島嶼`) : '';
+      const bIconUrl = (b.icon && typeof window !== 'undefined' && typeof window.resolveLocalAssetUrl === 'function')
+        ? window.resolveLocalAssetUrl(b.icon)
+        : (b.icon || '');
       return `
         <div class="value-compact-node" title="${bName} (${bType}) - Lv.${currentBerryLevel}${bonusStr} | ${window.I18N?.t?.('wiki.ui_base_label') ?? '基礎'}: ${energy1x} / ${window.I18N?.t?.('wiki.ui_fav_2x') ?? '順果 2x'}: ${energy2x}">
-          <img src="${b.icon}" class="value-compact-icon" width="32" height="32" loading="lazy" decoding="async" alt="${bName}">
+          <img src="${bIconUrl}" class="value-compact-icon" width="32" height="32" loading="lazy" decoding="async" alt="${bName}">
           <span class="value-compact-energy berry-val" title="${window.I18N?.t?.('wiki.ui_base_energy_1x') ?? '基礎能量 (1x)'}"><span class="energy-multiplier-prefix">1x</span> ${energy1x}</span>
           <span class="value-compact-energy berry-val-fav" title="${window.I18N?.t?.('wiki.ui_fav_energy_2x') ?? '順果 2x 能量'}"><span class="energy-multiplier-prefix">2x</span> ${energy2x}</span>
         </div>

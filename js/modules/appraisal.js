@@ -4698,7 +4698,10 @@ const TARGET_TOP_RECIPES = [
 
           const ingsHtml = ings.map(ing => {
             const iDisp = window.I18N?.getIngredientName?.(ing.name) ?? ing.name;
-            const iconUrl = ing.icon || (window.I18N && typeof window.I18N.getIngredientIcon === 'function' ? window.I18N.getIngredientIcon(ing.name) : '');
+            const rawIconUrl = ing.icon || (window.I18N && typeof window.I18N.getIngredientIcon === 'function' ? window.I18N.getIngredientIcon(ing.name) : '');
+            const iconUrl = (rawIconUrl && typeof window !== 'undefined' && typeof window.resolveLocalAssetUrl === 'function')
+              ? window.resolveLocalAssetUrl(rawIconUrl)
+              : rawIconUrl;
             return `
               <span class="lab-recipe-ing-chip" title="${escapeHtml(iDisp)} x${ing.count}">
                 ${iconUrl ? `<img src="${iconUrl}" class="lab-recipe-ing-icon" alt="${escapeHtml(iDisp)}" width="18" height="18" loading="lazy" decoding="async">` : ''}
@@ -4709,11 +4712,14 @@ const TARGET_TOP_RECIPES = [
 
           const baseEnergy = getRecipeBaseEnergy(r);
           const energyText = baseEnergy > 0 ? baseEnergy.toLocaleString() : '';
+          const recipeIconUrl = (r.icon && typeof window !== 'undefined' && typeof window.resolveLocalAssetUrl === 'function')
+            ? window.resolveLocalAssetUrl(r.icon)
+            : (r.icon || '');
 
           return `
             <div class="lab-recipe-card ${catClass} ${isSelected ? 'selected' : ''}" onclick="window.AppraisalLab.onRecipePickerSelect('${escapeHtml(rNameCn)}')">
               <div class="lab-recipe-card-left">
-                ${r.icon ? `<img src="${r.icon}" class="lab-recipe-card-icon" alt="" width="38" height="38" loading="lazy" decoding="async">` : ''}
+                ${recipeIconUrl ? `<img src="${recipeIconUrl}" class="lab-recipe-card-icon" alt="" width="38" height="38" loading="lazy" decoding="async">` : ''}
                 <div class="lab-recipe-card-info">
                   <div class="lab-recipe-card-title-row">
                     <span class="lab-recipe-card-title">${escapeHtml(rNameDisplay)}</span>
@@ -4972,8 +4978,14 @@ const TARGET_TOP_RECIPES = [
       return filtered.map(item => {
         const base = findBasePkm(item.pokemonId || item.name);
         const pDisplayName = window.I18N?.getPokemonName?.(base || item.name) ?? (item.name || (base ? (base.name_cn || base.name_en) : ''));
-        const avatarUrl = (base && (base.icon_url || base.icon)) || (base && base.formatted_no ? `https://www.serebii.net/pokemonsleep/pokemon/icon/${base.formatted_no}.png` : '') || 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="%23334155"/></svg>';
+        const rawAvatarUrl = (base && (base.icon_url || base.icon)) || (base && base.formatted_no ? `https://www.serebii.net/pokemonsleep/pokemon/icon/${base.formatted_no}.png` : '');
+        const avatarUrl = (rawAvatarUrl && typeof window !== 'undefined' && typeof window.resolveLocalAssetUrl === 'function')
+          ? window.resolveLocalAssetUrl(rawAvatarUrl)
+          : (rawAvatarUrl || 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="%23334155"/></svg>');
         const berry = (typeof window.getPokemonBerry === 'function' && base) ? window.getPokemonBerry(base) : (base && base.berry ? base.berry : {});
+        const berryIconUrl = (berry && berry.icon && typeof window !== 'undefined' && typeof window.resolveLocalAssetUrl === 'function')
+          ? window.resolveLocalAssetUrl(berry.icon)
+          : (berry && berry.icon ? berry.icon : '');
         const berryDisp = window.I18N?.getBerryName?.(berry.name || '') ?? (berry.name || '');
         const isFav = favBerries.includes(berry.name || '') || favTypes.includes(berry.type || (base ? base.type : '') || '');
         const specHtml = (window.I18N && window.I18N.getSpecialtyIconHtml && base) ? window.I18N.getSpecialtyIconHtml(base.specialty, 15) : '';
@@ -5021,7 +5033,7 @@ const TARGET_TOP_RECIPES = [
               </div>
               <div class="lab-picker-meta">
                 <div class="lab-picker-sub">
-                  ${berry.icon ? `<img src="${berry.icon}" class="lab-picker-berry" alt="Berry" title="${escapeHtml(berryDisp)}" width="15" height="15" loading="lazy" decoding="async">` : ''}
+                  ${berryIconUrl ? `<img src="${berryIconUrl}" class="lab-picker-berry" alt="Berry" title="${escapeHtml(berryDisp)}" width="15" height="15" loading="lazy" decoding="async">` : ''}
                   ${specHtml}
                 </div>
                 <div class="lab-picker-ings">
@@ -5063,7 +5075,9 @@ const TARGET_TOP_RECIPES = [
     const berryChipsHtml = favBerriesBtnHtml + berriesList.map(b => {
       const bDisp = window.I18N?.getBerryName?.(b.name) ?? b.name;
       const tDisp = window.I18N?.getTypeName?.(b.type) ?? b.type;
-      const bIcon = b.icon || '';
+      const bIcon = (b.icon && typeof window !== 'undefined' && typeof window.resolveLocalAssetUrl === 'function')
+        ? window.resolveLocalAssetUrl(b.icon)
+        : (b.icon || '');
       return `
         <button type="button" class="lab-picker-berry-chip-btn" data-berry="${escapeHtml(b.name)}" aria-pressed="false" title="${escapeHtml(bDisp)} (${escapeHtml(tDisp)})" aria-label="${escapeHtml(bDisp)}">
           ${bIcon ? `<img src="${bIcon}" class="lab-picker-filter-berry-img" alt="${escapeHtml(bDisp)}" width="22" height="22" loading="lazy" decoding="async">` : `<span>${escapeHtml(bDisp)}</span>`}
@@ -5416,7 +5430,8 @@ const TARGET_TOP_RECIPES = [
       const islImgUrl = pillSrc ? resolveLabImg(pillSrc) : '';
       const islName = window.I18N?.getIslandName?.(isl.name) ?? (window.I18N?.field?.(isl, 'name') || isl.name);
       return `
-        <button type="button" class="lab-island-circle-btn ${isActive ? 'active' : ''}" style="${islImgUrl ? `background-image:url('${islImgUrl}');` : `background-color:${isl.color};`}${isActive ? `border-color:${isl.color};box-shadow:0 0 10px ${isl.color}99;` : ''}" onclick="window.AppraisalLab.setTeamIsland('${isl.id}')" title="${escapeHtml(islName)}">
+        <button type="button" class="lab-island-circle-btn ${isActive ? 'active' : ''}" style="background-color:${isl.color};${isActive ? `border-color:${isl.color};box-shadow:0 0 10px ${isl.color}99;` : ''}" onclick="window.AppraisalLab.setTeamIsland('${isl.id}')" title="${escapeHtml(islName)}">
+          ${islImgUrl ? `<img src="${islImgUrl}" class="lab-island-circle-img" width="38" height="38" loading="lazy" decoding="async" alt="" style="width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;">` : ''}
           <span class="sr-only">${escapeHtml(islName)}</span>
         </button>
       `;
@@ -6214,10 +6229,16 @@ const TARGET_TOP_RECIPES = [
       }
 
       const base = findBasePkm(item.pokemonId || item.name);
-      const avatarUrl = (base && typeof window !== 'undefined' && typeof window.getItemIcon === 'function')
+      const rawAvatarUrl = (base && typeof window !== 'undefined' && typeof window.getItemIcon === 'function')
         ? window.getItemIcon(base)
-        : ((base && (base.icon_url || base.icon)) || (base && base.formatted_no ? `https://www.serebii.net/pokemonsleep/pokemon/icon/${base.formatted_no}.png` : '') || fallbackAvatar);
+        : ((base && (base.icon_url || base.icon)) || (base && base.formatted_no ? `https://www.serebii.net/pokemonsleep/pokemon/icon/${base.formatted_no}.png` : ''));
+      const avatarUrl = (rawAvatarUrl && typeof window !== 'undefined' && typeof window.resolveLocalAssetUrl === 'function')
+        ? window.resolveLocalAssetUrl(rawAvatarUrl)
+        : (rawAvatarUrl || fallbackAvatar);
       const berry = (typeof window.getPokemonBerry === 'function' && base) ? window.getPokemonBerry(base) : (base && base.berry ? base.berry : {});
+      const berryIconUrl = (berry && berry.icon && typeof window !== 'undefined' && typeof window.resolveLocalAssetUrl === 'function')
+        ? window.resolveLocalAssetUrl(berry.icon)
+        : (berry && berry.icon ? berry.icon : '');
       const berryDisp = window.I18N?.getBerryName?.(berry.name || '') ?? (window.I18N?.text?.(berry.name || '') ?? (berry.name || ''));
       const specHtml = (window.I18N && window.I18N.getSpecialtyIconHtml && base) ? window.I18N.getSpecialtyIconHtml(base.specialty, 13) : '';
       const natDisplayName = window.I18N?.getNatureName?.(item.nature) ?? (window.I18N?.text?.(item.nature) ?? (item.nature || ''));
@@ -6239,7 +6260,7 @@ const TARGET_TOP_RECIPES = [
           </div>
           <div class="lab-compare-micro-meta">
             ${specHtml}
-            ${berry && berry.icon ? `<img src="${berry.icon}" class="lab-compare-mini-berry" width="16" height="16" loading="lazy" decoding="async" alt="Berry" title="${escapeHtml(berryDisp)}">` : ''}
+            ${berryIconUrl ? `<img src="${berryIconUrl}" class="lab-compare-mini-berry" width="16" height="16" loading="lazy" decoding="async" alt="Berry" title="${escapeHtml(berryDisp)}">` : ''}
             <span class="lab-compare-vs-tag nat-tag">${escapeHtml(natDisplayName)}</span>
           </div>
           <div class="lab-compare-tap-hint">${window.I18N?.t?.('lab.c_cmp_tap_change') ?? 'Tap to change'}</div>
@@ -6948,7 +6969,10 @@ const TARGET_TOP_RECIPES = [
 
     const baseName = basePkm.name_cn || basePkm.name || targetPkm.name || '';
     const pDisplayName = window.I18N?.getPokemonName?.(basePkm) ?? (window.I18N?.field?.(basePkm, 'name') || baseName);
-    const avatarUrl = (basePkm && (basePkm.icon_url || basePkm.icon)) || (basePkm && basePkm.formatted_no ? `https://www.serebii.net/pokemonsleep/pokemon/icon/${basePkm.formatted_no}.png` : '') || 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="%23334155"/></svg>';
+    const rawAvatarUrl = (basePkm && (basePkm.icon_url || basePkm.icon)) || (basePkm && basePkm.formatted_no ? `https://www.serebii.net/pokemonsleep/pokemon/icon/${basePkm.formatted_no}.png` : '');
+    const avatarUrl = (rawAvatarUrl && typeof window !== 'undefined' && typeof window.resolveLocalAssetUrl === 'function')
+      ? window.resolveLocalAssetUrl(rawAvatarUrl)
+      : (rawAvatarUrl || 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="%23334155"/></svg>');
     const specDisp = window.I18N?.getSpecialtyName?.(basePkm.specialty) ?? (window.I18N?.text?.(basePkm.specialty || '樹果') ?? (basePkm.specialty || '樹果'));
 
     const growthCaps = _getGrowthCaps();

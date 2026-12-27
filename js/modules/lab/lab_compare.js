@@ -275,10 +275,16 @@
       }
 
       const base = findBasePkm(item.pokemonId || item.name);
-      const avatarUrl = (base && typeof window !== 'undefined' && typeof window.getItemIcon === 'function')
+      const rawAvatarUrl = (base && typeof window !== 'undefined' && typeof window.getItemIcon === 'function')
         ? window.getItemIcon(base)
-        : ((base && (base.icon_url || base.icon)) || (base && base.formatted_no ? `https://www.serebii.net/pokemonsleep/pokemon/icon/${base.formatted_no}.png` : '') || fallbackAvatar);
+        : ((base && (base.icon_url || base.icon)) || (base && base.formatted_no ? `https://www.serebii.net/pokemonsleep/pokemon/icon/${base.formatted_no}.png` : ''));
+      const avatarUrl = (rawAvatarUrl && typeof window !== 'undefined' && typeof window.resolveLocalAssetUrl === 'function')
+        ? window.resolveLocalAssetUrl(rawAvatarUrl)
+        : (rawAvatarUrl || fallbackAvatar);
       const berry = (typeof window.getPokemonBerry === 'function' && base) ? window.getPokemonBerry(base) : (base && base.berry ? base.berry : {});
+      const berryIconUrl = (berry && berry.icon && typeof window !== 'undefined' && typeof window.resolveLocalAssetUrl === 'function')
+        ? window.resolveLocalAssetUrl(berry.icon)
+        : (berry && berry.icon ? berry.icon : '');
       const berryDisp = window.I18N?.getBerryName?.(berry.name || '') ?? (window.I18N?.text?.(berry.name || '') ?? (berry.name || ''));
       const specHtml = (window.I18N && window.I18N.getSpecialtyIconHtml && base) ? window.I18N.getSpecialtyIconHtml(base.specialty, 13) : '';
       const natDisplayName = window.I18N?.getNatureName?.(item.nature) ?? (window.I18N?.text?.(item.nature) ?? (item.nature || ''));
@@ -300,7 +306,7 @@
           </div>
           <div class="lab-compare-micro-meta">
             ${specHtml}
-            ${berry && berry.icon ? `<img src="${berry.icon}" class="lab-compare-mini-berry" width="16" height="16" loading="lazy" decoding="async" alt="Berry" title="${escapeHtml(berryDisp)}">` : ''}
+            ${berryIconUrl ? `<img src="${berryIconUrl}" class="lab-compare-mini-berry" width="16" height="16" loading="lazy" decoding="async" alt="Berry" title="${escapeHtml(berryDisp)}">` : ''}
             <span class="lab-compare-vs-tag nat-tag">${escapeHtml(natDisplayName)}</span>
           </div>
           <div class="lab-compare-tap-hint">${window.I18N?.t?.('lab.c_cmp_tap_change') ?? 'Tap to change'}</div>

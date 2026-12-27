@@ -712,7 +712,10 @@
       const skillFullDisplay = typeof sanitizeSkillFullLabel === 'function'
         ? sanitizeSkillFullLabel(subInfo.fullLabel || skillDisplayName)
         : (subInfo.fullLabel || skillDisplayName);
-      const iconUrl = p.icon_url || (p.formatted_no ? 'https://www.serebii.net/pokemonsleep/pokemon/icon/' + p.formatted_no + '.png' : '');
+      const rawIconUrl = p.icon_url || (p.formatted_no ? 'https://www.serebii.net/pokemonsleep/pokemon/icon/' + p.formatted_no + '.png' : '');
+      const iconUrl = (rawIconUrl && typeof window !== 'undefined' && typeof window.resolveLocalAssetUrl === 'function')
+        ? window.resolveLocalAssetUrl(rawIconUrl)
+        : rawIconUrl;
 
       return {
         name: p.name_cn || p.name,

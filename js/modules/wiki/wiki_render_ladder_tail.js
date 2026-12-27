@@ -82,7 +82,7 @@
                     <div class="ladder-track-header ${isTailDimmed ? 'ladder-track-disabled-header' : 'clickable-ing-header'}" 
                          ${isTailDimmed ? 'tabindex="-1"' : `onclick="window.WikiDB.openIngredientRankingModal('tail')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.WikiDB.openIngredientRankingModal('tail');}" role="button" tabindex="0"`} 
                          title="${window.I18N?.t?.('wiki.ldr_slowpoke_tail') ?? '美味尾巴'} · ${isTailDimmed ? (window.I18N?.t?.('wiki.ldr_not_required_for_recipe') ?? '非此料理所需食材') : (window.I18N?.t?.('wiki.ldr_click_view_yield_rank') ?? '點擊查看產量排名')}">
-                      <img src="${tailIng.icon}" class="ladder-ing-icon" alt="${window.I18N?.t?.('wiki.ldr_slowpoke_tail') ?? '美味尾巴'}" width="24" height="24" decoding="async">
+                      <img src="${(typeof window !== 'undefined' && typeof window.resolveLocalAssetUrl === 'function') ? window.resolveLocalAssetUrl(tailIng.icon) : tailIng.icon}" class="ladder-ing-icon" alt="${window.I18N?.t?.('wiki.ldr_slowpoke_tail') ?? '美味尾巴'}" width="24" height="24" decoding="async">
                     </div>
 
                     <div class="ladder-tail-canvas">
@@ -210,7 +210,7 @@
                                    data-recipe="${node.v.recipe}"${isRibbon2000h ? ` data-ribbon-2000h="1" data-ribbon-pct="${ribbonSpeedPct}"` : ''}
                                    style="left: ${leftStyle}; z-index: ${effectiveTailZIndex};">
                                 <div class="node-avatar-wrapper">
-                                  <img src="${node.p.icon}" class="node-avatar-img" alt="${node.pkmDisplayName}" width="22" height="22" loading="lazy" decoding="async">
+                                  <img src="${(typeof window !== 'undefined' && typeof window.resolveLocalAssetUrl === 'function') ? window.resolveLocalAssetUrl(node.p.icon) : node.p.icon}" class="node-avatar-img" alt="${node.pkmDisplayName}" width="22" height="22" loading="lazy" decoding="async">
                                   ${isRibbon2000h ? `<img src="${ribbonLv4Icon}" class="node-ribbon-corner-icon" alt="" width="11" height="11" loading="lazy" decoding="async" aria-hidden="true">` : ''}
                                 </div>
                                 <div class="node-count-badge${showCountBadge ? '' : ' node-count-hover-only'}${hasIngSelectSkill ? ' badge-ing-select' : ''}${isRibbon2000h ? ' badge-ribbon-2000h' : ''}"${tailBadgeTitleAttr ? ` ${tailBadgeTitleAttr}` : ''}>${node.scaledCount}</div>

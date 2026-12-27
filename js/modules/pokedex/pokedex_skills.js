@@ -354,7 +354,10 @@ function renderSkillWithTooltip(skillName, pkm, opts) {
       const separator = i18n?.t?.('dex.ui_list_sep_html') ?? '<span class="skill-tooltip-sep">、</span>';
       const ingIconsHtml = targetIngs.map(ig => {
         const ingName = i18n ? (i18n.getIngredientName(ig.name) || ig.name) : ig.name;
-        const icon = ig.icon || (i18n && i18n.getIngredientIcon(ig.name)) || '';
+        const rawIcon = ig.icon || (i18n && i18n.getIngredientIcon(ig.name)) || '';
+        const icon = (rawIcon && typeof window !== 'undefined' && typeof window.resolveLocalAssetUrl === 'function')
+          ? window.resolveLocalAssetUrl(rawIcon)
+          : rawIcon;
         return icon ? `<img src="${icon}" class="skill-tooltip-inline-ing" width="24" height="24" loading="lazy" decoding="async" alt="${ingName}" title="${ingName}">` : '';
       }).filter(Boolean).join(separator);
 

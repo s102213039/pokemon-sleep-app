@@ -98,7 +98,10 @@
       const skillDisplayName = (typeof window !== 'undefined' && window.I18N && typeof window.I18N.getMainSkillName === 'function')
         ? window.I18N.getMainSkillName(skillName)
         : skillName;
-      const iconUrl = p.icon_url || (p.formatted_no ? 'https://www.serebii.net/pokemonsleep/pokemon/icon/' + p.formatted_no + '.png' : '');
+      const rawIconUrl = p.icon_url || (p.formatted_no ? 'https://www.serebii.net/pokemonsleep/pokemon/icon/' + p.formatted_no + '.png' : '');
+      const iconUrl = (rawIconUrl && typeof window !== 'undefined' && typeof window.resolveLocalAssetUrl === 'function')
+        ? window.resolveLocalAssetUrl(rawIconUrl)
+        : rawIconUrl;
       const displayCount = calcRes.procs.toFixed(2);
 
       for (let tIdx = 0; tIdx < tracks.length; tIdx++) {

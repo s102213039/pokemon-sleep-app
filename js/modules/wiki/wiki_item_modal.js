@@ -141,14 +141,18 @@
     const iconEl = modal.querySelector('#wiki-item-modal-icon');
     if (iconEl) {
       if (iconEl.style) iconEl.style.opacity = '';
-      if (iconEl.dataset) delete iconEl.dataset.fallbackStep;
+      if (iconEl.dataset) {
+        delete iconEl.dataset.fallbackStep;
+        delete iconEl.dataset.fb;
+        delete iconEl.dataset.retrySrc;
+        delete iconEl.dataset.pkImgFailed;
+        delete iconEl.dataset.pkImgFallback;
+        delete iconEl.dataset.pkTriedOnline;
+        delete iconEl.dataset.orig;
+      }
+      iconEl.onerror = null;
       iconEl.src = iconUrl;
       iconEl.alt = name;
-      iconEl.onerror = function() {
-        if (typeof handleAssetImageError === 'function') {
-          handleAssetImageError(this);
-        }
-      };
     }
 
     const titleEl = modal.querySelector('#wiki-item-modal-title');

@@ -4368,9 +4368,12 @@
       const bName = window.I18N?.getBerryName?.(b.name) || (window.I18N?.text?.(b.name) ?? b.name);
       const bType = window.I18N?.getTypeName?.(b.type) || (window.I18N?.text?.(b.type) ?? b.type);
       const bonusStr = currentIslandBonus > 0 ? (window.I18N?.t?.('wiki.ui_island_bonus_inline', { bonus: currentIslandBonus }) ?? ` +${currentIslandBonus}%島嶼`) : '';
+      const bIconUrl = (b.icon && typeof window !== 'undefined' && typeof window.resolveLocalAssetUrl === 'function')
+        ? window.resolveLocalAssetUrl(b.icon)
+        : (b.icon || '');
       return `
         <div class="value-compact-node" title="${bName} (${bType}) - Lv.${currentBerryLevel}${bonusStr} | ${window.I18N?.t?.('wiki.ui_base_label') ?? '基礎'}: ${energy1x} / ${window.I18N?.t?.('wiki.ui_fav_2x') ?? '順果 2x'}: ${energy2x}">
-          <img src="${b.icon}" class="value-compact-icon" width="32" height="32" loading="lazy" decoding="async" alt="${bName}">
+          <img src="${bIconUrl}" class="value-compact-icon" width="32" height="32" loading="lazy" decoding="async" alt="${bName}">
           <span class="value-compact-energy berry-val" title="${window.I18N?.t?.('wiki.ui_base_energy_1x') ?? '基礎能量 (1x)'}"><span class="energy-multiplier-prefix">1x</span> ${energy1x}</span>
           <span class="value-compact-energy berry-val-fav" title="${window.I18N?.t?.('wiki.ui_fav_energy_2x') ?? '順果 2x 能量'}"><span class="energy-multiplier-prefix">2x</span> ${energy2x}</span>
         </div>
@@ -6196,6 +6199,9 @@
     const basePath = (typeof window !== 'undefined' && window.__DATA_BASE_PATH__) || '';
     const rel = island && (island.imageScene || island.image);
     if (!rel) return '';
+    if (typeof window !== 'undefined' && typeof window.resolveLocalAssetUrl === 'function') {
+      return window.resolveLocalAssetUrl(rel);
+    }
     if (/^https?:\/\//.test(rel)) return rel;
     return `${basePath}${rel}`;
   }
@@ -6207,7 +6213,7 @@
       layer = document.createElement('div');
       layer.className = 'island-scene-layer';
       layer.setAttribute('aria-hidden', 'true');
-      layer.innerHTML = '<img class="island-scene-photo" width="2560" height="1372" decoding="async" alt=""><div class="island-scene-fade"></div>';
+      layer.innerHTML = '<img class="island-scene-photo" width="1280" height="686" fetchpriority="high" decoding="async" alt=""><div class="island-scene-fade"></div>';
     }
     if (!layer) return null;
     if (host && layer.parentElement !== host && typeof host.insertBefore === 'function') {
@@ -6248,7 +6254,18 @@
     const src = islandSceneSrc(island);
     if (layer.classList) layer.classList.remove('island-scene-hidden');
     const img = layer.querySelector && layer.querySelector('.island-scene-photo');
-    if (img && src) img.src = src;
+    if (img && src) {
+      if (img.dataset) {
+        delete img.dataset.fb;
+        delete img.dataset.retrySrc;
+        delete img.dataset.pkImgFailed;
+        delete img.dataset.pkImgFallback;
+        delete img.dataset.pkTriedOnline;
+        if (island && island.image) img.dataset.orig = island.image;
+        else delete img.dataset.orig;
+      }
+      img.src = src;
+    }
     host.classList.add('has-island-scene');
     if (panelWiki !== host) clearHost(panelWiki);
     if (islandsPanel !== host) clearHost(islandsPanel);
@@ -7659,7 +7676,7 @@
                     <div class="ladder-track-header ${isTailDimmed ? 'ladder-track-disabled-header' : 'clickable-ing-header'}" 
                          ${isTailDimmed ? 'tabindex="-1"' : `onclick="window.WikiDB.openIngredientRankingModal('tail')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.WikiDB.openIngredientRankingModal('tail');}" role="button" tabindex="0"`} 
                          title="${window.I18N?.t?.('wiki.ldr_slowpoke_tail') ?? '美味尾巴'} · ${isTailDimmed ? (window.I18N?.t?.('wiki.ldr_not_required_for_recipe') ?? '非此料理所需食材') : (window.I18N?.t?.('wiki.ldr_click_view_yield_rank') ?? '點擊查看產量排名')}">
-                      <img src="${tailIng.icon}" class="ladder-ing-icon" alt="${window.I18N?.t?.('wiki.ldr_slowpoke_tail') ?? '美味尾巴'}" width="24" height="24" decoding="async">
+                      <img src="${(typeof window !== 'undefined' && typeof window.resolveLocalAssetUrl === 'function') ? window.resolveLocalAssetUrl(tailIng.icon) : tailIng.icon}" class="ladder-ing-icon" alt="${window.I18N?.t?.('wiki.ldr_slowpoke_tail') ?? '美味尾巴'}" width="24" height="24" decoding="async">
                     </div>
 
                     <div class="ladder-tail-canvas">
@@ -7787,7 +7804,7 @@
                                    data-recipe="${node.v.recipe}"${isRibbon2000h ? ` data-ribbon-2000h="1" data-ribbon-pct="${ribbonSpeedPct}"` : ''}
                                    style="left: ${leftStyle}; z-index: ${effectiveTailZIndex};">
                                 <div class="node-avatar-wrapper">
-                                  <img src="${node.p.icon}" class="node-avatar-img" alt="${node.pkmDisplayName}" width="22" height="22" loading="lazy" decoding="async">
+                                  <img src="${(typeof window !== 'undefined' && typeof window.resolveLocalAssetUrl === 'function') ? window.resolveLocalAssetUrl(node.p.icon) : node.p.icon}" class="node-avatar-img" alt="${node.pkmDisplayName}" width="22" height="22" loading="lazy" decoding="async">
                                   ${isRibbon2000h ? `<img src="${ribbonLv4Icon}" class="node-ribbon-corner-icon" alt="" width="11" height="11" loading="lazy" decoding="async" aria-hidden="true">` : ''}
                                 </div>
                                 <div class="node-count-badge${showCountBadge ? '' : ' node-count-hover-only'}${hasIngSelectSkill ? ' badge-ing-select' : ''}${isRibbon2000h ? ' badge-ribbon-2000h' : ''}"${tailBadgeTitleAttr ? ` ${tailBadgeTitleAttr}` : ''}>${node.scaledCount}</div>
@@ -9908,7 +9925,10 @@
       const skillFullDisplay = typeof sanitizeSkillFullLabel === 'function'
         ? sanitizeSkillFullLabel(subInfo.fullLabel || skillDisplayName)
         : (subInfo.fullLabel || skillDisplayName);
-      const iconUrl = p.icon_url || (p.formatted_no ? 'https://www.serebii.net/pokemonsleep/pokemon/icon/' + p.formatted_no + '.png' : '');
+      const rawIconUrl = p.icon_url || (p.formatted_no ? 'https://www.serebii.net/pokemonsleep/pokemon/icon/' + p.formatted_no + '.png' : '');
+      const iconUrl = (rawIconUrl && typeof window !== 'undefined' && typeof window.resolveLocalAssetUrl === 'function')
+        ? window.resolveLocalAssetUrl(rawIconUrl)
+        : rawIconUrl;
 
       return {
         name: p.name_cn || p.name,
@@ -10184,7 +10204,10 @@
       const skillDisplayName = (typeof window !== 'undefined' && window.I18N && typeof window.I18N.getMainSkillName === 'function')
         ? window.I18N.getMainSkillName(skillName)
         : skillName;
-      const iconUrl = p.icon_url || (p.formatted_no ? 'https://www.serebii.net/pokemonsleep/pokemon/icon/' + p.formatted_no + '.png' : '');
+      const rawIconUrl = p.icon_url || (p.formatted_no ? 'https://www.serebii.net/pokemonsleep/pokemon/icon/' + p.formatted_no + '.png' : '');
+      const iconUrl = (rawIconUrl && typeof window !== 'undefined' && typeof window.resolveLocalAssetUrl === 'function')
+        ? window.resolveLocalAssetUrl(rawIconUrl)
+        : rawIconUrl;
       const displayCount = calcRes.procs.toFixed(2);
 
       for (let tIdx = 0; tIdx < tracks.length; tIdx++) {
@@ -10623,9 +10646,12 @@
               const bName = window.I18N?.getBerryName?.(b.name) || (window.I18N?.text?.(b.name) ?? b.name);
               const bType = window.I18N?.getTypeName?.(b.type) || (window.I18N?.text?.(b.type) ?? b.type);
               const bonusStr = currentIslandBonus > 0 ? (window.I18N?.t?.('wiki.ui_island_bonus_inline', { bonus: currentIslandBonus }) ?? ` +${currentIslandBonus}%島嶼`) : '';
+              const bIconUrl = (b.icon && typeof window !== 'undefined' && typeof window.resolveLocalAssetUrl === 'function')
+                ? window.resolveLocalAssetUrl(b.icon)
+                : (b.icon || '');
               return `
                 <div class="value-compact-node" title="${bName} (${bType}) - Lv.${currentBerryLevel}${bonusStr} | ${window.I18N?.t?.('wiki.ui_base_label') ?? '基礎'}: ${energy1x} / ${window.I18N?.t?.('wiki.ui_fav_2x') ?? '順果 2x'}: ${energy2x}">
-                  <img src="${b.icon}" class="value-compact-icon" alt="${bName}" width="32" height="32" loading="lazy" decoding="async">
+                  <img src="${bIconUrl}" class="value-compact-icon" alt="${bName}" width="32" height="32" loading="lazy" decoding="async">
                   <span class="value-compact-energy berry-val" title="${window.I18N?.t?.('wiki.ui_base_energy_1x') ?? '基礎能量 (1x)'}"><span class="energy-multiplier-prefix">1x</span> ${energy1x}</span>
                   <span class="value-compact-energy berry-val-fav" title="${window.I18N?.t?.('wiki.ui_fav_energy_2x') ?? '順果 2x 能量'}"><span class="energy-multiplier-prefix">2x</span> ${energy2x}</span>
                 </div>
@@ -10645,9 +10671,11 @@
           <div class="values-compact-grid values-ing-grid">
             ${sortedIngredients.map(ing => {
               const ingName = window.I18N?.getIngredientName?.(ing.name) || (window.I18N?.pick?.({ 'zh-TW': ing.name, 'en-US': ing.enName || ing.name }) ?? ing.name);
-              const ingIcon = (typeof window !== 'undefined' && typeof window.mapExternalToLocalAsset === 'function' && ing.icon && ing.icon.startsWith('assets/'))
-                ? (window.mapExternalToLocalAsset(ing.icon) || ing.icon)
-                : ing.icon;
+              const ingIcon = (ing.icon && typeof window !== 'undefined' && typeof window.resolveLocalAssetUrl === 'function')
+                ? window.resolveLocalAssetUrl(ing.icon)
+                : ((typeof window !== 'undefined' && typeof window.mapExternalToLocalAsset === 'function' && ing.icon)
+                  ? (window.mapExternalToLocalAsset(ing.icon) || ing.icon)
+                  : ing.icon);
               return `
               <div class="value-compact-node ${ing.id === 'tail' ? 'value-tail-highlight' : ''}" title="${ingName} - ${window.I18N?.t?.('wiki.ui_base_energy') ?? '基礎能量'} ${ing.energy}">
                 <img src="${ingIcon}" class="value-compact-icon" alt="${ingName}" width="32" height="32" loading="lazy" decoding="async">
@@ -10883,7 +10911,7 @@
                   return `
                   <tr>
                     <td class="wiki-td-draw-cell">
-                      <img src="${p.icon}" class="wiki-draw-pkm-img" width="34" height="34" loading="lazy" decoding="async" alt="${pName}" title="${pTitle}">
+                      <img src="${(p.icon && typeof window !== 'undefined' && typeof window.resolveLocalAssetUrl === 'function') ? window.resolveLocalAssetUrl(p.icon) : p.icon}" class="wiki-draw-pkm-img" width="34" height="34" loading="lazy" decoding="async" alt="${pName}" title="${pTitle}">
                     </td>
                     <td class="wiki-td-draw-skill">
                       <span class="wiki-skill-badge skill-badge-blue">${pSkill}</span>
@@ -10895,7 +10923,7 @@
                           const igName = window.I18N?.getIngredientName?.(ig.name) || (window.I18N?.field?.(ig, 'name') ?? ig.name);
                           return `
                           <div class="wiki-ing-badge wiki-draw-ing-badge" title="${igName}">
-                            <img src="${ig.icon}" class="wiki-draw-ing-img" width="24" height="24" loading="lazy" decoding="async" alt="${igName}">
+                            <img src="${(ig.icon && typeof window !== 'undefined' && typeof window.resolveLocalAssetUrl === 'function') ? window.resolveLocalAssetUrl(ig.icon) : ig.icon}" class="wiki-draw-ing-img" width="24" height="24" loading="lazy" decoding="async" alt="${igName}">
                           </div>
                         `;}).join('')}
                       </div>
@@ -12187,14 +12215,18 @@
     const iconEl = modal.querySelector('#wiki-item-modal-icon');
     if (iconEl) {
       if (iconEl.style) iconEl.style.opacity = '';
-      if (iconEl.dataset) delete iconEl.dataset.fallbackStep;
+      if (iconEl.dataset) {
+        delete iconEl.dataset.fallbackStep;
+        delete iconEl.dataset.fb;
+        delete iconEl.dataset.retrySrc;
+        delete iconEl.dataset.pkImgFailed;
+        delete iconEl.dataset.pkImgFallback;
+        delete iconEl.dataset.pkTriedOnline;
+        delete iconEl.dataset.orig;
+      }
+      iconEl.onerror = null;
       iconEl.src = iconUrl;
       iconEl.alt = name;
-      iconEl.onerror = function() {
-        if (typeof handleAssetImageError === 'function') {
-          handleAssetImageError(this);
-        }
-      };
     }
 
     const titleEl = modal.querySelector('#wiki-item-modal-title');

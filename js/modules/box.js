@@ -2573,15 +2573,24 @@
     function updateSelectedPokemonAvatar(p) {
       const avatarImg = document.getElementById('modal-poke-selected-avatar');
       if (!avatarImg) return;
+      if (avatarImg.dataset) {
+        delete avatarImg.dataset.fb;
+        delete avatarImg.dataset.retrySrc;
+        delete avatarImg.dataset.pkImgFailed;
+        delete avatarImg.dataset.pkImgFallback;
+        delete avatarImg.dataset.pkTriedOnline;
+        delete avatarImg.dataset.orig;
+      }
+      avatarImg.onerror = null;
       if (p) {
-        const avatarUrl = p.icon_url || p.icon || (p.formatted_no ? `https://www.serebii.net/pokemonsleep/pokemon/icon/${p.formatted_no}.png` : '') || POKEBALL_PLACEHOLDER_SVG;
+        const rawAvatar = p.icon_url || p.icon || (p.formatted_no ? `https://www.serebii.net/pokemonsleep/pokemon/icon/${p.formatted_no}.png` : '');
+        const avatarUrl = rawAvatar
+          ? ((typeof window !== 'undefined' && typeof window.resolveLocalAssetUrl === 'function') ? window.resolveLocalAssetUrl(rawAvatar) : rawAvatar)
+          : POKEBALL_PLACEHOLDER_SVG;
         avatarImg.src = avatarUrl;
         avatarImg.alt = (window.I18N && typeof window.I18N.getPokemonName === 'function')
           ? window.I18N.getPokemonName(p)
           : (p.name_cn || p.name_en || 'Pokémon');
-        avatarImg.onerror = () => {
-          avatarImg.src = POKEBALL_PLACEHOLDER_SVG;
-        };
       } else {
         avatarImg.src = POKEBALL_PLACEHOLDER_SVG;
         avatarImg.alt = 'Pokémon';

@@ -1168,9 +1168,24 @@ check('Unified Local-First WebP Resolution, Bidirectional Online Fallback, Bug #
   assert.strictEqual(resolveOnlineFallbackUrl('assets/specialty/skill.webp'), 'https://raw.githubusercontent.com/s102213039/pokemon-sleep-app/main/assets/specialty/skill.png');
   assert.strictEqual(resolveOnlineFallbackUrl('assets/guide/standard_screenshot_guide.webp'), 'https://raw.githubusercontent.com/s102213039/pokemon-sleep-app/main/assets/guide/standard_screenshot_guide.png');
 
-  // Capture-phase 3-stage fallback & inline onerror dedup behavioral test
+  // Capture-phase 3-stage fallback & inline onerror dedup behavioral test (Desktop context)
+  const deskDomSb = {
+    window: { __DATA_BASE_PATH__: '' },
+    location: { pathname: '/pokemon-sleep-app/index.html', protocol: 'https:', href: 'https://s102213039.github.io/pokemon-sleep-app/index.html' },
+    document: { readyState: 'loading', addEventListener() {} },
+    navigator: {},
+    URL,
+    decodeURIComponent,
+    module: { exports: {} }
+  };
+  deskDomSb.global = deskDomSb;
+  vm.createContext(deskDomSb);
+  vm.runInContext(domUtilsJs, deskDomSb);
+  const deskResolveLocal = deskDomSb.module.exports.resolveLocalAssetUrl;
+  const deskResolveOnline = deskDomSb.module.exports.resolveOnlineFallbackUrl;
+
   const errSb = {
-    window: { __DATA_BASE_PATH__: '', resolveLocalAssetUrl, resolveOnlineFallbackUrl, addEventListener() {} },
+    window: { __DATA_BASE_PATH__: '', resolveLocalAssetUrl: deskResolveLocal, resolveOnlineFallbackUrl: deskResolveOnline, addEventListener() {} },
     document: { querySelectorAll: () => [], addEventListener() {} },
     navigator: { onLine: true },
     location: { href: 'https://s102213039.github.io/pokemon-sleep-app/index.html' },
@@ -1186,10 +1201,16 @@ check('Unified Local-First WebP Resolution, Bidirectional Online Fallback, Bug #
   vm.createContext(errSb);
   vm.runInContext(pokedexBaseJs, errSb);
 
-  const imgSun = { tagName: 'IMG', src: 'assets/items/sunstone.webp', dataset: {}, style: {}, getAttribute(k) { return k === 'src' ? this.src : null; } };
-  // Capture-phase error transitions local .webp -> Serebii itemdex sprite
+  const imgSun = {
+    tagName: 'IMG',
+    src: 'assets/items/sunstone.webp',
+    dataset: { orig: 'https://www.serebii.net/pokemonsleep/items/sunstone.png' },
+    style: {},
+    getAttribute(k) { return k === 'src' ? this.src : null; }
+  };
+  // Capture-phase error transitions local .webp -> Serebii itemdex sprite even when data-orig has stale /pokemonsleep/items/sunstone.png
   errSb.window.handleAssetImageError(imgSun, { type: 'error' });
-  assert.strictEqual(imgSun.src, 'https://www.serebii.net/itemdex/sprites/sunstone.png', 'sunstone.webp must fall back to Serebii itemdex sprite on first error');
+  assert.strictEqual(imgSun.src, 'https://www.serebii.net/itemdex/sprites/sunstone.png', 'sunstone.webp must fall back to Serebii itemdex sprite even with stale data-orig');
   // Duplicate inline call on same tick must be ignored (no premature SVG degradation)
   errSb.window.handleAssetImageError(imgSun);
   assert.strictEqual(imgSun.src, 'https://www.serebii.net/itemdex/sprites/sunstone.png', 'Duplicate inline onerror on same tick must be deduplicated');
@@ -1198,6 +1219,49 @@ check('Unified Local-First WebP Resolution, Bidirectional Online Fallback, Bug #
   errSb.window.handleAssetImageError(imgSun, { type: 'error' });
   assert(imgSun.src.startsWith('data:image/svg+xml'), 'Online fallback failure must degrade to DEFAULT_SVG_ICON');
   assert.strictEqual(imgSun.dataset.retrySrc, 'assets/items/sunstone.webp', 'retrySrc must preserve local .webp path');
+
+  // External-origin failure -> Stage 1 local .webp -> Stage 2 must NOT retry already-failed external URL
+  const imgExt = {
+    tagName: 'IMG',
+    src: 'https://www.serebii.net/pokemonsleep/pokemon/icon/025.png',
+    dataset: {},
+    style: {},
+    getAttribute(k) { return k === 'src' ? this.src : null; }
+  };
+  errSb.window.handleAssetImageError(imgExt, { type: 'error' });
+  assert.strictEqual(imgExt.src, 'assets/pokemon/icon/025.webp', 'Failed external URL must switch to local .webp on Stage 1');
+  delete imgExt.__pkCaptureHandledSrc;
+  errSb.window.handleAssetImageError(imgExt, { type: 'error' });
+  assert(imgExt.src.startsWith('data:image/svg+xml'), 'If local .webp also fails after external already failed, must degrade directly to SVG without retrying same external URL');
+
+  // mapExternalToLocalAsset must upgrade local assets/*.png -> .webp
+  assert.strictEqual(errSb.window.mapExternalToLocalAsset('assets/ribbons/ribbon_lv1.png'), 'assets/ribbons/ribbon_lv1.webp', 'mapExternalToLocalAsset must upgrade local PNG paths to WebP');
+
+  // Reused modal/scene <img> state resets & no conflicting avatarImg.onerror override
+  assert(!boxFormJs.includes('avatarImg.onerror = () =>'), 'box_modal_form.js must not override online fallback with inline avatarImg.onerror');
+  assert(boxFormJs.includes('delete avatarImg.dataset.fb') && boxFormJs.includes('delete avatarImg.dataset.retrySrc'), 'box_modal_form.js must reset fallback dataset on avatar reuse');
+  const wikiItemModalJs = fs.readFileSync(path.join(ROOT_DIR, 'js', 'modules', 'wiki', 'wiki_item_modal.js'), 'utf8');
+  const wikiCampsIslandJs = fs.readFileSync(path.join(ROOT_DIR, 'js', 'modules', 'wiki', 'wiki_camps_island.js'), 'utf8');
+  assert(wikiItemModalJs.includes('delete iconEl.dataset.fb') && wikiItemModalJs.includes('delete iconEl.dataset.retrySrc'), 'wiki_item_modal.js must reset fallback dataset on item reuse');
+  assert(wikiCampsIslandJs.includes('delete img.dataset.fb') && wikiCampsIslandJs.includes('fetchpriority="high"'), 'wiki_camps_island.js must reset fallback dataset on island switch and mark scene fetchpriority="high"');
+  assert(labTeamUiJs.includes('class="lab-island-circle-img"') && labTeamUiJs.includes('background-color:${isl.color};'), 'lab_team_ui.js must render <img> inside .lab-island-circle-btn for unified online fallback + color backing');
+
+  // Previously-missed source modules must resolve icons through resolveLocalAssetUrl
+  for (const rel of [
+    'js/modules/pokedex/pokedex_calc.js',
+    'js/modules/pokedex/pokedex_skills.js',
+    'js/modules/lab/lab_compare.js',
+    'js/modules/lab/lab_growth.js',
+    'js/modules/lab/lab_team_picker.js',
+    'js/modules/wiki/wiki_calculators.js',
+    'js/modules/wiki/wiki_render_ladder_tail.js',
+    'js/modules/wiki/wiki_render_skills.js',
+    'js/modules/wiki/wiki_skill_ladder.js',
+    'js/modules/wiki/wiki_skill_ladder_render.js'
+  ]) {
+    const src = fs.readFileSync(path.join(ROOT_DIR, rel), 'utf8');
+    assert(src.includes('resolveLocalAssetUrl'), `${rel} must resolve static asset URLs via resolveLocalAssetUrl`);
+  }
 
   // 7. Full WebP parity across all 12 static asset categories
   const webpDirs = [

@@ -52,9 +52,12 @@
               const bName = window.I18N?.getBerryName?.(b.name) || (window.I18N?.text?.(b.name) ?? b.name);
               const bType = window.I18N?.getTypeName?.(b.type) || (window.I18N?.text?.(b.type) ?? b.type);
               const bonusStr = currentIslandBonus > 0 ? (window.I18N?.t?.('wiki.ui_island_bonus_inline', { bonus: currentIslandBonus }) ?? ` +${currentIslandBonus}%島嶼`) : '';
+              const bIconUrl = (b.icon && typeof window !== 'undefined' && typeof window.resolveLocalAssetUrl === 'function')
+                ? window.resolveLocalAssetUrl(b.icon)
+                : (b.icon || '');
               return `
                 <div class="value-compact-node" title="${bName} (${bType}) - Lv.${currentBerryLevel}${bonusStr} | ${window.I18N?.t?.('wiki.ui_base_label') ?? '基礎'}: ${energy1x} / ${window.I18N?.t?.('wiki.ui_fav_2x') ?? '順果 2x'}: ${energy2x}">
-                  <img src="${b.icon}" class="value-compact-icon" alt="${bName}" width="32" height="32" loading="lazy" decoding="async">
+                  <img src="${bIconUrl}" class="value-compact-icon" alt="${bName}" width="32" height="32" loading="lazy" decoding="async">
                   <span class="value-compact-energy berry-val" title="${window.I18N?.t?.('wiki.ui_base_energy_1x') ?? '基礎能量 (1x)'}"><span class="energy-multiplier-prefix">1x</span> ${energy1x}</span>
                   <span class="value-compact-energy berry-val-fav" title="${window.I18N?.t?.('wiki.ui_fav_energy_2x') ?? '順果 2x 能量'}"><span class="energy-multiplier-prefix">2x</span> ${energy2x}</span>
                 </div>
@@ -74,9 +77,11 @@
           <div class="values-compact-grid values-ing-grid">
             ${sortedIngredients.map(ing => {
               const ingName = window.I18N?.getIngredientName?.(ing.name) || (window.I18N?.pick?.({ 'zh-TW': ing.name, 'en-US': ing.enName || ing.name }) ?? ing.name);
-              const ingIcon = (typeof window !== 'undefined' && typeof window.mapExternalToLocalAsset === 'function' && ing.icon && ing.icon.startsWith('assets/'))
-                ? (window.mapExternalToLocalAsset(ing.icon) || ing.icon)
-                : ing.icon;
+              const ingIcon = (ing.icon && typeof window !== 'undefined' && typeof window.resolveLocalAssetUrl === 'function')
+                ? window.resolveLocalAssetUrl(ing.icon)
+                : ((typeof window !== 'undefined' && typeof window.mapExternalToLocalAsset === 'function' && ing.icon)
+                  ? (window.mapExternalToLocalAsset(ing.icon) || ing.icon)
+                  : ing.icon);
               return `
               <div class="value-compact-node ${ing.id === 'tail' ? 'value-tail-highlight' : ''}" title="${ingName} - ${window.I18N?.t?.('wiki.ui_base_energy') ?? '基礎能量'} ${ing.energy}">
                 <img src="${ingIcon}" class="value-compact-icon" alt="${ingName}" width="32" height="32" loading="lazy" decoding="async">
@@ -312,7 +317,7 @@
                   return `
                   <tr>
                     <td class="wiki-td-draw-cell">
-                      <img src="${p.icon}" class="wiki-draw-pkm-img" width="34" height="34" loading="lazy" decoding="async" alt="${pName}" title="${pTitle}">
+                      <img src="${(p.icon && typeof window !== 'undefined' && typeof window.resolveLocalAssetUrl === 'function') ? window.resolveLocalAssetUrl(p.icon) : p.icon}" class="wiki-draw-pkm-img" width="34" height="34" loading="lazy" decoding="async" alt="${pName}" title="${pTitle}">
                     </td>
                     <td class="wiki-td-draw-skill">
                       <span class="wiki-skill-badge skill-badge-blue">${pSkill}</span>
@@ -324,7 +329,7 @@
                           const igName = window.I18N?.getIngredientName?.(ig.name) || (window.I18N?.field?.(ig, 'name') ?? ig.name);
                           return `
                           <div class="wiki-ing-badge wiki-draw-ing-badge" title="${igName}">
-                            <img src="${ig.icon}" class="wiki-draw-ing-img" width="24" height="24" loading="lazy" decoding="async" alt="${igName}">
+                            <img src="${(ig.icon && typeof window !== 'undefined' && typeof window.resolveLocalAssetUrl === 'function') ? window.resolveLocalAssetUrl(ig.icon) : ig.icon}" class="wiki-draw-ing-img" width="24" height="24" loading="lazy" decoding="async" alt="${igName}">
                           </div>
                         `;}).join('')}
                       </div>

@@ -308,7 +308,10 @@
 
     const baseName = basePkm.name_cn || basePkm.name || targetPkm.name || '';
     const pDisplayName = window.I18N?.getPokemonName?.(basePkm) ?? (window.I18N?.field?.(basePkm, 'name') || baseName);
-    const avatarUrl = (basePkm && (basePkm.icon_url || basePkm.icon)) || (basePkm && basePkm.formatted_no ? `https://www.serebii.net/pokemonsleep/pokemon/icon/${basePkm.formatted_no}.png` : '') || 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="%23334155"/></svg>';
+    const rawAvatarUrl = (basePkm && (basePkm.icon_url || basePkm.icon)) || (basePkm && basePkm.formatted_no ? `https://www.serebii.net/pokemonsleep/pokemon/icon/${basePkm.formatted_no}.png` : '');
+    const avatarUrl = (rawAvatarUrl && typeof window !== 'undefined' && typeof window.resolveLocalAssetUrl === 'function')
+      ? window.resolveLocalAssetUrl(rawAvatarUrl)
+      : (rawAvatarUrl || 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="%23334155"/></svg>');
     const specDisp = window.I18N?.getSpecialtyName?.(basePkm.specialty) ?? (window.I18N?.text?.(basePkm.specialty || '樹果') ?? (basePkm.specialty || '樹果'));
 
     const growthCaps = _getGrowthCaps();
