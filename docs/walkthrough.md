@@ -21,6 +21,8 @@
 - **驗證與測試**：
   - 新增 [test_fab_drag_and_mythical_ing.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/test_fab_drag_and_mythical_ing.js)（38/38 通過），並通過 `npm test`（302/302）、`test_dynamic_ingredient_ladder.js`（447/447）、`test_wiki_skill_ladder.js`（994/994）、`npm run test:data`（25/25）、`test_r1_r5_theme_pwa_css.js`、`test_box_import_dedup.js`、`test_security_audit.js`。
   - 以 `ego-browser` 於 Desktop 與 Mobile H5（394x806）實機驗證 5 顆懸浮球拖曳鬆手 `maxYJump = 0px`、吸附平滑無誤觸、食材天梯無夢幻／達克萊伊、倉庫靈感種子選擇器切換與防溢版全數通過。
+- **料理高亮彈窗「目前選取」改為右上角貼合圓角 Corner Tag**：
+  - [wiki_ladder_modal.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/wiki/wiki_ladder_modal.js)、[wiki_ladder_meals.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/wiki/wiki_ladder_meals.css) 與 [wiki_ladder_meals_h5.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/wiki_ladder_meals_h5.css)：將 `.recipe-card-active-pill` 移出標題列，改以 `position: absolute; top: 0; right: 0; border-radius: 0 11px 0 9px;` 貼合卡片右上圓角（卡片加 `position: relative; overflow: hidden`、僅留左／下邊框，深淺色主題同步），徹底消除選中時擠壓換行導致卡片變高的問題。
 
 ## 交接：2026-12-27 全站靜態資產本地化、分層 AI WebP、雙向線上兜底與三大生產 Bug 修復
 

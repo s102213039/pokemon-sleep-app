@@ -235,6 +235,7 @@
         const recipeIconUrl = (typeof window.resolveLocalAssetUrl === 'function' ? window.resolveLocalAssetUrl(r.icon) : (typeof window.mapExternalToLocalAsset === 'function' ? window.mapExternalToLocalAsset(r.icon) : r.icon)) || r.icon;
         return `
           <div class="ladder-recipe-card ${isCurrent ? 'selected' : ''}" onclick="window.WikiDB.selectLadderHighlightRecipe('${r.name_cn}')" role="button" tabindex="0">
+            ${isCurrent ? `<span class="recipe-card-active-pill">${window.I18N?.t?.('wiki.ldr_active') ?? '目前選取'}</span>` : ''}
             <div class="recipe-card-top">
               <span class="recipe-card-rank">${rIdx + 1}</span>
               <img src="${recipeIconUrl}" data-orig="${r.icon || ''}" class="recipe-card-icon" alt="${displayName}" width="48" height="48" loading="lazy" decoding="async">
@@ -242,7 +243,6 @@
                 <div class="recipe-card-name-row">
                   <span class="recipe-card-name">${displayName}</span>
                   <span class="recipe-card-cat-badge cat-${r.category}">${catLabel}</span>
-                  ${isCurrent ? `<span class="recipe-card-active-pill">${window.I18N?.t?.('wiki.ldr_active') ?? '目前選取'}</span>` : ''}
                 </div>
                 <div class="recipe-card-energy-row">
                   <span class="recipe-card-energy-num">${r.base_energy.toLocaleString()}</span>

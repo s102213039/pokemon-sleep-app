@@ -32042,6 +32042,8 @@ body:not(.mobile-h5-app) .island-sleep-cell-wrap:hover {
 }
 
 .ladder-recipe-card {
+  position: relative;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -32140,14 +32142,23 @@ body:not(.mobile-h5-app) .island-sleep-cell-wrap:hover {
 }
 
 .recipe-card-active-pill {
-  font-size: 10.5px;
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 2;
+  font-size: 10px;
   font-weight: 700;
+  line-height: 1.35;
   color: var(--accent-color, #38bdf8);
-  background: rgba(56, 189, 248, 0.15);
-  border: 1px solid rgba(56, 189, 248, 0.4);
-  padding: 1px 6px;
-  border-radius: 10px;
-  margin-left: auto;
+  background: rgba(56, 189, 248, 0.2);
+  border-top: none;
+  border-right: none;
+  border-left: 1px solid rgba(56, 189, 248, 0.45);
+  border-bottom: 1px solid rgba(56, 189, 248, 0.45);
+  padding: 2px 8px 3px 9px;
+  border-radius: 0 11px 0 9px;
+  pointer-events: none;
+  white-space: nowrap;
 }
 
 .recipe-card-energy-row {
@@ -32666,13 +32677,19 @@ body:not(.mobile-h5-app) .island-sleep-cell-wrap:hover {
 [data-theme="onyx"][data-theme-inverted="true"] .recipe-card-active-pill  {
   background: #e0f2fe;
   color: #0369a1;
-  border: 1px solid #7dd3fc;
+  border-top: none;
+  border-right: none;
+  border-left: 1px solid #7dd3fc;
+  border-bottom: 1px solid #7dd3fc;
 }
 
 [data-theme="emerald"]:not([data-theme-inverted="true"]) .recipe-card-active-pill  {
   background: #e2e8f0;
   color: #334155;
-  border: 1px solid #cbd5e1;
+  border-top: none;
+  border-right: none;
+  border-left: 1px solid #cbd5e1;
+  border-bottom: 1px solid #cbd5e1;
 }
 
 :root[data-surface="light"] .recipe-card-energy-num {

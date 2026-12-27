@@ -70,13 +70,19 @@
 [data-theme="onyx"][data-theme-inverted="true"] .recipe-card-active-pill  {
   background: #e0f2fe;
   color: #0369a1;
-  border: 1px solid #7dd3fc;
+  border-top: none;
+  border-right: none;
+  border-left: 1px solid #7dd3fc;
+  border-bottom: 1px solid #7dd3fc;
 }
 
 [data-theme="emerald"]:not([data-theme-inverted="true"]) .recipe-card-active-pill  {
   background: #e2e8f0;
   color: #334155;
-  border: 1px solid #cbd5e1;
+  border-top: none;
+  border-right: none;
+  border-left: 1px solid #cbd5e1;
+  border-bottom: 1px solid #cbd5e1;
 }
 
 :root[data-surface="light"] .recipe-card-energy-num {
