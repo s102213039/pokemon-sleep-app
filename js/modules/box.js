@@ -7793,11 +7793,19 @@
       if (storage) {
         storage.setItem(STORAGE_KEY_BOX_SUBTAB, tab);
       }
-      if (typeof window !== 'undefined' && window.history && window.history.replaceState) {
-        const curHash = window.location.hash ? window.location.hash.replace(/^#/, '') : '';
+      const nextHash = tab === 'list' ? '#box' : '#box/' + tab;
+      if (typeof window !== 'undefined' && window.HistoryRouter && typeof window.HistoryRouter.isInitialized === 'function' && window.HistoryRouter.isInitialized()) {
+        if (typeof window.HistoryRouter.isRestoring !== 'function' || !window.HistoryRouter.isRestoring()) {
+          const curRoute = typeof window.HistoryRouter.getCurrentRoute === 'function' ? window.HistoryRouter.getCurrentRoute() : '';
+          if (curRoute.startsWith('/box') || !curRoute) {
+            window.HistoryRouter.navigate(nextHash);
+          }
+        }
+      } else if (typeof window !== 'undefined' && window.history && window.history.replaceState) {
+        const curHash = window.location.hash ? window.location.hash.replace(/^#\/?/, '') : '';
         const mainPart = curHash.split(/[/_?]/)[0];
         if (mainPart === 'box' || !mainPart) {
-          window.history.replaceState(null, '', tab === 'list' ? '#box' : '#box/' + tab);
+          window.history.replaceState(null, '', nextHash);
         }
       }
     } catch (e) {}

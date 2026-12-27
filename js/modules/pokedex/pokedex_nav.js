@@ -158,7 +158,7 @@
         if (!isTabModuleReady(curTab)) {
           ensureTabModules(curTab).then((ok) => {
             if (ok && _activeMainTab === curTab) {
-              switchMainTab(curTab);
+              switchMainTab(curTab, { fromRouter: true });
             }
           });
         }
@@ -296,7 +296,24 @@
         else setTimeout(prefetch, 1500);
       }
 
-      function switchMainTab(target) {
+      function syncSpaHistoryRoute(hashPath, options) {
+        const opts = options || {};
+        if (typeof window !== 'undefined' && window.HistoryRouter && typeof window.HistoryRouter.navigate === 'function') {
+          if (opts.isInit) return;
+          if (opts.fromRouter || (typeof window.HistoryRouter.isRestoring === 'function' && window.HistoryRouter.isRestoring())) {
+            return;
+          }
+          if (typeof window.HistoryRouter.isInitialized === 'function' && window.HistoryRouter.isInitialized()) {
+            window.HistoryRouter.navigate(hashPath);
+            return;
+          }
+        }
+        if (typeof window !== 'undefined' && window.history && window.history.replaceState) {
+          window.history.replaceState(null, '', hashPath);
+        }
+      }
+
+      function switchMainTab(target, options) {
         if (typeof window !== 'undefined' && typeof window.cancelPullToRefresh === 'function') {
           try { window.cancelPullToRefresh(); } catch (e) {}
         }
@@ -310,7 +327,7 @@
             .catch(() => {})
             .then(() => {
               if (_activeMainTab === target) {
-                switchMainTab(target);
+                switchMainTab(target, { fromRouter: true });
               }
             });
         }
@@ -435,9 +452,7 @@
               listEl.innerHTML = `<div class="app-loading-view"><div class="app-loading-spinner"></div><div class="app-loading-text">${window.I18N?.t?.('news.loading') ?? '載入最新公告中...'}</div></div>`;
             }
           }
-          if (window.history && window.history.replaceState) {
-            window.history.replaceState(null, '', '#news');
-          }
+          syncSpaHistoryRoute('#news', options);
         } else if (target === 'box' && panelBox && tabBox) {
           if (isMobileH5 && document.body) document.body.classList.add('box-active');
           tabBox.classList.add('active');
@@ -449,7 +464,7 @@
           let boxSubtab = 'list';
           try {
             const storage = getStorage();
-            const curHash = (typeof window !== 'undefined' && window.location && window.location.hash) ? window.location.hash.replace(/^#/, '') : '';
+            const curHash = (typeof window !== 'undefined' && window.location && window.location.hash) ? window.location.hash.replace(/^#\/?/, '') : '';
             const hashParts = curHash.split(/[/_?]/);
             if (hashParts[0] === 'box' && hashParts[1] === 'lab') {
               boxSubtab = 'lab';
@@ -518,9 +533,7 @@
               try { window.CloudSync.syncNow(false); } catch (e) {}
             }
           }
-          if (window.history && window.history.replaceState) {
-            window.history.replaceState(null, '', boxSubtab === 'list' ? '#box' : `#box/${boxSubtab}`);
-          }
+          syncSpaHistoryRoute(boxSubtab === 'list' ? '#box' : `#box/${boxSubtab}`, options);
         } else if (target === 'wiki' && panelWiki && tabWiki) {
           tabWiki.classList.add('active');
           if (panelWiki.style && typeof panelWiki.style.removeProperty === 'function') panelWiki.style.removeProperty('display');
@@ -636,9 +649,7 @@
             curLadderRecipeFab.style.display = (wikiSubTab === 'ingredients') ? 'flex' : 'none';
           }
 
-          if (window.history && window.history.replaceState) {
-            window.history.replaceState(null, '', wikiSubTab === 'skills' ? '#wiki' : `#wiki/${wikiSubTab}`);
-          }
+          syncSpaHistoryRoute(wikiSubTab === 'skills' ? '#wiki' : `#wiki/${wikiSubTab}`, options);
         } else if (target === 'recipes' && panelRecipes && tabRecipes) {
           tabRecipes.classList.add('active');
           if (panelRecipes.style && typeof panelRecipes.style.removeProperty === 'function') panelRecipes.style.removeProperty('display');
@@ -672,9 +683,7 @@
           if (window.RecipesApp && typeof window.RecipesApp.render === 'function') {
             try { window.RecipesApp.render(); } catch (e) {}
           }
-          if (window.history && window.history.replaceState) {
-            window.history.replaceState(null, '', '#recipes');
-          }
+          syncSpaHistoryRoute('#recipes', options);
         } else {
           if (isMobileH5) document.body.classList.add('pokemon-active');
           tabPokemon.classList.add('active');
@@ -710,9 +719,7 @@
             try { window.PokemonApp.render(); } catch (e) {}
             if (panelPokemon.dataset) panelPokemon.dataset.lastTabSig = (window.I18N && window.I18N.getLang && window.I18N.getLang()) || '';
           }
-          if (window.history && window.history.replaceState) {
-            window.history.replaceState(null, '', '#pokemon');
-          }
+          syncSpaHistoryRoute('#pokemon', options);
         }
 
         if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => scrollActiveSubnavIntoView());
@@ -734,7 +741,7 @@
       if (tabNews) tabNews.addEventListener('click', () => switchMainTab('news'));
 
       function parseSpaHash(raw) {
-        const clean = (raw || '').replace(/^#/, '').split('?')[0];
+        const clean = (raw || '').replace(/^#\/?/, '').split('?')[0];
         if (!clean) return { main: '', sub: '' };
         const slashIdx = clean.indexOf('/');
         if (slashIdx !== -1) {
@@ -747,8 +754,11 @@
         return { main: clean, sub: '' };
       }
 
-      // 監聽網址 hash 變更 (SPA 路由)
+      // 監聽網址 hash 變更 (SPA 路由，HistoryRouter 啟用時由其統一接管)
       window.addEventListener('hashchange', () => {
+        if (typeof window !== 'undefined' && window.HistoryRouter && typeof window.HistoryRouter.isInitialized === 'function' && window.HistoryRouter.isInitialized()) {
+          return;
+        }
         const parsed = parseSpaHash(window.location.hash);
         let main = parsed.main;
         if (main === 'pokedex') main = 'pokemon';
@@ -791,7 +801,48 @@
         }
       }
 
-      switchMainTab(initialTab);
+      let initialRoute = `#${initialTab}`;
+      if (initialTab === 'wiki') {
+        const initWikiSub = (subFromHash && VALID_WIKI_SUBTABS.includes(subFromHash))
+          ? subFromHash
+          : (storage && VALID_WIKI_SUBTABS.includes(storage.getItem('pksleep_active_wiki_subtab')) ? storage.getItem('pksleep_active_wiki_subtab') : 'skills');
+        initialRoute = initWikiSub === 'skills' ? '#wiki' : `#wiki/${initWikiSub}`;
+      } else if (initialTab === 'box') {
+        const initBoxSub = (subFromHash && VALID_BOX_SUBTABS.includes(subFromHash))
+          ? subFromHash
+          : (storage && (storage.getItem('pksleep_active_box_subtab') === 'lab' || storage.getItem('pksleep_box_subtab') === 'lab') ? 'lab' : 'list');
+        initialRoute = initBoxSub === 'list' ? '#box' : `#box/${initBoxSub}`;
+      }
+
+      if (typeof window !== 'undefined' && window.HistoryRouter && typeof window.HistoryRouter.init === 'function') {
+        window.HistoryRouter.init({
+          initialRoute,
+          onNavigate: (parsed) => {
+            if (!parsed || !VALID_MAIN_TABS.includes(parsed.tab)) return;
+            const st = getStorage();
+            if (st) {
+              if (parsed.tab === 'wiki' && parsed.sub && VALID_WIKI_SUBTABS.includes(parsed.sub)) {
+                try { st.setItem('pksleep_active_wiki_subtab', parsed.sub); } catch (e) {}
+              } else if (parsed.tab === 'box' && parsed.sub && VALID_BOX_SUBTABS.includes(parsed.sub)) {
+                try { st.setItem('pksleep_active_box_subtab', parsed.sub); } catch (e) {}
+              }
+            }
+            if (parsed.tab === _activeMainTab) {
+              if (parsed.tab === 'wiki' && window.WikiDB && typeof window.WikiDB.switchSubTab === 'function') {
+                window.WikiDB.switchSubTab(parsed.sub || 'skills');
+                return;
+              }
+              if (parsed.tab === 'box' && typeof window.switchBoxSubtab === 'function') {
+                window.switchBoxSubtab(parsed.sub || 'list');
+                return;
+              }
+            }
+            switchMainTab(parsed.tab, { fromRouter: true });
+          }
+        });
+      }
+
+      switchMainTab(initialTab, { isInit: true });
       scheduleIdleModulePreload();
     }
 
