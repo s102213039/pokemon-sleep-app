@@ -34,6 +34,7 @@ const PROD_FILES = [
   { src: 'js/core/telemetry.js', dest: 'js/core/telemetry.min.js', type: 'js' },
   { src: 'js/components/customSelect.js', dest: 'js/components/customSelect.min.js', type: 'js' },
   { src: 'js/components/popoverCoordinator.js', dest: 'js/components/popoverCoordinator.min.js', type: 'js' },
+  { src: 'js/core/historyRouter.js', dest: 'js/core/historyRouter.min.js', type: 'js', bundle: true },
   { src: 'js/modules/app.js', dest: 'js/modules/app.min.js', type: 'js' },
   { src: 'js/modules/recipes.js', dest: 'js/modules/recipes.min.js', type: 'js' },
   { src: 'js/data/items.js', dest: 'js/data/items.min.js', type: 'js' },
@@ -116,8 +117,8 @@ async function buildProd() {
       rawSize = rawContent.length;
       totalRawBytes += rawSize;
 
-      // Execute esbuild minification with sourcemap
-      await esbuild.build({
+      // Execute esbuild minification (and bundling for npm-backed modules) with sourcemap
+      const buildOpts = {
         entryPoints: [srcPath],
         outfile: destPath,
         minify: true,
@@ -125,7 +126,14 @@ async function buildProd() {
         legalComments: 'none',
         charset: 'utf8',
         loader: { '.css': 'css', '.js': 'js' }
-      });
+      };
+      if (item.bundle) {
+        buildOpts.bundle = true;
+        buildOpts.format = 'iife';
+        buildOpts.platform = 'browser';
+        buildOpts.define = { 'process.env.NODE_ENV': '"production"' };
+      }
+      await esbuild.build(buildOpts);
     }
 
     const minContent = fs.readFileSync(destPath);

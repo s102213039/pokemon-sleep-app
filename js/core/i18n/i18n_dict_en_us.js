@@ -21,6 +21,7 @@
       'nav.switch_to_desktop': 'Desktop',
       'common.back_to_top': 'Back to Top',
       'common.close': 'Close',
+      'common.back_exit_toast': 'Press back again to exit',
       'page.title': 'Pokémon Sleep Pokédex & Recipe Calculator',
       'header.mobile_switch_title': 'Switch to Mobile App View',
       'header.settings_title': 'Settings & Theme',

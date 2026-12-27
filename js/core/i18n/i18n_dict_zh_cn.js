@@ -21,6 +21,7 @@
       'nav.switch_to_desktop': '桌面版',
       'common.back_to_top': '回到顶部',
       'common.close': '关闭',
+      'common.back_exit_toast': '再按一次返回键退出',
       'page.title': 'Pokémon Sleep 全图鉴与食谱计算器',
       'header.mobile_switch_title': '切换至手机专属 App 版',
       'header.settings_title': '系统设置与主题切换',

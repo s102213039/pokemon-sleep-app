@@ -11,8 +11,16 @@
       if (storage) {
         storage.setItem(STORAGE_KEY_WIKI_SUBTAB, targetTab);
       }
-      if (typeof window !== 'undefined' && window.history && window.history.replaceState) {
-        const curHash = (window.location && window.location.hash) ? window.location.hash.replace(/^#/, '').split('?')[0] : '';
+      const nextHash = targetTab === 'skills' ? '#wiki' : '#wiki/' + targetTab;
+      if (typeof window !== 'undefined' && window.HistoryRouter && typeof window.HistoryRouter.isInitialized === 'function' && window.HistoryRouter.isInitialized()) {
+        if (typeof window.HistoryRouter.isRestoring !== 'function' || !window.HistoryRouter.isRestoring()) {
+          const curRoute = typeof window.HistoryRouter.getCurrentRoute === 'function' ? window.HistoryRouter.getCurrentRoute() : '';
+          if (curRoute.startsWith('/wiki') || !curRoute) {
+            window.HistoryRouter.navigate(nextHash);
+          }
+        }
+      } else if (typeof window !== 'undefined' && window.history && window.history.replaceState) {
+        const curHash = (window.location && window.location.hash) ? window.location.hash.replace(/^#\/?/, '').split('?')[0] : '';
         const mainPart = curHash.split(/[/_]/)[0];
         if (mainPart === 'wiki' || !mainPart) {
           window.history.replaceState(null, '', '#wiki/' + targetTab);
