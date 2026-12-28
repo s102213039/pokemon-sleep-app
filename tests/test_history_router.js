@@ -516,8 +516,19 @@ test('historyRouter.min.js is bundled offline via esbuild and wired into HTML + 
 
   const desktopHtml = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   const mobileHtml = fs.readFileSync(path.join(ROOT, 'app/index.html'), 'utf8');
-  assert.ok(desktopHtml.includes('js/core/historyRouter.min.js?v='), 'index.html must load historyRouter.min.js');
-  assert.ok(mobileHtml.includes('../js/core/historyRouter.min.js?v='), 'app/index.html must load historyRouter.min.js');
+  const bootCoreSrc = fs.existsSync(path.join(ROOT, 'js/core/boot-core.min.js'))
+    ? fs.readFileSync(path.join(ROOT, 'js/core/boot-core.min.js'), 'utf8')
+    : '';
+  assert.ok(
+    desktopHtml.includes('js/core/historyRouter.min.js?v=') ||
+      (desktopHtml.includes('js/core/boot-core.min.js?v=') && bootCoreSrc.includes('HistoryRouter')),
+    'index.html must load historyRouter (directly or via boot-core.min.js)'
+  );
+  assert.ok(
+    mobileHtml.includes('../js/core/historyRouter.min.js?v=') ||
+      (mobileHtml.includes('../js/core/boot-core.min.js?v=') && bootCoreSrc.includes('HistoryRouter')),
+    'app/index.html must load historyRouter (directly or via boot-core.min.js)'
+  );
 
   const tw = fs.readFileSync(path.join(ROOT, 'js/core/i18n/i18n_dict_zh_tw.js'), 'utf8');
   const cn = fs.readFileSync(path.join(ROOT, 'js/core/i18n/i18n_dict_zh_cn.js'), 'utf8');

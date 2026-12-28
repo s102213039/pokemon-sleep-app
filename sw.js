@@ -11,8 +11,8 @@
  */
 
 // 歷史快取標記：用於 activate 事件自動清理歷史舊版快取 pksleep-img-cache-v1 與 pksleep-static-cache-v1
-const IMG_CACHE_NAME = 'pksleep-img-cache-v20261227_02';
-const STATIC_CACHE_NAME = 'pksleep-static-v20261228_1007';
+const IMG_CACHE_NAME = 'pksleep-img-cache-v20261228_01';
+const STATIC_CACHE_NAME = 'pksleep-static-v20261228_1646';
 const CDN_CACHE_NAME = 'pksleep-cdn-v1';
 const VALID_CACHES = [IMG_CACHE_NAME, STATIC_CACHE_NAME, CDN_CACHE_NAME];
 const TRUSTED_CDN_HOSTS = [
@@ -24,10 +24,23 @@ const TRUSTED_CDN_HOSTS = [
 
 const FALLBACK_SVG_BODY = '<svg xmlns="http://www.w3.org/2000/svg" width="137" height="137" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#38bdf8"/></svg>';
 
+const CORE_PRECACHE_URLS = [
+  './index.html',
+  './app/index.html',
+  './manifest.webmanifest',
+  './app/manifest.webmanifest',
+  './assets/fonts/inter-latin-var.woff2',
+  './css/core-desktop.min.css?v=a61ef558',
+  './css/core-mobile.min.css?v=e2880ff4',
+  './js/core/i18n.zh-TW.min.js?v=174c34ba',
+  './js/core/boot-core.min.js?v=d6e0b482',
+  './js/modules/app.min.js?v=4b9aeb67'
+];
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(STATIC_CACHE_NAME)
-      .then((cache) => cache.addAll(['./index.html', './app/index.html']))
+      .then((cache) => Promise.all(CORE_PRECACHE_URLS.map((u) => cache.add(u).catch(() => {}))))
       .catch(() => {})
       .then(() => self.skipWaiting())
   );

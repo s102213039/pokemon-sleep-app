@@ -91,14 +91,18 @@ check('B4-1: Split CSS bundles cover 100% of CSS_MODULES, keep @layer tokens fre
   const covered = new Set(Object.values(CSS_SPLIT_BUNDLES).flat());
   assert.strictEqual(CSS_MODULES.filter(m => !covered.has(m)).length, 0, 'CSS_SPLIT_BUNDLES must cover all CSS_MODULES');
   const split = buildSplitCss();
-  for (const k of ['core-desktop', 'core-mobile', 'tab-recipes', 'tab-wiki', 'tab-box', 'tab-news']) {
+  for (const k of ['core-desktop', 'core-mobile', 'modals-shared', 'tab-recipes', 'tab-wiki', 'tab-box', 'tab-news']) {
     assert(split[k] && split[k].length > 0, `Split CSS ${k} empty`); assertBalancedBraces(split[k], `split:${k}`);
   }
   const tok = split['core-desktop'].match(/@layer tokens \{([\s\S]*?)\n\}/);
   assert(tok && !tok[1].includes('!important'), '@layer tokens must have zero !important');
-  // Cross-tab modal & panel-hide guarantees in core bundles
-  for (const mod of ['views/box/box_editor.css', 'views/box/box_subskills.css', 'mobile/modal_overrides.css']) {
-    assert(CSS_SPLIT_BUNDLES['core-desktop'].includes(mod), `core-desktop must include ${mod}`);
+  // Cross-tab modal & panel-hide guarantees: modal_overrides stays in core; settings/cloud-auth in modals-shared; box_editor/box_subskills in tab-box
+  assert(CSS_SPLIT_BUNDLES['core-desktop'].includes('mobile/modal_overrides.css'), 'core-desktop must include mobile/modal_overrides.css');
+  for (const mod of ['views/box/box_cloud_auth.css', 'components/modals/settings_modal.css', 'components/modals/settings_h5.css']) {
+    assert(CSS_SPLIT_BUNDLES['modals-shared'].includes(mod), `modals-shared must include ${mod}`);
+  }
+  for (const mod of ['views/box/box_editor.css', 'views/box/box_subskills.css']) {
+    assert(CSS_SPLIT_BUNDLES['tab-box'].includes(mod), `tab-box must include ${mod}`);
   }
   assert(split['core-desktop'].includes('.pokedex-strategy-mobile-wrap'), 'core-desktop must include .pokedex-strategy-mobile-wrap hide rule');
   assert(split['core-mobile'].includes('.mobile-h5-app #panel-box[style*="display: none"]'), 'core-mobile must include #panel-box[style*="display: none"] hide rule');
@@ -1340,6 +1344,71 @@ check('Zero Emoji & Zero Decorative Glyphs compliance in all modified R1-R5 & M2
     assert(!emojiRe.test(txt), `${rel} contains prohibited emoji`);
     assert(!glyphRe.test(txt), `${rel} contains prohibited decorative star/glyph symbol`);
   }
+});
+
+check('Perf-5: Consolidated boot-core, lazy wiki/i18n/modal chunks, @2x.webp siblings, and SW core precache', () => {
+  // 1. Exactly 3 <script defer> tags in index.html & app/index.html
+  for (const [label, html] of [['index.html', indexHtml], ['app/index.html', appHtml]]) {
+    const deferScripts = html.match(/<script\s+[^>]*defer[^>]*>/gi) || [];
+    assert.strictEqual(deferScripts.length, 3, `${label} must have exactly 3 <script defer> tags (found ${deferScripts.length})`);
+    assert(html.includes('i18n.zh-TW.min.js?v='), `${label} must load i18n.zh-TW.min.js`);
+    assert(html.includes('boot-core.min.js?v='), `${label} must load boot-core.min.js`);
+    assert(html.includes('app.min.js?v='), `${label} must load app.min.js`);
+    assert(html.includes('window.__WIKI_LAZY_CHUNKS__'), `${label} must configure window.__WIKI_LAZY_CHUNKS__`);
+    assert(html.includes('modals-shared.min.css?v='), `${label} must configure modals-shared.min.css in __LAZY_CSS_BUNDLES__`);
+  }
+
+  // 2. All split production bundles exist and wiki.min.js excludes static camps/skill_ladder data
+  const requiredBundles = [
+    'js/core/boot-core.min.js',
+    'js/core/i18n.items.min.js',
+    'js/core/i18n.shells.min.js',
+    'js/data/wiki_camps_data.min.js',
+    'js/data/wiki_skill_ladder_data.min.js',
+    'css/modals-shared.min.css'
+  ];
+  for (const rel of requiredBundles) {
+    assert(fs.existsSync(path.join(ROOT_DIR, rel)), `Missing production bundle: ${rel}`);
+  }
+  const wikiMin = fs.readFileSync(path.join(ROOT_DIR, 'js/modules/wiki.min.js'), 'utf8');
+  assert(!wikiMin.includes('Taupe Hollow'), 'wiki.min.js must not inline ISLANDS_STD_DATA (Taupe Hollow)');
+  assert(!wikiMin.includes('Greengrass Isle EX'), 'wiki.min.js must not inline ISLAND_EXPERT_MODES');
+
+  // 3. VM runtime hydration test for wiki split chunks
+  const campsMin = fs.readFileSync(path.join(ROOT_DIR, 'js/data/wiki_camps_data.min.js'), 'utf8');
+  const skillLadderMin = fs.readFileSync(path.join(ROOT_DIR, 'js/data/wiki_skill_ladder_data.min.js'), 'utf8');
+  const wikiSandbox = {
+    window: {},
+    document: { body: { classList: { contains: () => false } }, getElementById: () => null, querySelectorAll: () => [] },
+    localStorage: { getItem: () => null, setItem: () => {} },
+    console
+  };
+  wikiSandbox.window = wikiSandbox;
+  wikiSandbox.globalThis = wikiSandbox;
+  vm.createContext(wikiSandbox);
+  vm.runInContext(wikiMin, wikiSandbox);
+  assert.strictEqual(wikiSandbox.WikiDB.ISLANDS_DATA.length, 2, 'Before camps chunk loads, ISLANDS_DATA has only base 2 islands');
+  vm.runInContext(campsMin, wikiSandbox);
+  assert(wikiSandbox.WikiDB.ISLANDS_DATA.length >= 7, 'After camps chunk loads, ISLANDS_DATA hydrates all 7+ islands');
+  assert(wikiSandbox.WikiDB.ISLANDS_DATA[0].expertMode && wikiSandbox.WikiDB.ISLANDS_DATA[0].expertMode.name_en === 'Greengrass Isle EX', 'Greengrass EX mode hydrated');
+  vm.runInContext(skillLadderMin, wikiSandbox);
+  assert(Array.isArray(wikiSandbox.POKEMON_SKILLS_BASELINE_DATA) && wikiSandbox.POKEMON_SKILLS_BASELINE_DATA.length >= 240, 'Skill ladder baseline data hydrated');
+
+  // 4. All 4 specialty @2x.webp siblings exist and are smaller than @2x.png
+  for (const stem of ['all', 'berry', 'ingredient', 'skill']) {
+    const pngPath = path.join(ROOT_DIR, 'assets/specialty', `${stem}@2x.png`);
+    const webpPath = path.join(ROOT_DIR, 'assets/specialty', `${stem}@2x.webp`);
+    assert(fs.existsSync(webpPath), `Missing WebP sibling: ${stem}@2x.webp`);
+    assert(fs.statSync(webpPath).size < fs.statSync(pngPath).size, `${stem}@2x.webp must be smaller than ${stem}@2x.png`);
+  }
+
+  // 5. sw.js precaches core critical assets with stamped 8-char SHA-256 versions
+  const swJs = fs.readFileSync(path.join(ROOT_DIR, 'sw.js'), 'utf8');
+  assert(swJs.includes('CORE_PRECACHE_URLS'), 'sw.js must define CORE_PRECACHE_URLS');
+  assert(/\.\/css\/core-desktop\.min\.css\?v=[0-9a-f]{8}/.test(swJs), 'sw.js must stamp core-desktop.min.css hash');
+  assert(/\.\/css\/core-mobile\.min\.css\?v=[0-9a-f]{8}/.test(swJs), 'sw.js must stamp core-mobile.min.css hash');
+  assert(/\.\/js\/core\/boot-core\.min\.js\?v=[0-9a-f]{8}/.test(swJs), 'sw.js must stamp boot-core.min.js hash');
+  assert(/\.\/js\/modules\/app\.min\.js\?v=[0-9a-f]{8}/.test(swJs), 'sw.js must stamp app.min.js hash');
 });
 
 console.log('\n======================================================');

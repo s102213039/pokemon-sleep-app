@@ -1811,27 +1811,34 @@
     ensureSupabaseSdkLoaded().then((loaded) => {
       if (loaded && !supabaseClient) initClient();
     }).catch(() => {});
-    let modal = document.getElementById('cloud-auth-modal');
-    const currentLocale = (typeof window !== 'undefined' && window.I18N?.getDateLocale?.()) || 'zh-TW';
-    if (modal && modal.getAttribute('data-cloud-lang') !== currentLocale) {
-      modal.remove();
-      modal = null;
-    }
-    if (!modal) {
-      createAuthModalDOM();
-      modal = document.getElementById('cloud-auth-modal');
-    }
-    if (modal) {
-      if (typeof window !== 'undefined' && typeof window.prepareOverlayOpen === 'function') {
-        window.prepareOverlayOpen(modal);
+    const showAuthModal = () => {
+      let modal = document.getElementById('cloud-auth-modal');
+      const currentLocale = (typeof window !== 'undefined' && window.I18N?.getDateLocale?.()) || 'zh-TW';
+      if (modal && modal.getAttribute('data-cloud-lang') !== currentLocale) {
+        modal.remove();
+        modal = null;
       }
-      modal.style.display = 'flex';
-      modal.setAttribute('aria-hidden', 'false');
-      if (typeof window !== 'undefined' && typeof window.portalMobileOverlays === 'function') {
-        window.portalMobileOverlays(modal);
+      if (!modal) {
+        createAuthModalDOM();
+        modal = document.getElementById('cloud-auth-modal');
       }
-      switchAuthView(mode);
-      updateSyncUI();
+      if (modal) {
+        if (typeof window !== 'undefined' && typeof window.prepareOverlayOpen === 'function') {
+          window.prepareOverlayOpen(modal);
+        }
+        modal.style.display = 'flex';
+        modal.setAttribute('aria-hidden', 'false');
+        if (typeof window !== 'undefined' && typeof window.portalMobileOverlays === 'function') {
+          window.portalMobileOverlays(modal);
+        }
+        switchAuthView(mode);
+        updateSyncUI();
+      }
+    };
+    if (typeof window !== 'undefined' && typeof window.loadLazyCssForTab === 'function' && !(typeof window.isTabCssReady === 'function' && window.isTabCssReady('modals'))) {
+      window.loadLazyCssForTab('modals').then(showAuthModal, showAuthModal);
+    } else {
+      showAuthModal();
     }
   }
 

@@ -222,7 +222,7 @@
 
   // 預排序與預建立英文對照快取，避免於每次呼叫時重複排序與建構陣列
   const SORTED_POKEMON_NAMES_KEYS = Object.keys(POKEMON_NAMES).sort((a, b) => b.length - a.length);
-  const ITEM_NAMES_EN_ENTRIES = Object.entries(ITEM_NAMES).filter(([, item]) => item && item['en-US']).sort((a, b) => b[0].length - a[0].length);
+  let ITEM_NAMES_EN_ENTRIES = Object.entries(ITEM_NAMES).filter(([, item]) => item && item['en-US']).sort((a, b) => b[0].length - a[0].length);
   const INGREDIENT_NAMES_EN_ENTRIES = Object.entries(INGREDIENT_NAMES).filter(([, item]) => item && item['en-US']).sort((a, b) => b[0].length - a[0].length);
   const ISLAND_NAMES_EN_ENTRIES = Object.entries(ISLAND_NAMES).filter(([, item]) => item && item['en-US']).sort((a, b) => b[0].length - a[0].length);
   const TYPE_NAMES_EN_ENTRIES = Object.entries(TYPE_NAMES).filter(([, item]) => item && item['en-US']).sort((a, b) => b[0].length - a[0].length);

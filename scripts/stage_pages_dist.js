@@ -90,7 +90,16 @@ function copyFilePreservingRel(relPath, outDir, seen) {
 
 const LEGACY_SKIP_BUNDLES = new Set([
   'css/styles.min.css',
-  'js/core/i18n.min.js'
+  'js/core/i18n.min.js',
+  'js/core/idbStorage.min.js',
+  'js/core/gameConfig.min.js',
+  'js/core/domUtils.min.js',
+  'js/core/cloudSync.min.js',
+  'js/core/i18n.core.min.js',
+  'js/core/telemetry.min.js',
+  'js/components/customSelect.min.js',
+  'js/components/popoverCoordinator.min.js',
+  'js/core/historyRouter.min.js'
 ]);
 
 function stagePagesDist(outDir) {

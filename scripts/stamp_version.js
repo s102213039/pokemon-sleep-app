@@ -53,9 +53,9 @@ function replaceInFile(rel, regex, replacement) {
 }
 
 function applyPerFileVersions(rel, fallbackVersion, fileHashes) {
-  const regex = /((?:\.\.\/)?(?:css|js)\/[A-Za-z0-9_./-]+\.min\.(?:js|css))\?v=[0-9A-Za-z_]+/g;
+  const regex = /((?:\.\.\/|\.\/)?(?:css|js)\/[A-Za-z0-9_./-]+\.min\.(?:js|css))\?v=[0-9A-Za-z_]+/g;
   return replaceInFile(rel, regex, (full, assetPath) => {
-    const norm = assetPath.replace(/^\.\.\//, '');
+    const norm = assetPath.replace(/^(?:\.\.\/|\.\/)/, '');
     const v = (fileHashes && fileHashes[norm]) ? fileHashes[norm] : fallbackVersion;
     return `${assetPath}?v=${v}`;
   });
@@ -64,6 +64,7 @@ function applyPerFileVersions(rel, fallbackVersion, fileHashes) {
 function applyVersion(version, fileHashes) {
   applyPerFileVersions('index.html', version, fileHashes);
   applyPerFileVersions('app/index.html', version, fileHashes);
+  applyPerFileVersions('sw.js', version, fileHashes);
   replaceInFile('sw.js', /pksleep-static-v[0-9A-Za-z_]+/g, `pksleep-static-v${version}`);
 }
 

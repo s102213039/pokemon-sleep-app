@@ -146,13 +146,21 @@ check('GAME_CONFIG canonical defaults and extrapolation math', () => {
   assert.deepStrictEqual(GAME_CONFIG.getAllPokedexPinMilestones(), [10, 25, 30, 50, 60, 70, 80, 100]);
 });
 
-check('index.html & app/index.html load gameConfig.min.js before domUtils & match synced caps', () => {
+check('index.html & app/index.html load gameConfig before domUtils & match synced caps', () => {
   const caps = GAME_CONFIG.getCaps();
+  const bootCorePath = path.join(ROOT_DIR, 'js/core/boot-core.min.js');
+  const bootCoreSrc = fs.existsSync(bootCorePath) ? fs.readFileSync(bootCorePath, 'utf8') : '';
   for (const rel of ['index.html', path.join('app', 'index.html')]) {
     const html = fs.readFileSync(path.join(ROOT_DIR, rel), 'utf8');
-    const cfgIdx = html.indexOf('gameConfig.min.js');
-    const domIdx = html.indexOf('domUtils.min.js');
-    assert(cfgIdx > 0 && domIdx > cfgIdx, `${rel} must load gameConfig.min.js before domUtils.min.js`);
+    if (html.includes('boot-core.min.js')) {
+      const cfgIdx = bootCoreSrc.indexOf('GAME_CONFIG');
+      const domIdx = bootCoreSrc.indexOf('DOMUtils');
+      assert(cfgIdx > 0 && domIdx > cfgIdx, `boot-core.min.js (loaded by ${rel}) must define GAME_CONFIG before DOMUtils`);
+    } else {
+      const cfgIdx = html.indexOf('gameConfig.min.js');
+      const domIdx = html.indexOf('domUtils.min.js');
+      assert(cfgIdx > 0 && domIdx > cfgIdx, `${rel} must load gameConfig.min.js before domUtils.min.js`);
+    }
     assert(html.includes(`id="recipe-level-slider"`) && html.includes(`max="${caps.RECIPE_LEVEL_CAP}"`), `${rel} recipe-level-slider max matches config`);
     assert(html.includes(`id="recipe-level-max-label">Lv.${caps.RECIPE_LEVEL_CAP}</span>`), `${rel} recipe-level-max-label matches config`);
     assert(html.includes(`id="island-bonus-slider"`) && html.includes(`max="${caps.ISLAND_BONUS_CAP}" step="${caps.ISLAND_BONUS_STEP}"`), `${rel} island-bonus-slider max/step matches config`);

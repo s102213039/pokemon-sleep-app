@@ -698,9 +698,13 @@ function getPokemonEvolutionItems(pkm) {
       req.includes(def.name_cn) ||
       req.toLowerCase().includes(def.name_en.toLowerCase())
     ) {
-      let displayName = def.name_tw;
+      const activeLang = (typeof window !== 'undefined' && window.I18N && typeof window.I18N.getLanguage === 'function')
+        ? window.I18N.getLanguage()
+        : 'zh-TW';
+      let displayName = activeLang === 'en-US' ? def.name_en : (activeLang === 'zh-CN' ? def.name_cn : def.name_tw);
       if (typeof window !== 'undefined' && window.I18N && typeof window.I18N.getItemName === 'function') {
-        displayName = window.I18N.getItemName(def.id) || def.name_tw;
+        const lookedUp = window.I18N.getItemName(def.id);
+        if (lookedUp && lookedUp !== def.id) displayName = lookedUp;
       }
       let iconUrl = def.icon;
       if (typeof window !== 'undefined' && Array.isArray(window.ITEMS_DATA)) {

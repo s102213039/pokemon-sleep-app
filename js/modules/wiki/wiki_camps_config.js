@@ -189,6 +189,30 @@
   const STORAGE_KEY_ISLAND_EXPERT = 'pksleep_active_island_expert';
   const STORAGE_KEY_ISLAND_SLEEP_TYPE = 'pksleep_active_island_sleep_type';
 
+  function _hydrateCampsData(data) {
+    if (!data) return;
+    if (data.ISLAND_EXPERT_MODES) {
+      if (typeof ISLAND_EXPERT_MODES === 'object' && ISLAND_EXPERT_MODES !== null) {
+        Object.assign(ISLAND_EXPERT_MODES, data.ISLAND_EXPERT_MODES);
+      }
+      if (ISLANDS_DATA[0] && data.ISLAND_EXPERT_MODES.greengrass) {
+        ISLANDS_DATA[0].expertMode = data.ISLAND_EXPERT_MODES.greengrass;
+      }
+      if (ISLANDS_DATA[1] && data.ISLAND_EXPERT_MODES.cyan) {
+        ISLANDS_DATA[1].expertMode = data.ISLAND_EXPERT_MODES.cyan;
+      }
+    }
+    if (Array.isArray(data.ISLANDS_STD_DATA) && ISLANDS_DATA.length <= 2) {
+      for (let i = 0; i < data.ISLANDS_STD_DATA.length; i++) {
+        ISLANDS_DATA.push(data.ISLANDS_STD_DATA[i]);
+      }
+    }
+    if (typeof _wikiCampsDataHydrated !== 'undefined') _wikiCampsDataHydrated = true;
+    if (typeof getSavedIslandId === 'function' && typeof currentIslandId !== 'undefined') {
+      currentIslandId = getSavedIslandId();
+    }
+  }
+
   // --- 9. 睡姿圖鑑目標資料庫 (Sleep Dex Goals DB) ---
   const SLEEP_STYLE_GOALS_DATA = [
     {

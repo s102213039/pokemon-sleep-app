@@ -18,17 +18,43 @@
       : Array.from(new Set([30, 50, 60, caps.POKEMON_LEVEL_CAP, 80, caps.THEORETICAL_MAX_LEVEL].filter(Boolean))).sort((a, b) => a - b);
 
     const deferSubpanels = !!(container && container.id === 'panel-wiki' && container.style && container.style.display === 'none');
-    const shouldRenderSubpanel = (subName) => !deferSubpanels || currentWikiSubTab === subName || subName === 'ratings';
+    const shouldRenderSubpanel = (subName) => {
+      if (typeof _isWikiSubtabChunkReady === 'function' && !_isWikiSubtabChunkReady(subName)) return false;
+      return !deferSubpanels || currentWikiSubTab === subName || subName === 'ratings';
+    };
 
 
     function _renderWikiSubpanelBody(subTabId) {
       if (subTabId === 'skills') return _renderWikiSkillsBody();
       if (subTabId === 'subskills') return _renderWikiSubskillsBody(base);
       if (subTabId === 'ingredients') return `<div id="wiki-ingredient-ladder-coordinate">${renderCoordinateLadder()}</div>`;
-      if (subTabId === 'skills_ladder') return `<div id="wiki-skill-ladder-coordinate">${typeof renderSkillCoordinateLadder === 'function' ? renderSkillCoordinateLadder() : ''}</div>`;
+      if (subTabId === 'skills_ladder') {
+        if (typeof _isWikiSubtabChunkReady === 'function' && !_isWikiSubtabChunkReady('skills_ladder')) {
+          _ensureWikiSubtabChunk('skills_ladder').then((ok) => {
+            if (!ok) return;
+            const p = document.getElementById('wiki-subpanel-skills_ladder');
+            if (p) {
+              p.innerHTML = `<div id="wiki-skill-ladder-coordinate">${typeof renderSkillCoordinateLadder === 'function' ? renderSkillCoordinateLadder() : ''}</div>`;
+              if (typeof bindWikiFloatingFabs === 'function') { try { bindWikiFloatingFabs(); } catch (e) {} }
+            }
+          }).catch(() => {});
+          return `<div style="text-align:center;padding:48px 16px;color:var(--text-muted);">${window.I18N?.t?.('pokedex.loading') ?? '載入中...'}</div>`;
+        }
+        return `<div id="wiki-skill-ladder-coordinate">${typeof renderSkillCoordinateLadder === 'function' ? renderSkillCoordinateLadder() : ''}</div>`;
+      }
       if (subTabId === 'values') return renderValuesBoard();
       if (subTabId === 'ratings') return _renderWikiRatingsBody(caps, sleepExpTargetLevels);
-      if (subTabId === 'islands') return renderIslandsSubpanel();
+      if (subTabId === 'islands') {
+        if (typeof _isWikiSubtabChunkReady === 'function' && !_isWikiSubtabChunkReady('islands')) {
+          _ensureWikiSubtabChunk('islands').then((ok) => {
+            if (!ok) return;
+            const p = document.getElementById('wiki-subpanel-islands');
+            if (p) p.innerHTML = renderIslandsSubpanel();
+          }).catch(() => {});
+          return `<div style="text-align:center;padding:48px 16px;color:var(--text-muted);">${window.I18N?.t?.('pokedex.loading') ?? '載入中...'}</div>`;
+        }
+        return renderIslandsSubpanel();
+      }
       if (subTabId === 'items') return renderItemsSubpanel();
       return '';
     }
@@ -75,6 +101,10 @@
     try {
       initCalcCustomSelects();
       if (typeof bindWikiFloatingFabs === 'function') bindWikiFloatingFabs();
+      if (typeof _isWikiSubtabChunkReady === 'function' && !_isWikiSubtabChunkReady(currentWikiSubTab)) {
+        const activeSub = document.getElementById(`wiki-subpanel-${currentWikiSubTab}`);
+        if (activeSub) activeSub.innerHTML = _renderWikiSubpanelBody(currentWikiSubTab);
+      }
     } catch (e) {}
   }
 
@@ -201,6 +231,8 @@
     TOP_RECIPES_FOR_INGREDIENTS: TOP_RECIPES_FOR_INGREDIENTS,
     getPokemonLadderSpecialty: getPokemonLadderSpecialty,
     ISLANDS_DATA: ISLANDS_DATA,
+    _hydrateCampsData: typeof _hydrateCampsData === 'function' ? _hydrateCampsData : undefined,
+    _hydrateSkillLadderData: typeof _hydrateSkillLadderData === 'function' ? _hydrateSkillLadderData : undefined,
     SLEEP_STYLE_GOALS_DATA: SLEEP_STYLE_GOALS_DATA,
     selectIsland: selectIsland,
     toggleIslandExpertMode: toggleIslandExpertMode,

@@ -153,33 +153,34 @@ const _CORE_DESKTOP_MODULES = [
   'base.css',
   'components/search_controls.css',
   'components/custom_select.css',
-  'components/modals/settings_modal.css',
   'components/diagnostics.css',
   'components/back_to_top.css',
   'views/pokedex_sidebar.css',
   'views/pokedex_cards.css',
   'views/pokedex_table.css',
   'views/pokedex_filters.css',
-  'views/box/box_editor.css',
-  'views/box/box_subskills.css',
   'components/modals/pokedex_modal_hero.css',
   'components/modals/pokedex_modal_slots.css',
   'components/modals/pokedex_modal_formulas.css',
   'components/modals/pokedex_modal_themes.css',
   'components/modals/pokedex_modal_light.css',
-  'views/box/box_cloud_auth.css',
   'mobile/responsive_panels.css',
   'mobile/responsive_modals.css',
   'mobile/modal_overrides.css'
 ];
 
 const _CORE_MOBILE_EXTRA = [
-  'components/modals/settings_h5.css',
   'mobile/h5_pokedex_viewport.css',
   'mobile/h5_fab_drawer.css',
   'mobile/h5_pull_to_refresh.css',
   'mobile/dock_nav.css',
   'mobile/modal_pokedex_sheet.css'
+];
+
+const _MODALS_SHARED_MODULES = [
+  'views/box/box_cloud_auth.css',
+  'components/modals/settings_modal.css',
+  'components/modals/settings_h5.css'
 ];
 
 const _TAB_RECIPES_MODULES = [
@@ -198,7 +199,7 @@ const _TAB_WIKI_MODULES = CSS_MODULES.filter(m =>
 );
 
 const _TAB_BOX_MODULES = CSS_MODULES.filter(m =>
-  (m.startsWith('views/box/') && m !== 'views/box/box_cloud_auth.css' && m !== 'views/box/box_editor.css' && m !== 'views/box/box_subskills.css') ||
+  (m.startsWith('views/box/') && m !== 'views/box/box_cloud_auth.css') ||
   m.startsWith('views/lab/') ||
   m === 'mobile/box_list.css' ||
   m === 'mobile/box_fab_themes.css' ||
@@ -228,6 +229,7 @@ function _orderByCascade(list) {
 const CSS_SPLIT_BUNDLES = {
   'core-desktop': _orderByCascade(_CORE_DESKTOP_MODULES),
   'core-mobile': _orderByCascade([..._CORE_DESKTOP_MODULES, ..._CORE_MOBILE_EXTRA]),
+  'modals-shared': _orderByCascade(_MODALS_SHARED_MODULES),
   'tab-recipes': _orderByCascade(_TAB_RECIPES_MODULES),
   'tab-wiki': _orderByCascade(_TAB_WIKI_MODULES),
   'tab-box': _orderByCascade(_TAB_BOX_MODULES),

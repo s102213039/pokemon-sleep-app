@@ -18,6 +18,7 @@ const PROD_FILES = [
   { src: 'css/styles.css', dest: 'css/styles.min.css', type: 'css' },
   { src: null, dest: 'css/core-desktop.min.css', type: 'css', cssSplitKey: 'core-desktop' },
   { src: null, dest: 'css/core-mobile.min.css', type: 'css', cssSplitKey: 'core-mobile' },
+  { src: null, dest: 'css/modals-shared.min.css', type: 'css', cssSplitKey: 'modals-shared' },
   { src: null, dest: 'css/tab-recipes.min.css', type: 'css', cssSplitKey: 'tab-recipes' },
   { src: null, dest: 'css/tab-wiki.min.css', type: 'css', cssSplitKey: 'tab-wiki' },
   { src: null, dest: 'css/tab-box.min.css', type: 'css', cssSplitKey: 'tab-box' },
@@ -28,6 +29,8 @@ const PROD_FILES = [
   { src: 'js/core/cloudSync.js', dest: 'js/core/cloudSync.min.js', type: 'js' },
   { src: 'js/core/i18n.js', dest: 'js/core/i18n.min.js', type: 'js' },
   { src: null, dest: 'js/core/i18n.core.min.js', type: 'js', virtualKey: 'core' },
+  { src: null, dest: 'js/core/i18n.items.min.js', type: 'js', virtualKey: 'items' },
+  { src: null, dest: 'js/core/i18n.shells.min.js', type: 'js', virtualKey: 'shells' },
   { src: null, dest: 'js/core/i18n.zh-TW.min.js', type: 'js', virtualKey: 'zh-TW' },
   { src: null, dest: 'js/core/i18n.zh-CN.min.js', type: 'js', virtualKey: 'zh-CN' },
   { src: null, dest: 'js/core/i18n.en-US.min.js', type: 'js', virtualKey: 'en-US' },
@@ -35,11 +38,14 @@ const PROD_FILES = [
   { src: 'js/components/customSelect.js', dest: 'js/components/customSelect.min.js', type: 'js' },
   { src: 'js/components/popoverCoordinator.js', dest: 'js/components/popoverCoordinator.min.js', type: 'js' },
   { src: 'js/core/historyRouter.js', dest: 'js/core/historyRouter.min.js', type: 'js', bundle: true },
+  { src: null, dest: 'js/core/boot-core.min.js', type: 'js', bootCore: true },
   { src: 'js/modules/app.js', dest: 'js/modules/app.min.js', type: 'js' },
   { src: 'js/modules/recipes.js', dest: 'js/modules/recipes.min.js', type: 'js' },
   { src: 'js/data/items.js', dest: 'js/data/items.min.js', type: 'js' },
   { src: 'js/data/ladder_data.js', dest: 'js/data/ladder_data.min.js', type: 'js' },
-  { src: 'js/modules/wiki.js', dest: 'js/modules/wiki.min.js', type: 'js' },
+  { src: null, dest: 'js/data/wiki_camps_data.min.js', type: 'js', wikiSplitKey: 'campsData' },
+  { src: null, dest: 'js/data/wiki_skill_ladder_data.min.js', type: 'js', wikiSplitKey: 'skillLadderData' },
+  { src: null, dest: 'js/modules/wiki.min.js', type: 'js', wikiSplitKey: 'wikiCore' },
   { src: 'js/modules/box.js', dest: 'js/modules/box.min.js', type: 'js' },
   { src: 'js/modules/news.js', dest: 'js/modules/news.min.js', type: 'js' },
   { src: 'js/modules/appraisal.js', dest: 'js/modules/appraisal.min.js', type: 'js' }
@@ -54,8 +60,10 @@ async function buildProd() {
 
   const { buildI18nPacks } = require('./build_i18n');
   const { buildSplitCss } = require('./build_css');
+  const { buildWikiProdSplit } = require('./build_wiki');
   let i18nPacksCache = null;
   let splitCssCache = null;
+  let wikiSplitCache = null;
 
   for (const item of PROD_FILES) {
     const destPath = path.join(ROOT_DIR, item.dest);
@@ -83,10 +91,62 @@ async function buildProd() {
         legalComments: 'none',
         charset: 'utf8'
       });
+    } else if (item.bootCore) {
+      if (!i18nPacksCache) i18nPacksCache = buildI18nPacks();
+      const bootParts = [
+        fs.readFileSync(path.join(ROOT_DIR, 'js/core/idbStorage.js'), 'utf8'),
+        fs.readFileSync(path.join(ROOT_DIR, 'js/core/gameConfig.js'), 'utf8'),
+        fs.readFileSync(path.join(ROOT_DIR, 'js/core/domUtils.js'), 'utf8'),
+        fs.readFileSync(path.join(ROOT_DIR, 'js/core/cloudSync.js'), 'utf8'),
+        i18nPacksCache.core,
+        fs.readFileSync(path.join(ROOT_DIR, 'js/core/telemetry.js'), 'utf8'),
+        fs.readFileSync(path.join(ROOT_DIR, 'js/components/customSelect.js'), 'utf8'),
+        fs.readFileSync(path.join(ROOT_DIR, 'js/components/popoverCoordinator.js'), 'utf8'),
+        fs.readFileSync(path.join(ROOT_DIR, 'js/core/historyRouter.min.js'), 'utf8')
+      ];
+      const contents = bootParts.join('\n;\n');
+      rawSize = Buffer.byteLength(contents, 'utf8');
+      totalRawBytes += rawSize;
+
+      await esbuild.build({
+        stdin: {
+          contents,
+          resolveDir: ROOT_DIR,
+          sourcefile: 'js/core/boot-core.virtual.js',
+          loader: 'js'
+        },
+        outfile: destPath,
+        minify: true,
+        sourcemap: false,
+        legalComments: 'none',
+        charset: 'utf8'
+      });
+    } else if (item.wikiSplitKey) {
+      if (!wikiSplitCache) wikiSplitCache = buildWikiProdSplit();
+      const contents = wikiSplitCache[item.wikiSplitKey];
+      if (!contents) {
+        throw new Error(`[build_prod] Missing virtual wiki split bundle: ${item.wikiSplitKey}`);
+      }
+      rawSize = Buffer.byteLength(contents, 'utf8');
+      totalRawBytes += rawSize;
+
+      await esbuild.build({
+        stdin: {
+          contents,
+          resolveDir: ROOT_DIR,
+          sourcefile: `js/modules/${item.wikiSplitKey}.virtual.js`,
+          loader: 'js'
+        },
+        outfile: destPath,
+        minify: true,
+        sourcemap: false,
+        legalComments: 'none',
+        charset: 'utf8'
+      });
     } else if (item.virtualKey) {
       if (!i18nPacksCache) i18nPacksCache = buildI18nPacks();
-      const contents = item.virtualKey === 'core'
-        ? i18nPacksCache.core
+      const contents = (item.virtualKey === 'core' || item.virtualKey === 'items' || item.virtualKey === 'shells')
+        ? i18nPacksCache[item.virtualKey]
         : i18nPacksCache.packs[item.virtualKey];
       if (!contents) {
         throw new Error(`[build_prod] Missing virtual i18n bundle: ${item.virtualKey}`);

@@ -4693,7 +4693,7 @@ registerResources({
 
   // 預排序與預建立英文對照快取，避免於每次呼叫時重複排序與建構陣列
   const SORTED_POKEMON_NAMES_KEYS = Object.keys(POKEMON_NAMES).sort((a, b) => b.length - a.length);
-  const ITEM_NAMES_EN_ENTRIES = Object.entries(ITEM_NAMES).filter(([, item]) => item && item['en-US']).sort((a, b) => b[0].length - a[0].length);
+  let ITEM_NAMES_EN_ENTRIES = Object.entries(ITEM_NAMES).filter(([, item]) => item && item['en-US']).sort((a, b) => b[0].length - a[0].length);
   const INGREDIENT_NAMES_EN_ENTRIES = Object.entries(INGREDIENT_NAMES).filter(([, item]) => item && item['en-US']).sort((a, b) => b[0].length - a[0].length);
   const ISLAND_NAMES_EN_ENTRIES = Object.entries(ISLAND_NAMES).filter(([, item]) => item && item['en-US']).sort((a, b) => b[0].length - a[0].length);
   const TYPE_NAMES_EN_ENTRIES = Object.entries(TYPE_NAMES).filter(([, item]) => item && item['en-US']).sort((a, b) => b[0].length - a[0].length);
@@ -5788,9 +5788,12 @@ aria-label="搜尋料理">
     let base = (typeof window !== 'undefined' && window.__DATA_BASE_PATH__) ? window.__DATA_BASE_PATH__ : '';
     let ver = '';
     if (typeof document !== 'undefined' && typeof document.querySelector === 'function') {
-      const coreScript = document.querySelector('script[src*="i18n.core.min.js"]');
-      if (coreScript && coreScript.src) {
-        const vm = coreScript.src.match(/\?v=([0-9A-Za-z_]+)/);
+      const refScript =
+        document.querySelector('script[src*="i18n.zh-TW.min.js"]') ||
+        document.querySelector('script[src*="boot-core.min.js"]') ||
+        document.querySelector('script[src*="i18n.core.min.js"]');
+      if (refScript && refScript.src) {
+        const vm = refScript.src.match(/\?v=([0-9A-Za-z_]+)/);
         if (vm) ver = `?v=${vm[1]}`;
       }
       if (!base && typeof location !== 'undefined' && location.pathname && location.pathname.includes('/app/')) {
@@ -6417,8 +6420,19 @@ aria-label="搜尋料理">
     });
   }
 
+  function _registerItemNames(entries) {
+    if (!entries || typeof entries !== 'object') return;
+    Object.assign(ITEM_NAMES, entries);
+    ITEM_NAMES_EN_ENTRIES = Object.entries(ITEM_NAMES)
+      .filter(([, item]) => item && item['en-US'])
+      .sort((a, b) => b[0].length - a[0].length);
+    if (typeof _lazyTrEnFn !== 'undefined') {
+      _lazyTrEnFn = null;
+    }
+  }
+
   const I18NExport = {
-    t, STR, field, pick, text, getDateLocale, registerResources,
+    t, STR, field, pick, text, getDateLocale, registerResources, _registerItemNames,
     getLanguage, getLang: getLanguage, get currentLang() { return currentLang; },
     setLanguage, toSimplified: toSimplifiedChinese, updateSearchInputHighlight,
     getTypeName, getTypeIconSvg, TYPE_SVG_PATHS, TYPE_CANONICAL_MAP,

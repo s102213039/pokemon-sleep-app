@@ -218,7 +218,10 @@
           return results.every(Boolean);
         });
       }
-      if (typeof window !== 'undefined') window.loadLazyCssForTab = loadLazyCssForTab;
+      if (typeof window !== 'undefined') {
+        window.loadLazyCssForTab = loadLazyCssForTab;
+        window.isTabCssReady = isTabCssReady;
+      }
 
       let _uiIconWarmupDone = false;
       function scheduleIdleUiIconWarmup() {

@@ -654,12 +654,19 @@ if (typeof document !== 'undefined') {
 
     if (syncConfigBtn && settingsModal) {
       syncConfigBtn.addEventListener('click', () => {
-        if (ghPatInput) ghPatInput.value = ghPat || '';
-        applyTheme(currentTheme);
-        updateLangButtons();
-        prepareOverlayOpen(settingsModal);
-        settingsModal.style.display = 'flex';
-        if (typeof window.portalMobileOverlays === 'function') window.portalMobileOverlays(settingsModal);
+        const showSettings = () => {
+          if (ghPatInput) ghPatInput.value = ghPat || '';
+          applyTheme(currentTheme);
+          updateLangButtons();
+          prepareOverlayOpen(settingsModal);
+          settingsModal.style.display = 'flex';
+          if (typeof window.portalMobileOverlays === 'function') window.portalMobileOverlays(settingsModal);
+        };
+        if (typeof window.loadLazyCssForTab === 'function' && !(typeof window.isTabCssReady === 'function' && window.isTabCssReady('modals'))) {
+          window.loadLazyCssForTab('modals').then(showSettings, showSettings);
+        } else {
+          showSettings();
+        }
       });
 
       if (settingsCloseBtn) {

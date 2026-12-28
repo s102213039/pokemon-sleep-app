@@ -450,12 +450,21 @@ function registerTier4Part4() {
     // 4. HTML script tag verification in index.html & app/index.html
     const indexHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'index.html'), 'utf8');
     const appIndexHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'app', 'index.html'), 'utf8');
-    assert(indexHtml.includes('js/core/domUtils.min.js') || indexHtml.includes('js/core/domUtils.js'), 'index.html must include domUtils.js');
-    assert(indexHtml.includes('js/components/customSelect.min.js') || indexHtml.includes('js/components/customSelect.js'), 'index.html must include customSelect.js');
-    assert(indexHtml.includes('js/components/popoverCoordinator.min.js') || indexHtml.includes('js/components/popoverCoordinator.js'), 'index.html must include popoverCoordinator.js');
-    assert(appIndexHtml.includes('js/core/domUtils.min.js') || appIndexHtml.includes('js/core/domUtils.js'), 'app/index.html must include domUtils.js');
-    assert(appIndexHtml.includes('js/components/customSelect.min.js') || appIndexHtml.includes('js/components/customSelect.js'), 'app/index.html must include customSelect.js');
-    assert(appIndexHtml.includes('js/components/popoverCoordinator.min.js') || appIndexHtml.includes('js/components/popoverCoordinator.js'), 'app/index.html must include popoverCoordinator.js');
+    const bootCorePath = path.join(WORKSPACE_ROOT, 'js', 'core', 'boot-core.min.js');
+    const bootCoreCode = fs.existsSync(bootCorePath) ? fs.readFileSync(bootCorePath, 'utf8') : '';
+    const hasBootCore = indexHtml.includes('js/core/boot-core.min.js') && appIndexHtml.includes('../js/core/boot-core.min.js');
+    if (hasBootCore) {
+      assert(bootCoreCode.includes('DOMUtils'), 'boot-core.min.js must bundle domUtils');
+      assert(bootCoreCode.includes('CustomSelect'), 'boot-core.min.js must bundle customSelect');
+      assert(bootCoreCode.includes('PopoverCoordinator'), 'boot-core.min.js must bundle popoverCoordinator');
+    } else {
+      assert(indexHtml.includes('js/core/domUtils.min.js') || indexHtml.includes('js/core/domUtils.js'), 'index.html must include domUtils.js');
+      assert(indexHtml.includes('js/components/customSelect.min.js') || indexHtml.includes('js/components/customSelect.js'), 'index.html must include customSelect.js');
+      assert(indexHtml.includes('js/components/popoverCoordinator.min.js') || indexHtml.includes('js/components/popoverCoordinator.js'), 'index.html must include popoverCoordinator.js');
+      assert(appIndexHtml.includes('js/core/domUtils.min.js') || appIndexHtml.includes('js/core/domUtils.js'), 'app/index.html must include domUtils.js');
+      assert(appIndexHtml.includes('js/components/customSelect.min.js') || appIndexHtml.includes('js/components/customSelect.js'), 'app/index.html must include customSelect.js');
+      assert(appIndexHtml.includes('js/components/popoverCoordinator.min.js') || appIndexHtml.includes('js/components/popoverCoordinator.js'), 'app/index.html must include popoverCoordinator.js');
+    }
   });
 
 
@@ -1778,10 +1787,18 @@ function registerTier4Part4() {
     assert(indexHtml.includes('wiki.min.js'), 'index.html must reference wiki.min.js');
     assert(indexHtml.includes('box.min.js'), 'index.html must reference box.min.js');
     assert(indexHtml.includes('appraisal.min.js'), 'index.html must reference appraisal.min.js');
-    assert(indexHtml.includes('telemetry.min.js'), 'index.html must reference telemetry.min.js');
+    const bootCoreMinPath = path.resolve(WORKSPACE_ROOT, 'js/core/boot-core.min.js');
+    const bootCoreMinCode = fs.existsSync(bootCoreMinPath) ? fs.readFileSync(bootCoreMinPath, 'utf8') : '';
+    assert(
+      indexHtml.includes('telemetry.min.js') || (indexHtml.includes('boot-core.min.js') && bootCoreMinCode.includes('TelemetryManager')),
+      'index.html must load TelemetryManager (via telemetry.min.js or boot-core.min.js)'
+    );
 
     assert(appIndexHtml.includes('app.min.js'), 'app/index.html must reference app.min.js');
-    assert(appIndexHtml.includes('telemetry.min.js'), 'app/index.html must reference telemetry.min.js');
+    assert(
+      appIndexHtml.includes('telemetry.min.js') || (appIndexHtml.includes('boot-core.min.js') && bootCoreMinCode.includes('TelemetryManager')),
+      'app/index.html must load TelemetryManager (via telemetry.min.js or boot-core.min.js)'
+    );
 
     // 4. Verify Telemetry & Observability Engine
     const telemetryPath = path.resolve(WORKSPACE_ROOT, 'js/core/telemetry.js');
