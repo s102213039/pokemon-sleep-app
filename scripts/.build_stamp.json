@@ -1,14 +1,14 @@
 {
-  "hash": "a9e536acf172fde223c71e8aa6f4367d522c7773dc61ecb2768be2cc2317009c",
-  "version": "20261228_0123",
+  "hash": "92d5bf326dd9d50cbe0ab7249b4b031203ca6f2fbe19aa0bcc6e2c24ba63b2a7",
+  "version": "20261228_0809",
   "fileHashes": {
     "css/core-desktop.min.css": "236edeaa",
     "css/core-mobile.min.css": "a2cc1b5f",
-    "css/styles.min.css": "716e359d",
+    "css/styles.min.css": "ab92b539",
     "css/tab-box.min.css": "18a9a12b",
     "css/tab-news.min.css": "57bd1059",
     "css/tab-recipes.min.css": "be3751c9",
-    "css/tab-wiki.min.css": "d3247b0a",
+    "css/tab-wiki.min.css": "96da52cd",
     "js/components/customSelect.min.js": "e3a92140",
     "js/components/popoverCoordinator.min.js": "af856f89",
     "js/core/cloudSync.min.js": "f6bae5fc",

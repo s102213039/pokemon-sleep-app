@@ -32035,20 +32035,21 @@ body:not(.mobile-h5-app) .island-sleep-cell-wrap:hover {
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-  padding: 10px 14px 14px;
+  padding: 8px 12px 12px;
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 6px;
 }
 
 .ladder-recipe-card {
   position: relative;
   overflow: hidden;
+  flex-shrink: 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 10px 12px;
-  border-radius: 12px;
+  gap: 4px;
+  padding: 7px 10px;
+  border-radius: 10px;
   background: var(--bg-card-inner, rgba(255, 255, 255, 0.03));
   border: 1px solid var(--border-color, rgba(255, 255, 255, 0.08));
   cursor: pointer;
@@ -32073,20 +32074,20 @@ body:not(.mobile-h5-app) .island-sleep-cell-wrap:hover {
 .recipe-card-top {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .recipe-card-rank {
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 800;
   color: var(--text-muted, #64748b);
-  min-width: 20px;
+  min-width: 18px;
   text-align: center;
 }
 
 .recipe-card-icon {
-  width: 48px;
-  height: 48px;
+  width: 38px;
+  height: 38px;
   object-fit: contain;
   flex-shrink: 0;
   border-radius: 0;
@@ -32100,19 +32101,20 @@ body:not(.mobile-h5-app) .island-sleep-cell-wrap:hover {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 1px;
 }
 
 .recipe-card-name-row {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   flex-wrap: wrap;
 }
 
 .recipe-card-name {
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 700;
+  line-height: 1.25;
   color: var(--text-title, #f8fafc);
 }
 
@@ -32148,15 +32150,15 @@ body:not(.mobile-h5-app) .island-sleep-cell-wrap:hover {
   z-index: 2;
   font-size: 10px;
   font-weight: 700;
-  line-height: 1.35;
-  color: var(--accent-color, #38bdf8);
-  background: rgba(56, 189, 248, 0.2);
+  line-height: 1.3;
+  color: #ffffff;
+  background: var(--accent-color, #38bdf8);
   border-top: none;
   border-right: none;
-  border-left: 1px solid rgba(56, 189, 248, 0.45);
-  border-bottom: 1px solid rgba(56, 189, 248, 0.45);
-  padding: 2px 8px 3px 9px;
-  border-radius: 0 11px 0 9px;
+  border-left: 1px solid var(--accent-color, #38bdf8);
+  border-bottom: 1px solid var(--accent-color, #38bdf8);
+  padding: 1px 7px 2px 8px;
+  border-radius: 0 9px 0 8px;
   pointer-events: none;
   white-space: nowrap;
 }
@@ -32164,11 +32166,11 @@ body:not(.mobile-h5-app) .island-sleep-cell-wrap:hover {
 .recipe-card-energy-row {
   display: flex;
   align-items: baseline;
-  gap: 5px;
+  gap: 4px;
 }
 
 .recipe-card-energy-num {
-  font-size: 13.5px;
+  font-size: 12.5px;
   font-weight: 700;
   color: var(--color-accent-gold, #fbbf24);
 }
@@ -32179,7 +32181,7 @@ body:not(.mobile-h5-app) .island-sleep-cell-wrap:hover {
 }
 
 .recipe-card-pot {
-  margin-left: 8px;
+  margin-left: 6px;
   font-size: 11px;
   color: var(--text-muted, #64748b);
 }
@@ -32187,7 +32189,7 @@ body:not(.mobile-h5-app) .island-sleep-cell-wrap:hover {
 .recipe-card-ings-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 6px;
+  gap: 2px 6px;
 }
 
 .recipe-card-ing-chip {
@@ -32675,21 +32677,21 @@ body:not(.mobile-h5-app) .island-sleep-cell-wrap:hover {
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .recipe-card-active-pill,
 [data-theme="midnight"][data-theme-inverted="true"] .recipe-card-active-pill,
 [data-theme="onyx"][data-theme-inverted="true"] .recipe-card-active-pill  {
-  background: #e0f2fe;
-  color: #0369a1;
+  background: #0284c7;
+  color: #ffffff;
   border-top: none;
   border-right: none;
-  border-left: 1px solid #7dd3fc;
-  border-bottom: 1px solid #7dd3fc;
+  border-left: 1px solid #0284c7;
+  border-bottom: 1px solid #0284c7;
 }
 
 [data-theme="emerald"]:not([data-theme-inverted="true"]) .recipe-card-active-pill  {
-  background: #e2e8f0;
-  color: #334155;
+  background: #475569;
+  color: #ffffff;
   border-top: none;
   border-right: none;
-  border-left: 1px solid #cbd5e1;
-  border-bottom: 1px solid #cbd5e1;
+  border-left: 1px solid #475569;
+  border-bottom: 1px solid #475569;
 }
 
 :root[data-surface="light"] .recipe-card-energy-num {
