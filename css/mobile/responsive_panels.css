@@ -535,32 +535,6 @@
     gap: 10px;
   }
 
-  /* 手機端編輯彈窗自適應為 Bottom Sheet */
-  .box-modal-backdrop {
-    padding: 0;
-    align-items: flex-end;
-  }
-
-  .box-modal-dialog {
-    max-height: 92vh;
-    border-radius: 16px 16px 0 0;
-    border-bottom: none;
-    border-left: none;
-    border-right: none;
-    width: 100%;
-    margin: 0;
-  }
-
-  .box-modal-body {
-    flex-direction: column;
-    padding: 12px;
-    gap: 10px;
-  }
-
-  .box-modal-preview-col {
-    width: 100%;
-  }
-
   .box-form-row-3col {
     display: flex;
     flex-direction: row;
@@ -677,35 +651,5 @@
     padding: 12px;
     gap: 12px;
     grid-template-columns: 1fr;
-  }
-
-  .settings-modal-overlay {
-    padding: 16px;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .settings-modal-container {
-    max-height: 85vh;
-    border-radius: 20px;
-    border: 1px solid var(--border-color);
-    width: calc(100% - 16px);
-    max-width: 520px;
-    margin: auto;
-    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.75);
-  }
-
-  .settings-modal-body {
-    padding: 16px;
-    gap: 16px;
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
-    max-height: calc(85vh - 65px);
-  }
-
-  .theme-picker-grid,
-  .lang-switcher-row {
-    grid-template-columns: 1fr;
-    gap: 8px;
   }
 }

@@ -656,3 +656,9 @@ body::-webkit-scrollbar,
 .mobile-h5-app #panel-news[style*="display:none"] {
   display: none !important;
 }
+
+.app-footer-sync-note {
+  margin-top: 8px;
+  color: var(--text-muted);
+  font-size: 11px;
+}

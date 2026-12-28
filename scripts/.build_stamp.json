@@ -1,14 +1,14 @@
 {
-  "hash": "130ad9c1601503dd69e8224c07e32b84a9025b657f7a307360dacb0461c97a24",
-  "version": "20261228_1646",
+  "hash": "118783ecfff6cd51f916932f874c6bd6d294c0321159b2eccc26ad3a36005f91",
+  "version": "20261228_1656",
   "fileHashes": {
-    "css/core-desktop.min.css": "a61ef558",
-    "css/core-mobile.min.css": "e2880ff4",
-    "css/modals-shared.min.css": "14906be8",
-    "css/styles.min.css": "63a7778b",
-    "css/tab-box.min.css": "5178505f",
-    "css/tab-news.min.css": "57bd1059",
-    "css/tab-recipes.min.css": "be3751c9",
+    "css/core-desktop.min.css": "92aa33da",
+    "css/core-mobile.min.css": "4cc0799f",
+    "css/modals-shared.min.css": "cb6641ee",
+    "css/styles.min.css": "b2938006",
+    "css/tab-box.min.css": "6f221e32",
+    "css/tab-news.min.css": "1b3d5f7a",
+    "css/tab-recipes.min.css": "11dddd1b",
     "css/tab-wiki.min.css": "a0e97e18",
     "js/components/customSelect.min.js": "e3a92140",
     "js/components/popoverCoordinator.min.js": "af856f89",
@@ -35,7 +35,7 @@
     "js/modules/box.min.js": "78e310ca",
     "js/modules/news.min.js": "dc1f71db",
     "js/modules/recipes.min.js": "533c7717",
-    "js/modules/wiki.min.js": "4964b445"
+    "js/modules/wiki.min.js": "1995cbee"
   },
   "webpHash": "e936933c0ee5ec69a3bbaab04ab534254f2681919b49968f18819d3b21a0e74a",
   "webpCount": 439,

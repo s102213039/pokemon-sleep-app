@@ -1402,13 +1402,31 @@ check('Perf-5: Consolidated boot-core, lazy wiki/i18n/modal chunks, @2x.webp sib
     assert(fs.statSync(webpPath).size < fs.statSync(pngPath).size, `${stem}@2x.webp must be smaller than ${stem}@2x.png`);
   }
 
-  // 5. sw.js precaches core critical assets with stamped 8-char SHA-256 versions
+  // 5. sw.js precaches core critical assets with stamped 8-char SHA-256 versions & serves .webmanifest from STATIC_CACHE_NAME
   const swJs = fs.readFileSync(path.join(ROOT_DIR, 'sw.js'), 'utf8');
   assert(swJs.includes('CORE_PRECACHE_URLS'), 'sw.js must define CORE_PRECACHE_URLS');
+  assert(swJs.includes(".endsWith('.webmanifest')"), 'sw.js isStaticHeavyAsset must serve precached .webmanifest offline');
   assert(/\.\/css\/core-desktop\.min\.css\?v=[0-9a-f]{8}/.test(swJs), 'sw.js must stamp core-desktop.min.css hash');
   assert(/\.\/css\/core-mobile\.min\.css\?v=[0-9a-f]{8}/.test(swJs), 'sw.js must stamp core-mobile.min.css hash');
   assert(/\.\/js\/core\/boot-core\.min\.js\?v=[0-9a-f]{8}/.test(swJs), 'sw.js must stamp boot-core.min.js hash');
   assert(/\.\/js\/modules\/app\.min\.js\?v=[0-9a-f]{8}/.test(swJs), 'sw.js must stamp app.min.js hash');
+
+  // 6. Split CSS cascade & utility-class ownership guards (no mobile @media inversion or evicted utility classes)
+  const coreDeskCss = fs.readFileSync(path.join(ROOT_DIR, 'css/core-desktop.min.css'), 'utf8');
+  const coreMobCss = fs.readFileSync(path.join(ROOT_DIR, 'css/core-mobile.min.css'), 'utf8');
+  const modalsCss = fs.readFileSync(path.join(ROOT_DIR, 'css/modals-shared.min.css'), 'utf8');
+  const tabBoxCss = fs.readFileSync(path.join(ROOT_DIR, 'css/tab-box.min.css'), 'utf8');
+  const tabRecipesCss = fs.readFileSync(path.join(ROOT_DIR, 'css/tab-recipes.min.css'), 'utf8');
+  const tabNewsCss = fs.readFileSync(path.join(ROOT_DIR, 'css/tab-news.min.css'), 'utf8');
+  assert(coreDeskCss.includes('.app-footer-sync-note') && coreMobCss.includes('.app-footer-sync-note'), 'core CSS must retain .app-footer-sync-note');
+  assert(tabRecipesCss.includes('.recipe-search-box-full'), 'tab-recipes.min.css must include .recipe-search-box-full');
+  assert(tabNewsCss.includes('.news-loading-placeholder'), 'tab-news.min.css must include .news-loading-placeholder');
+  const boxModalBaseIdx = tabBoxCss.indexOf('.box-modal-backdrop{');
+  const boxModalMediaMatch = /@media\s*\(max-width:\s*768px\)\s*\{\s*\.box-modal-backdrop\{/.exec(tabBoxCss);
+  assert(boxModalBaseIdx >= 0 && boxModalMediaMatch && boxModalMediaMatch.index > boxModalBaseIdx, 'tab-box.min.css must place @media (max-width:768px) .box-modal-backdrop after base rule');
+  const settingsGridBaseIdx = modalsCss.indexOf('.theme-picker-grid{');
+  const settingsGridMediaIdx = modalsCss.lastIndexOf('.theme-picker-grid,.lang-switcher-row{grid-template-columns:1fr');
+  assert(settingsGridBaseIdx >= 0 && settingsGridMediaIdx > settingsGridBaseIdx, 'modals-shared.min.css must place @media (max-width:768px) .theme-picker-grid after base rule');
 });
 
 console.log('\n======================================================');

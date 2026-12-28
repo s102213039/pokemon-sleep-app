@@ -582,3 +582,30 @@
   font-weight: 700 !important;
   box-sizing: border-box;
 }
+
+@media (max-width: 768px) {
+  .box-modal-backdrop {
+    padding: 0;
+    align-items: flex-end;
+  }
+
+  .box-modal-dialog {
+    max-height: 92vh;
+    border-radius: 16px 16px 0 0;
+    border-bottom: none;
+    border-left: none;
+    border-right: none;
+    width: 100%;
+    margin: 0;
+  }
+
+  .box-modal-body {
+    flex-direction: column;
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .box-modal-preview-col {
+    width: 100%;
+  }
+}

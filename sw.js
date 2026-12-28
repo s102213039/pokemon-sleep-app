@@ -12,7 +12,7 @@
 
 // 歷史快取標記：用於 activate 事件自動清理歷史舊版快取 pksleep-img-cache-v1 與 pksleep-static-cache-v1
 const IMG_CACHE_NAME = 'pksleep-img-cache-v20261228_01';
-const STATIC_CACHE_NAME = 'pksleep-static-v20261228_1646';
+const STATIC_CACHE_NAME = 'pksleep-static-v20261228_1656';
 const CDN_CACHE_NAME = 'pksleep-cdn-v1';
 const VALID_CACHES = [IMG_CACHE_NAME, STATIC_CACHE_NAME, CDN_CACHE_NAME];
 const TRUSTED_CDN_HOSTS = [
@@ -30,8 +30,8 @@ const CORE_PRECACHE_URLS = [
   './manifest.webmanifest',
   './app/manifest.webmanifest',
   './assets/fonts/inter-latin-var.woff2',
-  './css/core-desktop.min.css?v=a61ef558',
-  './css/core-mobile.min.css?v=e2880ff4',
+  './css/core-desktop.min.css?v=92aa33da',
+  './css/core-mobile.min.css?v=4cc0799f',
   './js/core/i18n.zh-TW.min.js?v=174c34ba',
   './js/core/boot-core.min.js?v=d6e0b482',
   './js/modules/app.min.js?v=4b9aeb67'
@@ -105,7 +105,10 @@ function isStaticHeavyAsset(url) {
   ) {
     return true;
   }
-  // 針對同源帶有明確版本號 (?v=...) 的大型 CSS / JS 靜態資源啟用持久化快取
+  // 針對同源帶有明確版本號 (?v=...) 的大型 CSS / JS 靜態資源與 Web App Manifest 啟用持久化快取
+  if (isSameOrigin && pathname.endsWith('.webmanifest')) {
+    return true;
+  }
   if (isSameOrigin && url.searchParams && url.searchParams.has('v') && (pathname.endsWith('.css') || pathname.endsWith('.js'))) {
     return true;
   }

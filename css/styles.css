@@ -1684,6 +1684,12 @@ body::-webkit-scrollbar,
 .mobile-h5-app #panel-news[style*="display:none"] {
   display: none !important;
 }
+
+.app-footer-sync-note {
+  margin-top: 8px;
+  color: var(--text-muted);
+  font-size: 11px;
+}
 /*  搜尋框有輸入文字時的醒目提示、發光呼吸動態與過濾中標籤 (Prominent Active Search & Pulsing Glow) */
 @keyframes searchActiveOpacityPulse {
   0%,
@@ -4958,6 +4964,7 @@ body:not(.mobile-h5-app) .recipe-main-content #recipe-content-area .pokemon-tabl
 .recipe-pot-val-group { display: flex; align-items: center; gap: 6px; }
 .recipe-energy-label-col { display: flex; flex-direction: column; align-items: flex-start; }
 .recipe-energy-meta { color: var(--text-muted); font-size: 10.5px; font-weight: 400; margin-top: 1px; font-variant-numeric: tabular-nums; }
+.recipe-search-box-full { width: 100%; }
 /* ─── 全域自訂下拉選單系統 (Custom Dropdown System) ────────────────────────── */
 .custom-select-container {
   position: relative;
@@ -5857,32 +5864,6 @@ input[type=range].rf-slider.pot-slider {
     gap: 10px;
   }
 
-  /* 手機端編輯彈窗自適應為 Bottom Sheet */
-  .box-modal-backdrop {
-    padding: 0;
-    align-items: flex-end;
-  }
-
-  .box-modal-dialog {
-    max-height: 92vh;
-    border-radius: 16px 16px 0 0;
-    border-bottom: none;
-    border-left: none;
-    border-right: none;
-    width: 100%;
-    margin: 0;
-  }
-
-  .box-modal-body {
-    flex-direction: column;
-    padding: 12px;
-    gap: 10px;
-  }
-
-  .box-modal-preview-col {
-    width: 100%;
-  }
-
   .box-form-row-3col {
     display: flex;
     flex-direction: row;
@@ -5999,36 +5980,6 @@ input[type=range].rf-slider.pot-slider {
     padding: 12px;
     gap: 12px;
     grid-template-columns: 1fr;
-  }
-
-  .settings-modal-overlay {
-    padding: 16px;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .settings-modal-container {
-    max-height: 85vh;
-    border-radius: 20px;
-    border: 1px solid var(--border-color);
-    width: calc(100% - 16px);
-    max-width: 520px;
-    margin: auto;
-    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.75);
-  }
-
-  .settings-modal-body {
-    padding: 16px;
-    gap: 16px;
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
-    max-height: calc(85vh - 65px);
-  }
-
-  .theme-picker-grid,
-  .lang-switcher-row {
-    grid-template-columns: 1fr;
-    gap: 8px;
   }
 }
 /* ═══════════════════════════════════════════════════════════════
@@ -6582,6 +6533,12 @@ input[type=range].rf-slider.pot-slider {
 [data-theme="onyx"][data-theme-inverted="true"] .news-card.is-expired:hover {
   opacity: 1;
   border-color: #f87171 !important;
+}
+
+.news-loading-placeholder {
+  text-align: center;
+  padding: 60px;
+  color: var(--text-muted);
 }
 /*  日曆活動清單狀態標籤 (Calendar Event List Status Tag) */
 .news-cal-status-tag {
@@ -21554,12 +21511,6 @@ body:not(.mobile-h5-app) .lab-top-ing-chip { font-size: 13px; }
   justify-content: center;
 }
 
-.news-loading-placeholder {
-  text-align: center;
-  padding: 60px;
-  color: var(--text-muted);
-}
-
 .box-subskill-header-row {
   display: flex;
   justify-content: space-between;
@@ -21573,14 +21524,36 @@ body:not(.mobile-h5-app) .lab-top-ing-chip { font-size: 13px; }
   font-weight: 700;
 }
 
-.app-footer-sync-note {
-  margin-top: 8px;
-  color: var(--text-muted);
-  font-size: 11px;
-}
+@media (max-width: 768px) {
+  .settings-modal-overlay {
+    padding: 16px;
+    align-items: center;
+    justify-content: center;
+  }
 
-.recipe-search-box-full {
-  width: 100%;
+  .settings-modal-container {
+    max-height: 85vh;
+    border-radius: 20px;
+    border: 1px solid var(--border-color);
+    width: calc(100% - 16px);
+    max-width: 520px;
+    margin: auto;
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.75);
+  }
+
+  .settings-modal-body {
+    padding: 16px;
+    gap: 16px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    max-height: calc(85vh - 65px);
+  }
+
+  .theme-picker-grid,
+  .lang-switcher-row {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
 }
 /* ───  H5 App 極簡規範設定彈窗 (App-Native Compact Settings Modal) ─── */
 .app-settings-dialog {
@@ -29850,6 +29823,33 @@ body.box-lab-active #box-subpanel-lab {
   font-size: 12px !important;
   font-weight: 700 !important;
   box-sizing: border-box;
+}
+
+@media (max-width: 768px) {
+  .box-modal-backdrop {
+    padding: 0;
+    align-items: flex-end;
+  }
+
+  .box-modal-dialog {
+    max-height: 92vh;
+    border-radius: 16px 16px 0 0;
+    border-bottom: none;
+    border-left: none;
+    border-right: none;
+    width: 100%;
+    margin: 0;
+  }
+
+  .box-modal-body {
+    flex-direction: column;
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .box-modal-preview-col {
+    width: 100%;
+  }
 }
 /* 食材組合橫向條：嚴格單行展示，去除多餘外框與留白 */
 .mobile-h5-app .mobile-box-sheet .box-ing-strip {

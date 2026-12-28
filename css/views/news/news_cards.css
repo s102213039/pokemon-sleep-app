@@ -550,3 +550,9 @@
   opacity: 1;
   border-color: #f87171 !important;
 }
+
+.news-loading-placeholder {
+  text-align: center;
+  padding: 60px;
+  color: var(--text-muted);
+}

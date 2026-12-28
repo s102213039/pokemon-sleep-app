@@ -26,6 +26,10 @@
           return false;
         }
         return true;
+      })
+      .catch(() => {
+        _wikiChunkPromises.delete(subTabId);
+        return false;
       });
     _wikiChunkPromises.set(subTabId, chain);
     return chain;

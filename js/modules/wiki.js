@@ -1449,6 +1449,10 @@
           return false;
         }
         return true;
+      })
+      .catch(() => {
+        _wikiChunkPromises.delete(subTabId);
+        return false;
       });
     _wikiChunkPromises.set(subTabId, chain);
     return chain;
@@ -12686,7 +12690,11 @@
             const p = document.getElementById('wiki-subpanel-skills_ladder');
             if (p) {
               p.innerHTML = `<div id="wiki-skill-ladder-coordinate">${typeof renderSkillCoordinateLadder === 'function' ? renderSkillCoordinateLadder() : ''}</div>`;
+              if (typeof p.removeAttribute === 'function') p.removeAttribute('data-wiki-pending');
               if (typeof bindWikiFloatingFabs === 'function') { try { bindWikiFloatingFabs(); } catch (e) {} }
+              if (typeof window !== 'undefined' && window.I18N && typeof window.I18N.updatePageTranslations === 'function') {
+                try { window.I18N.updatePageTranslations(); } catch (e) {}
+              }
             }
           }).catch(() => {});
           return `<div style="text-align:center;padding:48px 16px;color:var(--text-muted);">${window.I18N?.t?.('pokedex.loading') ?? '載入中...'}</div>`;
@@ -12700,7 +12708,13 @@
           _ensureWikiSubtabChunk('islands').then((ok) => {
             if (!ok) return;
             const p = document.getElementById('wiki-subpanel-islands');
-            if (p) p.innerHTML = renderIslandsSubpanel();
+            if (p) {
+              p.innerHTML = renderIslandsSubpanel();
+              if (typeof p.removeAttribute === 'function') p.removeAttribute('data-wiki-pending');
+              if (typeof window !== 'undefined' && window.I18N && typeof window.I18N.updatePageTranslations === 'function') {
+                try { window.I18N.updatePageTranslations(); } catch (e) {}
+              }
+            }
           }).catch(() => {});
           return `<div style="text-align:center;padding:48px 16px;color:var(--text-muted);">${window.I18N?.t?.('pokedex.loading') ?? '載入中...'}</div>`;
         }
