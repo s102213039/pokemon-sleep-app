@@ -10,7 +10,7 @@
 - **根因修復**：
   - [wiki_ladder_meals.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/wiki/wiki_ladder_meals.css)：`.ladder-recipe-card` 加入 `overflow: hidden` 後於 Flex 縱向容器中未設定 `flex-shrink: 0`，導致 10 張卡片全部被垂直壓扁裁切；補上 `flex-shrink: 0` 立即恢復正常捲動與完整顯示。
 - **緊湊排版與角標配色**：
-  - [wiki_ladder_meals.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/wiki/wiki_ladder_meals.css) 與 [wiki_ladder_meals_h5.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/wiki_ladder_meals_h5.css)：縮小卡片內距（`7px 10px`）、圖示尺寸（`38px`）與卡片間距（`6px`），單張卡片高度精簡至約 `79px`；右上角 `.recipe-card-active-pill` 背景與內側邊框線統一改為與 `.ladder-recipe-card.selected` 大外框完全相同的實色，並於深淺所有主題一律使用純白文字（`#ffffff`）。
+  - [wiki_ladder_meals.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/wiki/wiki_ladder_meals.css)、[wiki_ladder_meals_h5.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/wiki_ladder_meals_h5.css) 與 [wiki_ladder_modal.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/wiki/wiki_ladder_modal.js)：縮小卡片內距（`7px 10px`）、圖示尺寸（`38px`）與卡片間距（`6px`），移除卡片左側多餘排名編號（`.recipe-card-rank`），單張卡片高度精簡至約 `79px`；右上角 `.recipe-card-active-pill` 背景與內側邊框線統一改為與 `.ladder-recipe-card.selected` 大外框完全相同的實色，並於深淺所有主題一律使用純白文字（`#ffffff`）。
 - **驗證**：
   - `npm run build`、`npm run test:fast`（180/180）全數通過，並於 `ego-browser` 實機（394x806）驗證深色（`midnight`）與淺色（`dawn`、`emerald`）主題下卡片無裁切、捲動正常且角標背景／線條／白字完全對齊。
 

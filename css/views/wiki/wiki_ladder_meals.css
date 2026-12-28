@@ -374,14 +374,6 @@
   gap: 8px;
 }
 
-.recipe-card-rank {
-  font-size: 12.5px;
-  font-weight: 800;
-  color: var(--text-muted, #64748b);
-  min-width: 18px;
-  text-align: center;
-}
-
 .recipe-card-icon {
   width: 38px;
   height: 38px;
