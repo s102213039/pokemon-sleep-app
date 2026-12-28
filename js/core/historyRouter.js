@@ -4,17 +4,28 @@
  * Built on the established open-source `history` (v5, Remix / React Training)
  * library, bundled offline via esbuild into `js/core/historyRouter.min.js`.
  *
- * Mobile Back-Button Priority Contract:
+ * Mobile Back-Button Priority Contract (User-Gesture-Armed 3-Slot Model):
+ *   To comply with Chromium's History Manipulation Intervention
+ *   (`should_skip_on_back_forward_ui_`), `init()` NEVER calls `history.push()`
+ *   without user activation. Instead:
+ *     - slot 0 (`exit-sentinel`): initialized via `history.replace()`
+ *     - slot 1 (`home-guard`, `/pokemon`): pushed on first real user gesture
+ *     - slot 2 (`tab-route`, non-Pokedex tab): pushed on user tab switch;
+ *       switching between non-Pokedex tabs replaces slot 2 in place.
+ *
  *   1. If any overlay is open (popover, dropdown, modal, lightbox, bottom sheet,
  *      or mobile filter sidebar drawer), pressing Back closes the topmost overlay
  *      and preserves the current route.
  *   2. Otherwise, if on any tab other than the Home/Pokedex tab (`/pokemon`),
- *      pressing Back returns directly to the Home/Pokedex tab (`/pokemon`).
+ *      pressing Back pops slot 2 -> slot 1 and returns directly to `/pokemon`
+ *      (never exiting directly to the home screen).
  *   3. Only when already on the Home/Pokedex tab (`/pokemon`) with no open overlays:
- *      - Pressing Back once (or pressing Back again slowly after >2s) shows a
- *        localized exit toast and synchronously re-arms the guard entry (never
- *        exits on slow / cumulative presses).
- *      - Pressing Back a second time rapidly within 2s exits the app.
+ *      - Pressing Back pops slot 1 -> slot 0, shows a localized exit toast, and
+ *        stays at slot 0 during the 2-second window.
+ *      - A rapid 2nd Back within 2s natively exits the app.
+ *      - If >2s elapses (or the user touches the screen), the exit window resets
+ *        and slot 1 (`home-guard`) is re-armed so any slow Back is treated as a
+ *        fresh, independent 1st press (never cumulative).
  */
 'use strict';
 
@@ -194,9 +205,11 @@ function createHistoryRouter(envOptions) {
   let unlisten = null;
   let initialized = false;
   let currentRoute = ROOT_ROUTE;
+  let slot = 0; // 0 = exit-sentinel, 1 = home-guard, 2 = tab-route
   let isAtExitGuard = false;
   let isExiting = false;
   let isRestoringFromPop = false;
+  let pendingSelfPop = false;
   let exitRearmTimer = null;
   let lastExitPromptAt = 0;
   let doubleBackWindowMs = DEFAULT_DOUBLE_BACK_WINDOW_MS;
@@ -509,36 +522,115 @@ function createHistoryRouter(envOptions) {
     return false;
   }
 
+  function armGuardSlot() {
+    if (!initialized || !history || isExiting) return;
+    if (slot === 0) {
+      const parsed = parseRoute(currentRoute);
+      if (parsed.tab === 'pokemon') {
+        history.push(ROOT_ROUTE, makeRouteState(ROOT_ROUTE, 'home-guard'));
+        slot = 1;
+      } else {
+        history.push(parsed.route, makeRouteState(parsed.route, 'tab-route'));
+        slot = 1;
+      }
+    }
+  }
+
   function rearmExitGuard() {
     cancelExitTimer();
+    const wasAtGuard = isAtExitGuard || slot === 0;
     isAtExitGuard = false;
     lastExitPromptAt = 0;
+    hideExitToast(doc);
+    if (wasAtGuard && initialized && history && !isExiting && slot === 0) {
+      armGuardSlot();
+    }
   }
 
   function handleHistoryUpdate(update) {
     if (!update || update.action !== Action.Pop || isExiting) return;
 
+    if (pendingSelfPop) {
+      pendingSelfPop = false;
+      return;
+    }
+
+    const targetState = update.location && update.location.state;
+    const targetRole = (targetState && targetState.pksleep) ? targetState.role : null;
+
+    // Popped past our exit-sentinel (native rapid double-back exit)
+    if (slot === 0 && !targetRole) {
+      cancelExitTimer();
+      isAtExitGuard = false;
+      lastExitPromptAt = 0;
+      isExiting = true;
+      hideExitToast(doc);
+      if (typeof unlisten === 'function') {
+        try { unlisten(); } catch (e) {}
+        unlisten = null;
+      }
+      if (typeof onExitCb === 'function') {
+        onExitCb();
+      }
+      return;
+    }
+
+    // Forward button navigation within our own guarded slots
+    if (slot === 0 && targetRole === 'home-guard') {
+      cancelExitTimer();
+      isAtExitGuard = false;
+      lastExitPromptAt = 0;
+      slot = 1;
+      hideExitToast(doc);
+      return;
+    }
+    if (slot === 1 && targetRole === 'tab-route' && targetState && targetState.route) {
+      cancelExitTimer();
+      isAtExitGuard = false;
+      lastExitPromptAt = 0;
+      slot = 2;
+      currentRoute = normalizeRoute(targetState.route);
+      hideExitToast(doc);
+      applyRouteToApp(parseRoute(currentRoute));
+      return;
+    }
+
     // Priority 1: If any overlay is open, close the topmost overlay and keep current route
     if (dismissTopmostOverlay()) {
-      rearmExitGuard();
+      cancelExitTimer();
+      isAtExitGuard = false;
+      lastExitPromptAt = 0;
       hideExitToast(doc);
-      history.push(currentRoute, makeRouteState(currentRoute, 'route'));
+      const role = slot >= 2 ? 'tab-route' : 'home-guard';
+      history.push(currentRoute, makeRouteState(currentRoute, role));
       return;
     }
 
     // Priority 2: If on any non-Pokedex tab, return directly to Home/Pokedex tab (/pokemon)
     const curParsed = parseRoute(currentRoute);
     if (curParsed.tab !== 'pokemon') {
-      rearmExitGuard();
+      cancelExitTimer();
+      isAtExitGuard = false;
+      lastExitPromptAt = 0;
       hideExitToast(doc);
       currentRoute = ROOT_ROUTE;
-      history.push(ROOT_ROUTE, makeRouteState(ROOT_ROUTE, 'route'));
+      if (slot >= 2) {
+        // Browser naturally popped slot 2 (tab-route) -> slot 1 (home-guard /pokemon)
+        slot = 1;
+      } else {
+        // Deep-link boot on non-Pokedex tab popped slot 1 -> slot 0: establish Pokedex guard cleanly
+        history.replace(ROOT_ROUTE, makeRouteState(ROOT_ROUTE, 'exit-sentinel'));
+        history.push(ROOT_ROUTE, makeRouteState(ROOT_ROUTE, 'home-guard'));
+        slot = 1;
+      }
       applyRouteToApp(parseRoute(ROOT_ROUTE));
       return;
     }
 
     // Priority 3: On Home/Pokedex tab (/pokemon) with no open overlays ->
-    // require a RAPID second Back within doubleBackWindowMs (never cumulative slow presses)
+    // Independent double-back window: 1st Back pops slot 1 -> slot 0 and shows toast;
+    // rapid 2nd Back within doubleBackWindowMs natively exits from slot 0;
+    // after doubleBackWindowMs (or user interaction), slot 1 is re-armed cleanly.
     const now = nowFn();
     const elapsed = lastExitPromptAt > 0 ? (now - lastExitPromptAt) : Infinity;
 
@@ -560,7 +652,8 @@ function createHistoryRouter(envOptions) {
       return;
     }
 
-    // First press OR slow press (> doubleBackWindowMs): show toast and synchronously re-push guard
+    // Fresh independent 1st press on Pokedex: land on slot 0 and show toast
+    slot = 0;
     lastExitPromptAt = now;
     isAtExitGuard = true;
     const msg = getLocalizedExitToastText(win);
@@ -569,7 +662,6 @@ function createHistoryRouter(envOptions) {
     } else {
       defaultShowExitToast(msg, win, doc, doubleBackWindowMs);
     }
-    history.push(ROOT_ROUTE, makeRouteState(ROOT_ROUTE, 'route'));
     cancelExitTimer();
     exitRearmTimer = setTimer(() => {
       rearmExitGuard();
@@ -608,28 +700,33 @@ function createHistoryRouter(envOptions) {
 
     const initialParsed = parseRoute(cfg.initialRoute || (win && win.location && win.location.hash) || ROOT_ROUTE);
     currentRoute = initialParsed.route;
+    slot = 0;
     isAtExitGuard = false;
     isExiting = false;
+    pendingSelfPop = false;
     lastExitPromptAt = 0;
     cancelExitTimer();
 
-    // Maintain a clean 2-slot guarded stack:
-    //   index 0: exit-sentinel (/pokemon)
-    //   index 1: active route (updated via replace on tab/subtab switch)
-    history.replace(ROOT_ROUTE, makeRouteState(ROOT_ROUTE, 'exit-sentinel'));
-    history.push(currentRoute, makeRouteState(currentRoute, 'route'));
+    // Only replace slot 0 at init (NO history.push before user gesture so Chromium's
+    // History Manipulation Intervention never marks slot 0 as skippable).
+    history.replace(currentRoute, makeRouteState(currentRoute, 'exit-sentinel'));
 
     unlisten = history.listen(handleHistoryUpdate);
     initialized = true;
 
-    // Any user interaction resets an active double-back exit countdown
+    // First real user gesture arms slot 1 (home-guard) with user activation;
+    // any subsequent interaction during the 2s exit window cancels & re-arms cleanly.
     if (doc && typeof doc.addEventListener === 'function') {
       interactionRearmHandler = () => {
+        if (isExiting) return;
         if (isAtExitGuard || lastExitPromptAt > 0) {
           rearmExitGuard();
+        } else if (slot === 0) {
+          armGuardSlot();
         }
       };
       doc.addEventListener('pointerdown', interactionRearmHandler, { capture: true, passive: true });
+      doc.addEventListener('keydown', interactionRearmHandler, { capture: true, passive: true });
     }
 
     return api;
@@ -647,17 +744,50 @@ function createHistoryRouter(envOptions) {
       return parsed;
     }
 
-    rearmExitGuard();
+    cancelExitTimer();
+    isAtExitGuard = false;
+    lastExitPromptAt = 0;
     hideExitToast(doc);
 
     if (parsed.route === currentRoute) {
+      if (slot === 0) armGuardSlot();
       return parsed;
     }
 
+    if (parsed.tab === 'pokemon') {
+      currentRoute = ROOT_ROUTE;
+      if (slot >= 2) {
+        slot = 1;
+        pendingSelfPop = true;
+        history.back();
+      } else if (slot === 1) {
+        history.replace(ROOT_ROUTE, makeRouteState(ROOT_ROUTE, 'home-guard'));
+      } else {
+        history.replace(ROOT_ROUTE, makeRouteState(ROOT_ROUTE, 'exit-sentinel'));
+        history.push(ROOT_ROUTE, makeRouteState(ROOT_ROUTE, 'home-guard'));
+        slot = 1;
+      }
+      return parsed;
+    }
+
+    // Navigating to any non-Pokedex tab: ensure slot 1 (home-guard /pokemon) sits below slot 2 (tab-route)
     currentRoute = parsed.route;
-    // Update the active route slot at index 1 in-place so Back from any non-Pokedex tab
-    // returns directly to Home/Pokedex (/pokemon) without walking old tab hops.
-    history.replace(parsed.route, makeRouteState(parsed.route, 'route'));
+    if (slot === 0) {
+      history.replace(ROOT_ROUTE, makeRouteState(ROOT_ROUTE, 'exit-sentinel'));
+      history.push(ROOT_ROUTE, makeRouteState(ROOT_ROUTE, 'home-guard'));
+      history.push(parsed.route, makeRouteState(parsed.route, 'tab-route'));
+      slot = 2;
+    } else if (slot === 1) {
+      const prevState = history.location && history.location.state;
+      if (!prevState || prevState.role !== 'home-guard') {
+        history.replace(ROOT_ROUTE, makeRouteState(ROOT_ROUTE, 'home-guard'));
+      }
+      history.push(parsed.route, makeRouteState(parsed.route, 'tab-route'));
+      slot = 2;
+    } else {
+      // Already on slot 2 (tab-route): update in-place so Back returns directly to /pokemon
+      history.replace(parsed.route, makeRouteState(parsed.route, 'tab-route'));
+    }
     return parsed;
   }
 
@@ -679,14 +809,17 @@ function createHistoryRouter(envOptions) {
     }
     if (doc && interactionRearmHandler && typeof doc.removeEventListener === 'function') {
       try { doc.removeEventListener('pointerdown', interactionRearmHandler, { capture: true }); } catch (e) {}
+      try { doc.removeEventListener('keydown', interactionRearmHandler, { capture: true }); } catch (e) {}
     }
     unlisten = null;
     interactionRearmHandler = null;
     history = null;
     initialized = false;
+    slot = 0;
     isAtExitGuard = false;
     isExiting = false;
     isRestoringFromPop = false;
+    pendingSelfPop = false;
     lastExitPromptAt = 0;
     onNavigateCb = null;
     showToastCb = null;
@@ -711,6 +844,7 @@ function createHistoryRouter(envOptions) {
     getState: () => ({
       initialized,
       currentRoute,
+      slot,
       isAtExitGuard,
       lastExitPromptAt,
       location: history ? history.location : null

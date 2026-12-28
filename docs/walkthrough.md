@@ -5,6 +5,19 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-28 手機端返回鍵 Chromium History Manipulation Intervention 修復（三槽位使用者手勢武裝模型）
+
+- **問題根因**：
+  - 舊版 [historyRouter.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/core/historyRouter.js) 於 `init()` 載入時即在無使用者手勢下執行 `history.push()`，且在非圖鑑分頁切換時僅執行 `history.replace()`，觸發 Android Chrome 的 **History Manipulation Intervention**（將 `index 0` 標記為 `skippable = true`），導致在非圖鑑分頁按返回鍵時直接跳過並退回桌面，或在 `popstate` 中重建的防護位失效。
+- **修復架構（User-Gesture-Armed 3-Slot Model）**：
+  - [historyRouter.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/core/historyRouter.js)（編譯至 `js/core/historyRouter.min.js`）：
+    - `init()` 僅於 `slot 0`（`exit-sentinel`）呼叫 `history.replace()`，絕不在無使用者手勢前 `pushState`。
+    - 首次真實使用者互動（`pointerdown` / `keydown` capture）武裝 `slot 1`（`home-guard` `/pokemon`）；切換至任何非圖鑑分頁（料理／百科／盒子／最新）時推入 `slot 2`（`tab-route`），非圖鑑分頁之間切換原地 `replace` `slot 2`。
+    - 於任何非圖鑑分頁按返回鍵時，自然 pop `slot 2 -> slot 1` 直接回到圖鑑分頁（`/pokemon`），無需在 `popstate` 內呼叫 `pushState`、也不會誤退桌面或顯示退出提示。
+    - 僅於圖鑑分頁（`slot 1`）按返回鍵才 pop 至 `slot 0` 並顯示三語提示（獨立 2 秒計時）：2 秒內快速再按一次即由瀏覽器原生退出；若超過 2 秒（或期間有互動）則重設計時並重新武裝 `slot 1`，慢速按鍵絕不累積退出。
+- **驗證**：
+  - [test_history_router.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/test_history_router.js)（7/7）、`npm run test:fast`（180/180）全數通過；並於 `ego-browser` 實機（394x806）驗證「圖鑑 -> 料理 -> 百科 -> 最新 -> 返回回圖鑑 -> 返回顯示提示 -> 等待 2.4 秒慢速再按仍顯示提示 -> 快速連按原生退出」全流程通過，且確認料理高亮懸浮球（`#ladder-recipe-highlight-fab`）位於「百科 -> 食材天梯」並正常顯示。
+
 ## 交接：2026-12-27 全站即時語系切換修復、詳情彈窗進化石無框放大與 `history@5.3.0` SPA 路由堆疊／雙擊返回退出
 
 - **全站即時語系切換（免重整 100% 同步）**：

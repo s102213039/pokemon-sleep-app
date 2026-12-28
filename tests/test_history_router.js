@@ -177,9 +177,10 @@ test('parseRoute handles root, aliases, slash and underscore subtabs', () => {
 
 console.log('\n=== 2. SPA Tab & Subtab History Stack ===');
 
-test('Back from any non-Pokedex tab returns directly to /pokemon before arming exit', () => {
+test('init() does NOT push before user gesture; first gesture arms slot 1; non-Pokedex tabs push slot 2 and Back returns to /pokemon', () => {
   const env = createMockEnv({ mobile: true });
-  const memHistory = createMemoryHistory({ initialEntries: ['/pokemon'] });
+  // index 0 = outside (phone home screen), index 1 = our app boot entry
+  const memHistory = createMemoryHistory({ initialEntries: ['/outside', '/pokemon'], initialIndex: 1 });
   const visited = [];
   const toasts = [];
   let exited = 0;
@@ -199,7 +200,20 @@ test('Back from any non-Pokedex tab returns directly to /pokemon before arming e
     onExit: () => { exited++; }
   });
 
+  // No pushState at init (prevents Chromium History Manipulation Intervention!)
+  assert.strictEqual(memHistory.index, 1, 'init() must only replace slot 0, never push');
+  assert.strictEqual(router.getState().slot, 0);
+
+  // First real user gesture arms slot 1 (home-guard)
+  env.doc.dispatch('pointerdown');
+  assert.strictEqual(memHistory.index, 2, 'First user gesture pushes home-guard at slot 1');
+  assert.strictEqual(router.getState().slot, 1);
+
+  // Switching across non-Pokedex tabs pushes slot 2 once, then replaces in place
   router.navigate('#recipes');
+  assert.strictEqual(memHistory.index, 3, 'First non-Pokedex tab pushes slot 2');
+  assert.strictEqual(router.getState().slot, 2);
+
   router.navigate('#wiki');
   router.navigate('#wiki/islands');
   router.navigate('#box');
@@ -207,24 +221,30 @@ test('Back from any non-Pokedex tab returns directly to /pokemon before arming e
   router.navigate('#news');
 
   assert.strictEqual(router.getCurrentRoute(), '/news');
-  assert.strictEqual(memHistory.index, 1, '2-slot guarded history stays at index 1');
+  assert.strictEqual(memHistory.index, 3, 'Switching between non-Pokedex tabs stays at slot 2');
+  assert.strictEqual(router.getState().slot, 2);
 
-  // Back from /news returns directly to /pokemon (Home/Pokedex tab)
+  // Back from /news pops slot 2 -> slot 1 (/pokemon) with NO pushState and NO toast
   router.back();
   assert.strictEqual(router.getCurrentRoute(), '/pokemon');
+  assert.strictEqual(memHistory.index, 2, 'Back from non-Pokedex tab lands naturally on home-guard (slot 1)');
+  assert.strictEqual(router.getState().slot, 1);
   assert.deepStrictEqual(visited, ['/pokemon']);
   assert.strictEqual(toasts.length, 0, 'No exit toast when returning from non-Pokedex tab');
   assert.strictEqual(exited, 0);
 
-  // Navigate to #wiki/islands -> Back again returns directly to /pokemon
+  // Navigate to #wiki/islands -> tap Pokedex dock tab directly -> cleanly pops slot 2 -> slot 1
   router.navigate('#wiki/islands');
-  router.back();
+  assert.strictEqual(memHistory.index, 3);
+  router.navigate('#pokemon');
   assert.strictEqual(router.getCurrentRoute(), '/pokemon');
-  assert.deepStrictEqual(visited, ['/pokemon', '/pokemon']);
-  assert.strictEqual(toasts.length, 0);
+  assert.strictEqual(memHistory.index, 2);
+  assert.strictEqual(router.getState().slot, 1);
 
-  // One more Back at /pokemon triggers exit toast (first press)
+  // One Back at /pokemon pops slot 1 -> slot 0 and shows exit toast
   router.back();
+  assert.strictEqual(memHistory.index, 1, '1st Back on Pokedex lands on exit-sentinel (slot 0)');
+  assert.strictEqual(router.getState().slot, 0);
   assert.strictEqual(toasts.length, 1);
   assert.strictEqual(toasts[0], '再按一次返回鍵退出');
   assert.strictEqual(router.getState().isAtExitGuard, true);
@@ -235,7 +255,7 @@ test('Back from any non-Pokedex tab returns directly to /pokemon before arming e
 
 test('deep-link boot on non-root tab returns to /pokemon before exit guard', () => {
   const env = createMockEnv({ mobile: true });
-  const memHistory = createMemoryHistory({ initialEntries: ['/wiki/islands'] });
+  const memHistory = createMemoryHistory({ initialEntries: ['/outside', '/wiki/islands'], initialIndex: 1 });
   const visited = [];
   const toasts = [];
   const router = createHistoryRouter({
@@ -254,15 +274,19 @@ test('deep-link boot on non-root tab returns to /pokemon before exit guard', () 
   });
 
   assert.strictEqual(router.getCurrentRoute(), '/wiki/islands');
+  env.doc.dispatch('pointerdown');
+  assert.strictEqual(router.getState().slot, 1);
 
   router.back();
   assert.strictEqual(router.getCurrentRoute(), '/pokemon');
   assert.deepStrictEqual(visited, ['/pokemon']);
   assert.strictEqual(toasts.length, 0);
+  assert.strictEqual(router.getState().slot, 1);
 
   router.back();
   assert.strictEqual(toasts.length, 1);
   assert.strictEqual(router.getState().isAtExitGuard, true);
+  assert.strictEqual(router.getState().slot, 0);
 
   router.destroy();
 });
@@ -396,7 +420,7 @@ test('Slow Back presses NEVER accumulate to exit; only rapid double-back (<=2s) 
 
   for (const tc of cases) {
     const env = createMockEnv({ mobile: true, lang: tc.lang });
-    const memHistory = createMemoryHistory({ initialEntries: ['/pokemon'] });
+    const memHistory = createMemoryHistory({ initialEntries: ['/outside', '/pokemon'], initialIndex: 1 });
     const toasts = [];
     let exited = 0;
     const router = createHistoryRouter({
@@ -415,21 +439,29 @@ test('Slow Back presses NEVER accumulate to exit; only rapid double-back (<=2s) 
       onExit: () => { exited++; }
     });
 
-    // Press 1 at t=0 -> shows toast, synchronously stays guarded at index 1
+    // User interacts to arm slot 1 (home-guard)
+    env.doc.dispatch('pointerdown');
+    assert.strictEqual(memHistory.index, 2);
+    assert.strictEqual(router.getState().slot, 1);
+
+    // Press 1 at t=0 -> pops to slot 0 (exit-sentinel), shows toast, stays at slot 0 during 2s window
     router.back();
     assert.strictEqual(router.getState().isAtExitGuard, true);
     assert.strictEqual(toasts.length, 1);
     assert.strictEqual(toasts[0], tc.expected);
-    assert.strictEqual(memHistory.index, 1, 'Synchronously re-pushed guard at index 1');
+    assert.strictEqual(memHistory.index, 1, 'Stays at exit-sentinel (slot 0) during 2s window for native rapid exit');
+    assert.strictEqual(router.getState().slot, 0);
     assert.strictEqual(exited, 0);
 
-    // Wait 2500ms (slow!) -> Press 2 MUST NOT exit, must show toast again
+    // Wait 2500ms (slow!) -> timer re-arms slot 1 -> Press 2 MUST NOT exit, must show toast again
     env.advanceTime(2500);
     assert.strictEqual(router.getState().isAtExitGuard, false);
+    assert.strictEqual(router.getState().slot, 1, 'Timer re-armed home-guard at slot 1');
+    assert.strictEqual(memHistory.index, 2);
     router.back();
     assert.strictEqual(toasts.length, 2, 'Slow second press shows toast again');
     assert.strictEqual(exited, 0, 'Slow second press MUST NOT exit');
-    assert.strictEqual(memHistory.index, 1);
+    assert.strictEqual(router.getState().slot, 0);
 
     // Wait another 3000ms (slow again!) -> Press 3 MUST STILL NOT exit
     env.advanceTime(3000);
@@ -437,16 +469,19 @@ test('Slow Back presses NEVER accumulate to exit; only rapid double-back (<=2s) 
     assert.strictEqual(toasts.length, 3, 'Third slow press still shows toast');
     assert.strictEqual(exited, 0, 'Cumulative slow presses MUST NOT exit');
 
-    // User interaction resets rapid window -> immediate Back after tap shows toast instead of exiting
+    // User interaction during 2s window cancels countdown & re-arms slot 1 -> immediate Back shows toast instead of exiting
     env.doc.dispatch('pointerdown');
     assert.strictEqual(router.getState().isAtExitGuard, false);
+    assert.strictEqual(router.getState().slot, 1);
     router.back();
     assert.strictEqual(toasts.length, 4);
     assert.strictEqual(exited, 0);
+    assert.strictEqual(router.getState().slot, 0);
 
-    // Rapid second Back within 600ms (<= 2000ms) -> exits!
+    // Rapid second Back within 600ms (<= 2000ms) -> natively pops past exit-sentinel to /outside!
     env.advanceTime(600);
     router.back();
+    assert.strictEqual(memHistory.index, 0, 'Rapid double-back natively pops past exit-sentinel');
     assert.strictEqual(exited, 1, 'Rapid double-back within 2s must exit');
 
     router.destroy();
