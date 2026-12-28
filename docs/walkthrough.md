@@ -13,7 +13,7 @@
   - [pokedex_modal_hero.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/components/modals/pokedex_modal_hero.css)、[responsive_modals.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/responsive_modals.css) 與 [wiki_item_modal.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/components/modals/wiki_item_modal.css)：將 `.pokedex-evo-item-btn` 與 `.pokedex-evo-item-icon` 樣式納入首屏 `core-desktop.min.css`／`core-mobile.min.css`（解決未進百科頁時套用瀏覽器預設按鈕外框問題），全面移除外框與底色並以 `scale(1.35)` 補償 WebP 透明邊距，使視覺尺寸與樹果／類型圖示一致（桌面與 H5、深淺色主題皆同步）。
 - **開源 SPA 歷史路由堆疊與手機雙擊返回退出（`history@5.3.0`）**：
   - 導入開源套件 `history@5.3.0`（Remix / React Router 官方歷史堆疊核心，MIT、零相依）並以 `esbuild` 打包為離線靜態檔 `js/core/historyRouter.min.js`（6.1 KB gzip），於 [historyRouter.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/core/historyRouter.js) 整合至 `index.html`、`app/index.html`、`pokedex_nav.js`、`box_main.js` 與 `wiki_nav_ctrl.js`。
-  - 返回鍵優先序：浮窗／下拉選單 > 彈窗／底部抽屜 > H5 篩選側邊欄 > 應用程式內分頁／子分頁 LIFO 歷史堆疊 > 首頁無遮罩時首次返回顯示三語提示（`再按一次返回鍵退出` / `再按一次返回键退出` / `Press back again to exit`），2 秒內快速再按一次才真正退出。
+  - 返回鍵優先序：浮窗／下拉選單 > 彈窗／底部抽屜 > H5 篩選側邊欄 > 非圖鑑分頁直接返回圖鑑首頁（`/pokemon`） > 位於圖鑑首頁且無遮罩時，首次或間隔超過 2 秒的慢速返回均只顯示三語提示並同步重建防護位（絕不累積兩次退出），唯有 2 秒內快速連按兩次才真正退出。
 - **驗證與回歸**：
   - 新增 [test_instant_language_switch.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/test_instant_language_switch.js)（7/7）與 [test_history_router.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/test_history_router.js)（8/8），全套 `npm test` 304/304、`npm run test:data` 25/25、`test_r1_r5_theme_pwa_css.js` 14/14、`test_fab_drag_and_mythical_ing.js` 38/38、`test_dynamic_ingredient_ladder.js` 447/447 全數通過；並透過 `ego-browser` 完成 Desktop 與 Mobile H5（394x806）實機驗收。
 

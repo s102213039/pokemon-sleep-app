@@ -1,6 +1,6 @@
 {
-  "hash": "ea5932ee1a96d5c368c743c82f8aef810b3fe2c13d8ec45157af57df460d88df",
-  "version": "20261227_1514",
+  "hash": "6660e797ec90fdc8e0e17c9680b50ebcdb055602ee6f9ed6a88319fff046ac3d",
+  "version": "20261228_0013",
   "fileHashes": {
     "css/core-desktop.min.css": "236edeaa",
     "css/core-mobile.min.css": "a2cc1b5f",
@@ -14,7 +14,7 @@
     "js/core/cloudSync.min.js": "f6bae5fc",
     "js/core/domUtils.min.js": "f91b5b2c",
     "js/core/gameConfig.min.js": "c5bcf586",
-    "js/core/historyRouter.min.js": "bfdf4cae",
+    "js/core/historyRouter.min.js": "c73df66c",
     "js/core/i18n.core.min.js": "9436816a",
     "js/core/i18n.en-US.min.js": "30655f68",
     "js/core/i18n.min.js": "d59bb3eb",

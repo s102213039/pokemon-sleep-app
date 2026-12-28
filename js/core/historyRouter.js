@@ -8,13 +8,13 @@
  *   1. If any overlay is open (popover, dropdown, modal, lightbox, bottom sheet,
  *      or mobile filter sidebar drawer), pressing Back closes the topmost overlay
  *      and preserves the current route.
- *   2. Otherwise, if there is prior in-app route history (any tab/subtab stack),
- *      pressing Back navigates cleanly through the SPA history stack.
- *   3. Only when on the root Home/Pokedex tab (`/pokemon`) with no open overlays
- *      and no prior in-app history: pressing Back once lands on the exit-guard
- *      entry and displays a localized double-back exit toast; pressing Back a
- *      second time within ~2 seconds exits the app. If 2 seconds elapse without
- *      a second press (or the user interacts), the exit-guard re-arms.
+ *   2. Otherwise, if on any tab other than the Home/Pokedex tab (`/pokemon`),
+ *      pressing Back returns directly to the Home/Pokedex tab (`/pokemon`).
+ *   3. Only when already on the Home/Pokedex tab (`/pokemon`) with no open overlays:
+ *      - Pressing Back once (or pressing Back again slowly after >2s) shows a
+ *        localized exit toast and synchronously re-arms the guard entry (never
+ *        exits on slow / cumulative presses).
+ *      - Pressing Back a second time rapidly within 2s exits the app.
  */
 'use strict';
 
@@ -100,9 +100,11 @@ function getLocalizedExitToastText(win) {
         return translated;
       }
     }
-    const lang = (win && win.I18N && typeof win.I18N.getLang === 'function')
-      ? win.I18N.getLang()
-      : (win && win.document && win.document.documentElement && win.document.documentElement.lang) || 'zh-TW';
+    const lang = (win && win.I18N && typeof win.I18N.getLanguage === 'function')
+      ? win.I18N.getLanguage()
+      : (win && win.I18N && typeof win.I18N.getLang === 'function')
+        ? win.I18N.getLang()
+        : (win && win.document && win.document.documentElement && win.document.documentElement.lang) || 'zh-TW';
     if (lang === 'en-US' || String(lang).toLowerCase().startsWith('en')) {
       return 'Press back again to exit';
     }
@@ -158,6 +160,24 @@ function defaultShowExitToast(message, win, doc, durationMs) {
   return el;
 }
 
+function hideExitToast(doc) {
+  if (!doc || typeof doc.getElementById !== 'function') return;
+  const el = doc.getElementById('app-exit-toast');
+  if (!el) return;
+  if (el._hideTimer) {
+    clearTimeout(el._hideTimer);
+    el._hideTimer = null;
+  }
+  if (el._fadeTimer) {
+    clearTimeout(el._fadeTimer);
+    el._fadeTimer = null;
+  }
+  if (el.style) {
+    el.style.opacity = '0';
+    el.style.display = 'none';
+  }
+}
+
 /**
  * Create a self-contained SPA HistoryRouter instance.
  * Uses `history` v5 (`createHashHistory` in browsers, or injected `createMemoryHistory` in tests).
@@ -175,12 +195,14 @@ function createHistoryRouter(envOptions) {
   let initialized = false;
   let currentRoute = ROOT_ROUTE;
   let isAtExitGuard = false;
+  let isExiting = false;
   let isRestoringFromPop = false;
   let exitRearmTimer = null;
   let lastExitPromptAt = 0;
   let doubleBackWindowMs = DEFAULT_DOUBLE_BACK_WINDOW_MS;
   let onNavigateCb = null;
   let showToastCb = null;
+  let onExitCb = null;
   let interactionRearmHandler = null;
   let overlayInspectors = [];
 
@@ -489,58 +511,69 @@ function createHistoryRouter(envOptions) {
 
   function rearmExitGuard() {
     cancelExitTimer();
-    if (!initialized || !history || !isAtExitGuard) return;
     isAtExitGuard = false;
-    history.push(currentRoute, makeRouteState(currentRoute, 'route'));
+    lastExitPromptAt = 0;
   }
 
   function handleHistoryUpdate(update) {
-    if (!update || update.action !== Action.Pop) return;
-    const loc = update.location || {};
-    const state = (loc && loc.state) || {};
+    if (!update || update.action !== Action.Pop || isExiting) return;
 
     // Priority 1: If any overlay is open, close the topmost overlay and keep current route
     if (dismissTopmostOverlay()) {
-      cancelExitTimer();
-      isAtExitGuard = false;
+      rearmExitGuard();
+      hideExitToast(doc);
       history.push(currentRoute, makeRouteState(currentRoute, 'route'));
       return;
     }
 
-    // Priority 2: Landed on exit-guard (root with no prior in-app history)
-    if (state && state.role === 'exit-guard') {
-      // Defensive: if currentRoute is somehow non-root, step back to root first
-      if (currentRoute !== ROOT_ROUTE) {
-        cancelExitTimer();
-        isAtExitGuard = false;
-        currentRoute = ROOT_ROUTE;
-        history.push(ROOT_ROUTE, makeRouteState(ROOT_ROUTE, 'route'));
-        applyRouteToApp(parseRoute(ROOT_ROUTE));
-        return;
-      }
-
-      isAtExitGuard = true;
-      lastExitPromptAt = nowFn();
-      const msg = getLocalizedExitToastText(win);
-      if (typeof showToastCb === 'function') {
-        showToastCb(msg, doubleBackWindowMs);
-      } else {
-        defaultShowExitToast(msg, win, doc, doubleBackWindowMs);
-      }
-      cancelExitTimer();
-      exitRearmTimer = setTimer(() => {
-        rearmExitGuard();
-      }, doubleBackWindowMs);
+    // Priority 2: If on any non-Pokedex tab, return directly to Home/Pokedex tab (/pokemon)
+    const curParsed = parseRoute(currentRoute);
+    if (curParsed.tab !== 'pokemon') {
+      rearmExitGuard();
+      hideExitToast(doc);
+      currentRoute = ROOT_ROUTE;
+      history.push(ROOT_ROUTE, makeRouteState(ROOT_ROUTE, 'route'));
+      applyRouteToApp(parseRoute(ROOT_ROUTE));
       return;
     }
 
-    // Priority 3: Standard in-app route stack traversal (POP to prior tab/subtab)
+    // Priority 3: On Home/Pokedex tab (/pokemon) with no open overlays ->
+    // require a RAPID second Back within doubleBackWindowMs (never cumulative slow presses)
+    const now = nowFn();
+    const elapsed = lastExitPromptAt > 0 ? (now - lastExitPromptAt) : Infinity;
+
+    if (elapsed <= doubleBackWindowMs) {
+      cancelExitTimer();
+      isAtExitGuard = false;
+      lastExitPromptAt = 0;
+      isExiting = true;
+      hideExitToast(doc);
+      if (typeof unlisten === 'function') {
+        try { unlisten(); } catch (e) {}
+        unlisten = null;
+      }
+      if (typeof onExitCb === 'function') {
+        onExitCb();
+      } else if (history && typeof history.back === 'function') {
+        history.back();
+      }
+      return;
+    }
+
+    // First press OR slow press (> doubleBackWindowMs): show toast and synchronously re-push guard
+    lastExitPromptAt = now;
+    isAtExitGuard = true;
+    const msg = getLocalizedExitToastText(win);
+    if (typeof showToastCb === 'function') {
+      showToastCb(msg, doubleBackWindowMs);
+    } else {
+      defaultShowExitToast(msg, win, doc, doubleBackWindowMs);
+    }
+    history.push(ROOT_ROUTE, makeRouteState(ROOT_ROUTE, 'route'));
     cancelExitTimer();
-    isAtExitGuard = false;
-    const targetRaw = (state && state.route) || loc.pathname || ROOT_ROUTE;
-    const parsed = parseRoute(targetRaw);
-    currentRoute = parsed.route;
-    applyRouteToApp(parsed);
+    exitRearmTimer = setTimer(() => {
+      rearmExitGuard();
+    }, doubleBackWindowMs);
   }
 
   function applyRouteToApp(parsed) {
@@ -560,6 +593,7 @@ function createHistoryRouter(envOptions) {
     const cfg = config || {};
     onNavigateCb = typeof cfg.onNavigate === 'function' ? cfg.onNavigate : null;
     showToastCb = typeof cfg.showToast === 'function' ? cfg.showToast : null;
+    onExitCb = typeof cfg.onExit === 'function' ? cfg.onExit : null;
     doubleBackWindowMs = typeof cfg.doubleBackWindowMs === 'number' && cfg.doubleBackWindowMs > 0
       ? cfg.doubleBackWindowMs
       : DEFAULT_DOUBLE_BACK_WINDOW_MS;
@@ -575,25 +609,23 @@ function createHistoryRouter(envOptions) {
     const initialParsed = parseRoute(cfg.initialRoute || (win && win.location && win.location.hash) || ROOT_ROUTE);
     currentRoute = initialParsed.route;
     isAtExitGuard = false;
+    isExiting = false;
+    lastExitPromptAt = 0;
     cancelExitTimer();
 
-    // Seed bottom exit-guard entry at index 0, then root route at index 1
-    history.replace(ROOT_ROUTE, makeRouteState(ROOT_ROUTE, 'exit-guard'));
-    history.push(ROOT_ROUTE, makeRouteState(ROOT_ROUTE, 'route'));
-
-    // If deep-linked to a non-root tab/subtab, push it on top of root so Back returns to Home/Pokedex
-    if (initialParsed.route !== ROOT_ROUTE) {
-      history.push(initialParsed.route, makeRouteState(initialParsed.route, 'route'));
-    }
+    // Maintain a clean 2-slot guarded stack:
+    //   index 0: exit-sentinel (/pokemon)
+    //   index 1: active route (updated via replace on tab/subtab switch)
+    history.replace(ROOT_ROUTE, makeRouteState(ROOT_ROUTE, 'exit-sentinel'));
+    history.push(currentRoute, makeRouteState(currentRoute, 'route'));
 
     unlisten = history.listen(handleHistoryUpdate);
     initialized = true;
 
-    // If user interacts with the page while sitting on exit-guard (e.g. opens a modal/drawer),
-    // re-arm the guard immediately so Back closes that overlay instead of exiting.
+    // Any user interaction resets an active double-back exit countdown
     if (doc && typeof doc.addEventListener === 'function') {
       interactionRearmHandler = () => {
-        if (isAtExitGuard) {
+        if (isAtExitGuard || lastExitPromptAt > 0) {
           rearmExitGuard();
         }
       };
@@ -603,9 +635,8 @@ function createHistoryRouter(envOptions) {
     return api;
   }
 
-  function navigate(rawRoute, navOptions) {
+  function navigate(rawRoute) {
     const parsed = parseRoute(rawRoute);
-    const replace = !!(navOptions && navOptions.replace);
 
     if (!initialized || !history) {
       currentRoute = parsed.route;
@@ -616,27 +647,17 @@ function createHistoryRouter(envOptions) {
       return parsed;
     }
 
-    cancelExitTimer();
+    rearmExitGuard();
+    hideExitToast(doc);
 
-    if (isAtExitGuard) {
-      isAtExitGuard = false;
-      history.push(ROOT_ROUTE, makeRouteState(ROOT_ROUTE, 'route'));
-      if (parsed.route === ROOT_ROUTE) {
-        currentRoute = ROOT_ROUTE;
-        return parsed;
-      }
-    }
-
-    if (parsed.route === currentRoute && !replace) {
+    if (parsed.route === currentRoute) {
       return parsed;
     }
 
     currentRoute = parsed.route;
-    if (replace) {
-      history.replace(parsed.route, makeRouteState(parsed.route, 'route'));
-    } else {
-      history.push(parsed.route, makeRouteState(parsed.route, 'route'));
-    }
+    // Update the active route slot at index 1 in-place so Back from any non-Pokedex tab
+    // returns directly to Home/Pokedex (/pokemon) without walking old tab hops.
+    history.replace(parsed.route, makeRouteState(parsed.route, 'route'));
     return parsed;
   }
 
@@ -664,9 +685,12 @@ function createHistoryRouter(envOptions) {
     history = null;
     initialized = false;
     isAtExitGuard = false;
+    isExiting = false;
     isRestoringFromPop = false;
+    lastExitPromptAt = 0;
     onNavigateCb = null;
     showToastCb = null;
+    onExitCb = null;
     overlayInspectors = [];
   }
 
