@@ -5,6 +5,14 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-29 培育指南睡眠升級計算器排版調整（睡眠EXP獎勵移至等級列）
+
+- **調整內容**：
+  - [wiki_render_ratings.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/wiki/wiki_render_ratings.js)：將「睡眠EXP獎勵 (+14%)」開關（`.calc-field-switch`）移至上方第一列 `.calc-form-row-levels`（與「目前等級」、「目標等級」並列），下方 `.calc-form-row-boosts` 僅保留「性格」與「經驗倍數」兩個較長文字下拉選單。
+  - [wiki_ladder_h5.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/wiki_ladder_h5.css)：調整手機 H5 第一列寬度分配（`目前等級` `64px`、`目標等級` `88px`、`睡眠EXP獎勵` 彈性佔滿剩餘空間 `164px`），並讓第二列兩個下拉選單平分 50%/50%（各 `162px`、`flex-wrap: nowrap`），徹底解決文字擠壓裁切；桌面版沿用原有等分彈性佈局（第一列 3 欄各 `289px`、第二列 2 欄各 `440px`），無需額外修改。
+- **驗證**：
+  - 全量建置與 `tests/run_tests.js --fast`（180/180）通過；於 `ego-browser` 實測手機 H5（`394x806`）與桌面版（`1440x900`）所有欄位均 `scrollWidth === clientWidth` 零裁切。
+
 ## 交接：2026-12-28 五項全棧前端打包、按需分包、CSS 瘦身、WebP 與 SW 預快取最佳化
 
 - **五項效能最佳化（100% 保留原有畫面、佈局、主題、多語系與互動功能）**：

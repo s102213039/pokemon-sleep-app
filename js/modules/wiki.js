@@ -7623,9 +7623,7 @@
                       ${sleepExpTargetLevels.map(lv => `<option value="${lv}">Lv.${lv}</option>`).join('')}
                     </select>
                   </div>
-                </div>
 
-                <div class="calc-form-row calc-form-row-boosts">
                   <div class="calc-field-group calc-field-switch">
                     <label class="calc-switch-label">
                       <input type="checkbox" id="calc-sleep-exp-subskill" class="switch-checkbox" onchange="window.WikiDB.recalcSleepDays()">
@@ -7633,7 +7631,9 @@
                       <span class="switch-text">${window.I18N?.t?.('wiki.ui_sleep_exp_sub') ?? '睡眠EXP獎勵 (+14%)'}</span>
                     </label>
                   </div>
+                </div>
 
+                <div class="calc-form-row calc-form-row-boosts">
                   <div class="calc-field-group calc-field-nature">
                     <select id="calc-sleep-nature-select" class="calc-select" onchange="window.WikiDB.recalcSleepDays()">
                       <option value="1.0">${window.I18N?.t?.('wiki.ui_exp_neutral') ?? '性格無EXP修正'}</option>
