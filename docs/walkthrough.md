@@ -5,6 +5,16 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-29 切換頁面背景顏色跳動修復（移除預覽層不透明底色與吸頂列閃色）
+
+- **問題根因**：
+  - 全站 `body` 背景採用 `var(--bg-dark)` 疊加三點徑向漸層光暈（`--bg-radial-1/2/3`），靜止時所有分頁皆為 `transparent` 透出漸層背景。
+  - [subtabPager.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/components/subtabPager.js) 在滑動／切換期間於 `peekPane` 加上不透明純色 `peekPane.style.background = 'var(--bg-dark)'`，導致進場頁被整塊純色遮住漸層光暈（與島嶼背景圖），落位移除該樣式瞬間全畫面背景色產生明顯跳動。
+  - [dock_nav.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/dock_nav.css) 的 `.mobile-h5-app #panel-wiki.wiki-scrolled .wiki-subnav-bar` 亦在切換已捲動／未捲動子分頁時於 `transparent` 與純色 `var(--bg-dark)` 之間切換造成頂部背景閃動。
+- **修復與驗證**：
+  - 移除 `subtabPager.js` 對 `peekPane` 套用 `var(--bg-dark)` 純色背景（改維持透明，與作用中面板共用連續的 `body` 漸層背景），並將 `dock_nav.css` 的 `.wiki-scrolled .wiki-subnav-bar` 保持 `transparent !important`（因獨立 Fragment 捲動不會經過子分頁列下方）。
+  - 於 [test_subtab_pager.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/test_subtab_pager.js) 補上防退化斷言，全量建置與 `tests/test_subtab_pager.js`（15/15）、`tests/run_tests.js --fast`（181/181）通過，並於 `ego-browser` 實測切換中與落位後背景皆為 `rgba(0, 0, 0, 0)` 零色差跳動。
+
 ## 交接：2026-12-29 Android Fragment 持久化視圖架構深度審查與 8 項邊界缺陷修復
 
 - **實機對抗式驗證發現之 8 項缺陷與修復**：

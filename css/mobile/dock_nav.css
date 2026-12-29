@@ -302,7 +302,7 @@
 }
 
 .mobile-h5-app #panel-wiki.wiki-scrolled .wiki-subnav-bar {
-  background: var(--bg-dark) !important;
+  background: transparent !important;
 }
 
 .mobile-h5-app .wiki-subnav-tabs {

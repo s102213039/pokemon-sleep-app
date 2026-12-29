@@ -438,7 +438,7 @@
       peekPane.style.willChange = 'transform';
       peekPane.style.pointerEvents = 'none';
       peekPane.style.overflow = 'hidden';
-      peekPane.style.background = 'var(--bg-dark)';
+      peekPane.style.removeProperty('background');
       if (geo.useFixedHeight) {
         if (typeof peekPane.style.setProperty === 'function') {
           peekPane.style.setProperty('height', `${geo.height}px`, 'important');

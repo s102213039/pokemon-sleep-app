@@ -12,7 +12,7 @@
 
 // 歷史快取標記：用於 activate 事件自動清理歷史舊版快取 pksleep-img-cache-v1 與 pksleep-static-cache-v1
 const IMG_CACHE_NAME = 'pksleep-img-cache-v20261228_01';
-const STATIC_CACHE_NAME = 'pksleep-static-v20261229_0539';
+const STATIC_CACHE_NAME = 'pksleep-static-v20261229_0559';
 const CDN_CACHE_NAME = 'pksleep-cdn-v1';
 const VALID_CACHES = [IMG_CACHE_NAME, STATIC_CACHE_NAME, CDN_CACHE_NAME];
 const TRUSTED_CDN_HOSTS = [
@@ -31,9 +31,9 @@ const CORE_PRECACHE_URLS = [
   './app/manifest.webmanifest',
   './assets/fonts/inter-latin-var.woff2',
   './css/core-desktop.min.css?v=16277a12',
-  './css/core-mobile.min.css?v=df0ad394',
+  './css/core-mobile.min.css?v=38fe2016',
   './js/core/i18n.zh-TW.min.js?v=174c34ba',
-  './js/core/boot-core.min.js?v=7fbed2a8',
+  './js/core/boot-core.min.js?v=165e6646',
   './js/modules/app.min.js?v=a24d03c9'
 ];
 

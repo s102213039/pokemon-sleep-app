@@ -270,9 +270,12 @@ check('1. Wiki transparent subnav CSS rules (Desktop + Mobile H5 + scrolled cont
 
   assert(/\.mobile-h5-app\s+\.wiki-subnav-bar\s*\{[^}]*background:\s*transparent\s*!important/.test(dockNav), 'Mobile .wiki-subnav-bar must use transparent background');
   assert(/\.mobile-h5-app\s+\.wiki-subnav-bar\s*\{[^}]*box-shadow:\s*none\s*!important/.test(dockNav), 'Mobile .wiki-subnav-bar must remove shadow');
-  assert(dockNav.includes('.mobile-h5-app #panel-wiki.wiki-scrolled .wiki-subnav-bar') && dockNav.includes('background: var(--bg-dark) !important;'), 'Mobile scrolled sticky wiki subnav must match var(--bg-dark) content background');
+  assert(dockNav.includes('.mobile-h5-app #panel-wiki.wiki-scrolled .wiki-subnav-bar') && /\.mobile-h5-app\s+#panel-wiki\.wiki-scrolled\s+\.wiki-subnav-bar\s*\{[^}]*background:\s*transparent\s*!important/.test(dockNav), 'Mobile scrolled wiki subnav must remain transparent to avoid background color jump over ambient gradient');
   assert(/\.mobile-h5-app\s+\.wiki-subtab-btn\s*\{[^}]*background:\s*transparent\s*!important/.test(dockNav), 'Mobile unselected .wiki-subtab-btn must use transparent background');
   assert(stylesCss.includes('.tablayout-ink-indicator') && stylesCss.includes('.subtab-pill-indicator'), 'styles.css must include subtab_pager.css rules');
+
+  const pagerSrc = fs.readFileSync(path.join(ROOT, 'js/components/subtabPager.js'), 'utf8');
+  assert(!/peekPane\.style\.background\s*=\s*['"]var\(--bg-dark\)['"]/.test(pagerSrc), 'peekPane must stay transparent during slide so body radial-gradient background never flashes on settle');
 });
 
 check('2. Production bundles include SubtabPager in boot-core.min.js and subtab_pager.css in core CSS', () => {
