@@ -498,6 +498,9 @@
       });
       return;
     }
+    if (!fromPager && _wikiPager && typeof _wikiPager.isAnimating === 'function' && _wikiPager.isAnimating()) {
+      _wikiPager.cancel();
+    }
 
     _commitWikiSubTabSwitch(targetTab, preserveScroll);
   }

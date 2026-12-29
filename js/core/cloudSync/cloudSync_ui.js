@@ -760,6 +760,7 @@
     pushCloudBox,
     pullCloudBox: fetchRemoteBox,
     syncNow: triggerInitialSyncAndMerge,
+    refreshBoxOnView,
     isLoggedIn: () => !!currentUser,
     getUser: () => currentUser,
     getStatus: () => syncStatus,

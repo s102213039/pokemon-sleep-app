@@ -1921,6 +1921,9 @@
       });
       return;
     }
+    if (!fromPager && _wikiPager && typeof _wikiPager.isAnimating === 'function' && _wikiPager.isAnimating()) {
+      _wikiPager.cancel();
+    }
 
     _commitWikiSubTabSwitch(targetTab, preserveScroll);
   }
@@ -5037,6 +5040,7 @@
     document.addEventListener('click', (e) => {
       const subtabBtn = e.target.closest('.wiki-subtab-btn');
       if (subtabBtn) {
+        if (typeof subtabBtn.onclick === 'function' || subtabBtn.getAttribute('onclick')) return;
         switchWikiSubTab(subtabBtn.getAttribute('data-subtab'));
         return;
       }
@@ -5219,7 +5223,7 @@
       let remoteHash = '';
       if (typeof window !== 'undefined' && window.DataCacheManager && typeof window.DataCacheManager.checkFileNeedsUpdate === 'function') {
         try {
-          const check = await window.DataCacheManager.checkFileNeedsUpdate('sleep_styles.json', CACHE_KEY_SLEEP_STYLES_JSON, true);
+          const check = await window.DataCacheManager.checkFileNeedsUpdate('sleep_styles.json', CACHE_KEY_SLEEP_STYLES_JSON, false);
           remoteHash = check.remoteHash || '';
           if (dynamicSleepStyles && Object.keys(dynamicSleepStyles).length >= 250 && !check.needsUpdate) {
             return;
@@ -5229,7 +5233,8 @@
 
       for (const url of candidates) {
         try {
-          const res = await fetch(`${url}?t=${Date.now()}`, { cache: 'no-store' });
+          const fetchUrl = remoteHash ? `${url}?v=${encodeURIComponent(remoteHash)}` : url;
+          const res = await fetch(fetchUrl, { cache: 'default' });
           if (res && res.ok) {
             const rawText = await res.text();
             const data = JSON.parse(rawText);
@@ -6586,6 +6591,8 @@
     return layer;
   }
 
+  const _preloadedIslandSceneUrls = new Set();
+
   function placeIslandSceneLayer(prewarmMode) {
     const isH5 = typeof document !== 'undefined' && document.body && document.body.classList.contains('mobile-h5-app');
     const panelWiki = document.getElementById('panel-wiki');
@@ -6611,7 +6618,8 @@
             try {
               const isl = ISLANDS_DATA.find(i => i.id === currentIslandId) || ISLANDS_DATA[0];
               const pSrc = islandSceneSrc(isl);
-              if (pSrc) {
+              if (pSrc && !_preloadedIslandSceneUrls.has(pSrc)) {
+                _preloadedIslandSceneUrls.add(pSrc);
                 const loader = new Image();
                 loader.decoding = 'async';
                 loader.src = pSrc;
@@ -7629,26 +7637,27 @@
     if (!wikiContainer) return;
 
     const alreadyRendered = !!(wikiContainer.dataset && wikiContainer.dataset.wikiInitDone === '1' && document.getElementById('wiki-subpanel-skills'));
-    if (!alreadyRendered) {
-      if (wikiContainer.dataset) wikiContainer.dataset.wikiInitDone = '1';
-      try {
-        renderWikiLayout(wikiContainer);
-        bindWikiFloatingFabs();
-      } catch (e) {
-        console.error('Error rendering Wiki layout:', e);
-        if (typeof window.__renderInPlaceError === 'function') {
-          window.__renderInPlaceError('panel-wiki', window.I18N?.t?.('wiki.ui_layout_error') ?? '數據百科佈局渲染異常', e);
-        }
-      }
-
-      try {
-        bindAllEvents();
-        bindGlobalDelegationFallback();
-      } catch (e) {
-        console.error('Error binding Wiki events:', e);
-      }
-    } else {
+    if (alreadyRendered) {
       bindWikiFloatingFabs();
+      return;
+    }
+
+    if (wikiContainer.dataset) wikiContainer.dataset.wikiInitDone = '1';
+    try {
+      renderWikiLayout(wikiContainer);
+      bindWikiFloatingFabs();
+    } catch (e) {
+      console.error('Error rendering Wiki layout:', e);
+      if (typeof window.__renderInPlaceError === 'function') {
+        window.__renderInPlaceError('panel-wiki', window.I18N?.t?.('wiki.ui_layout_error') ?? '數據百科佈局渲染異常', e);
+      }
+    }
+
+    try {
+      bindAllEvents();
+      bindGlobalDelegationFallback();
+    } catch (e) {
+      console.error('Error binding Wiki events:', e);
     }
 
     try { switchWikiSubTab(currentWikiSubTab); } catch (e) {}

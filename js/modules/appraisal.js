@@ -4490,6 +4490,9 @@ const TARGET_TOP_RECIPES = [
       });
       return;
     }
+    if (!fromPager && typeof window !== 'undefined' && window._labPager && typeof window._labPager.isAnimating === 'function' && window._labPager.isAnimating()) {
+      window._labPager.cancel();
+    }
     if (typeof _commitLabSubTabFragment === 'function' && _commitLabSubTabFragment(tab)) return;
     labState.currentSubTab = tab;
     labState.editMode = false;

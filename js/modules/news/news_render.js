@@ -132,6 +132,9 @@
       });
       return;
     }
+    if (!fromPager && _newsPager && typeof _newsPager.isAnimating === 'function' && _newsPager.isAnimating()) {
+      _newsPager.cancel();
+    }
     _commitNewsCategory(catKey);
   }
 

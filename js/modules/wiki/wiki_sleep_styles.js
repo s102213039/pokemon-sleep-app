@@ -59,7 +59,7 @@
       let remoteHash = '';
       if (typeof window !== 'undefined' && window.DataCacheManager && typeof window.DataCacheManager.checkFileNeedsUpdate === 'function') {
         try {
-          const check = await window.DataCacheManager.checkFileNeedsUpdate('sleep_styles.json', CACHE_KEY_SLEEP_STYLES_JSON, true);
+          const check = await window.DataCacheManager.checkFileNeedsUpdate('sleep_styles.json', CACHE_KEY_SLEEP_STYLES_JSON, false);
           remoteHash = check.remoteHash || '';
           if (dynamicSleepStyles && Object.keys(dynamicSleepStyles).length >= 250 && !check.needsUpdate) {
             return;
@@ -69,7 +69,8 @@
 
       for (const url of candidates) {
         try {
-          const res = await fetch(`${url}?t=${Date.now()}`, { cache: 'no-store' });
+          const fetchUrl = remoteHash ? `${url}?v=${encodeURIComponent(remoteHash)}` : url;
+          const res = await fetch(fetchUrl, { cache: 'default' });
           if (res && res.ok) {
             const rawText = await res.text();
             const data = JSON.parse(rawText);

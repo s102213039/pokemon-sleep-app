@@ -121,6 +121,7 @@
     document.addEventListener('click', (e) => {
       const subtabBtn = e.target.closest('.wiki-subtab-btn');
       if (subtabBtn) {
+        if (typeof subtabBtn.onclick === 'function' || subtabBtn.getAttribute('onclick')) return;
         switchWikiSubTab(subtabBtn.getAttribute('data-subtab'));
         return;
       }

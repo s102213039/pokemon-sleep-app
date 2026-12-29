@@ -42,26 +42,27 @@
     if (!wikiContainer) return;
 
     const alreadyRendered = !!(wikiContainer.dataset && wikiContainer.dataset.wikiInitDone === '1' && document.getElementById('wiki-subpanel-skills'));
-    if (!alreadyRendered) {
-      if (wikiContainer.dataset) wikiContainer.dataset.wikiInitDone = '1';
-      try {
-        renderWikiLayout(wikiContainer);
-        bindWikiFloatingFabs();
-      } catch (e) {
-        console.error('Error rendering Wiki layout:', e);
-        if (typeof window.__renderInPlaceError === 'function') {
-          window.__renderInPlaceError('panel-wiki', window.I18N?.t?.('wiki.ui_layout_error') ?? '數據百科佈局渲染異常', e);
-        }
-      }
-
-      try {
-        bindAllEvents();
-        bindGlobalDelegationFallback();
-      } catch (e) {
-        console.error('Error binding Wiki events:', e);
-      }
-    } else {
+    if (alreadyRendered) {
       bindWikiFloatingFabs();
+      return;
+    }
+
+    if (wikiContainer.dataset) wikiContainer.dataset.wikiInitDone = '1';
+    try {
+      renderWikiLayout(wikiContainer);
+      bindWikiFloatingFabs();
+    } catch (e) {
+      console.error('Error rendering Wiki layout:', e);
+      if (typeof window.__renderInPlaceError === 'function') {
+        window.__renderInPlaceError('panel-wiki', window.I18N?.t?.('wiki.ui_layout_error') ?? '數據百科佈局渲染異常', e);
+      }
+    }
+
+    try {
+      bindAllEvents();
+      bindGlobalDelegationFallback();
+    } catch (e) {
+      console.error('Error binding Wiki events:', e);
     }
 
     try { switchWikiSubTab(currentWikiSubTab); } catch (e) {}

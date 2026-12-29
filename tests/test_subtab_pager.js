@@ -890,5 +890,107 @@ check('15. Regression guards: Box FAB :has() offscreen exclusion, labSig complet
   assert(newsJs.includes('Keep already-mounted sibling News category fragments synchronized'), 'news.js renderNews must keep sibling fragments synced across hidden language switches');
 });
 
+check('16. Rapid consecutive swipes settle in-flight commits (no infinite bounce-back) & rapid click retargeting has zero indicator flash', () => {
+  const env = createMockDom();
+  const timers = [];
+  const deferSandbox = {
+    window: env.win,
+    document: env.doc,
+    performance: env.win.performance,
+    requestAnimationFrame: env.win.requestAnimationFrame,
+    cancelAnimationFrame: env.win.cancelAnimationFrame,
+    setTimeout: (fn) => { timers.push(fn); return timers.length; },
+    clearTimeout: (id) => { timers[id - 1] = null; },
+    console
+  };
+  vm.createContext(deferSandbox);
+  vm.runInContext(fs.readFileSync(path.join(ROOT, 'js/components/tabIndicator.js'), 'utf8'), deferSandbox);
+  vm.runInContext(fs.readFileSync(path.join(ROOT, 'js/components/subtabPager.js'), 'utf8'), deferSandbox);
+
+  const host = new env.MockElement('DIV', 'panel-wiki', 'view-panel');
+  const stage = new env.MockElement('DIV', '', 'wiki-main-container');
+  const nav = new env.MockElement('DIV', '', 'wiki-subnav-tabs');
+  const tabs = ['t0', 't1', 't2', 't3'];
+  const panels = {};
+  const btns = [];
+  tabs.forEach((id, i) => {
+    const b = new env.MockElement('BUTTON', '', i === 0 ? 'wiki-subtab-btn active' : 'wiki-subtab-btn');
+    b.offsetLeft = i * 80; b.offsetWidth = 75; b.offsetHeight = 28;
+    nav.appendChild(b);
+    btns.push(b);
+    const p = new env.MockElement('DIV', `p-${id}`, 'wiki-subpanel');
+    p.style.display = i === 0 ? '' : 'none';
+    p.innerHTML = `<div>${id}</div>`;
+    p.offsetParent = stage;
+    panels[id] = p;
+    stage.appendChild(p);
+  });
+  stage.appendChild(nav);
+  host.appendChild(stage);
+  env.body.appendChild(host);
+
+  let current = 't0';
+  const committed = [];
+  const ind = deferSandbox.window.SubtabPager.attachTabIndicator({ bar: nav, btnSelector: '.wiki-subtab-btn', mode: 'pill' });
+  const pager = deferSandbox.window.SubtabPager.attachViewPager({
+    id: 'rapid-swipe-test',
+    gestureHost: host,
+    stageHost: stage,
+    btnSelector: '.wiki-subtab-btn',
+    getIndicator: () => ind,
+    getTabs: () => tabs,
+    getCurrentTab: () => current,
+    getPanel: (t) => panels[t],
+    commitTab: (t) => {
+      current = t;
+      committed.push(t);
+      tabs.forEach((id, idx) => {
+        panels[id].style.display = id === t ? '' : 'none';
+        btns[idx].classList.toggle('active', id === t);
+      });
+    }
+  });
+
+  // Swipe 1: t0 -> t1 (release leaves animation in-flight because timers are deferred!)
+  env.setNow(1000);
+  host.dispatchEvent({ type: 'touchstart', target: panels.t0, touches: [{ clientX: 320, clientY: 200 }] });
+  env.setNow(1030);
+  host.dispatchEvent({ type: 'touchmove', target: panels.t0, touches: [{ clientX: 160, clientY: 200 }], cancelable: true, preventDefault() {}, stopPropagation() {} });
+  host.dispatchEvent({ type: 'touchend', target: panels.t0 });
+  assert(pager.isAnimating(), 'Swipe 1 animation should still be in-flight before timer fires');
+
+  // Swipe 2 BEFORE Swipe 1 finishes: must settle & commit t1 immediately and advance to t2!
+  env.setNow(1100);
+  host.dispatchEvent({ type: 'touchstart', target: panels.t1, touches: [{ clientX: 320, clientY: 200 }] });
+  assert.strictEqual(current, 't1', 'Next touchstart during committed swipe must settle t1 immediately (no bounce-back to t0)');
+  env.setNow(1130);
+  host.dispatchEvent({ type: 'touchmove', target: panels.t1, touches: [{ clientX: 160, clientY: 200 }], cancelable: true, preventDefault() {}, stopPropagation() {} });
+  host.dispatchEvent({ type: 'touchend', target: panels.t1 });
+
+  // Swipe 3 BEFORE Swipe 2 finishes: must settle & commit t2 immediately and advance to t3!
+  env.setNow(1200);
+  host.dispatchEvent({ type: 'touchstart', target: panels.t2, touches: [{ clientX: 320, clientY: 200 }] });
+  assert.strictEqual(current, 't2', 'Third rapid touchstart must settle t2 immediately');
+  env.setNow(1230);
+  host.dispatchEvent({ type: 'touchmove', target: panels.t2, touches: [{ clientX: 160, clientY: 200 }], cancelable: true, preventDefault() {}, stopPropagation() {} });
+  host.dispatchEvent({ type: 'touchend', target: panels.t2 });
+
+  // Flush remaining timers -> final tab must be t3!
+  timers.forEach((fn) => { if (typeof fn === 'function') fn(); });
+  assert.strictEqual(current, 't3', 'Three rapid consecutive swipes must reach t3 without getting stuck on t0');
+  assert.deepStrictEqual(committed, ['t1', 't2', 't3'], `Expected sequential commits [t1, t2, t3], got ${JSON.stringify(committed)}`);
+
+  // Duplicate click animateTo while already animating to same target must be an idempotent no-op
+  timers.length = 0;
+  let commitCount = 0;
+  pager.animateTo('t3', 't1', (aborted) => { if (!aborted) { current = 't1'; commitCount++; } });
+  const timerCountAfterFirst = timers.length;
+  pager.animateTo('t3', 't1', (aborted) => { if (!aborted) { current = 't1'; commitCount++; } });
+  assert.strictEqual(timers.length, timerCountAfterFirst, 'Duplicate animateTo to same target while in-flight must not restart animation');
+  timers.forEach((fn) => { if (typeof fn === 'function') fn(); });
+  assert.strictEqual(current, 't1', 'Click animation must settle cleanly to t1');
+  assert.strictEqual(commitCount, 1, 'Duplicate animateTo must commit exactly once');
+});
+
 console.log(`\nSubtabPager Suite Result: ${passed} Passed, ${failed} Failed (Total ${passed + failed})\n`);
 if (failed > 0) process.exit(1);

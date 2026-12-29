@@ -277,18 +277,10 @@
         }
       }
 
-      // 網頁執行後透過輕量級 manifest.json 強制檢查雜湊是否變更
+      // 網頁執行後透過輕量級 manifest.json 單次檢查雜湊是否變更
       setTimeout(() => runSyncCheck(true), 1500);
       // 每 30 分鐘定期背景檢查 manifest
       setInterval(() => runSyncCheck(false), 30 * 60 * 1000);
-      // 使用者切回分頁時透過具備 10 分鐘冷卻節流的 manifest 檢查
-      if (typeof document !== 'undefined') {
-        document.addEventListener('visibilitychange', () => {
-          if (document.visibilityState === 'visible') {
-            runSyncCheck(false);
-          }
-        });
-      }
     }
 
     fetchDataWithFallback(

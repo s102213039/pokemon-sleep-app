@@ -625,7 +625,7 @@
       const uniqueUrls = attempt === 1 ? cleanUrls : cleanUrls.map(u => `${u}?t=${Date.now()}`);
       for (const url of uniqueUrls) {
         try {
-          const res = await fetch(url, { cache: attempt === 1 ? 'no-cache' : 'no-store' });
+          const res = await fetch(url, { cache: attempt === 1 ? 'default' : 'no-store' });
           if (res && res.ok) {
             const text = await res.text(), parsed = JSON.parse(text);
             if (!isRecipesHealthy(parsed)) continue;
@@ -724,13 +724,8 @@
       }
     }
 
-    setTimeout(() => runSyncCheck(true), 1800);
+    setTimeout(() => runSyncCheck(false), 1800);
     setInterval(() => runSyncCheck(false), 30 * 60 * 1000);
-    if (typeof document !== 'undefined') {
-      document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible') runSyncCheck(false);
-      });
-    }
   }
 
   function isRecipesPanelHidden() {

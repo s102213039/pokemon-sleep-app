@@ -4046,7 +4046,8 @@ if (typeof document !== 'undefined') {
               listEl.innerHTML = `<div class="app-loading-view"><div class="app-loading-spinner"></div><div class="app-loading-text">${window.I18N?.t?.('news.loading') ?? '載入最新公告中...'}</div></div>`;
             }
           }
-          if (window.SubtabPager && typeof window.SubtabPager.prewarmVisible === 'function') {
+          if ((!panelNews.dataset || panelNews.dataset.newsPrewarmed !== '1') && window.SubtabPager && typeof window.SubtabPager.prewarmVisible === 'function') {
+            if (panelNews.dataset) panelNews.dataset.newsPrewarmed = '1';
             try { window.SubtabPager.prewarmVisible(35); } catch (e) {}
           }
           syncSpaHistoryRoute('#news', options);
@@ -4123,14 +4124,19 @@ if (typeof document !== 'undefined') {
           } else if (window.PokemonBoxApp && typeof window.PokemonBoxApp.renderBox === 'function') {
             try { window.PokemonBoxApp.renderBox(); } catch (e) {}
           }
-          if (window.SubtabPager && typeof window.SubtabPager.prewarmVisible === 'function') {
+          if ((!panelBox.dataset || panelBox.dataset.boxPrewarmed !== '1') && window.SubtabPager && typeof window.SubtabPager.prewarmVisible === 'function') {
+            if (panelBox.dataset) panelBox.dataset.boxPrewarmed = '1';
             try { window.SubtabPager.prewarmVisible(35); } catch (e) {}
           }
-          // 若已登入但目前本機倉庫仍為空（例如首次載入同步失敗或剛切換裝置），主動觸發一次防抖雲端拉取
-          if (window.CloudSync && typeof window.CloudSync.isLoggedIn === 'function' && window.CloudSync.isLoggedIn() && typeof window.CloudSync.syncNow === 'function') {
-            const curBox = (window.PokemonBoxApp && typeof window.PokemonBoxApp.getUserBox === 'function') ? window.PokemonBoxApp.getUserBox() : null;
-            if (!Array.isArray(curBox) || curBox.length === 0) {
-              try { window.CloudSync.syncNow(false); } catch (e) {}
+          // 個人倉庫資料：每次切換查看時都在背景抓取最新雲端清單，並交由 diff 判斷有變更才增量更新 DOM
+          if (window.CloudSync && typeof window.CloudSync.isLoggedIn === 'function' && window.CloudSync.isLoggedIn()) {
+            if (typeof window.CloudSync.refreshBoxOnView === 'function') {
+              try { window.CloudSync.refreshBoxOnView(); } catch (e) {}
+            } else if (typeof window.CloudSync.syncNow === 'function') {
+              const curBox = (window.PokemonBoxApp && typeof window.PokemonBoxApp.getUserBox === 'function') ? window.PokemonBoxApp.getUserBox() : null;
+              if (!Array.isArray(curBox) || curBox.length === 0) {
+                try { window.CloudSync.syncNow(false); } catch (e) {}
+              }
             }
           }
           syncSpaHistoryRoute(boxSubtab === 'list' ? '#box' : `#box/${boxSubtab}`, options);
@@ -4138,7 +4144,8 @@ if (typeof document !== 'undefined') {
           tabWiki.classList.add('active');
           if (panelWiki.style && typeof panelWiki.style.removeProperty === 'function') panelWiki.style.removeProperty('display');
           panelWiki.style.display = 'block';
-          if (window.WikiDB && typeof window.WikiDB.init === 'function') {
+          const wikiWasInit = !!(panelWiki.dataset && panelWiki.dataset.wikiInitDone === '1' && document.getElementById('wiki-subpanel-skills'));
+          if (!wikiWasInit && window.WikiDB && typeof window.WikiDB.init === 'function') {
             try { window.WikiDB.init(); } catch (e) { console.error('WikiDB.init error:', e); }
           }
           let wikiSubTab = 'skills';
@@ -4149,10 +4156,11 @@ if (typeof document !== 'undefined') {
               wikiSubTab = saved;
             }
           } catch (e) {}
-          if (window.WikiDB && typeof window.WikiDB.switchSubTab === 'function') {
+          const curWikiSub = (window.WikiDB && typeof window.WikiDB.getCurrentSubTab === 'function') ? window.WikiDB.getCurrentSubTab() : null;
+          if (window.WikiDB && typeof window.WikiDB.switchSubTab === 'function' && curWikiSub !== wikiSubTab) {
             try { window.WikiDB.switchSubTab(wikiSubTab, { fromPager: true }); } catch (e) {}
           }
-          if (window.SubtabPager && typeof window.SubtabPager.prewarmVisible === 'function') {
+          if (!wikiWasInit && window.SubtabPager && typeof window.SubtabPager.prewarmVisible === 'function') {
             try { window.SubtabPager.prewarmVisible(35); } catch (e) {}
           }
           const isIng = wikiSubTab === 'ingredients';
@@ -4774,18 +4782,10 @@ if (typeof document !== 'undefined') {
         }
       }
 
-      // 網頁執行後透過輕量級 manifest.json 強制檢查雜湊是否變更
+      // 網頁執行後透過輕量級 manifest.json 單次檢查雜湊是否變更
       setTimeout(() => runSyncCheck(true), 1500);
       // 每 30 分鐘定期背景檢查 manifest
       setInterval(() => runSyncCheck(false), 30 * 60 * 1000);
-      // 使用者切回分頁時透過具備 10 分鐘冷卻節流的 manifest 檢查
-      if (typeof document !== 'undefined') {
-        document.addEventListener('visibilitychange', () => {
-          if (document.visibilityState === 'visible') {
-            runSyncCheck(false);
-          }
-        });
-      }
     }
 
     fetchDataWithFallback(
@@ -5883,12 +5883,18 @@ if (typeof document !== 'undefined') {
 
       let touchStartY = 0;
       let touchStartX = 0;
+      let pullOriginY = 0;
+      let ptrTouchId = null;
       let isTracking = false;
+      let hasEngagedPtr = false;
       let isRefreshing = false;
       let currentPull = 0;
       let activeTouchTarget = null;
       const PULL_THRESHOLD = 64;
-      const MAX_PULL = 84;
+      const MAX_PULL = PULL_THRESHOLD;
+      const DEADZONE_Y = 12;
+      const DEADZONE_PULL = Math.pow(DEADZONE_Y, 0.8) * 1.8;
+      const MAX_DELTA_Y = Math.pow(MAX_PULL / 1.8, 1.25);
 
       function isTargetVisible(el) {
         if (!el) return false;
@@ -5917,7 +5923,6 @@ if (typeof document !== 'undefined') {
       }
 
       let lastScrollTime = 0;
-      let maxTouchY = 0;
       let ptrMoveAttached = false;
 
       function attachPtrTouchMove() {
@@ -5933,10 +5938,17 @@ if (typeof document !== 'undefined') {
       }
 
       function cancelPullToRefresh() {
+        const hadPull = currentPull > 0;
         isTracking = false;
+        hasEngagedPtr = false;
+        ptrTouchId = null;
         activeTouchTarget = null;
         currentPull = 0;
         detachPtrTouchMove();
+        if (hadPull && ptrEl) {
+          ptrEl.style.transition = 'transform 0.2s ease, opacity 0.2s ease';
+          if (ptrIcon) ptrIcon.style.transition = 'transform 0.2s ease';
+        }
         updatePtrUI(0);
       }
       PokemonApp.cancelPullToRefresh = cancelPullToRefresh;
@@ -5999,16 +6011,22 @@ if (typeof document !== 'undefined') {
           ptrEl.style.transform = 'translate(-50%, -64px)';
           ptrEl.style.opacity = '0';
           ptrEl.classList.remove('ptr-active');
+          ptrEl.classList.remove('ptr-ready');
           if (ptrIcon) ptrIcon.style.transform = 'rotate(0deg)';
           return;
         }
 
         ptrEl.classList.add('ptr-active');
-        const progress = Math.min(1, dist / PULL_THRESHOLD);
+        const progress = Math.min(1, dist / MAX_PULL);
+        if (dist >= MAX_PULL) {
+          ptrEl.classList.add('ptr-ready');
+        } else {
+          ptrEl.classList.remove('ptr-ready');
+        }
         ptrEl.style.opacity = `${Math.min(1, progress * 1.3)}`;
-        ptrEl.style.transform = `translate(-50%, ${dist - 44}px) scale(${0.72 + progress * 0.28})`;
+        ptrEl.style.transform = `translate(-50%, ${(-64 + progress * (MAX_PULL + 20)).toFixed(2)}px) scale(${(0.72 + progress * 0.28).toFixed(3)})`;
         if (ptrIcon) {
-          ptrIcon.style.transform = `rotate(${progress * 280}deg)`;
+          ptrIcon.style.transform = `rotate(${Math.round(progress * 360)}deg)`;
         }
       }
 
@@ -6057,6 +6075,10 @@ if (typeof document !== 'undefined') {
 
       document.addEventListener('touchstart', (e) => {
         if (isRefreshing || !e.touches || !e.touches[0]) return;
+        if (e.touches.length > 1) {
+          if (isTracking) cancelPullToRefresh();
+          return;
+        }
         const rawTarget = e.target;
         const target = (rawTarget && rawTarget.nodeType === 3) ? rawTarget.parentElement : rawTarget;
 
@@ -6079,21 +6101,33 @@ if (typeof document !== 'undefined') {
         }
 
         isTracking = true;
+        hasEngagedPtr = false;
+        ptrTouchId = typeof e.touches[0].identifier === 'number' ? e.touches[0].identifier : null;
         activeTouchTarget = target;
         touchStartY = e.touches[0].clientY;
         touchStartX = e.touches[0].clientX;
-        maxTouchY = touchStartY;
+        pullOriginY = touchStartY;
         currentPull = 0;
         updatePtrUI(0);
         if (ptrEl) {
           ptrEl.classList.remove('ptr-refreshing');
+          ptrEl.classList.remove('ptr-ready');
           ptrEl.style.transition = 'none';
+          if (ptrIcon) ptrIcon.style.transition = 'none';
         }
         attachPtrTouchMove();
       }, { passive: true });
 
       function onPtrTouchMove(e) {
         if (!isTracking || isRefreshing || !e.touches || !e.touches[0]) return;
+        if (e.touches.length !== 1) {
+          cancelPullToRefresh();
+          return;
+        }
+        if (ptrTouchId !== null && typeof e.touches[0].identifier === 'number' && e.touches[0].identifier !== ptrTouchId) {
+          cancelPullToRefresh();
+          return;
+        }
         const rawTargetEl = e.target;
         const targetEl = (rawTargetEl && rawTargetEl.nodeType === 3) ? rawTargetEl.parentElement : rawTargetEl;
         if (targetEl && targetEl.closest && targetEl.closest(PTR_EXCLUDE_SELECTORS)) {
@@ -6123,27 +6157,46 @@ if (typeof document !== 'undefined') {
         const deltaY = currentY - touchStartY;
         const deltaX = currentX - touchStartX;
 
-        if (currentY > maxTouchY) {
-          maxTouchY = currentY;
-        }
-
-        // 若為向上滑動 (deltaY < -4)、單次手勢中折返上滑 (currentY - maxTouchY < -6)、或橫向左右滑動，永久終止本次觸控追蹤
-        if (deltaY < -4 || (currentY - maxTouchY) < -6 || Math.abs(deltaX) > deltaY) {
+        // 尚未展開刷新圖示前：任何向上滑動或橫向左右滑動立即永久終止本次追蹤，防止上滑反轉誤觸
+        if (!hasEngagedPtr) {
+          if (deltaY < 0 || Math.abs(deltaX) > deltaY) {
+            cancelPullToRefresh();
+            return;
+          }
+          if (deltaY < DEADZONE_Y) {
+            if (currentPull > 0) {
+              currentPull = 0;
+              updatePtrUI(0);
+            }
+            return;
+          }
+          hasEngagedPtr = true;
+          pullOriginY = touchStartY;
+        } else if (deltaY < -4) {
+          // 展開後若大幅上滑超過起點，完全收起並永久終止本次追蹤
           cancelPullToRefresh();
           return;
         }
 
-        // 下拉未達 12px 防抖死區前，不啟動 UI 位移變換
-        if (deltaY < 12) {
-          if (currentPull > 0) {
-            currentPull = 0;
-            updatePtrUI(0);
-          }
+        // 若下拉超過物理底限，同步下移原點，讓用戶折返上滑時立刻按距離倒退收起圖示並解除觸發
+        if (currentY - pullOriginY > MAX_DELTA_Y) {
+          pullOriginY = currentY - MAX_DELTA_Y;
+        }
+        const effectiveDeltaY = currentY - pullOriginY;
+
+        if (effectiveDeltaY <= 0) {
+          currentPull = 0;
+          updatePtrUI(0);
           return;
         }
-
-        // 阻尼係數計算下拉位移
-        currentPull = Math.min(MAX_PULL, Math.pow(deltaY, 0.8) * 1.8);
+        if (effectiveDeltaY < DEADZONE_Y) {
+          currentPull = (effectiveDeltaY / DEADZONE_Y) * DEADZONE_PULL;
+        } else {
+          currentPull = Math.min(MAX_PULL, Math.pow(effectiveDeltaY, 0.8) * 1.8);
+        }
+        if (currentPull > 0 && e.cancelable) {
+          e.preventDefault();
+        }
         updatePtrUI(currentPull);
       }
 
@@ -6151,21 +6204,34 @@ if (typeof document !== 'undefined') {
         cancelPullToRefresh();
       }, { passive: true });
 
-      document.addEventListener('touchend', () => {
+      document.addEventListener('touchend', (e) => {
         if (!isTracking || isRefreshing) return;
+        if (ptrTouchId !== null && e && e.changedTouches && e.changedTouches.length > 0) {
+          let matched = false;
+          for (let i = 0; i < e.changedTouches.length; i++) {
+            if (e.changedTouches[i] && e.changedTouches[i].identifier === ptrTouchId) { matched = true; break; }
+          }
+          if (!matched) return;
+        } else if (e && e.touches && e.touches.length > 0) {
+          return;
+        }
         isTracking = false;
+        hasEngagedPtr = false;
+        ptrTouchId = null;
 
         if (isModalOrDrawerActive() || !isTargetVisible(activeTouchTarget)) {
           cancelPullToRefresh();
           return;
         }
 
-        if (currentPull >= PULL_THRESHOLD) {
-          // 達到下拉刷新閥值：鎖定展示旋轉動畫並執行刷新
+        // 嚴格要求下拉完全到底 (currentPull >= MAX_PULL) 鬆開時才觸發刷新，減少誤觸
+        if (currentPull >= MAX_PULL) {
           isRefreshing = true;
+          ptrEl.classList.remove('ptr-ready');
           ptrEl.classList.add('ptr-refreshing');
           ptrEl.style.transition = 'transform 0.25s cubic-bezier(0.2, 0.9, 0.3, 1)';
-          ptrEl.style.transform = `translate(-50%, ${PULL_THRESHOLD - 36}px)`;
+          if (ptrIcon) ptrIcon.style.transition = '';
+          ptrEl.style.transform = `translate(-50%, ${MAX_PULL - 44}px)`;
 
           setTimeout(() => {
             try {
@@ -6175,8 +6241,9 @@ if (typeof document !== 'undefined') {
             }
           }, 550);
         } else {
-          // 未達閥值：平滑彈回頂部隱藏
+          // 未完全到底：平滑彈回頂部隱藏
           ptrEl.style.transition = 'transform 0.25s ease, opacity 0.25s ease';
+          if (ptrIcon) ptrIcon.style.transition = 'transform 0.25s ease';
           updatePtrUI(0);
         }
         currentPull = 0;

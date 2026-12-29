@@ -466,7 +466,8 @@
               listEl.innerHTML = `<div class="app-loading-view"><div class="app-loading-spinner"></div><div class="app-loading-text">${window.I18N?.t?.('news.loading') ?? '載入最新公告中...'}</div></div>`;
             }
           }
-          if (window.SubtabPager && typeof window.SubtabPager.prewarmVisible === 'function') {
+          if ((!panelNews.dataset || panelNews.dataset.newsPrewarmed !== '1') && window.SubtabPager && typeof window.SubtabPager.prewarmVisible === 'function') {
+            if (panelNews.dataset) panelNews.dataset.newsPrewarmed = '1';
             try { window.SubtabPager.prewarmVisible(35); } catch (e) {}
           }
           syncSpaHistoryRoute('#news', options);
@@ -543,14 +544,19 @@
           } else if (window.PokemonBoxApp && typeof window.PokemonBoxApp.renderBox === 'function') {
             try { window.PokemonBoxApp.renderBox(); } catch (e) {}
           }
-          if (window.SubtabPager && typeof window.SubtabPager.prewarmVisible === 'function') {
+          if ((!panelBox.dataset || panelBox.dataset.boxPrewarmed !== '1') && window.SubtabPager && typeof window.SubtabPager.prewarmVisible === 'function') {
+            if (panelBox.dataset) panelBox.dataset.boxPrewarmed = '1';
             try { window.SubtabPager.prewarmVisible(35); } catch (e) {}
           }
-          // 若已登入但目前本機倉庫仍為空（例如首次載入同步失敗或剛切換裝置），主動觸發一次防抖雲端拉取
-          if (window.CloudSync && typeof window.CloudSync.isLoggedIn === 'function' && window.CloudSync.isLoggedIn() && typeof window.CloudSync.syncNow === 'function') {
-            const curBox = (window.PokemonBoxApp && typeof window.PokemonBoxApp.getUserBox === 'function') ? window.PokemonBoxApp.getUserBox() : null;
-            if (!Array.isArray(curBox) || curBox.length === 0) {
-              try { window.CloudSync.syncNow(false); } catch (e) {}
+          // 個人倉庫資料：每次切換查看時都在背景抓取最新雲端清單，並交由 diff 判斷有變更才增量更新 DOM
+          if (window.CloudSync && typeof window.CloudSync.isLoggedIn === 'function' && window.CloudSync.isLoggedIn()) {
+            if (typeof window.CloudSync.refreshBoxOnView === 'function') {
+              try { window.CloudSync.refreshBoxOnView(); } catch (e) {}
+            } else if (typeof window.CloudSync.syncNow === 'function') {
+              const curBox = (window.PokemonBoxApp && typeof window.PokemonBoxApp.getUserBox === 'function') ? window.PokemonBoxApp.getUserBox() : null;
+              if (!Array.isArray(curBox) || curBox.length === 0) {
+                try { window.CloudSync.syncNow(false); } catch (e) {}
+              }
             }
           }
           syncSpaHistoryRoute(boxSubtab === 'list' ? '#box' : `#box/${boxSubtab}`, options);
@@ -558,7 +564,8 @@
           tabWiki.classList.add('active');
           if (panelWiki.style && typeof panelWiki.style.removeProperty === 'function') panelWiki.style.removeProperty('display');
           panelWiki.style.display = 'block';
-          if (window.WikiDB && typeof window.WikiDB.init === 'function') {
+          const wikiWasInit = !!(panelWiki.dataset && panelWiki.dataset.wikiInitDone === '1' && document.getElementById('wiki-subpanel-skills'));
+          if (!wikiWasInit && window.WikiDB && typeof window.WikiDB.init === 'function') {
             try { window.WikiDB.init(); } catch (e) { console.error('WikiDB.init error:', e); }
           }
           let wikiSubTab = 'skills';
@@ -569,10 +576,11 @@
               wikiSubTab = saved;
             }
           } catch (e) {}
-          if (window.WikiDB && typeof window.WikiDB.switchSubTab === 'function') {
+          const curWikiSub = (window.WikiDB && typeof window.WikiDB.getCurrentSubTab === 'function') ? window.WikiDB.getCurrentSubTab() : null;
+          if (window.WikiDB && typeof window.WikiDB.switchSubTab === 'function' && curWikiSub !== wikiSubTab) {
             try { window.WikiDB.switchSubTab(wikiSubTab, { fromPager: true }); } catch (e) {}
           }
-          if (window.SubtabPager && typeof window.SubtabPager.prewarmVisible === 'function') {
+          if (!wikiWasInit && window.SubtabPager && typeof window.SubtabPager.prewarmVisible === 'function') {
             try { window.SubtabPager.prewarmVisible(35); } catch (e) {}
           }
           const isIng = wikiSubTab === 'ingredients';

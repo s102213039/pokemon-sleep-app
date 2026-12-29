@@ -16,7 +16,8 @@
   const STORAGE_KEY_REMEMBER = 'PKMSLEEP_REMEMBER_AUTH_V1';
   const STORAGE_KEY_BOX_UPDATED_AT = 'PKMSLEEP_USER_BOX_UPDATED_AT_V1';
   const STORAGE_KEY_BOX_DIRTY = 'PKMSLEEP_USER_BOX_DIRTY_V1';
-  const INITIAL_SYNC_COOLDOWN_MS = 5 * 60 * 1000; // 5 分鐘冷卻，避免分頁切換與重複 Auth 事件頻繁拉取
+  const INITIAL_SYNC_COOLDOWN_MS = 5 * 60 * 1000; // 5 分鐘冷卻，避免重複 Auth 事件頻繁拉取
+  const VIEW_REFRESH_MIN_GAP_MS = 1500; // 個人倉庫每次檢視拉取之防連點節流 (1.5 秒)
   const SUPABASE_SDK_URL = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js';
   const SUPABASE_SDK_INTEGRITY = 'sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp';
   let _supabaseSdkPromise = null;
@@ -110,6 +111,8 @@
   let lastSyncedUserId = '';
   let lastInitialSyncTimestamp = 0;
   let initialSyncPromise = null;
+  let lastViewRefreshTimestamp = 0;
+  let refreshOnViewPromise = null;
   let isRealtimeSubscribed = false;
   let lastToastSignature = '';
   let lastToastTime = 0;
@@ -735,6 +738,142 @@
     })();
 
     return initialSyncPromise;
+  }
+
+  /* ─── 檢視倉庫時背景抓取最新雲端清單（Diff 判定有變更才增量更新） ─── */
+  function _getBoxItemSyncSig(p) {
+    if (!p || typeof p !== 'object') return '';
+    return [
+      p.uid || p.id || '',
+      p.pokemonId || p.pkmId || '',
+      p.name || '',
+      p.nickname || '',
+      p.level || 1,
+      p.skillLevel || p.mainSkillLevel || p.main_skill_level || 1,
+      p.nature || '',
+      p.cleanseMint || p.mint ? 1 : 0,
+      p.ribbon || 0,
+      p.isShiny || p.shiny || p.is_shiny ? 1 : 0,
+      p.ing1 || '',
+      p.ing2 || '',
+      p.ing3 || '',
+      Array.isArray(p.subskills) ? p.subskills.join('.') : '',
+      p.specialty || '',
+      p.type || '',
+      p.main_skill || ''
+    ].join('|');
+  }
+
+  function _hasBoxListChanged(prevList, nextList) {
+    const a = Array.isArray(prevList) ? prevList : [];
+    const b = Array.isArray(nextList) ? nextList : [];
+    if (a.length !== b.length) return true;
+    for (let i = 0; i < a.length; i++) {
+      if (_getBoxItemSyncSig(a[i]) !== _getBoxItemSyncSig(b[i])) return true;
+    }
+    return false;
+  }
+
+  async function refreshBoxOnView(options) {
+    if (!supabaseClient || !currentUser) return { fetched: false, changed: false };
+    if (initialSyncPromise) {
+      await initialSyncPromise;
+      return { fetched: true, changed: false };
+    }
+    if (refreshOnViewPromise) return refreshOnViewPromise;
+
+    const force = !!(options && options.force);
+    const now = Date.now();
+    if (!force && (now - lastViewRefreshTimestamp < VIEW_REFRESH_MIN_GAP_MS)) {
+      return { fetched: false, changed: false };
+    }
+    lastViewRefreshTimestamp = now;
+
+    refreshOnViewPromise = (async () => {
+      try {
+        let localBox = [];
+        let prevLocalSyncedAt = '';
+        let isLocalDirty = false;
+        try {
+          prevLocalSyncedAt = localStorage.getItem(STORAGE_KEY_BOX_UPDATED_AT) || '';
+          isLocalDirty = localStorage.getItem(STORAGE_KEY_BOX_DIRTY) === '1' || pushDebounceTimer !== null;
+          const curMem = (typeof window !== 'undefined' && window.PokemonBoxApp && typeof window.PokemonBoxApp.getUserBox === 'function')
+            ? window.PokemonBoxApp.getUserBox()
+            : null;
+          if (Array.isArray(curMem) && (curMem.length > 0 || isLocalDirty)) {
+            localBox = curMem;
+          } else {
+            const raw = localStorage.getItem(STORAGE_KEY_USER_BOX);
+            if (raw) localBox = JSON.parse(raw);
+            if (!Array.isArray(localBox)) localBox = [];
+          }
+        } catch (e) {
+          localBox = [];
+        }
+
+        lastFetchedRemoteUpdatedAt = '';
+        const remoteBox = await fetchRemoteBox();
+        const remoteUpdatedAt = lastFetchedRemoteUpdatedAt;
+        if (remoteBox === null) {
+          return { fetched: false, changed: false };
+        }
+
+        let nextBox = remoteBox;
+        let shouldPush = false;
+        if (isLocalDirty) {
+          const prevMs = prevLocalSyncedAt ? (Date.parse(prevLocalSyncedAt) || 0) : 0;
+          const remoteMs = remoteUpdatedAt ? (Date.parse(remoteUpdatedAt) || 0) : 0;
+          if ((prevMs > 0 && remoteMs <= prevMs) || (pushDebounceTimer !== null && (!prevMs || remoteMs <= prevMs))) {
+            nextBox = localBox;
+            shouldPush = true;
+          } else {
+            nextBox = mergePokemonBoxes(localBox, remoteBox);
+            shouldPush = _hasBoxListChanged(remoteBox, nextBox);
+          }
+        }
+
+        const changed = _hasBoxListChanged(localBox, nextBox);
+        const nextSerialized = JSON.stringify(nextBox);
+
+        if (shouldPush) {
+          if (pushDebounceTimer) { clearTimeout(pushDebounceTimer); pushDebounceTimer = null; }
+          await pushRemoteBox(nextBox);
+        } else {
+          lastPushedBoxHash = nextSerialized;
+          try {
+            if (typeof localStorage !== 'undefined') {
+              if (remoteUpdatedAt) localStorage.setItem(STORAGE_KEY_BOX_UPDATED_AT, remoteUpdatedAt);
+              localStorage.removeItem(STORAGE_KEY_BOX_DIRTY);
+            }
+          } catch (e) {}
+        }
+
+        if (!changed) {
+          return { fetched: true, changed: false };
+        }
+
+        try {
+          if (typeof localStorage !== 'undefined') {
+            localStorage.setItem(STORAGE_KEY_USER_BOX, nextSerialized);
+          }
+        } catch (e) {}
+
+        if (typeof window !== 'undefined' && window.PokemonBoxApp && typeof window.PokemonBoxApp.setUserBox === 'function') {
+          window.PokemonBoxApp.setUserBox(nextBox, true);
+        }
+
+        syncStatus = 'synced';
+        updateSyncUI();
+        return { fetched: true, changed: true };
+      } catch (err) {
+        console.warn('[CloudSync] refreshBoxOnView failed:', err);
+        return { fetched: false, changed: false };
+      } finally {
+        refreshOnViewPromise = null;
+      }
+    })();
+
+    return refreshOnViewPromise;
   }
 
   /* ─── 帶防抖 (Debounce) 的外部推送介面 ─────────────────────── */

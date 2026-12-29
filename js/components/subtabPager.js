@@ -21,71 +21,40 @@
   const clearSlidingFabs = _H.clearSlidingFabs || function () {};
   const resetFabScrollVisibility = _H.resetFabScrollVisibility || function () {};
 
-  function isBrowserEnv() {
-    return typeof window !== 'undefined' && typeof document !== 'undefined';
-  }
+  const PANE_STYLE_PROPS = [
+    'transform', 'transition', 'will-change', 'position', 'top', 'left', 'right',
+    'bottom', 'width', 'height', 'max-height', 'min-height', 'z-index', 'overflow',
+    'pointer-events', 'background', 'visibility'
+  ];
 
-  function prefersReducedMotion() {
+  const isBrowserEnv = () => typeof window !== 'undefined' && typeof document !== 'undefined';
+  const prefersReducedMotion = () => {
     if (!isBrowserEnv() || typeof window.matchMedia !== 'function') return false;
     try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; }
-  }
-
-  function clamp(v, min, max) {
-    return v < min ? min : (v > max ? max : v);
-  }
+  };
+  const clamp = (v, min, max) => (v < min ? min : (v > max ? max : v));
 
   function attachViewPager(opts) {
     if (!isBrowserEnv() || !opts || !opts.id || !opts.gestureHost || !opts.stageHost) return null;
+    if (_pagers.has(opts.id)) { try { _pagers.get(opts.id).destroy(); } catch (e) {} }
 
-    if (_pagers.has(opts.id)) {
-      try { _pagers.get(opts.id).destroy(); } catch (e) {}
-    }
-
-    const id = opts.id;
-    const gestureHost = opts.gestureHost;
-    const stageHost = opts.stageHost;
+    const { id, gestureHost, stageHost } = opts;
 
     const state = {
-      active: false,
-      axis: 'undecided',
-      startX: 0,
-      startY: 0,
-      lastX: 0,
-      lastTime: 0,
-      dx: 0,
-      vx: 0,
-      stageWidth: 0,
-      tabs: [],
-      currentIdx: -1,
-      currentTab: null,
-      peekDir: 0,
-      peekIdx: -1,
-      peekTab: null,
-      activePane: null,
-      peekPane: null,
-      peekSavedDisplay: null,
-      peekWasOffscreen: false,
-      peekScrollOffset: 0,
-      peekScroller: null,
-      touchedFabs: new Map(),
-      moveAttached: false,
-      animating: false,
-      cleanupTimer: null,
-      pendingCleanup: null,
-      prewarmTimer: null,
-      prewarmIdleId: null,
-      prewarmQueueTimer: null
+      active: false, touchId: null, axis: 'undecided',
+      startX: 0, startY: 0, lastX: 0, lastTime: 0, dx: 0, vx: 0, stageWidth: 0,
+      tabs: [], currentIdx: -1, currentTab: null,
+      peekDir: 0, peekIdx: -1, peekTab: null, activePane: null, peekPane: null,
+      peekSavedDisplay: null, peekWasOffscreen: false, peekScrollOffset: 0, peekScroller: null,
+      touchedFabs: new Map(), moveAttached: false,
+      animating: false, animKind: null, pendingShouldCommit: false, targetTab: null,
+      transitionGen: 0, activeTransitionCleanup: null, cleanupTimer: null, pendingCleanup: null,
+      prewarmTimer: null, prewarmIdleId: null, prewarmQueueTimer: null, prewarmedTabs: new Set()
     };
 
     function cancelPrewarm() {
-      if (state.prewarmTimer !== null) {
-        clearTimeout(state.prewarmTimer);
-        state.prewarmTimer = null;
-      }
-      if (state.prewarmQueueTimer !== null) {
-        clearTimeout(state.prewarmQueueTimer);
-        state.prewarmQueueTimer = null;
-      }
+      if (state.prewarmTimer !== null) { clearTimeout(state.prewarmTimer); state.prewarmTimer = null; }
+      if (state.prewarmQueueTimer !== null) { clearTimeout(state.prewarmQueueTimer); state.prewarmQueueTimer = null; }
       if (state.prewarmIdleId !== null && typeof cancelIdleCallback === 'function') {
         try { cancelIdleCallback(state.prewarmIdleId); } catch (e) {}
         state.prewarmIdleId = null;
@@ -130,11 +99,7 @@
           pane.classList.remove('vp-pane-visible', 'vp-pane-animating', 'vp-active-pane');
           pane.classList.add('vp-pane-offscreen');
           if (typeof pane.setAttribute === 'function') pane.setAttribute('aria-hidden', 'true');
-          [
-            'transform', 'transition', 'will-change', 'position', 'top', 'left', 'right',
-            'bottom', 'width', 'height', 'max-height', 'min-height', 'z-index', 'overflow',
-            'pointer-events', 'background', 'visibility'
-          ].forEach((prop) => pane.style.removeProperty(prop));
+          PANE_STYLE_PROPS.forEach((prop) => pane.style.removeProperty(prop));
           if (typeof pane.style.setProperty === 'function') {
             pane.style.setProperty('display', disp, 'important');
           } else {
@@ -145,6 +110,10 @@
     }
 
     function hydrateSingleTab(tabId, imgLimit) {
+      const existingPanel = typeof opts.getPanel === 'function' ? opts.getPanel(tabId) : null;
+      if (state.prewarmedTabs.has(tabId) && isPaneHydrated(existingPanel)) {
+        return;
+      }
       const prepFn = typeof opts.prewarmPanel === 'function'
         ? opts.prewarmPanel
         : (typeof opts.preparePanel === 'function' ? opts.preparePanel : null);
@@ -154,7 +123,10 @@
       if (typeof opts.getPanel === 'function') {
         try {
           const panel = opts.getPanel(tabId);
-          if (panel) prewarmPaneImages(panel, imgLimit);
+          if (panel) {
+            prewarmPaneImages(panel, imgLimit);
+            if (isPaneHydrated(panel)) state.prewarmedTabs.add(tabId);
+          }
         } catch (e) {}
       }
     }
@@ -169,11 +141,14 @@
       const curIdx = tabs.indexOf(currentTab);
       if (curIdx === -1) return;
 
-      // Also promote above-the-fold lazy images on the currently active fragment so visible icons load fast
-      if (typeof opts.getPanel === 'function') {
+      // Also promote above-the-fold lazy images on the currently active fragment once
+      if (typeof opts.getPanel === 'function' && !state.prewarmedTabs.has(currentTab)) {
         try {
           const curPane = opts.getPanel(currentTab);
-          if (curPane) prewarmPaneImages(curPane, 80);
+          if (curPane) {
+            prewarmPaneImages(curPane, 80);
+            if (isPaneHydrated(curPane)) state.prewarmedTabs.add(currentTab);
+          }
         } catch (e) {}
       }
 
@@ -247,11 +222,7 @@
     function resetPaneStyles(pane, savedDisplay) {
       if (!pane || !pane.style) return;
       pane.classList.remove('vp-active-pane', 'vp-pane-visible', 'vp-pane-animating');
-      [
-        'transform', 'transition', 'will-change', 'position', 'top', 'left', 'right',
-        'bottom', 'width', 'height', 'max-height', 'min-height', 'z-index', 'overflow',
-        'pointer-events', 'background', 'visibility'
-      ].forEach((prop) => pane.style.removeProperty(prop));
+      PANE_STYLE_PROPS.forEach((prop) => pane.style.removeProperty(prop));
       if (savedDisplay) {
         if (savedDisplay.val) {
           if (typeof pane.style.setProperty === 'function') {
@@ -278,50 +249,80 @@
       });
     }
 
+    function releasePeekPane(preserveDisplay) {
+      if (!state.peekPane) return;
+      const restoreOff = !preserveDisplay && opts.keepOffscreenLaidOut && state.peekWasOffscreen;
+      resetPaneStyles(state.peekPane, (preserveDisplay || restoreOff) ? null : state.peekSavedDisplay);
+      if (restoreOff) {
+        state.peekPane.classList.add('vp-pane-offscreen');
+        if (typeof state.peekPane.setAttribute === 'function') state.peekPane.setAttribute('aria-hidden', 'true');
+      }
+      if (typeof opts.cleanupPeekPane === 'function') {
+        try { opts.cleanupPeekPane(state.peekPane, state.peekTab); } catch (e) {}
+      }
+      state.peekPane = null;
+      state.peekSavedDisplay = null;
+      state.peekWasOffscreen = false;
+      state.peekTab = null;
+      state.peekIdx = -1;
+      state.peekDir = 0;
+    }
+
     function clearStageArtifacts(preservePeekDisplay) {
       if (state.cleanupTimer) { clearTimeout(state.cleanupTimer); state.cleanupTimer = null; }
+      if (state.activeTransitionCleanup) {
+        const detachTrans = state.activeTransitionCleanup;
+        state.activeTransitionCleanup = null;
+        try { detachTrans(); } catch (e) {}
+      }
       stageHost.classList.remove('vp-stage-active');
       if (state.activePane) resetPaneStyles(state.activePane, null);
-      if (state.peekPane) {
-        const restoreOffscreen = !preservePeekDisplay && opts.keepOffscreenLaidOut && state.peekWasOffscreen;
-        resetPaneStyles(state.peekPane, (preservePeekDisplay || restoreOffscreen) ? null : state.peekSavedDisplay);
-        if (restoreOffscreen) {
-          state.peekPane.classList.add('vp-pane-offscreen');
-          if (typeof state.peekPane.setAttribute === 'function') state.peekPane.setAttribute('aria-hidden', 'true');
-        }
-        if (typeof opts.cleanupPeekPane === 'function') {
-          try { opts.cleanupPeekPane(state.peekPane, state.peekTab); } catch (e) {}
-        }
-      }
+      releasePeekPane(preservePeekDisplay);
       if (typeof opts.onDragProgress === 'function') {
         try { opts.onDragProgress(0, state.currentTab, null, true); } catch (e) {}
       }
       clearSlidingFabs(state.touchedFabs);
       if (preservePeekDisplay) resetFabScrollVisibility();
       state.activePane = null;
-      state.peekPane = null;
-      state.peekSavedDisplay = null;
-      state.peekWasOffscreen = false;
       state.peekScrollOffset = 0;
       state.peekScroller = null;
-      state.peekDir = 0;
-      state.peekIdx = -1;
-      state.peekTab = null;
       state.animating = false;
+      state.animKind = null;
+      state.pendingShouldCommit = false;
+      state.targetTab = null;
       state.pendingCleanup = null;
       if (opts.keepOffscreenLaidOut) syncFragments();
     }
 
-    function cancel() {
+    function settleInFlightForSwipe() {
+      detachTouchMove();
+      state.active = false;
+      state.touchId = null;
+      state.axis = 'undecided';
+      if (!state.animating) return;
+      state.transitionGen++;
+      if (state.pendingCleanup) {
+        const fn = state.pendingCleanup;
+        const shouldSettleCommit = !!state.pendingShouldCommit;
+        state.pendingCleanup = null;
+        try { fn(!shouldSettleCommit, false); } catch (e) {}
+      } else {
+        clearStageArtifacts(false);
+      }
+    }
+
+    function cancel(isRetarget) {
+      state.transitionGen++;
       detachTouchMove();
       if (state.pendingCleanup) {
         const fn = state.pendingCleanup;
         state.pendingCleanup = null;
-        try { fn(true); } catch (e) {}
+        try { fn(true, !!isRetarget); } catch (e) {}
       } else {
-        clearStageArtifacts();
+        clearStageArtifacts(false);
       }
       state.active = false;
+      state.touchId = null;
       state.axis = 'undecided';
     }
 
@@ -373,18 +374,7 @@
       if (!targetTab) return null;
 
       if (state.peekPane && state.peekTab !== targetTab) {
-        const restorePrevOffscreen = opts.keepOffscreenLaidOut && state.peekWasOffscreen;
-        resetPaneStyles(state.peekPane, restorePrevOffscreen ? null : state.peekSavedDisplay);
-        if (restorePrevOffscreen) {
-          state.peekPane.classList.add('vp-pane-offscreen');
-          if (typeof state.peekPane.setAttribute === 'function') state.peekPane.setAttribute('aria-hidden', 'true');
-        }
-        if (typeof opts.cleanupPeekPane === 'function') {
-          try { opts.cleanupPeekPane(state.peekPane, state.peekTab); } catch (e) {}
-        }
-        state.peekPane = null;
-        state.peekSavedDisplay = null;
-        state.peekWasOffscreen = false;
+        releasePeekPane(false);
       }
 
       if (typeof opts.preparePanel === 'function') {
@@ -480,23 +470,7 @@
 
       const targetIdx = state.currentIdx + dir;
       if (targetIdx < 0 || targetIdx >= state.tabs.length) {
-        if (state.peekPane) {
-          const restoreOff = opts.keepOffscreenLaidOut && state.peekWasOffscreen;
-          resetPaneStyles(state.peekPane, restoreOff ? null : state.peekSavedDisplay);
-          if (restoreOff) {
-            state.peekPane.classList.add('vp-pane-offscreen');
-            if (typeof state.peekPane.setAttribute === 'function') state.peekPane.setAttribute('aria-hidden', 'true');
-          }
-          if (typeof opts.cleanupPeekPane === 'function') {
-            try { opts.cleanupPeekPane(state.peekPane, state.peekTab); } catch (e) {}
-          }
-          state.peekPane = null;
-          state.peekSavedDisplay = null;
-          state.peekWasOffscreen = false;
-          state.peekTab = null;
-          state.peekIdx = -1;
-          state.peekDir = 0;
-        }
+        releasePeekPane(false);
         stageHost.classList.add('vp-stage-active');
         if (state.activePane) {
           state.activePane.classList.add('vp-active-pane');
@@ -561,6 +535,9 @@
       const tabs = typeof opts.getTabs === 'function' ? opts.getTabs() : [];
       if (!Array.isArray(tabs) || tabs.length < 2) return;
 
+      // Settle any in-flight committed swipe/click BEFORE reading currentTab so rapid consecutive swipes advance cleanly
+      if (state.animating || state.active) settleInFlightForSwipe();
+
       const currentTab = typeof opts.getCurrentTab === 'function' ? opts.getCurrentTab() : tabs[0];
       const currentIdx = tabs.indexOf(currentTab);
       if (currentIdx === -1) return;
@@ -569,11 +546,11 @@
         try { if (opts.shouldBlockSwipe(targetEl, 0, 0, currentTab)) return; } catch (err) {}
       }
 
-      if (state.animating) cancel();
-
       const touch = e.touches[0];
       const now = typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now();
+      state.transitionGen++;
       state.active = true;
+      state.touchId = typeof touch.identifier === 'number' ? touch.identifier : null;
       state.axis = 'undecided';
       state.startX = touch.clientX;
       state.startY = touch.clientY;
@@ -590,18 +567,31 @@
       attachTouchMove();
     }
 
+    function findTouchById(list, id) {
+      if (!list || !list.length) return null;
+      if (id === null || id === undefined) return list[0];
+      for (let i = 0; i < list.length; i++) {
+        if (list[i] && list[i].identifier === id) return list[i];
+      }
+      return null;
+    }
+
     function onTouchMove(e) {
       if (!state.active || !e.touches || e.touches.length !== 1) return;
       if (isOverlayBlocking()) { cancel(); return; }
 
-      const touch = e.touches[0];
+      const touch = findTouchById(e.touches, state.touchId);
+      if (!touch) { finishGesture(false); return; }
       const dx = touch.clientX - state.startX;
       const dy = touch.clientY - state.startY;
       const now = typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now();
+      const stepX = touch.clientX - state.lastX;
       const dt = Math.max(1, now - state.lastTime);
-      state.vx = state.vx * 0.4 + ((touch.clientX - state.lastX) / dt) * 0.6;
-      state.lastX = touch.clientX;
-      state.lastTime = now;
+      if (Math.abs(stepX) >= 0.5 || dt >= 16) {
+        state.vx = state.vx * 0.4 + (stepX / dt) * 0.6;
+        state.lastX = touch.clientX;
+        state.lastTime = now;
+      }
       state.dx = dx;
 
       if (state.axis === 'undecided') {
@@ -656,6 +646,37 @@
       }
     }
 
+    function commitWithScrollCompensation(commitFn) {
+      const scrollOffset = state.peekScrollOffset || 0;
+      const scrollTarget = state.peekScroller;
+      const startScrollPos = (scrollOffset > 0 && scrollTarget)
+        ? (scrollTarget === window ? (window.scrollY || window.pageYOffset || 0) : (scrollTarget.scrollTop || 0))
+        : 0;
+      clearSlidingFabs(state.touchedFabs);
+      if (typeof commitFn === 'function') { try { commitFn(); } catch (err) {} }
+      clearStageArtifacts(true);
+      if (scrollOffset > 0 && scrollTarget) {
+        try {
+          const nextPos = Math.max(0, startScrollPos - scrollOffset);
+          if (scrollTarget === window && typeof window.scrollTo === 'function') window.scrollTo(0, nextPos);
+          else if (typeof scrollTarget.scrollTop === 'number') scrollTarget.scrollTop = nextPos;
+        } catch (e) {}
+      }
+    }
+
+    function bindTransitionEnd(listenEl, dur, extraMs, onFinish) {
+      const onEnd = (ev) => {
+        if (ev && ev.target !== listenEl) return;
+        if (ev && ev.propertyName && ev.propertyName !== 'transform') return;
+        onFinish();
+      };
+      if (listenEl) {
+        listenEl.addEventListener('transitionend', onEnd);
+        state.activeTransitionCleanup = () => listenEl.removeEventListener('transitionend', onEnd);
+      }
+      state.cleanupTimer = setTimeout(onFinish, dur + extraMs);
+    }
+
     function finishGesture(isCancel) {
       detachTouchMove();
       if (!state.active) return;
@@ -678,10 +699,10 @@
       const shouldCommit = !isCancel && hasValidPeek && (passedDist || passedFlick);
 
       const remainingPx = shouldCommit ? Math.max(0, W - Math.abs(dx)) : Math.abs(dx);
-      const releaseSpeed = Math.max(0.52, Math.abs(vx) * 0.9);
+      const releaseSpeed = Math.max(0.65, Math.abs(vx) * 1.1);
       const rawDur = shouldCommit
-        ? clamp(Math.round(remainingPx / releaseSpeed), 360, 500)
-        : clamp(Math.round(remainingPx / 0.8), 300, 420);
+        ? clamp(Math.round(remainingPx / releaseSpeed), 180, 300)
+        : clamp(Math.round(remainingPx / 0.9), 160, 260);
       const dur = prefersReducedMotion() ? 0 : rawDur;
       const easing = 'cubic-bezier(0.22, 1, 0.36, 1)';
       const transitionVal = dur > 0 ? `transform ${dur}ms ${easing}` : 'none';
@@ -692,39 +713,28 @@
       const targetTab = state.peekTab;
       const ind = getIndicator();
 
+      const myGen = ++state.transitionGen;
       state.animating = true;
+      state.animKind = 'swipe';
+      state.pendingShouldCommit = !!shouldCommit;
+      state.targetTab = shouldCommit ? targetTab : state.currentTab;
       let doneCalled = false;
 
       const finalize = (aborted) => {
         if (doneCalled) return;
         doneCalled = true;
         const willCommit = !!(shouldCommit && !aborted && typeof opts.commitTab === 'function');
-        const scrollOffset = willCommit ? (state.peekScrollOffset || 0) : 0;
-        const scrollTarget = willCommit ? state.peekScroller : null;
-        const startScrollPos = (scrollOffset > 0 && scrollTarget)
-          ? (scrollTarget === window ? (window.scrollY || window.pageYOffset || 0) : (scrollTarget.scrollTop || 0))
-          : 0;
-        if (willCommit) {
-          clearSlidingFabs(state.touchedFabs);
-          try { opts.commitTab(targetTab); } catch (err) {}
-          clearStageArtifacts(true);
-          if (scrollOffset > 0 && scrollTarget) {
-            try {
-              const nextPos = Math.max(0, startScrollPos - scrollOffset);
-              if (scrollTarget === window && typeof window.scrollTo === 'function') {
-                window.scrollTo(0, nextPos);
-              } else if (typeof scrollTarget.scrollTop === 'number') {
-                scrollTarget.scrollTop = nextPos;
-              }
-            } catch (e) {}
-          }
-        } else {
-          clearStageArtifacts(false);
-        }
+        if (willCommit) commitWithScrollCompensation(() => opts.commitTab(targetTab));
+        else clearStageArtifacts(false);
         const postInd = getIndicator();
         if (postInd) {
           postInd.sync(false);
-          if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => postInd.sync(false));
+          if (typeof requestAnimationFrame === 'function') {
+            requestAnimationFrame(() => {
+              if (state.transitionGen !== myGen || state.active || state.animating) return;
+              postInd.sync(false);
+            });
+          }
         }
         if (willCommit) schedulePrewarm(140);
       };
@@ -735,52 +745,50 @@
         if (activePane) { activePane.style.transition = transitionVal; activePane.style.transform = `translate3d(${(-dir * W).toFixed(1)}px, 0, 0)`; }
         if (peekPane) { peekPane.style.transition = transitionVal; peekPane.style.transform = 'translate3d(0px, 0, 0)'; }
         syncSlidingFabs(resolveTabFabs(opts, state.currentTab), resolveTabFabs(opts, targetTab), -dir * W, 0, fabTransVal, state.touchedFabs);
-        if (ind) {
-          setActiveButtonIndex(state.peekIdx, false);
-          ind.sync(dur > 0, dur, true);
-        }
-        if (typeof opts.onDragProgress === 'function') {
-          try { opts.onDragProgress(1, state.currentTab, targetTab, false); } catch (err) {}
-        }
+        if (ind) { setActiveButtonIndex(state.peekIdx, false); ind.sync(dur > 0, dur, true); }
+        if (typeof opts.onDragProgress === 'function') { try { opts.onDragProgress(1, state.currentTab, targetTab, false); } catch (err) {} }
       } else {
         if (activePane) { activePane.style.transition = transitionVal; activePane.style.transform = 'translate3d(0px, 0, 0)'; }
         if (peekPane) { peekPane.style.transition = transitionVal; peekPane.style.transform = `translate3d(${(dir * W).toFixed(1)}px, 0, 0)`; }
         syncSlidingFabs(resolveTabFabs(opts, state.currentTab), resolveTabFabs(opts, targetTab), 0, dir * W, fabTransVal, state.touchedFabs);
         if (ind) ind.sync(dur > 0, dur, true);
-        if (typeof opts.onDragProgress === 'function') {
-          try { opts.onDragProgress(0, state.currentTab, targetTab, false); } catch (err) {}
-        }
+        if (typeof opts.onDragProgress === 'function') { try { opts.onDragProgress(0, state.currentTab, targetTab, false); } catch (err) {} }
       }
 
-      if (dur <= 0) { finalize(false); return; }
-
-      const listenEl = peekPane || activePane;
-      const onEnd = (ev) => {
-        if (ev && ev.target !== listenEl) return;
-        if (listenEl) listenEl.removeEventListener('transitionend', onEnd);
-        finalize(false);
-      };
-      if (listenEl) listenEl.addEventListener('transitionend', onEnd);
-      state.cleanupTimer = setTimeout(() => {
-        if (listenEl) listenEl.removeEventListener('transitionend', onEnd);
-        finalize(false);
-      }, dur + 70);
+      if (dur <= 0 || remainingPx < 1) { finalize(false); return; }
+      bindTransitionEnd(peekPane || activePane, dur, 70, () => finalize(false));
     }
 
-    function onTouchEnd() { finishGesture(false); }
-    function onTouchCancel() { finishGesture(true); }
+    function onTouchEnd(e) {
+      if (state.touchId !== null && e && e.changedTouches && e.changedTouches.length > 0) {
+        if (!findTouchById(e.changedTouches, state.touchId)) return;
+      } else if (e && e.touches && e.touches.length > 0) {
+        return;
+      }
+      state.touchId = null;
+      finishGesture(false);
+    }
+    function onTouchCancel() { state.touchId = null; finishGesture(true); }
 
     function animateTo(fromTab, toTab, onCommit) {
       const ind = getIndicator();
       const tabs = typeof opts.getTabs === 'function' ? opts.getTabs() : [];
-      const fromIdx = tabs.indexOf(fromTab);
-      const toIdx = tabs.indexOf(toTab);
 
-      if (state.animating) cancel();
+      if (state.animating && state.pendingShouldCommit && state.targetTab === toTab) {
+        return;
+      }
+      if (state.animating) {
+        if (state.animKind === 'swipe' && state.pendingShouldCommit) settleInFlightForSwipe();
+        else cancel(true);
+      }
+
+      const effectiveFromTab = (typeof opts.getCurrentTab === 'function' ? opts.getCurrentTab() : null) || fromTab;
+      const fromIdx = tabs.indexOf(effectiveFromTab);
+      const toIdx = tabs.indexOf(toTab);
 
       const W = stageHost.clientWidth || 0;
       if (
-        !fromTab || !toTab || fromTab === toTab || fromIdx === -1 || toIdx === -1 ||
+        !effectiveFromTab || !toTab || effectiveFromTab === toTab || fromIdx === -1 || toIdx === -1 ||
         W < 40 || prefersReducedMotion() || typeof requestAnimationFrame !== 'function' ||
         !isElementDisplayed(gestureHost)
       ) {
@@ -790,7 +798,7 @@
       }
 
       const dir = toIdx > fromIdx ? 1 : -1;
-      const activePane = typeof opts.getPanel === 'function' ? opts.getPanel(fromTab) : null;
+      const activePane = typeof opts.getPanel === 'function' ? opts.getPanel(effectiveFromTab) : null;
       if (!activePane) {
         if (typeof onCommit === 'function') onCommit(false);
         if (ind) ind.sync(true);
@@ -798,12 +806,12 @@
       }
 
       state.tabs = tabs;
-      state.currentTab = fromTab;
+      state.currentTab = effectiveFromTab;
       state.currentIdx = fromIdx;
       state.activePane = activePane;
 
       if (typeof opts.onDragStart === 'function') {
-        try { opts.onDragStart(fromTab, dir); } catch (e) {}
+        try { opts.onDragStart(effectiveFromTab, dir); } catch (e) {}
       }
 
       const peekPane = mountPeekPane(toIdx, dir);
@@ -814,45 +822,34 @@
         return;
       }
 
-      const dur = 420;
+      const dur = 260;
       const easing = 'cubic-bezier(0.22, 1, 0.36, 1)';
       setActiveButtonIndex(toIdx, true);
       if (ind) ind.sync(true, dur, false);
       if (typeof opts.onDragProgress === 'function') {
-        try { opts.onDragProgress(1, fromTab, toTab, false); } catch (e) {}
+        try { opts.onDragProgress(1, effectiveFromTab, toTab, false); } catch (e) {}
       }
 
+      state.transitionGen++;
       state.animating = true;
+      state.animKind = 'click';
+      state.pendingShouldCommit = true;
+      state.targetTab = toTab;
       let doneCalled = false;
 
-      const finalize = (aborted) => {
+      const finalize = (aborted, isRetarget) => {
         if (doneCalled) return;
         doneCalled = true;
         if (aborted) {
           clearStageArtifacts(false);
-          setActiveButtonIndex(fromIdx, false);
-          const postInd = getIndicator();
-          if (postInd) postInd.sync(false);
+          if (!isRetarget) {
+            setActiveButtonIndex(fromIdx, false);
+            const postInd = getIndicator();
+            if (postInd) postInd.sync(false);
+          }
           return;
         }
-        const scrollOffset = state.peekScrollOffset || 0;
-        const scrollTarget = state.peekScroller;
-        const startScrollPos = (scrollOffset > 0 && scrollTarget)
-          ? (scrollTarget === window ? (window.scrollY || window.pageYOffset || 0) : (scrollTarget.scrollTop || 0))
-          : 0;
-        clearSlidingFabs(state.touchedFabs);
-        if (typeof onCommit === 'function') { try { onCommit(false); } catch (err) {} }
-        clearStageArtifacts(true);
-        if (scrollOffset > 0 && scrollTarget) {
-          try {
-            const nextPos = Math.max(0, startScrollPos - scrollOffset);
-            if (scrollTarget === window && typeof window.scrollTo === 'function') {
-              window.scrollTo(0, nextPos);
-            } else if (typeof scrollTarget.scrollTop === 'number') {
-              scrollTarget.scrollTop = nextPos;
-            }
-          } catch (e) {}
-        }
+        commitWithScrollCompensation(typeof onCommit === 'function' ? () => onCommit(false) : null);
         const postInd = getIndicator();
         if (postInd) postInd.sync(false);
         schedulePrewarm(140);
@@ -864,7 +861,7 @@
       activePane.style.transform = 'translate3d(0px, 0, 0)';
       peekPane.style.transition = 'none';
       peekPane.style.transform = `translate3d(${(dir * W).toFixed(1)}px, 0, 0)`;
-      const fromFabs = resolveTabFabs(opts, fromTab);
+      const fromFabs = resolveTabFabs(opts, effectiveFromTab);
       const toFabs = resolveTabFabs(opts, toTab);
       syncSlidingFabs(fromFabs, toFabs, 0, dir * W, 'none', state.touchedFabs);
       void activePane.offsetWidth;
@@ -878,16 +875,7 @@
         syncSlidingFabs(fromFabs, toFabs, -dir * W, 0, `translate ${dur}ms ${easing}`, state.touchedFabs);
       });
 
-      const onEnd = (ev) => {
-        if (ev && ev.target !== peekPane) return;
-        peekPane.removeEventListener('transitionend', onEnd);
-        finalize(false);
-      };
-      peekPane.addEventListener('transitionend', onEnd);
-      state.cleanupTimer = setTimeout(() => {
-        peekPane.removeEventListener('transitionend', onEnd);
-        finalize(false);
-      }, dur + 80);
+      bindTransitionEnd(peekPane, dur, 80, () => finalize(false));
     }
 
     function destroy() {
@@ -934,48 +922,16 @@
     }, { passive: true });
   }
 
-  function attachTabIndicator(opts) {
-    return (typeof window !== 'undefined' && window.TabIndicator && typeof window.TabIndicator.attachTabIndicator === 'function')
-      ? window.TabIndicator.attachTabIndicator(opts)
-      : null;
-  }
-
-  function syncAll(animate) {
-    if (typeof window !== 'undefined' && window.TabIndicator && typeof window.TabIndicator.syncAll === 'function') {
-      window.TabIndicator.syncAll(!!animate);
-    }
-  }
-
-  function syncAllFragments() {
-    _pagers.forEach((p) => { try { if (typeof p.syncFragments === 'function') p.syncFragments(); } catch (e) {} });
-  }
-
-  function prewarmVisible(delayMs) {
-    _pagers.forEach((p) => {
-      try {
-        if (typeof p.syncFragments === 'function') p.syncFragments();
-        if (typeof p.prewarm === 'function') p.prewarm(delayMs);
-      } catch (e) {}
-    });
-  }
-
-  function cancelAll() {
-    _pagers.forEach((p) => { try { p.cancel(); } catch (e) {} });
-  }
-
-  function getPager(id) {
-    return _pagers.get(id) || null;
-  }
+  const attachTabIndicator = (opts) => (typeof window !== 'undefined' && window.TabIndicator && typeof window.TabIndicator.attachTabIndicator === 'function') ? window.TabIndicator.attachTabIndicator(opts) : null;
+  const syncAll = (animate) => { if (typeof window !== 'undefined' && window.TabIndicator && typeof window.TabIndicator.syncAll === 'function') window.TabIndicator.syncAll(!!animate); };
+  const syncAllFragments = () => { _pagers.forEach((p) => { try { if (typeof p.syncFragments === 'function') p.syncFragments(); } catch (e) {} }); };
+  const prewarmVisible = (delayMs) => { _pagers.forEach((p) => { try { if (typeof p.syncFragments === 'function') p.syncFragments(); if (typeof p.prewarm === 'function') p.prewarm(delayMs); } catch (e) {} }); };
+  const cancelAll = () => { _pagers.forEach((p) => { try { p.cancel(); } catch (e) {} }); };
+  const getPager = (id) => _pagers.get(id) || null;
 
   const SubtabPager = {
-    attachTabIndicator,
-    attachViewPager,
-    prewarmPaneImages,
-    syncAll,
-    syncAllFragments,
-    prewarmVisible,
-    cancelAll,
-    getPager,
+    attachTabIndicator, attachViewPager, prewarmPaneImages, syncAll,
+    syncAllFragments, prewarmVisible, cancelAll, getPager,
     _canInnerHorizontalScroll: canInnerHorizontalScroll
   };
 

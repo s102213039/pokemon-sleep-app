@@ -8,11 +8,17 @@
         }
       } catch (e) {}
     }
-    if (typeof renderBoxSpecialtyButtons === 'function') renderBoxSpecialtyButtons();
-    if (typeof renderBoxBerryButtons === 'function') renderBoxBerryButtons();
-    if (typeof renderBoxIngredientButtons === 'function') renderBoxIngredientButtons();
-    if (typeof renderBoxSkillButtons === 'function') renderBoxSkillButtons();
-    if (typeof renderBoxQuickFilterChips === 'function') renderBoxQuickFilterChips();
+    const _curBoxLang = (typeof window !== 'undefined' && window.I18N && typeof window.I18N.getLanguage === 'function') ? window.I18N.getLanguage() : 'zh-TW';
+    const _boxFilterContentSig = _computeBoxFilterContentSig(userBox);
+    const _filterUiSig = `${_curBoxLang}|${userBox.length}|${_boxFilterContentSig}|${Array.from(boxSelectedSpecialties).join(',')}|${Array.from(boxSelectedBerries).join(',')}|${Array.from(boxSelectedIngredients).join(',')}|${Array.from(boxSelectedSkills).join(',')}|${typeof boxShinyOnly !== 'undefined' && boxShinyOnly ? 1 : 0}|${typeof boxRibbonOnly !== 'undefined' && boxRibbonOnly ? 1 : 0}|${typeof boxSelectedKeySubskills !== 'undefined' && boxSelectedKeySubskills ? Array.from(boxSelectedKeySubskills).join(',') : ''}`;
+    if (_lastBoxFilterUiSig !== _filterUiSig) {
+      _lastBoxFilterUiSig = _filterUiSig;
+      if (typeof renderBoxSpecialtyButtons === 'function') renderBoxSpecialtyButtons();
+      if (typeof renderBoxBerryButtons === 'function') renderBoxBerryButtons();
+      if (typeof renderBoxIngredientButtons === 'function') renderBoxIngredientButtons();
+      if (typeof renderBoxSkillButtons === 'function') renderBoxSkillButtons();
+      if (typeof renderBoxQuickFilterChips === 'function') renderBoxQuickFilterChips();
+    }
     const boxHandle = document.getElementById('box-sidebar-bookmark-handle');
     const boxSidebar = document.getElementById('box-filter-sidebar');
     if (boxHandle && boxSidebar) {
@@ -67,10 +73,168 @@
   }
 
   const _boxIngMapCache = typeof WeakMap === 'function' ? new WeakMap() : null;
+  let _lastBoxFilterUiSig = '';
   let _boxNatureMapCache = null;
   let _boxNatureMapLen = -1;
   let _boxSubskillMapCache = null;
   let _boxSubskillMapLen = -1;
+
+  function _computeBoxFilterContentSig(list) {
+    if (!Array.isArray(list) || list.length === 0) return '0';
+    let shinyCnt = 0;
+    let ribbonCnt = 0;
+    let hash = list.length;
+    for (let i = 0; i < list.length; i++) {
+      const p = list[i];
+      if (!p) continue;
+      if (p.isShiny || p.shiny || p.is_shiny) shinyCnt++;
+      if (parseInt(p.ribbon, 10) > 0) ribbonCnt++;
+      const s = `${p.pokemonId || p.name || ''}:${p.specialty || ''}:${p.type || ''}:${p.main_skill || ''}:${p.ing1 || ''}:${p.ing2 || ''}:${p.ing3 || ''}:${Array.isArray(p.subskills) ? p.subskills.join('.') : ''}`;
+      for (let j = 0; j < s.length; j++) {
+        hash = ((hash << 5) - hash + s.charCodeAt(j)) | 0;
+      }
+    }
+    return `${shinyCnt}:${ribbonCnt}:${hash}`;
+  }
+
+  function _getBoxItemDataSig(p) {
+    if (!p || typeof p !== 'object') return '';
+    return [
+      p.uid || p.id || '',
+      p.pokemonId || p.pkmId || '',
+      p.name || '',
+      p.nickname || '',
+      p.level || 1,
+      p.skillLevel || p.mainSkillLevel || p.main_skill_level || 1,
+      p.nature || '',
+      p.cleanseMint || p.mint ? 1 : 0,
+      p.ribbon || 0,
+      p.isShiny || p.shiny || p.is_shiny ? 1 : 0,
+      p.ing1 || '',
+      p.ing2 || '',
+      p.ing3 || '',
+      Array.isArray(p.subskills) ? p.subskills.join('.') : '',
+      p.specialty || '',
+      p.type || '',
+      p.main_skill || ''
+    ].join('|');
+  }
+
+  function diffPokemonBoxes(prevList, nextList) {
+    const prev = Array.isArray(prevList) ? prevList : [];
+    const next = Array.isArray(nextList) ? nextList : [];
+    const prevMap = new Map();
+    for (let i = 0; i < prev.length; i++) {
+      const item = prev[i];
+      if (!item) continue;
+      const uid = String(item.uid || item.id || i);
+      prevMap.set(uid, { idx: i, sig: _getBoxItemDataSig(item) });
+    }
+    const added = [];
+    const updated = [];
+    const removed = [];
+    const seenNext = new Set();
+    let orderChanged = false;
+    for (let i = 0; i < next.length; i++) {
+      const item = next[i];
+      if (!item) continue;
+      const uid = String(item.uid || item.id || i);
+      seenNext.add(uid);
+      const old = prevMap.get(uid);
+      const nextSig = _getBoxItemDataSig(item);
+      if (!old) {
+        added.push(uid);
+      } else {
+        if (old.sig !== nextSig) updated.push(uid);
+        if (old.idx !== i) orderChanged = true;
+      }
+    }
+    prevMap.forEach((_, uid) => {
+      if (!seenNext.has(uid)) removed.push(uid);
+    });
+    const changed = added.length > 0 || updated.length > 0 || removed.length > 0 || orderChanged || prev.length !== next.length;
+    return { changed, added, updated, removed, orderChanged };
+  }
+
+  function _computeBoxItemRenderSig(p, prInfo, lang, showNo, isMobileH5) {
+    return `${_getBoxItemDataSig(p)}#${prInfo ? (prInfo.pr || prInfo.score || 0) : 0}#${prInfo ? (prInfo.tierBadgeClass || '') : ''}#${lang}#${showNo ? 1 : 0}#${isMobileH5 ? 1 : 0}`;
+  }
+
+  function _parseSingleBoxNode(html, isTableRow) {
+    if (typeof document === 'undefined' || typeof document.createElement !== 'function') return null;
+    const host = document.createElement(isTableRow ? 'tbody' : 'div');
+    host.innerHTML = html.trim();
+    return host.firstElementChild || (host.children && host.children[0]) || null;
+  }
+
+  function _canPatchKeyedParent(parentEl) {
+    return !!(
+      parentEl &&
+      typeof document !== 'undefined' &&
+      typeof document.createElement === 'function' &&
+      typeof parentEl.replaceChild === 'function' &&
+      typeof parentEl.insertBefore === 'function' &&
+      typeof parentEl.removeChild === 'function' &&
+      parentEl.children
+    );
+  }
+
+  function _patchKeyedBoxContainer(parentEl, items, sigs, buildHtmlFn, isTableRow) {
+    if (!_canPatchKeyedParent(parentEl)) return false;
+    const nextUidSet = new Set();
+    for (let i = 0; i < items.length; i++) {
+      const rawUid = items[i] && items[i].uid;
+      if (rawUid === undefined || rawUid === null || rawUid === '') return false;
+      const uid = String(rawUid);
+      if (nextUidSet.has(uid)) return false;
+      nextUidSet.add(uid);
+    }
+
+    const existingByUid = new Map();
+    const curChildren = Array.from(parentEl.children);
+    for (let i = 0; i < curChildren.length; i++) {
+      const el = curChildren[i];
+      const uid = el && typeof el.getAttribute === 'function' ? el.getAttribute('data-uid') : null;
+      if (!uid || !nextUidSet.has(uid) || existingByUid.has(uid)) {
+        parentEl.removeChild(el);
+      } else {
+        existingByUid.set(uid, el);
+      }
+    }
+
+    // Patch changed items in-place, insert new items, and leave unchanged DOM nodes untouched
+    for (let i = 0; i < items.length; i++) {
+      const item = items[i];
+      const uid = String(item.uid);
+      const sig = sigs[i];
+      let node = existingByUid.get(uid);
+      if (node) {
+        const curSig = (node.dataset && node.dataset.boxSig) || (typeof node.getAttribute === 'function' ? node.getAttribute('data-box-sig') : '');
+        if (curSig !== sig) {
+          const fresh = _parseSingleBoxNode(buildHtmlFn(item, i, sig), isTableRow);
+          if (!fresh) return false;
+          if (fresh.dataset) fresh.dataset.boxSig = sig;
+          parentEl.replaceChild(fresh, node);
+          existingByUid.set(uid, fresh);
+          node = fresh;
+        }
+      } else {
+        const created = _parseSingleBoxNode(buildHtmlFn(item, i, sig), isTableRow);
+        if (!created) return false;
+        if (created.dataset) created.dataset.boxSig = sig;
+        const refNode = parentEl.children[i] || null;
+        parentEl.insertBefore(created, refNode);
+        existingByUid.set(uid, created);
+        continue;
+      }
+
+      const currentAtIdx = parentEl.children[i] || null;
+      if (currentAtIdx !== node) {
+        parentEl.insertBefore(node, currentAtIdx);
+      }
+    }
+    return true;
+  }
 
   function _getBoxNature(name) {
     if (!name || !Array.isArray(NATURE_DATA)) return null;
@@ -234,143 +398,155 @@
     return raw;
   }
 
-  function renderBoxGrid(list, container) {
-    container.innerHTML = `
-      <div class="box-grid">
-        ${list.map((p, idx) => {
-          const loadAttr = idx < 10 ? 'eager' : 'lazy';
-          const base = findPokemonBase(p.pokemonId || p.name);
-          const iconUrl = resolveBoxPokemonIcon(base, p);
-          const natureObj = _getBoxNature(p.nature);
-          const prInfo = calculatePokemonPR(p, base);
-          const unknownLabel = (typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_unknown') : undefined) ?? '未知';
-          const pkmDisplayName = (window.I18N && typeof window.I18N.getPokemonName === 'function')
-            ? (base ? window.I18N.getPokemonName(base) : (p.name ? window.I18N.getPokemonName(p.name) : unknownLabel))
-            : (p.name || (base ? (base.name_cn || base.name_en) : unknownLabel));
-          const specName = window.I18N ? window.I18N.getSpecialtyName((base && base.specialty) || p.specialty || '--') : ((base && base.specialty) || p.specialty || '--');
-          let specClass = 'spec-ingredient';
-          const rawSpec = (base && base.specialty) || p.specialty || '';
-          if (rawSpec.includes('樹果') || rawSpec === 'Berries') {
-            specClass = 'spec-berry';
-          } else if (rawSpec.includes('技能') || rawSpec === 'Skills') {
-            specClass = 'spec-skill';
-          } else if (rawSpec.includes('全能') || rawSpec.includes('全部') || rawSpec === 'All-Rounder' || rawSpec.toLowerCase() === 'all') {
-            specClass = 'spec-all';
-          }
-          const natureDisplayName = window.I18N ? window.I18N.getNatureName(p.nature) : p.nature;
-          const berry = (window.getPokemonBerry && base) ? window.getPokemonBerry(base) : (base && base.berry ? base.berry : null);
-          const berryName = berry ? (window.I18N ? window.I18N.getBerryName(berry.name) : (berry.name || '--')) : '';
+  function _buildBoxCardHtml(p, idx, itemSig) {
+    const loadAttr = idx < 10 ? 'eager' : 'lazy';
+    const base = findPokemonBase(p.pokemonId || p.name);
+    const iconUrl = resolveBoxPokemonIcon(base, p);
+    const natureObj = _getBoxNature(p.nature);
+    const prInfo = calculatePokemonPR(p, base);
+    const unknownLabel = (typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_unknown') : undefined) ?? '未知';
+    const pkmDisplayName = (window.I18N && typeof window.I18N.getPokemonName === 'function')
+      ? (base ? window.I18N.getPokemonName(base) : (p.name ? window.I18N.getPokemonName(p.name) : unknownLabel))
+      : (p.name || (base ? (base.name_cn || base.name_en) : unknownLabel));
+    const specName = window.I18N ? window.I18N.getSpecialtyName((base && base.specialty) || p.specialty || '--') : ((base && base.specialty) || p.specialty || '--');
+    let specClass = 'spec-ingredient';
+    const rawSpec = (base && base.specialty) || p.specialty || '';
+    if (rawSpec.includes('樹果') || rawSpec === 'Berries') {
+      specClass = 'spec-berry';
+    } else if (rawSpec.includes('技能') || rawSpec === 'Skills') {
+      specClass = 'spec-skill';
+    } else if (rawSpec.includes('全能') || rawSpec.includes('全部') || rawSpec === 'All-Rounder' || rawSpec.toLowerCase() === 'all') {
+      specClass = 'spec-all';
+    }
+    const natureDisplayName = window.I18N ? window.I18N.getNatureName(p.nature) : p.nature;
+    const berry = (window.getPokemonBerry && base) ? window.getPokemonBerry(base) : (base && base.berry ? base.berry : null);
+    const berryName = berry ? (window.I18N ? window.I18N.getBerryName(berry.name) : (berry.name || '--')) : '';
 
-          return `
-            <div class="box-card" data-uid="${p.uid}" title="${escapeHtml(stripHtml(prInfo.summaryNote || ''))}">
-              <div class="box-card-header">
-                <div class="box-card-img-wrap">
-                  ${iconUrl ? `<img src="${iconUrl}" width="40" height="40" alt="${escapeHtml(pkmDisplayName)}" class="box-card-icon" loading="${loadAttr}" decoding="async" onerror="if(typeof handlePokemonIconError==='function'){handlePokemonIconError(this)}">` : ''}
-                </div>
-                <div class="box-card-info">
-                  <div class="box-card-name-row">
-                    ${boxShowNo ? `<span class="box-card-dex-no">No.${base ? (base.formatted_no || base.id) : (p.pokemonId || '')}</span>` : ''}
-                    <span class="box-card-name">${escapeHtml(pkmDisplayName)}</span>
-                    <span class="box-card-level">Lv.${p.level || 1}</span>
-                    <span class="box-pr-badge ${prInfo.tierBadgeClass || 'pr-tier-b'}" title="${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_pr_score_title', { score: prInfo.pr || prInfo.score }) : undefined) ?? ('PR 潛力評分: ' + (prInfo.pr || prInfo.score) + '%')}">PR ${prInfo.pr || prInfo.score}</span>
-                    <div class="box-card-actions">
-                      <button type="button" class="box-action-btn btn-appraise" data-uid="${p.uid}" title="${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_appraisal_report_long') : undefined) ?? '深度診斷報告書與六維雷達圖'}">
-                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                          <circle cx="12" cy="12" r="10"></circle>
-                          <line x1="12" y1="16" x2="12" y2="12"></line>
-                          <line x1="12" y1="8" x2="12.01" y2="8"></line>
-                        </svg>
-                      </button>
-                      <button type="button" class="box-action-btn btn-edit" data-uid="${p.uid}" title="${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_edit_pokemon') : undefined) ?? '編輯寶可夢'}">
-                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                          <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-                          <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
-                        </svg>
-                      </button>
-                      <button type="button" class="box-action-btn btn-delete" data-uid="${p.uid}" title="${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_delete_pokemon') : undefined) ?? '刪除寶可夢'}">
-                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                          <polyline points="3 6 5 6 21 6"></polyline>
-                          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                        </svg>
-                      </button>
-                    </div>
-                  </div>
-                  ${p.nickname ? `<div class="box-card-nickname">${escapeHtml(p.nickname)}</div>` : ''}
-                  <div class="box-card-tags">
-                    <div class="box-card-tags-left">
-                      ${(p.shiny || p.isShiny || p.is_shiny) ? `
-                        <span class="box-shiny-tag" title="${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_shiny_pokemon') : undefined) ?? '異色寶可夢'}">${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_shiny_tag') : undefined) ?? '異色'}</span>
-                      ` : ''}
-                      ${berry && berry.icon ? `
-                      <span class="pkm-berry-icon-wrapper" title="${berryName}">
-                        <img src="${typeof window.resolveLocalAssetUrl === 'function' ? window.resolveLocalAssetUrl(berry.icon) : berry.icon}" width="18" height="18" alt="${berryName}" class="box-card-berry-icon" loading="${loadAttr}" decoding="async">
-                      </span>` : ''}
-                      ${(window.I18N && window.I18N.getSpecialtyIconHtml) ? window.I18N.getSpecialtyIconHtml(base ? base.specialty : p.specialty, 18) : `<span class="box-spec-tag ${specClass}">${specName}</span>`}
-                      ${p.ribbon ? `
-                        <span class="box-ribbon-tag" title="${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_ribbon_tier_title', { tier: p.ribbon }) : undefined) ?? '睡飽飽獎章'}">
-                          <img src="${(typeof window !== 'undefined' && window.__DATA_BASE_PATH__ ? window.__DATA_BASE_PATH__ : '')}assets/ribbons/ribbon_lv${p.ribbon}.webp" class="box-ribbon-icon" width="20" height="20" loading="lazy" decoding="async" alt="Ribbon" />
-                        </span>
-                      ` : ''}
-                    </div>
-                    <div class="box-ing-parallel-row box-card-tags-ings">
-                      <div class="box-ing-chips-grid">
-                        ${renderBoxCardIngSlot(p.ing1, base, 0, p.level || 1)}
-                        ${renderBoxCardIngSlot(p.ing2, base, 1, p.level || 1)}
-                        ${renderBoxCardIngSlot(p.ing3, base, 2, p.level || 1)}
-                      </div>
-                    </div>
-                  </div>
-                </div>
+    return `
+      <div class="box-card" data-uid="${p.uid}" data-box-sig="${escapeHtml(itemSig || '')}" title="${escapeHtml(stripHtml(prInfo.summaryNote || ''))}">
+        <div class="box-card-header">
+          <div class="box-card-img-wrap">
+            ${iconUrl ? `<img src="${iconUrl}" width="40" height="40" alt="${escapeHtml(pkmDisplayName)}" class="box-card-icon" loading="${loadAttr}" decoding="async" onerror="if(typeof handlePokemonIconError==='function'){handlePokemonIconError(this)}">` : ''}
+          </div>
+          <div class="box-card-info">
+            <div class="box-card-name-row">
+              ${boxShowNo ? `<span class="box-card-dex-no">No.${base ? (base.formatted_no || base.id) : (p.pokemonId || '')}</span>` : ''}
+              <span class="box-card-name">${escapeHtml(pkmDisplayName)}</span>
+              <span class="box-card-level">Lv.${p.level || 1}</span>
+              <span class="box-pr-badge ${prInfo.tierBadgeClass || 'pr-tier-b'}" title="${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_pr_score_title', { score: prInfo.pr || prInfo.score }) : undefined) ?? ('PR 潛力評分: ' + (prInfo.pr || prInfo.score) + '%')}">PR ${prInfo.pr || prInfo.score}</span>
+              <div class="box-card-actions">
+                <button type="button" class="box-action-btn btn-appraise" data-uid="${p.uid}" title="${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_appraisal_report_long') : undefined) ?? '深度診斷報告書與六維雷達圖'}">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="16" x2="12" y2="12"></line>
+                    <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                  </svg>
+                </button>
+                <button type="button" class="box-action-btn btn-edit" data-uid="${p.uid}" title="${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_edit_pokemon') : undefined) ?? '編輯寶可夢'}">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                  </svg>
+                </button>
+                <button type="button" class="box-action-btn btn-delete" data-uid="${p.uid}" title="${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_delete_pokemon') : undefined) ?? '刪除寶可夢'}">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="3 6 5 6 21 6"></polyline>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                  </svg>
+                </button>
               </div>
-
-              <!-- 性格與修正 (置於副技能上方，同一行精簡展示) -->
-              <div class="box-card-nature-row">
-                <div class="box-nature-single-row">
-                  <span class="box-nature-label">${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_card_nature') : undefined) ?? '性格：'}</span>
-                  <span class="box-nature-name font-bold">${escapeHtml(natureDisplayName || ((typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_default_nature_hardy') : undefined) ?? '坦率'))}</span>
-                  ${(p.cleanseMint || p.mint) ? `
-                    <span class="box-nature-effects">
-                      <span class="nature-mint-tag" title="${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_cleanse_mint_title') : undefined) ?? '使用淨白薄荷消除個性效果'}">${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_cleanse_mint_tag') : undefined) ?? '使用淨白薄荷消除個性效果'}</span>
-                    </span>
-                  ` : (natureObj && natureObj.buff ? `
-                    <span class="box-nature-effects">
-                      ${natureObj.buff !== '無增減' ? `
-                        <span class="nature-buff">▲▲ ${(typeof window !== 'undefined' ? window.I18N?.field?.(natureObj, 'buff') : undefined) ?? natureObj.buff}</span>
-                        <span class="nature-debuff">▼▼ ${(typeof window !== 'undefined' ? window.I18N?.field?.(natureObj, 'debuff') : undefined) ?? natureObj.debuff}</span>
-                      ` : `<span class="nature-neutral">${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_nature_neutral') : undefined) ?? '無修正'}</span>`}
-                    </span>
-                  ` : '')}
-                </div>
+            </div>
+            ${p.nickname ? `<div class="box-card-nickname">${escapeHtml(p.nickname)}</div>` : ''}
+            <div class="box-card-tags">
+              <div class="box-card-tags-left">
+                ${(p.shiny || p.isShiny || p.is_shiny) ? `
+                  <span class="box-shiny-tag" title="${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_shiny_pokemon') : undefined) ?? '異色寶可夢'}">${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_shiny_tag') : undefined) ?? '異色'}</span>
+                ` : ''}
+                ${berry && berry.icon ? `
+                <span class="pkm-berry-icon-wrapper" title="${berryName}">
+                  <img src="${typeof window.resolveLocalAssetUrl === 'function' ? window.resolveLocalAssetUrl(berry.icon) : berry.icon}" width="18" height="18" alt="${berryName}" class="box-card-berry-icon" loading="${loadAttr}" decoding="async">
+                </span>` : ''}
+                ${(window.I18N && window.I18N.getSpecialtyIconHtml) ? window.I18N.getSpecialtyIconHtml(base ? base.specialty : p.specialty, 18) : `<span class="box-spec-tag ${specClass}">${specName}</span>`}
+                ${p.ribbon ? `
+                  <span class="box-ribbon-tag" title="${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_ribbon_tier_title', { tier: p.ribbon }) : undefined) ?? '睡飽飽獎章'}">
+                    <img src="${(typeof window !== 'undefined' && window.__DATA_BASE_PATH__ ? window.__DATA_BASE_PATH__ : '')}assets/ribbons/ribbon_lv${p.ribbon}.webp" class="box-ribbon-icon" width="20" height="20" loading="lazy" decoding="async" alt="Ribbon" />
+                  </span>
+                ` : ''}
               </div>
-
-              <!-- 副技能清單 (2+2+1 遊戲同款排列，無前置等級標籤，按解鎖狀態呈現) -->
-              <div class="box-card-section">
-                <div class="box-section-title">${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_subskills') : undefined) ?? '副技能組合'}</div>
-                <div class="box-subskills-grid">
-                  ${[10, 25, 50, 70, 80].map((lv, i) => {
-                    const skName = (p.subskills || [])[i];
-                    const sk = _getBoxSubskill(skName);
-                    const tier = sk ? sk.tier : 'empty';
-                    const displaySkName = skName ? ((typeof window !== 'undefined' ? window.I18N?.getSubSkillName?.(skName) : undefined) ?? skName) : '--';
-                    const isUnlocked = (p.level || 1) >= lv;
-                    const lockClass = !isUnlocked ? 'subskill-locked' : '';
-                    const skTitleName = sk ? ((typeof window !== 'undefined' ? window.I18N?.getSubSkillName?.(sk.name) : undefined) ?? ((typeof window !== 'undefined' ? window.I18N?.field?.(sk, 'name') : undefined) ?? sk.name)) : '';
-                    const skTitleDesc = sk ? ((typeof window !== 'undefined' ? window.I18N?.field?.(sk, 'desc') : undefined) ?? sk.desc) : '';
-                    const lockSuffix = !isUnlocked ? ((typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_subskill_locked_suffix') : undefined) ?? '未解鎖') : '';
-                    const titleText = sk 
-                      ? `${skTitleName} (Lv.${lv}${lockSuffix}): ${skTitleDesc}`
-                      : ((typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_subskill_slot_title', { slot: i + 1, lv }) : undefined) ?? `第 ${i + 1} 欄位 (Lv.${lv})`);
-                    return `
-                      <div class="box-subskill-pill subskill-${tier} ${lockClass}" title="${escapeHtml(titleText)}">
-                        <span class="subskill-name">${escapeHtml(displaySkName)}</span>
-                      </div>
-                    `;
-                  }).join('')}
+              <div class="box-ing-parallel-row box-card-tags-ings">
+                <div class="box-ing-chips-grid">
+                  ${renderBoxCardIngSlot(p.ing1, base, 0, p.level || 1)}
+                  ${renderBoxCardIngSlot(p.ing2, base, 1, p.level || 1)}
+                  ${renderBoxCardIngSlot(p.ing3, base, 2, p.level || 1)}
                 </div>
               </div>
             </div>
-          `;
-        }).join('')}
+          </div>
+        </div>
+
+        <!-- 性格與修正 (置於副技能上方，同一行精簡展示) -->
+        <div class="box-card-nature-row">
+          <div class="box-nature-single-row">
+            <span class="box-nature-label">${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_card_nature') : undefined) ?? '性格：'}</span>
+            <span class="box-nature-name font-bold">${escapeHtml(natureDisplayName || ((typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_default_nature_hardy') : undefined) ?? '坦率'))}</span>
+            ${(p.cleanseMint || p.mint) ? `
+              <span class="box-nature-effects">
+                <span class="nature-mint-tag" title="${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_cleanse_mint_title') : undefined) ?? '使用淨白薄荷消除個性效果'}">${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_cleanse_mint_tag') : undefined) ?? '使用淨白薄荷消除個性效果'}</span>
+              </span>
+            ` : (natureObj && natureObj.buff ? `
+              <span class="box-nature-effects">
+                ${natureObj.buff !== '無增減' ? `
+                  <span class="nature-buff">▲▲ ${(typeof window !== 'undefined' ? window.I18N?.field?.(natureObj, 'buff') : undefined) ?? natureObj.buff}</span>
+                  <span class="nature-debuff">▼▼ ${(typeof window !== 'undefined' ? window.I18N?.field?.(natureObj, 'debuff') : undefined) ?? natureObj.debuff}</span>
+                ` : `<span class="nature-neutral">${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_nature_neutral') : undefined) ?? '無修正'}</span>`}
+              </span>
+            ` : '')}
+          </div>
+        </div>
+
+        <!-- 副技能清單 (2+2+1 遊戲同款排列，無前置等級標籤，按解鎖狀態呈現) -->
+        <div class="box-card-section">
+          <div class="box-section-title">${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_subskills') : undefined) ?? '副技能組合'}</div>
+          <div class="box-subskills-grid">
+            ${[10, 25, 50, 70, 80].map((lv, i) => {
+              const skName = (p.subskills || [])[i];
+              const sk = _getBoxSubskill(skName);
+              const tier = sk ? sk.tier : 'empty';
+              const displaySkName = skName ? ((typeof window !== 'undefined' ? window.I18N?.getSubSkillName?.(skName) : undefined) ?? skName) : '--';
+              const isUnlocked = (p.level || 1) >= lv;
+              const lockClass = !isUnlocked ? 'subskill-locked' : '';
+              const skTitleName = sk ? ((typeof window !== 'undefined' ? window.I18N?.getSubSkillName?.(sk.name) : undefined) ?? ((typeof window !== 'undefined' ? window.I18N?.field?.(sk, 'name') : undefined) ?? sk.name)) : '';
+              const skTitleDesc = sk ? ((typeof window !== 'undefined' ? window.I18N?.field?.(sk, 'desc') : undefined) ?? sk.desc) : '';
+              const lockSuffix = !isUnlocked ? ((typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_subskill_locked_suffix') : undefined) ?? '未解鎖') : '';
+              const titleText = sk 
+                ? `${skTitleName} (Lv.${lv}${lockSuffix}): ${skTitleDesc}`
+                : ((typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_subskill_slot_title', { slot: i + 1, lv }) : undefined) ?? `第 ${i + 1} 欄位 (Lv.${lv})`);
+              return `
+                <div class="box-subskill-pill subskill-${tier} ${lockClass}" title="${escapeHtml(titleText)}">
+                  <span class="subskill-name">${escapeHtml(displaySkName)}</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderBoxGrid(list, container) {
+    const lang = (typeof window !== 'undefined' && window.I18N && typeof window.I18N.getLanguage === 'function') ? window.I18N.getLanguage() : 'zh-TW';
+    const sigs = list.map((p) => {
+      const base = findPokemonBase(p.pokemonId || p.name);
+      return _computeBoxItemRenderSig(p, calculatePokemonPR(p, base), lang, boxShowNo, false);
+    });
+    const existingGrid = typeof container.querySelector === 'function' ? container.querySelector(':scope > .box-grid, .box-grid') : null;
+    if (existingGrid && _patchKeyedBoxContainer(existingGrid, list, sigs, _buildBoxCardHtml, false)) {
+      bindCardActions(container);
+      return;
+    }
+    container.innerHTML = `
+      <div class="box-grid">
+        ${list.map((p, idx) => _buildBoxCardHtml(p, idx, sigs[idx])).join('')}
       </div>
     `;
     bindCardActions(container);
@@ -378,89 +554,110 @@
 
   function renderBoxTable(list, container) {
     const isMobileH5 = typeof document !== 'undefined' && document.body && document.body.classList && typeof document.body.classList.contains === 'function' && document.body.classList.contains('mobile-h5-app');
+    const lang = (typeof window !== 'undefined' && window.I18N && typeof window.I18N.getLanguage === 'function') ? window.I18N.getLanguage() : 'zh-TW';
+    const headRowHtml = `
+      ${boxSortableTh('id', '', 'th-icon')}
+      ${boxSortableTh('level', (typeof window !== 'undefined' ? window.I18N?.t?.('th.level') : undefined) ?? '等級')}
+      <th class="box-th-center">${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_th_name_nickname') : undefined) ?? '寶可夢 / 暱稱'}</th>
+      <th class="box-th-center">${(typeof window !== 'undefined' ? window.I18N?.t?.('th.berry') : undefined) ?? '樹果'}</th>
+      <th class="box-th-center">${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_th_ing1') : undefined) ?? '食1'}</th>
+      <th class="box-th-center">${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_th_ing2') : undefined) ?? '食2'}</th>
+      <th class="box-th-center">${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_th_ing3') : undefined) ?? '食3'}</th>
+      <th class="box-th-center">${(typeof window !== 'undefined' ? window.I18N?.t?.('th.actions') : undefined) ?? '操作'}</th>
+    `;
+
+    const buildRowHtml = (p, idx, itemSig) => {
+      const loadAttr = idx < 10 ? 'eager' : 'lazy';
+      const base = findPokemonBase(p.pokemonId || p.name);
+      const iconUrl = resolveBoxPokemonIcon(base, p);
+      const prInfo = calculatePokemonPR(p, base);
+      const unknownLabel = (typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_unknown') : undefined) ?? '未知';
+      const pkmDisplayName = (window.I18N && typeof window.I18N.getPokemonName === 'function')
+        ? (base ? window.I18N.getPokemonName(base) : (p.name ? window.I18N.getPokemonName(p.name) : unknownLabel))
+        : (p.name || (base ? (base.name_cn || base.name_en) : unknownLabel));
+      const berry = (window.getPokemonBerry && base) ? window.getPokemonBerry(base) : (base && base.berry ? base.berry : null);
+      const berryName = berry ? (window.I18N ? window.I18N.getBerryName(berry.name) : (berry.name || '--')) : '';
+
+      return `
+        <tr data-uid="${p.uid}" data-box-sig="${escapeHtml(itemSig || '')}" title="${escapeHtml(stripHtml(prInfo.summaryNote || ''))}">
+          <td class="td-icon">
+            <div class="table-icon-wrapper box-table-icon-wrap">
+              ${iconUrl ? `<img src="${iconUrl}" width="34" height="34" alt="${pkmDisplayName}" class="table-icon" loading="${loadAttr}" decoding="async" onerror="if(typeof handlePokemonIconError==='function'){handlePokemonIconError(this)}">` : ''}
+            </div>
+          </td>
+          <td class="box-td-center">
+            <div class="box-table-lvl-stack">
+              <span class="box-table-lvl">Lv.${p.level || 1}</span>
+              <span class="box-pr-badge box-table-pr-badge ${prInfo.tierBadgeClass || 'pr-tier-b'}">PR ${prInfo.pr || prInfo.score}</span>
+            </div>
+          </td>
+          <td class="box-td-center">
+            <div class="table-name-cn box-table-name-row">
+              ${boxShowNo ? `<span class="box-card-dex-no">No.${base ? (base.formatted_no || base.id) : (p.pokemonId || '')}</span>` : ''}
+              <span class="box-table-pkm-name">${escapeHtml(pkmDisplayName)}</span>
+            </div>
+            ${p.nickname ? `<div class="box-table-nickname">${escapeHtml(p.nickname)}</div>` : ''}
+          </td>
+          <td class="box-td-center">
+            ${berry && berry.icon ? `<img src="${typeof window.resolveLocalAssetUrl === 'function' ? window.resolveLocalAssetUrl(berry.icon) : berry.icon}" width="22" height="22" class="table-berry-icon" alt="${berryName}" title="${berryName}" loading="${loadAttr}" decoding="async">` : `<span class="berry-name-text">${berryName || '--'}</span>`}
+          </td>
+          ${renderBoxTableIngCell(p.ing1, base, 0, p.level || 1)}
+          ${renderBoxTableIngCell(p.ing2, base, 1, p.level || 1)}
+          ${renderBoxTableIngCell(p.ing3, base, 2, p.level || 1)}
+          <td class="box-td-center">
+            <div class="box-table-actions">
+              ${!isMobileH5 ? `
+                <button type="button" class="box-action-btn btn-appraise" data-uid="${p.uid}" title="${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_appraisal_report') : undefined) ?? '深度診斷報告'}">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="16" x2="12" y2="12"></line>
+                    <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                  </svg>
+                </button>
+                <button type="button" class="box-action-btn btn-edit" data-uid="${p.uid}" title="${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_edit') : undefined) ?? '編輯'}">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                  </svg>
+                </button>
+              ` : ''}
+              <button type="button" class="box-action-btn btn-delete" data-uid="${p.uid}" title="${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_delete') : undefined) ?? '刪除'}">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="3 6 5 6 21 6"></polyline>
+                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                </svg>
+              </button>
+            </div>
+          </td>
+        </tr>
+      `;
+    };
+
+    const sigs = list.map((p) => {
+      const base = findPokemonBase(p.pokemonId || p.name);
+      return _computeBoxItemRenderSig(p, calculatePokemonPR(p, base), lang, boxShowNo, isMobileH5);
+    });
+    const headSig = `${lang}|${sortBy}|${isMobileH5 ? 1 : 0}`;
+    const existingTable = typeof container.querySelector === 'function' ? container.querySelector('table.box-table') : null;
+    const existingTbody = existingTable && typeof existingTable.querySelector === 'function' ? existingTable.querySelector('tbody') : null;
+    if (existingTbody && _patchKeyedBoxContainer(existingTbody, list, sigs, buildRowHtml, true)) {
+      const existingHeadRow = existingTable.querySelector('thead tr');
+      if (existingHeadRow && (!existingTable.dataset || existingTable.dataset.boxHeadSig !== headSig)) {
+        existingHeadRow.innerHTML = headRowHtml;
+        if (existingTable.dataset) existingTable.dataset.boxHeadSig = headSig;
+      }
+      bindCardActions(container);
+      return;
+    }
 
     container.innerHTML = `
       <div class="table-container">
-        <table class="pokemon-table box-table">
+        <table class="pokemon-table box-table" data-box-head-sig="${escapeHtml(headSig)}">
           <thead>
-            <tr>
-              ${boxSortableTh('id', '', 'th-icon')}
-              ${boxSortableTh('level', (typeof window !== 'undefined' ? window.I18N?.t?.('th.level') : undefined) ?? '等級')}
-              <th class="box-th-center">${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_th_name_nickname') : undefined) ?? '寶可夢 / 暱稱'}</th>
-              <th class="box-th-center">${(typeof window !== 'undefined' ? window.I18N?.t?.('th.berry') : undefined) ?? '樹果'}</th>
-              <th class="box-th-center">${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_th_ing1') : undefined) ?? '食1'}</th>
-              <th class="box-th-center">${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_th_ing2') : undefined) ?? '食2'}</th>
-              <th class="box-th-center">${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_th_ing3') : undefined) ?? '食3'}</th>
-              <th class="box-th-center">${(typeof window !== 'undefined' ? window.I18N?.t?.('th.actions') : undefined) ?? '操作'}</th>
-            </tr>
+            <tr>${headRowHtml}</tr>
           </thead>
           <tbody>
-            ${list.map((p, idx) => {
-              const loadAttr = idx < 10 ? 'eager' : 'lazy';
-              const base = findPokemonBase(p.pokemonId || p.name);
-              const iconUrl = resolveBoxPokemonIcon(base, p);
-              const prInfo = calculatePokemonPR(p, base);
-              const unknownLabel = (typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_unknown') : undefined) ?? '未知';
-              const pkmDisplayName = (window.I18N && typeof window.I18N.getPokemonName === 'function')
-                ? (base ? window.I18N.getPokemonName(base) : (p.name ? window.I18N.getPokemonName(p.name) : unknownLabel))
-                : (p.name || (base ? (base.name_cn || base.name_en) : unknownLabel));
-              const berry = (window.getPokemonBerry && base) ? window.getPokemonBerry(base) : (base && base.berry ? base.berry : null);
-              const berryName = berry ? (window.I18N ? window.I18N.getBerryName(berry.name) : (berry.name || '--')) : '';
-
-              return `
-                <tr data-uid="${p.uid}" title="${escapeHtml(stripHtml(prInfo.summaryNote || ''))}">
-                  <td class="td-icon">
-                    <div class="table-icon-wrapper box-table-icon-wrap">
-                      ${iconUrl ? `<img src="${iconUrl}" width="34" height="34" alt="${pkmDisplayName}" class="table-icon" loading="${loadAttr}" decoding="async" onerror="if(typeof handlePokemonIconError==='function'){handlePokemonIconError(this)}">` : ''}
-                    </div>
-                  </td>
-                  <td class="box-td-center">
-                    <div class="box-table-lvl-stack">
-                      <span class="box-table-lvl">Lv.${p.level || 1}</span>
-                      <span class="box-pr-badge box-table-pr-badge ${prInfo.tierBadgeClass || 'pr-tier-b'}">PR ${prInfo.pr || prInfo.score}</span>
-                    </div>
-                  </td>
-                  <td class="box-td-center">
-                    <div class="table-name-cn box-table-name-row">
-                      ${boxShowNo ? `<span class="box-card-dex-no">No.${base ? (base.formatted_no || base.id) : (p.pokemonId || '')}</span>` : ''}
-                      <span class="box-table-pkm-name">${escapeHtml(pkmDisplayName)}</span>
-                    </div>
-                    ${p.nickname ? `<div class="box-table-nickname">${escapeHtml(p.nickname)}</div>` : ''}
-                  </td>
-                  <td class="box-td-center">
-                    ${berry && berry.icon ? `<img src="${typeof window.resolveLocalAssetUrl === 'function' ? window.resolveLocalAssetUrl(berry.icon) : berry.icon}" width="22" height="22" class="table-berry-icon" alt="${berryName}" title="${berryName}" loading="${loadAttr}" decoding="async">` : `<span class="berry-name-text">${berryName || '--'}</span>`}
-                  </td>
-                  ${renderBoxTableIngCell(p.ing1, base, 0, p.level || 1)}
-                  ${renderBoxTableIngCell(p.ing2, base, 1, p.level || 1)}
-                  ${renderBoxTableIngCell(p.ing3, base, 2, p.level || 1)}
-                  <td class="box-td-center">
-                    <div class="box-table-actions">
-                      ${!isMobileH5 ? `
-                        <button type="button" class="box-action-btn btn-appraise" data-uid="${p.uid}" title="${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_appraisal_report') : undefined) ?? '深度診斷報告'}">
-                          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="12" cy="12" r="10"></circle>
-                            <line x1="12" y1="16" x2="12" y2="12"></line>
-                            <line x1="12" y1="8" x2="12.01" y2="8"></line>
-                          </svg>
-                        </button>
-                        <button type="button" class="box-action-btn btn-edit" data-uid="${p.uid}" title="${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_edit') : undefined) ?? '編輯'}">
-                          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
-                          </svg>
-                        </button>
-                      ` : ''}
-                      <button type="button" class="box-action-btn btn-delete" data-uid="${p.uid}" title="${(typeof window !== 'undefined' ? window.I18N?.t?.('box.ui_delete') : undefined) ?? '刪除'}">
-                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                          <polyline points="3 6 5 6 21 6"></polyline>
-                          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                        </svg>
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              `;
-            }).join('')}
+            ${list.map((p, idx) => buildRowHtml(p, idx, sigs[idx])).join('')}
           </tbody>
         </table>
         <div class="table-bottom-spacer" aria-hidden="true"></div>

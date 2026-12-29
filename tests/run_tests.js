@@ -106,6 +106,7 @@ const { registerTier4Tests } = require('./tiers/tier4_scenarios');
       { name: 'Standalone: Recipe Filter, SPA Hash, and Python Data Pipeline', file: 'test_recipe_filter_and_spa_hash.js' },
       { name: 'Standalone: Mobile Back-Button & SPA History Stack Router Suite', file: 'test_history_router.js' },
       { name: 'Standalone: SubtabPager ViewPager2 & Material TabLayout Suite', file: 'test_subtab_pager.js' },
+      { name: 'Standalone: Subtab Rapid Switch, PTR Retraction & Box Diff Patch Suite', file: 'test_subtab_ptr_box_diff.js' },
       { name: 'Standalone: Python Data Parsers, Manifest, and JSON Schema', file: 'python_data_pipeline_tests.js' }
     ];
 

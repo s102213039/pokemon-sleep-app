@@ -285,6 +285,7 @@
   ];
 
   const _decodedImageUrls = new Set();
+  const _prewarmedPanes = typeof WeakMap === 'function' ? new WeakMap() : null;
 
   function prewarmPaneImages(pane, maxCount) {
     if (!pane || typeof pane.querySelectorAll !== 'function') return;
@@ -295,6 +296,18 @@
     const eagerCap = 120;
     const imgs = pane.querySelectorAll('img');
     if (!imgs || !imgs.length) return;
+    if (_prewarmedPanes && _prewarmedPanes.get(pane) === imgs.length) {
+      let hasLazy = false;
+      const checkLim = Math.min(imgs.length, eagerCap);
+      for (let i = 0; i < checkLim; i++) {
+        const im = imgs[i];
+        if (im && (im.loading === 'lazy' || (typeof im.getAttribute === 'function' && im.getAttribute('loading') === 'lazy'))) {
+          hasLazy = true;
+          break;
+        }
+      }
+      if (!hasLazy) return;
+    }
     let decodedCount = 0;
     const eagerLimit = Math.min(imgs.length, eagerCap);
     for (let i = 0; i < eagerLimit; i++) {
@@ -313,7 +326,13 @@
       }
       if (src && !src.startsWith('data:') && !_decodedImageUrls.has(src)) {
         _decodedImageUrls.add(src);
-        if (_decodedImageUrls.size > 900) _decodedImageUrls.clear();
+        if (_decodedImageUrls.size > 2500) {
+          let pruned = 0;
+          for (const oldKey of _decodedImageUrls) {
+            _decodedImageUrls.delete(oldKey);
+            if (++pruned >= 300) break;
+          }
+        }
         decodedCount++;
         try {
           if (typeof Image === 'function') {
@@ -325,6 +344,7 @@
         } catch (e) {}
       }
     }
+    if (_prewarmedPanes) _prewarmedPanes.set(pane, imgs.length);
   }
 
   function isElementDisplayed(el) {

@@ -5,6 +5,21 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-29 子分頁快速切換防抽動、下拉刷新距離倒退與到底才觸發、靜態頁零重抓與個人倉庫 Diff 增量更新
+
+- **1. 子分頁快速切換防抽動與連續跨頁（SubtabPager）**：
+  - [subtabPager.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/components/subtabPager.js)：新增 `settleInFlightForSwipe()`，於連續快速左右滑動或「滑動後緊接點擊」時先將前一次已決定提交的動畫就地落盤再讀取最新 `getCurrentTab()`，徹底解決停留在同一分頁反覆回彈抽動、無法連切下一頁／下下頁的問題；同時補齊 `touch.identifier` 多指隔離、零位移抖動幀 `vx` 保護、同目標冪等忽略，以及點擊改目標 (`cancel(true)`) 不閃回舊頁指示條。
+  - [wiki_nav_ctrl.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/wiki/wiki_nav_ctrl.js) 與 [box_main.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/box/box_main.js)：程式化切換子分頁前先取消進行中的 pager 動畫，避免殘留計時器回寫舊狀態。
+- **2. 下拉刷新依上滑距離平滑倒退收起、且完全到底鬆開才觸發（PTR）**：
+  - [pokedex_gestures.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/pokedex/pokedex_gestures.js) 與 [h5_pull_to_refresh.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/h5_pull_to_refresh.css)：以 `MAX_PULL = PULL_THRESHOLD`（64）作為唯一觸發線，並於超拉時動態平移 `pullOriginY = currentY - MAX_DELTA_Y`；當用戶往回上滑取消刷新時，刷新圖示位移（`-64px` 至 `+20px`）與旋轉角度（`0~360deg`）依上滑距離 1:1 連續倒退收起並立即解除 `.ptr-ready` 觸發態，僅在完全拉到底且未折返直接鬆手時觸發重載；同步加入 `ptrTouchId` 與多指防誤觸保護。
+- **3. 靜態分頁零重複拉取與資源零重複下載（App 式快取規範）**：
+  - [pokedex_nav.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/pokedex/pokedex_nav.js)、[wiki_render_ratings.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/wiki/wiki_render_ratings.js)、[tabIndicator.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/components/tabIndicator.js) 與 [wiki_camps_island.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/wiki/wiki_camps_island.js)：重返百科／最新／盒子時不再重複執行 `WikiDB.init`、`switchSubTab` 或全量 `prewarmVisible`，並以 `WeakMap` 記憶已預熱面板與已預載島嶼背景圖。
+  - [pokedex_data_sync.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/pokedex/pokedex_data_sync.js)、[recipes_state.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/recipes/recipes_state.js)、[news_timeline.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/news/news_timeline.js) 與 [wiki_sleep_styles.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/wiki/wiki_sleep_styles.js)：移除切回分頁的 `visibilitychange` 重拉勾子，改採非強制快取檢查與版本化 URL（`?v=<hash>`、`cache: 'default'`），靜態頁首載後重返零多餘網路請求。
+- **4. 個人倉庫每次檢視拉取最新清單＋Keyed Diff 增量更新 DOM**：
+  - [cloudSync_data.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/core/cloudSync/cloudSync_data.js)、[pokedex_nav.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/pokedex/pokedex_nav.js) 與 [box_main.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/box/box_main.js)：新增 `CloudSync.refreshBoxOnView()`（含 1.5s 防連點節流與未推送本機刪除／編輯競態防護），每次切入倉庫時背景向雲端核對最新資料，透過 `_hasBoxListChanged` 判定無變動則直接略過寫入與重繪，有變動才同步並保留 `createdAt / updatedAt / addedAt`。
+  - [box_render.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/box/box_render.js)：實作 `diffPokemonBoxes` 與 `_patchKeyedBoxContainer`，於 `renderBoxTable`（H5／桌面表格）與 `renderBoxGrid`（桌面卡片）依 `data-uid` 與渲染簽章只替換／插入／移除有變動的節點，未變更項目保留原 DOM 節點與用戶捲動狀態。
+- **驗證與建置**：重新建置全部生產 bundle 並補齊 [test_subtab_ptr_box_diff.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/test_subtab_ptr_box_diff.js) 與 [test_subtab_pager.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/test_subtab_pager.js)；獨立驗收 `tests/run_tests.js --fast --no-build`（182/182）、`test_subtab_ptr_box_diff.js`、`test_subtab_pager.js`（16/16）全數通過，所有修改之模組檔案均 `< 1,000` 行且零 Emoji / 零裝飾字形。
+
 ## 交接：2026-12-29 修復進入百科分頁時食材天梯載入變慢（移除首開全 8 子頁同步渲染與 1,137 圖同時搶載）
 
 - **問題根因**：

@@ -171,6 +171,17 @@
     if (raw.is_final !== undefined || raw.isFinal !== undefined) {
       clean.is_final = Boolean(raw.is_final !== undefined ? raw.is_final : raw.isFinal);
     }
+    if (typeof raw.createdAt === 'number' && Number.isFinite(raw.createdAt)) {
+      clean.createdAt = raw.createdAt;
+    }
+    if (typeof raw.updatedAt === 'number' && Number.isFinite(raw.updatedAt)) {
+      clean.updatedAt = raw.updatedAt;
+    } else if (typeof raw.updatedAt === 'string' && raw.updatedAt.trim()) {
+      clean.updatedAt = raw.updatedAt.trim().slice(0, 40);
+    }
+    if (typeof raw.addedAt === 'string' && raw.addedAt.trim()) {
+      clean.addedAt = raw.addedAt.trim().slice(0, 40);
+    }
 
     return clean;
   }
@@ -553,6 +564,9 @@
       } else {
         try { syncBoxVisibility(); updateBoxActiveFilterBadge(); } catch (e) {}
       }
+      if (typeof window !== 'undefined' && window.CloudSync && typeof window.CloudSync.isLoggedIn === 'function' && window.CloudSync.isLoggedIn() && typeof window.CloudSync.refreshBoxOnView === 'function') {
+        try { window.CloudSync.refreshBoxOnView(); } catch (e) {}
+      }
     }
     if (_boxPager) {
       if (typeof _boxPager.syncFragments === 'function') _boxPager.syncFragments();
@@ -580,6 +594,9 @@
         if (!aborted) _commitBoxSubtab(tab);
       });
       return;
+    }
+    if (!fromPager && _boxPager && typeof _boxPager.isAnimating === 'function' && _boxPager.isAnimating()) {
+      _boxPager.cancel();
     }
 
     _commitBoxSubtab(tab);
@@ -648,8 +665,20 @@
       upsertImportedPokemonToBox,
       makePokemonFingerprint: (typeof makePokemonFingerprint === 'function') ? makePokemonFingerprint : (typeof window !== 'undefined' && window.makePokemonFingerprint ? window.makePokemonFingerprint : null),
       getUserBox: () => userBox,
+      diffPokemonBoxes: (typeof diffPokemonBoxes === 'function') ? diffPokemonBoxes : null,
       setUserBox: (box, skipCloudPush = false) => {
         const sanitized = Array.isArray(box) ? box.map(sanitizeImportedPokemon).filter(Boolean) : [];
+        const diff = typeof diffPokemonBoxes === 'function' ? diffPokemonBoxes(userBox, sanitized) : { changed: true };
+        if (!diff.changed && skipCloudPush) {
+          const area = typeof document !== 'undefined' && typeof document.getElementById === 'function'
+            ? document.getElementById('box-content-area')
+            : null;
+          if (!area || (area.dataset && area.dataset.boxRendered === '1' && area.dataset.boxDirty !== '1')) {
+            return;
+          }
+          renderBox();
+          return;
+        }
         userBox = sanitized;
         saveUserBox(skipCloudPush);
         renderBox();
@@ -733,6 +762,7 @@
       upsertImportedPokemonToBox,
       makePokemonFingerprint: (typeof makePokemonFingerprint === 'function') ? makePokemonFingerprint : null,
       getUserBox: () => userBox,
+      diffPokemonBoxes: (typeof diffPokemonBoxes === 'function') ? diffPokemonBoxes : null,
       setUserBox: (box) => {
         userBox = Array.isArray(box) ? box.map(sanitizeImportedPokemon).filter(Boolean) : [];
       },

@@ -444,6 +444,8 @@
     return layer;
   }
 
+  const _preloadedIslandSceneUrls = new Set();
+
   function placeIslandSceneLayer(prewarmMode) {
     const isH5 = typeof document !== 'undefined' && document.body && document.body.classList.contains('mobile-h5-app');
     const panelWiki = document.getElementById('panel-wiki');
@@ -469,7 +471,8 @@
             try {
               const isl = ISLANDS_DATA.find(i => i.id === currentIslandId) || ISLANDS_DATA[0];
               const pSrc = islandSceneSrc(isl);
-              if (pSrc) {
+              if (pSrc && !_preloadedIslandSceneUrls.has(pSrc)) {
+                _preloadedIslandSceneUrls.add(pSrc);
                 const loader = new Image();
                 loader.decoding = 'async';
                 loader.src = pSrc;
