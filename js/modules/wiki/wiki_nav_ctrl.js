@@ -162,7 +162,7 @@
         btnSelector: '.wiki-subtab-btn',
         fillStageBelowSubnav: isMobileH5,
         keepOffscreenLaidOut: true,
-        prewarmAll: true,
+        prewarmAll: false,
         getIndicator: () => _wikiTabIndicator,
         getTabs: _getWikiOrderedSubtabs,
         getCurrentTab: () => currentWikiSubTab,

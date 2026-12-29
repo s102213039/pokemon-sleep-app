@@ -1585,7 +1585,7 @@
         btnSelector: '.wiki-subtab-btn',
         fillStageBelowSubnav: isMobileH5,
         keepOffscreenLaidOut: true,
-        prewarmAll: true,
+        prewarmAll: false,
         getIndicator: () => _wikiTabIndicator,
         getTabs: _getWikiOrderedSubtabs,
         getCurrentTab: () => currentWikiSubTab,
@@ -13031,10 +13031,11 @@
       ? gameCfg.getSleepExpTargetLevels()
       : Array.from(new Set([30, 50, 60, caps.POKEMON_LEVEL_CAP, 80, caps.THEORETICAL_MAX_LEVEL].filter(Boolean))).sort((a, b) => a - b);
 
-    const deferSubpanels = !!(container && container.id === 'panel-wiki' && container.style && container.style.display === 'none');
+    // 實際瀏覽器環境（掛載 SubtabPager 時）首次渲染僅同步產出當前活躍子分頁（例如食材天梯），其餘子分頁改由 SubtabPager 於首幀後背景預熱，避免一次建構上萬 DOM 節點拖慢首開速度
+    const deferSubpanels = !!(container && container.id === 'panel-wiki' && typeof window !== 'undefined' && window.SubtabPager);
     const shouldRenderSubpanel = (subName) => {
       if (typeof _isWikiSubtabChunkReady === 'function' && !_isWikiSubtabChunkReady(subName)) return false;
-      return !deferSubpanels || currentWikiSubTab === subName || subName === 'ratings';
+      return !deferSubpanels || subName === currentWikiSubTab;
     };
 
 

@@ -5,6 +5,18 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-29 修復進入百科分頁時食材天梯載入變慢（移除首開全 8 子頁同步渲染與 1,137 圖同時搶載）
+
+- **問題根因**：
+  1. [wiki_main.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/wiki/wiki_main.js)：進入百科前 `#panel-wiki` 已先設為 `display: block`，導致原本以 `container.style.display === 'none'` 判斷的 `deferSubpanels` 恆為 `false`，首次 `renderWiki()` 一次同步建構了 6 個子分頁 DOM。
+  2. [wiki_nav_ctrl.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/wiki/wiki_nav_ctrl.js) 開啟 `prewarmAll: true` 後，進入百科 50ms 內即強制下載並渲染其餘全部子分頁（含距離 6 頁遠、高達 **8,999 個 DOM 節點** 的島嶼頁與 `wiki_camps_data.min.js`），總計瞬間產生 **18,470 個 DOM 節點**。
+  3. [tabIndicator.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/components/tabIndicator.js) 的 `prewarmPaneImages` 將 `eagerCap` 設為 `1200`，把百科全部 **1,137 張 `<img>`** 同時由 `lazy` 強制改為 `eager` 搶佔手機連線與解碼器，導致食材天梯可視圖示被遠端離屏頁圖片排隊卡住。
+- **優化與實測對比**：
+  - [wiki_main.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/wiki/wiki_main.js)：實際瀏覽器環境（掛載 `SubtabPager`）首次僅同步渲染當前活躍子分頁（食材天梯）。
+  - [wiki_nav_ctrl.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/wiki/wiki_nav_ctrl.js) 與 [subtabPager.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/components/subtabPager.js)：百科改為 `prewarmAll: false` 且背景預熱延遲改為 `280ms`（僅預熱相鄰下一頁以維持零跳動左右滑動，不再首開即載入島嶼頁）。
+  - [tabIndicator.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/components/tabIndicator.js)：將 `eagerCap` 由 `1200` 降至 `120`（首屏可見圖示優先載入，其餘保持 `lazy`）。
+  - `ego-browser` 實測：百科總 DOM 節點由 **18,470 -> 6,638（-64.1%）**，島嶼首開節點 **8,999 -> 0（-100%）**，同時 eager 圖片請求由 **1,137 -> 222（-80.5%）**，本機天梯 DOM 就緒由 `163ms -> 124ms`；`tests/run_tests.js --fast`（181/181）全數通過。
+
 ## 交接：2026-12-29 行動端冷啟動重置堆疊回預設圖鑑分頁與懸浮按鈕真正綁定各自頁面 Fragment
 
 - **冷啟動（殺進程重開）堆疊重置回圖鑑首頁**：

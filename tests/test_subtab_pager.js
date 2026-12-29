@@ -807,7 +807,7 @@ check('13. Fragment CSS & JS architectural guards across Wiki, Box, Lab, and New
   const newsJs = fs.readFileSync(path.join(ROOT, 'js/modules/news.js'), 'utf8');
   const stylesCss = fs.readFileSync(path.join(ROOT, 'css/styles.css'), 'utf8');
 
-  assert(wikiJs.includes('keepOffscreenLaidOut: true') && wikiJs.includes('prewarmAll: true'), 'Wiki pager must enable persistent offscreen fragments & full prewarm');
+  assert(wikiJs.includes('keepOffscreenLaidOut: true'), 'Wiki pager must enable persistent offscreen fragments');
   assert(boxJs.includes('keepOffscreenLaidOut: true') && boxJs.includes('prewarmAll: true'), 'Box pager must enable persistent offscreen fragments & full prewarm');
   assert(labJs.includes('_commitLabSubTabFragment') && labJs.includes('keepOffscreenLaidOut: true'), 'Lab pager must switch fragments in-place without container teardown');
   assert(newsJs.includes('_getNewsCategoryPane') && newsJs.includes('keepOffscreenLaidOut: true'), 'News pager must maintain persistent category fragments');

@@ -291,8 +291,8 @@
     try {
       if (typeof navigator !== 'undefined' && navigator.connection && navigator.connection.saveData) return;
     } catch (e) {}
-    const decodeBudget = typeof maxCount === 'number' ? maxCount : 120;
-    const eagerCap = 1200;
+    const decodeBudget = typeof maxCount === 'number' ? maxCount : 80;
+    const eagerCap = 120;
     const imgs = pane.querySelectorAll('img');
     if (!imgs || !imgs.length) return;
     let decodedCount = 0;

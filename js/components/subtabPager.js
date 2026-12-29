@@ -169,11 +169,11 @@
       const curIdx = tabs.indexOf(currentTab);
       if (curIdx === -1) return;
 
-      // Also promote lazy images on the currently active fragment so visible icons never defer
+      // Also promote above-the-fold lazy images on the currently active fragment so visible icons load fast
       if (typeof opts.getPanel === 'function') {
         try {
           const curPane = opts.getPanel(currentTab);
-          if (curPane) prewarmPaneImages(curPane, 160);
+          if (curPane) prewarmPaneImages(curPane, 80);
         } catch (e) {}
       }
 
@@ -183,9 +183,9 @@
         if (curIdx - dist >= 0) ordered.push(tabs[curIdx - dist]);
       }
 
-      const immediateCount = Math.min(2, ordered.length);
+      const immediateCount = opts.prewarmAll ? Math.min(2, ordered.length) : Math.min(2, ordered.length);
       for (let i = 0; i < immediateCount; i++) {
-        hydrateSingleTab(ordered[i], 140);
+        hydrateSingleTab(ordered[i], 80);
       }
       if (opts.keepOffscreenLaidOut) syncFragments();
 
@@ -916,7 +916,7 @@
 
     _pagers.set(id, ctrl);
     if (opts.keepOffscreenLaidOut) syncFragments();
-    schedulePrewarm(opts.prewarmAll ? 50 : 180);
+    schedulePrewarm(opts.prewarmAll ? 50 : 280);
     return ctrl;
   }
 

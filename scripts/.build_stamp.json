@@ -1,6 +1,6 @@
 {
-  "hash": "000c2df84dff6584c7b739d90ced166dc896b204143dba800db43e69e1495bc1",
-  "version": "20261229_1318",
+  "hash": "48a7dcf336dc5f19d37e9bebbfaab2d50ab3fb29ba1fdd12c7681d60ead4136a",
+  "version": "20261229_1404",
   "fileHashes": {
     "css/core-desktop.min.css": "65ba0991",
     "css/core-mobile.min.css": "1edb07ee",
@@ -12,7 +12,7 @@
     "css/tab-wiki.min.css": "c38d93eb",
     "js/components/customSelect.min.js": "e3a92140",
     "js/components/popoverCoordinator.min.js": "6a20fc76",
-    "js/core/boot-core.min.js": "9c6fb3c6",
+    "js/core/boot-core.min.js": "7cb9dec0",
     "js/core/cloudSync.min.js": "48403061",
     "js/core/domUtils.min.js": "f91b5b2c",
     "js/core/gameConfig.min.js": "c5bcf586",
@@ -35,7 +35,7 @@
     "js/modules/box.min.js": "ddaa7bf3",
     "js/modules/news.min.js": "68609e14",
     "js/modules/recipes.min.js": "533c7717",
-    "js/modules/wiki.min.js": "d18ebde5"
+    "js/modules/wiki.min.js": "fe4bddda"
   },
   "webpHash": "e936933c0ee5ec69a3bbaab04ab534254f2681919b49968f18819d3b21a0e74a",
   "webpCount": 439,
