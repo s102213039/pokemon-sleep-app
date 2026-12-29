@@ -878,6 +878,22 @@
   let _newsTabIndicator = null;
   let _newsPager = null;
   let _newsPeekEl = null;
+  let _newsPeekCat = null;
+  const _newsHtmlCache = new Map();
+
+  function _getNewsHtmlCacheKey(catKey) {
+    const lang = (typeof window !== 'undefined' && window.I18N && typeof window.I18N.getLanguage === 'function') ? window.I18N.getLanguage() : 'zh-TW';
+    return `${catKey}|${searchQuery}|${filterOnlyOngoing ? 1 : 0}|${calCurrentYear}-${calCurrentMonth}-${calSelectedDay}|${lang}|${allNews.length}`;
+  }
+
+  function _getCachedNewsListHtml(catKey) {
+    const key = _getNewsHtmlCacheKey(catKey);
+    if (_newsHtmlCache.has(key)) return _newsHtmlCache.get(key);
+    const html = buildNewsListHtml(catKey);
+    if (_newsHtmlCache.size > 12) _newsHtmlCache.clear();
+    _newsHtmlCache.set(key, html);
+    return html;
+  }
 
   function _getNewsOrderedCategories() {
     return CATEGORY_MAP.map(c => c.key);
@@ -890,7 +906,12 @@
         b.classList.toggle('active', b.getAttribute('data-cat') === catKey);
       });
     }
-    renderNews();
+    if (_newsPeekEl && _newsPeekCat === catKey && newsListContainer && typeof newsListContainer.replaceChildren === 'function') {
+      newsListContainer.replaceChildren(...Array.from(_newsPeekEl.childNodes));
+      _newsPeekCat = null;
+    } else {
+      renderNews();
+    }
     if (_newsTabIndicator) {
       _newsTabIndicator.sync(false);
     }
@@ -940,20 +961,27 @@
         getScrollContainer: () => panelNews,
         stickyHeaderOffset: 0,
         windowStickyOffset: isMobileH5 ? 0 : 64,
+        prewarmPanel: (targetCat) => {
+          _getCachedNewsListHtml(targetCat);
+        },
         getPeekPanel: (targetCat) => {
           if (!_newsPeekEl || !_newsPeekEl.isConnected || _newsPeekEl.parentNode !== contentContainer) {
             _newsPeekEl = document.createElement('div');
             _newsPeekEl.className = 'vp-news-peek-pane news-list-grid';
             contentContainer.appendChild(_newsPeekEl);
           }
-          _newsPeekEl.innerHTML = buildNewsListHtml(targetCat);
+          _newsPeekEl.innerHTML = _getCachedNewsListHtml(targetCat);
+          _newsPeekCat = targetCat;
           return _newsPeekEl;
         },
         cleanupPeekPane: (peekEl) => {
           if (peekEl && peekEl.parentNode) {
             try { peekEl.parentNode.removeChild(peekEl); } catch (e) {}
           }
-          if (_newsPeekEl === peekEl) _newsPeekEl = null;
+          if (_newsPeekEl === peekEl) {
+            _newsPeekEl = null;
+            _newsPeekCat = null;
+          }
         },
         commitTab: (targetCat) => switchNewsCategory(targetCat, { fromPager: true })
       });

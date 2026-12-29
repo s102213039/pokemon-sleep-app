@@ -42283,6 +42283,7 @@ body:not(.mobile-h5-app) .box-subnav-bar.has-tablayout-indicator .tablayout-ink-
   animation: none !important;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
+  contain: layout style;
 }
 
 /* Ensure Box subpanels can render side-by-side ONLY while ViewPager drag/slide is active */

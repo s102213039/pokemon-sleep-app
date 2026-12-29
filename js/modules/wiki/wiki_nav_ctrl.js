@@ -82,6 +82,9 @@
           if (typeof window !== 'undefined' && window.I18N && typeof window.I18N.updatePageTranslations === 'function') {
             try { window.I18N.updatePageTranslations(); } catch (e) {}
           }
+          if (typeof window !== 'undefined' && window.SubtabPager && typeof window.SubtabPager.prewarmPaneImages === 'function') {
+            try { window.SubtabPager.prewarmPaneImages(curPanel, 24); } catch (e) {}
+          }
         }
       }).catch(() => {});
     } else if (isPending) {
@@ -333,14 +336,20 @@
 
     if (targetTab === 'ratings') {
       try {
-        initCalcCustomSelects();
+        const targetSel = document.getElementById('calc-sleep-target-lv');
+        if (!targetSel || !targetSel.dataset || targetSel.dataset.customSelectInit !== '1') {
+          initCalcCustomSelects();
+        }
         recalcSleepDays();
       } catch (e) {}
     }
 
     if (targetTab === 'items') {
       try {
-        renderFilteredItemsGrid();
+        const itemsGrid = document.getElementById('wiki-items-grid');
+        if (!itemsGrid || !itemsGrid.children || itemsGrid.children.length === 0) {
+          renderFilteredItemsGrid();
+        }
       } catch (e) {}
     }
 
@@ -357,6 +366,10 @@
     } else {
       try { releaseIslandSpawnsPin(); } catch (e) {}
       try { placeIslandSceneLayer(); } catch (e) {}
+    }
+
+    if (_wikiPager && typeof _wikiPager.prewarm === 'function') {
+      _wikiPager.prewarm(120);
     }
   }
 

@@ -5,6 +5,22 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-29 ViewPager2 切換加速、相鄰子分頁離屏預熱與零閃爍提交優化
+
+- **問題診斷**：
+  - 原版 ViewPager2 點擊過渡為 `250ms`、滑動放手為 `170–275ms` 且未依輕甩速度（`vx`）加速，導致體感略慢。
+  - 相鄰子分頁（`index ± 1`）僅在手指開始拖曳當幀才水合 HTML／下載延遲資料包，且 `<img loading="lazy">` 在 `display: none` 下不會預先解碼，造成滑動當下才顯示載入或圖示延遲彈出。
+  - 滑動結束後 `clearStageArtifacts()` 先隱藏預覽層才呼叫 `commitTab()`，且倉庫 `renderLab()`、百科 `renderFilteredItemsGrid()` 與最新分頁 `renderNews()` 在結束後重複整頁重繪，造成末端卡頓與微閃爍。
+- **系統性優化**：
+  - [subtabPager.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/components/subtabPager.js) & [tabIndicator.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/components/tabIndicator.js)：
+    - 點擊切換縮短至 **`180ms`**（`cubic-bezier(0.2, 0.9, 0.3, 1)`），滑動放手依實際手指初速 `vx` 動態計算落位時間（**`105–185ms`**，取消回彈 `95–155ms`），並將橫向鎖定門檻微調至 `7px`、快速輕甩門檻調至 `0.28 px/ms`。
+    - 實作 Android ViewPager2 `offscreenPageLimit = 1` 離屏預熱機制（`prewarm()` + `prewarmPaneImages()`）：於 `requestIdleCallback` 靜默預載並水合前後相鄰子分頁（含 `wiki_skill_ladder_data` / `wiki_camps_data` 延遲分塊），並將首屏前 24 張圖示提前改為 `eager` 預解碼（尊重 Data Saver）。
+    - 修正提交時序為「先 commit、再清除 stage 定位而不還原 `display: none`」，徹底消除過渡結束 1 幀閃爍。
+  - [wiki_nav_ctrl.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/wiki/wiki_nav_ctrl.js)、[box_main.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/box/box_main.js)、[news_render.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/news/news_render.js)、[subtab_pager.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/components/subtab_pager.css)：
+    - 百科於非同步分塊水合後立即預解碼圖示，並避免重複呼叫 `renderFilteredItemsGrid`／`initCalcCustomSelects`；倉庫以內容簽章 `labSig` 避免切換後重複重建整個深度研究室；最新分頁加入分類 HTML 快取並以 `replaceChildren` 直接無縫移交預覽節點，加上 `contain: layout style` 隔離重排。
+- **驗證**：
+  - `tests/test_subtab_pager.js`（10/10）與 `tests/run_tests.js --fast`（181/181）全數通過；於 `ego-browser` 實測停在百科食材天梯時，相鄰技能天梯已於閒置期間預先水合 221 KB 完整 DOM 與圖示，倉庫亦已預先渲染深度研究室，最新分頁零殘留無閃爍。
+
 ## 交接：2026-12-29 百科透明子分頁列、原生高效能 Android ViewPager2 左右滑動切換與 Material TabLayout 彈性指示動畫
 
 - **架構選型與效能評估（原生零依賴引擎勝出）**：

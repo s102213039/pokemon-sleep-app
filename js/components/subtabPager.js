@@ -68,6 +68,45 @@
     return v < min ? min : (v > max ? max : v);
   }
 
+  const _decodedImageUrls = new Set();
+
+  function prewarmPaneImages(pane, maxCount) {
+    if (!pane || typeof pane.querySelectorAll !== 'function') return;
+    try {
+      if (typeof navigator !== 'undefined' && navigator.connection && navigator.connection.saveData) return;
+    } catch (e) {}
+    const limit = typeof maxCount === 'number' ? maxCount : 24;
+    const imgs = pane.querySelectorAll('img');
+    if (!imgs || !imgs.length) return;
+    let count = 0;
+    for (let i = 0; i < imgs.length && count < limit; i++) {
+      const img = imgs[i];
+      if (!img) continue;
+      if (img.loading === 'lazy') {
+        try { img.loading = 'eager'; } catch (e) {}
+      }
+      if (typeof img.removeAttribute === 'function' && img.getAttribute && img.getAttribute('loading') === 'lazy') {
+        try { img.removeAttribute('loading'); } catch (e) {}
+      }
+      const src = img.currentSrc || (typeof img.getAttribute === 'function' ? img.getAttribute('src') : img.src) || '';
+      if (src && !src.startsWith('data:') && !_decodedImageUrls.has(src)) {
+        _decodedImageUrls.add(src);
+        if (_decodedImageUrls.size > 400) _decodedImageUrls.clear();
+        try {
+          if (typeof Image === 'function') {
+            const loader = new Image();
+            loader.decoding = 'async';
+            loader.src = src;
+            if (typeof loader.decode === 'function') {
+              loader.decode().catch(() => {});
+            }
+          }
+        } catch (e) {}
+      }
+      count++;
+    }
+  }
+
   function isElementDisplayed(el) {
     if (!el || !el.style) return false;
     if (el.style.display === 'none') return false;
@@ -168,8 +207,67 @@
       moveAttached: false,
       animating: false,
       cleanupTimer: null,
-      pendingCleanup: null
+      pendingCleanup: null,
+      prewarmTimer: null,
+      prewarmIdleId: null
     };
+
+    function cancelPrewarm() {
+      if (state.prewarmTimer !== null) {
+        clearTimeout(state.prewarmTimer);
+        state.prewarmTimer = null;
+      }
+      if (state.prewarmIdleId !== null && typeof cancelIdleCallback === 'function') {
+        try { cancelIdleCallback(state.prewarmIdleId); } catch (e) {}
+        state.prewarmIdleId = null;
+      }
+    }
+
+    function runPrewarmNow() {
+      state.prewarmTimer = null;
+      state.prewarmIdleId = null;
+      if (state.active || state.animating || !isElementDisplayed(gestureHost)) return;
+      const tabs = typeof opts.getTabs === 'function' ? opts.getTabs() : [];
+      if (!Array.isArray(tabs) || tabs.length < 2) return;
+      const currentTab = typeof opts.getCurrentTab === 'function' ? opts.getCurrentTab() : tabs[0];
+      const curIdx = tabs.indexOf(currentTab);
+      if (curIdx === -1) return;
+
+      const neighbors = [];
+      if (curIdx + 1 < tabs.length) neighbors.push(tabs[curIdx + 1]);
+      if (curIdx - 1 >= 0) neighbors.push(tabs[curIdx - 1]);
+
+      const prepFn = typeof opts.prewarmPanel === 'function'
+        ? opts.prewarmPanel
+        : (typeof opts.preparePanel === 'function' ? opts.preparePanel : null);
+
+      for (let i = 0; i < neighbors.length; i++) {
+        const nb = neighbors[i];
+        if (prepFn) {
+          try { prepFn(nb); } catch (e) {}
+        }
+        if (typeof opts.getPanel === 'function') {
+          try {
+            const panel = opts.getPanel(nb);
+            if (panel) prewarmPaneImages(panel, 24);
+          } catch (e) {}
+        }
+      }
+    }
+
+    function schedulePrewarm(delayMs) {
+      if (opts.disableAutoPrewarm) return;
+      cancelPrewarm();
+      const wait = typeof delayMs === 'number' ? delayMs : 120;
+      state.prewarmTimer = setTimeout(() => {
+        state.prewarmTimer = null;
+        if (typeof requestIdleCallback === 'function') {
+          state.prewarmIdleId = requestIdleCallback(() => runPrewarmNow(), { timeout: 450 });
+        } else {
+          runPrewarmNow();
+        }
+      }, wait);
+    }
 
     function getIndicator() {
       return typeof opts.getIndicator === 'function' ? opts.getIndicator() : (opts.indicator || null);
@@ -209,12 +307,12 @@
       });
     }
 
-    function clearStageArtifacts() {
+    function clearStageArtifacts(preservePeekDisplay) {
       if (state.cleanupTimer) { clearTimeout(state.cleanupTimer); state.cleanupTimer = null; }
       stageHost.classList.remove('vp-stage-active');
       if (state.activePane) resetPaneStyles(state.activePane, null);
       if (state.peekPane) {
-        resetPaneStyles(state.peekPane, state.peekSavedDisplay);
+        resetPaneStyles(state.peekPane, preservePeekDisplay ? null : state.peekSavedDisplay);
         if (typeof opts.cleanupPeekPane === 'function') {
           try { opts.cleanupPeekPane(state.peekPane, state.peekTab); } catch (e) {}
         }
@@ -490,7 +588,7 @@
       if (state.axis === 'undecided') {
         const absX = Math.abs(dx);
         const absY = Math.abs(dy);
-        if (absX < 8 && absY < 8) return;
+        if (absX < 6 && absY < 6) return;
 
         if (absY >= absX * 0.92) {
           state.axis = 'vertical';
@@ -498,7 +596,7 @@
           return;
         }
 
-        if (absX >= 10 && absX > absY * 1.15) {
+        if (absX >= 7 && absX > absY * 1.15) {
           if (canInnerHorizontalScroll(state.targetEl, gestureHost, dx)) {
             state.axis = 'vertical';
             detachTouchMove();
@@ -556,13 +654,17 @@
       const dir = state.peekDir;
       const hasValidPeek = !!(state.peekPane && state.peekTab && dir !== 0);
 
-      const passedDist = Math.abs(dx) >= W * 0.20 && Math.sign(dx) === -dir;
-      const passedFlick = Math.abs(vx) >= 0.32 && Math.abs(dx) >= 22 && Math.sign(vx) === -dir;
+      const passedDist = Math.abs(dx) >= W * 0.18 && Math.sign(dx) === -dir;
+      const passedFlick = Math.abs(vx) >= 0.28 && Math.abs(dx) >= 18 && Math.sign(vx) === -dir;
       const shouldCommit = !isCancel && hasValidPeek && (passedDist || passedFlick);
 
-      const remainingFrac = shouldCommit ? clamp(1 - Math.abs(dx) / W, 0.15, 1) : clamp(Math.abs(dx) / W, 0.15, 1);
-      const dur = prefersReducedMotion() ? 0 : Math.round(170 + remainingFrac * 105);
-      const transitionVal = dur > 0 ? `transform ${dur}ms cubic-bezier(0.22, 1, 0.36, 1)` : 'none';
+      const remainingPx = shouldCommit ? Math.max(0, W - Math.abs(dx)) : Math.abs(dx);
+      const releaseSpeed = Math.max(0.85, Math.abs(vx) * 1.35);
+      const rawDur = shouldCommit
+        ? clamp(Math.round(remainingPx / releaseSpeed), 105, 185)
+        : clamp(Math.round(remainingPx / 1.45), 95, 155);
+      const dur = prefersReducedMotion() ? 0 : rawDur;
+      const transitionVal = dur > 0 ? `transform ${dur}ms cubic-bezier(0.2, 0.9, 0.3, 1)` : 'none';
 
       const activePane = state.activePane;
       const peekPane = state.peekPane;
@@ -575,15 +677,19 @@
       const finalize = (aborted) => {
         if (doneCalled) return;
         doneCalled = true;
-        clearStageArtifacts();
-        if (shouldCommit && !aborted && typeof opts.commitTab === 'function') {
+        const willCommit = !!(shouldCommit && !aborted && typeof opts.commitTab === 'function');
+        if (willCommit) {
           try { opts.commitTab(targetTab); } catch (err) {}
+          clearStageArtifacts(true);
+        } else {
+          clearStageArtifacts(false);
         }
         const postInd = getIndicator();
         if (postInd) {
           postInd.sync(false);
           if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => postInd.sync(false));
         }
+        if (willCommit) schedulePrewarm(140);
       };
 
       state.pendingCleanup = finalize;
@@ -669,8 +775,8 @@
         return;
       }
 
-      const dur = 250;
-      const easing = 'cubic-bezier(0.22, 1, 0.36, 1)';
+      const dur = 180;
+      const easing = 'cubic-bezier(0.2, 0.9, 0.3, 1)';
       setActiveButtonIndex(toIdx, true);
       if (ind) ind.sync(true, dur, false);
 
@@ -680,16 +786,18 @@
       const finalize = (aborted) => {
         if (doneCalled) return;
         doneCalled = true;
-        clearStageArtifacts();
         if (aborted) {
+          clearStageArtifacts(false);
           setActiveButtonIndex(fromIdx, false);
           const postInd = getIndicator();
           if (postInd) postInd.sync(false);
           return;
         }
         if (typeof onCommit === 'function') { try { onCommit(false); } catch (err) {} }
+        clearStageArtifacts(true);
         const postInd = getIndicator();
         if (postInd) postInd.sync(false);
+        schedulePrewarm(140);
       };
 
       state.pendingCleanup = finalize;
@@ -721,6 +829,7 @@
     }
 
     function destroy() {
+      cancelPrewarm();
       cancel();
       gestureHost.removeEventListener('touchstart', onTouchStart);
       gestureHost.removeEventListener('touchend', onTouchEnd);
@@ -737,11 +846,13 @@
       animateTo,
       cancel,
       destroy,
+      prewarm: (delayMs) => schedulePrewarm(delayMs),
       isAnimating: () => !!state.animating,
       syncIndicator: (animate) => { const ind = getIndicator(); if (ind) ind.sync(!!animate); }
     };
 
     _pagers.set(id, ctrl);
+    schedulePrewarm(180);
     return ctrl;
   }
 
@@ -768,6 +879,7 @@
   const SubtabPager = {
     attachTabIndicator,
     attachViewPager,
+    prewarmPaneImages,
     syncAll,
     cancelAll,
     getPager,

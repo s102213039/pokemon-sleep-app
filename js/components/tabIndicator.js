@@ -189,7 +189,7 @@
 
       const duration = (typeof customDuration === 'number' && customDuration > 0)
         ? customDuration
-        : (mode === 'underline' ? 290 : 250);
+        : (mode === 'underline' ? 190 : 180);
       const startTime = typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now();
       const step = (now) => {
         const ts = typeof now === 'number' ? now : Date.now();
