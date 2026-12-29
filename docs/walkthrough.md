@@ -5,6 +5,16 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-29 三語 README 視覺化改版（Hero 雙端並排、6 欄數據條、2x4 百科卡片、4 欄手機展示與色票主題表）
+
+- **視覺層次與可讀性全面升級**：
+  - 全面重構 [README.md](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/README.md)、[README.zh-CN.md](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/README.zh-CN.md) 與 [README.en.md](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/README.en.md)：
+    - **首屏 Hero 區**：整合快速導覽列與「Desktop Web 74% + Mobile H5 26%」雙端並排展示，一開頁即見完整介面。
+    - **6 欄數據概覽卡片**：以大字數字呈現 258 寶可夢、81 食譜、20/18 食材樹果、35 主技能、9 島嶼、34 道具，搭配 `> [!TIP]` 最新版本上限標註。
+    - **模組化圖文導覽**：為 4 大核心模組加上 `flat-square` 分類徽章、2 欄並排實機截圖與 2x4 精簡百科卡片表格。
+    - **手機 H5 四欄橫排展示**：4 張行動端截圖以 4 欄並排呈現，搭配精煉行動端特色表。
+    - **可視化主題色票表**：於 4 套色盤表格內直接嵌入 `shields.io` 真實底色與強調色色票；將開源套件與本機預覽指令收合為 `<details>` 區塊維持版面清爽。
+
 ## 交接：2026-12-29 修復手機 H5 系統設定彈窗按鈕跑版（未進入倉庫分頁前缺少 tab-box CSS）
 
 - **問題根因**：

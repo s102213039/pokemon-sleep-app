@@ -1,189 +1,303 @@
-# Pokémon Sleep Companion & Strategy Database
-
 <div align="center">
 
-[繁體中文](README.md) | [简体中文](README.zh-CN.md) | **English**
+# Pokémon Sleep Companion & Strategy Hub
 
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-Desktop%20Web-2563eb?style=for-the-badge)](https://s102213039.github.io/pokemon-sleep-app/)
-[![Mobile H5 App](https://img.shields.io/badge/Mobile-H5%20App-0f766e?style=for-the-badge)](https://s102213039.github.io/pokemon-sleep-app/app/index.html)
-[![Languages](https://img.shields.io/badge/Languages-繁體中文%20%7C%20简体中文%20%7C%20English-d97706?style=for-the-badge)](https://s102213039.github.io/pokemon-sleep-app/)
-[![Themes](https://img.shields.io/badge/Themes-8%20Color%20Variants-7c3aed?style=for-the-badge)](https://s102213039.github.io/pokemon-sleep-app/)
-[![License](https://img.shields.io/badge/License-MIT-16a34a?style=for-the-badge)](#license--disclaimer)
+[繁體中文](README.md) · [简体中文](README.zh-CN.md) · **English**
 
-**An all-in-one strategy companion web app built for Pokémon Sleep researchers.**  
-No install required — look up Pokémon stats, simulate dish power, browse ingredient and skill ladders, check island sleep style thresholds, import your box via screenshot OCR, and track live events in one place.
+**An all-in-one strategy companion and decision hub built for Pokémon Sleep researchers.**  
+Zero installation required — open in any browser to search the Pokédex, simulate dish energy, inspect ingredient & skill ladders, check island sleep styles, import your Box via screenshot OCR, and track official events.
 
-[Open Desktop Web](https://s102213039.github.io/pokemon-sleep-app/) | [Open Mobile H5 App](https://s102213039.github.io/pokemon-sleep-app/app/index.html) | [Report an Issue](https://github.com/s102213039/pokemon-sleep-app/issues)
+[![Desktop Web](https://img.shields.io/badge/Live%20Demo-Desktop%20Web-2563eb?style=for-the-badge)](https://s102213039.github.io/pokemon-sleep-app/)
+[![Mobile H5 App](https://img.shields.io/badge/Mobile%20PWA-H5%20App-0f766e?style=for-the-badge)](https://s102213039.github.io/pokemon-sleep-app/app/index.html)
+[![Languages](https://img.shields.io/badge/Languages-EN%20%7C%20繁中%20%7C%20简中-d97706?style=for-the-badge)](https://s102213039.github.io/pokemon-sleep-app/)
+[![Themes](https://img.shields.io/badge/Themes-8%20Color%20Modes-7c3aed?style=for-the-badge)](#languages--appearance-themes)
+[![License](https://img.shields.io/badge/License-MIT-16a34a?style=for-the-badge)](LICENSE)
+
+[Launch Desktop Web](https://s102213039.github.io/pokemon-sleep-app/) · [Launch Mobile H5](https://s102213039.github.io/pokemon-sleep-app/app/index.html) · [Dataset](#dataset-at-a-glance) · [Feature Tour](#feature-tour--screenshots) · [Mobile Experience](#mobile-h5-app-experience) · [Data Sources & Licenses](#references--data-sources) · [Issues](https://github.com/s102213039/pokemon-sleep-app/issues)
+
+<table>
+  <tr>
+    <td align="center" width="74%">
+      <img src="docs/screenshots/desktop-pokedex.webp" alt="Desktop Pokédex" width="100%" /><br />
+      <sub><strong>Desktop Web</strong> — Adaptive filter sidebar · Table & Card views</sub>
+    </td>
+    <td align="center" width="26%">
+      <img src="docs/screenshots/mobile-pokedex.webp" alt="Mobile H5 Pokédex" width="100%" /><br />
+      <sub><strong>Mobile H5 PWA</strong> — One-hand bottom dock</sub>
+    </td>
+  </tr>
+</table>
 
 </div>
 
 ---
 
-## Why Use This Companion?
+## Dataset at a Glance
 
-Playing Pokémon Sleep often means jumping between spreadsheets, wikis, and social posts just to answer everyday questions. This site brings the tools you actually use every week into one clean interface:
-
-| Everyday Player Question | Built-in Tool | How It Helps |
-|---|---|---|
-| Which dish gives the most strength with the ingredients I have? | **Recipe & Pot Simulator** | Filter by included/excluded ingredients and preview final dish power with recipe level, island bonus, and Extra Tasty multipliers |
-| Is this newly caught Pokémon worth investing candies in? | **Pokémon Box + Research Lab** | Auto-import from game screenshots via OCR, then inspect 6D radar ratings, side-by-side comparisons, and Lv.30/50/60 growth costs |
-| Who is the strongest farmer for a specific ingredient or main skill? | **Ingredient & Main Skill Ladders** | Compare rankings across AAA / ABB / AAX spreads with subskill and nature modifiers at a glance |
-| Which island should I pick next week, and what rank unlocks each sleep style? | **Islands & EX Modes Guide** | Browse all 7 islands and 2 EX modes with Snorlax rank energy tables, spawn thresholds, and 1-to-4-star sleep style requirements |
-| What events, bonuses, or limited bundles are active right now? | **News & Event Calendar** | Interactive calendar with a live "Active Today" sidebar so you never miss an event window or bundle |
-
----
-
-## Database Coverage
-
-All game data stays aligned with current official caps (Pokémon & Recipe Cap Lv.70, Island Bonus Cap 95%, Base Pot Cap 87):
-
-| Category | Current Coverage | Notes |
-|---|---|---|
-| Pokédex | **258** Pokémon (**133** Final Evolutions) | Includes Legendaries, special forms, and All-Rounder Mew |
-| Official Recipes | **81** Recipes | 26 Curries · 27 Salads · 28 Desserts & Drinks |
-| Ingredients & Berries | **20** Ingredients / **18** Berries | Includes Snackable Nuts; sorted canonically by base energy |
-| Main Skills | **35** Main Skills (**40** skill variants) | Lv.1–Lv.8 tables, Stockpile matrix, Legendary Helper Boost, and Ingredient Draw pools |
-| Research Areas | **9** Areas | 7 Standard Islands + Greengrass Isle EX & Cyan Beach EX |
-| Items Wiki | **34** Official Items | Evolution items, incenses, biscuits, and growth items |
-
----
-
-## Desktop Web Preview & Highlights
-
-### 1. Pokédex
-
-Instant search by English, Chinese, Japanese, or National Dex number. Combine sidebar filters for specialty, berry, ingredients, main skill, final evolution only, and base ingredient only, with seamless switching between table and card views.
-
-![Desktop Pokedex](docs/screenshots/desktop-pokedex.webp)
-
-### 2. Cooking & Recipe Energy Simulator
-
-Browse all 81 dishes with include/exclude ingredient pickers and pot capacity filters. Simulate exact dish strength with Recipe Level (Lv.1–70, up to +258%), Island Bonus (0%–95%), Event Multiplier, Pot Expansion, and Extra Tasty (2x / 3x).
-
-![Desktop Recipes Simulator](docs/screenshots/desktop-recipes.webp)
-
-### 3. Strategy Wiki & Ladders
-
-The Wiki packs **8 dedicated reference tabs** covering everything from beginner guides to endgame optimization:
-
-| Wiki Tab | What You Can Check |
-|---|---|
-| **Ingredient Ladder** | Daily output rankings across all 20 ingredients, with AAA / ABB / AAX spreads, 3-meals/day thresholds, and subskill/nature toggles |
-| **Main Skill Ladder** | 9 skill tracks with cross-track highlighting for dual-effect skills and full ranking popovers |
-| **Rating & Breeding Guide** | Grading criteria for Berry, Ingredient, and Skill specialists plus sleep-day baseline calculators |
-| **Main Skills Database** | Lv.1–Lv.8 values, Stockpile stack matrix, Legendary Helper Boost calculator, and Ingredient Draw pools |
-| **Subskills & Natures** | 12-combination skill trigger probability matrix, subskill tiers, helping speed cap guide, and nature multipliers |
-| **Berries & Ingredients** | Berry Lv.1–70 scaling with 2x favorite-berry simulation and base energy reference for all 20 ingredients |
-| **Islands & EX Modes** | Rank energy tables, 3-to-8 spawn count thresholds, and 1-to-4-star sleep style unlock ranks across all 9 areas |
-| **Items Wiki** | Full list of 34 official items and linked evolutions |
-
-![Desktop Ingredient Production Ladder](docs/screenshots/desktop-wiki-ladder.webp)
-
-![Desktop Islands and Sleep Styles](docs/screenshots/desktop-wiki-islands.webp)
-
-### 4. Pokémon Box, Screenshot OCR & Research Lab
-
-Upload single or batch game screenshots to auto-fill level, ingredients, nature, Cleanse Mint, Good-Night Ribbon, and subskills, or edit manually and sync across devices with a cloud account. Switch to the **Research Lab** for:
-- **Team Builder**: Target-recipe team optimization and Greengrass random berry roll simulation.
-- **Pokémon Compare**: 6D strength radar chart comparing current level or Lv.30 / 50 / 60 benchmarks.
-- **Growth Calculator**: Exact candy and dream shard costs to reach key level milestones.
-
-![Desktop Pokemon Box](docs/screenshots/desktop-box.webp)
-
-![Desktop Research Lab Comparison](docs/screenshots/desktop-lab.webp)
-
-### 5. Official News & Event Calendar
-
-Turns official announcements into an interactive monthly calendar with an "Active Today" summary panel, category filters, and trilingual support.
-
-![Desktop News and Event Calendar](docs/screenshots/desktop-news.webp)
-
----
-
-## Mobile H5 App Preview
-
-Built specifically for one-handed phone use and Add-to-Home-Screen PWA installation (`app/index.html`):
-- **5-Tab Bottom Dock & Native Back Stack**: Switch effortlessly between Pokédex, Recipes, Wiki, Box, and News, with layered hardware/gesture back-button dismissal, non-home return to Pokédex, and double-back-to-exit guard.
-- **ViewPager2 Horizontal Swipe & TabLayout Animations**: Wiki, Box (including Research Lab), and News support live-peek horizontal swiping with persistent offscreen Fragment state, paired with a Material elastic underline indicator for Box tabs.
-- **Draggable Floating Filter FAB & Bottom Sheets**: Edge-snapping floating controls keep full Multi-Filter and Energy Sliders tucked cleanly away until needed.
-- **Cross-Device Cloud Sync & Offline PWA**: Sign in to keep your Pokémon Box synced between mobile and desktop, with full-screen standalone PWA support.
+> [!TIP]
+> Synced with the latest official game caps: **Pokémon & Recipe Cap Lv.70 (+258%)** · **Island Bonus up to 95%** · **Base Pot Cap 87**
 
 <table>
   <tr>
-    <td align="center" width="50%">
-      <img src="docs/screenshots/mobile-pokedex.webp" alt="Mobile H5 Pokedex" width="280" /><br />
-      <strong>Pokédex</strong>
+    <td align="center" width="16.6%">
+      <h3>258</h3>
+      <strong>Pokédex</strong><br />
+      <sub>133 final evos + Mew</sub>
     </td>
-    <td align="center" width="50%">
-      <img src="docs/screenshots/mobile-recipes.webp" alt="Mobile H5 Recipes" width="280" /><br />
-      <strong>Recipes Simulator</strong>
+    <td align="center" width="16.6%">
+      <h3>81</h3>
+      <strong>Recipes</strong><br />
+      <sub>26 Curry · 27 Salad · 28 Dessert</sub>
     </td>
-  </tr>
-  <tr>
-    <td align="center" width="50%">
-      <img src="docs/screenshots/mobile-wiki.webp" alt="Mobile H5 Wiki Islands" width="280" /><br />
-      <strong>Wiki & Islands</strong>
+    <td align="center" width="16.6%">
+      <h3>20 / 18</h3>
+      <strong>Ing. & Berries</strong><br />
+      <sub>Sorted by base energy</sub>
     </td>
-    <td align="center" width="50%">
-      <img src="docs/screenshots/mobile-box.webp" alt="Mobile H5 Pokemon Box" width="280" /><br />
-      <strong>Pokémon Box & OCR</strong>
+    <td align="center" width="16.6%">
+      <h3>35</h3>
+      <strong>Main Skills</strong><br />
+      <sub>40 variants · Lv.1–8 matrix</sub>
+    </td>
+    <td align="center" width="16.6%">
+      <h3>9</h3>
+      <strong>Research Areas</strong><br />
+      <sub>7 Islands + 2 EX Modes</sub>
+    </td>
+    <td align="center" width="16.6%">
+      <h3>34</h3>
+      <strong>Official Items</strong><br />
+      <sub>Stones · Incenses · Biscuits</sub>
     </td>
   </tr>
 </table>
 
 ---
 
-## Languages & Appearance Themes
+## Why Use This Companion?
 
-- **Trilingual UI & Data**: Switch seamlessly between **English**, **繁體中文 (Traditional Chinese)**, and **简体中文 (Simplified Chinese)**.
-- **8 High-Contrast Theme Variants**: 4 palettes, each supporting both standard and inverted light/dark modes:
+Instead of juggling spreadsheets, wikis, and news threads every day, this hub brings the five most common Pokémon Sleep decisions into one responsive workspace:
 
-| Palette | Default Mode | Inverted Mode | Best For |
-|---|---|---|---|
-| **Midnight** | Deep Navy Dark | Crisp Sky Light | Default balanced dark/light look |
-| **Onyx** | True OLED Black | Pure Bright White | OLED battery savings and maximum contrast |
-| **Dawn** | Warm Cream Light | Warm Charcoal Dark | Low-glare daytime reading |
-| **Emerald** | Fresh Mint Light | Deep Forest Slate | Soft nature-inspired contrast |
+| Daily Gameplay Question | Module | How It Helps |
+|---|---|---|
+| **Which dish gives the highest score right now?** | `Recipe Simulator` | Filter by ingredients & pot size, apply recipe level and island bonus, and compare final energy with 2x / 3x Extra Tasty multipliers |
+| **Is my newly caught Pokémon worth investing in?** | `Pokémon Box + Research Lab` | Import screenshots via on-device OCR, inspect 6-axis radar appraisals, compare candidates head-to-head, and calculate Lv.30/50/60 candy & shard costs |
+| **Who farms a specific ingredient or skill best?** | `Ingredient & Skill Ladders` | Compare AAA / ABB / AAX spreads and subskill modifiers across all 20 ingredients and 9 skill tracks |
+| **How much Snorlax strength do I need next week?** | `Islands & EX Modes` | Look up rank strength thresholds, 3–8 spawn milestones, and 1–4 Star sleep style requirements across all 9 areas |
+| **What events and bundles are active today?** | `News & Event Calendar` | Interactive monthly calendar with an "Active Today" panel highlighting event periods, bonuses, and bundle windows |
 
 ---
 
-## Local Preview & Developer Docs
+## Feature Tour & Screenshots
 
-This is a static frontend web app — serve the repo with any local HTTP server to preview:
+### 01 · Recipe Simulator & Energy Calculator
 
-```bash
-python3 -m http.server 8000
-# Open http://localhost:8000/ (Mobile H5: http://localhost:8000/app/index.html)
-```
+![Recipes](https://img.shields.io/badge/MODULE-Recipe%20Simulator-ea580c?style=flat-square) ![Count](https://img.shields.io/badge/Catalog-81%20Official%20Dishes-475569?style=flat-square)
 
-For contributors looking to update game data, build bundles, or run the automated test suite:
-- [Maintenance & Development Guide](docs/MAINTENANCE_AND_DEVELOPMENT_GUIDE.md)
-- [Testing Strategy](docs/TESTING_STRATEGY.md)
-- [Verified Features & Baselines](docs/VERIFIED_FEATURES_AND_BASELINES.md)
+Filter by **include / exclude ingredients** and pot capacity, simulate recipe levels (Lv.1–70, up to +258%), island bonus (0%–95%), event multipliers, pot expansion filler, and Extra Tasty (2x / 3x) scores in real time.
+
+<div align="center">
+  <img src="docs/screenshots/desktop-recipes.webp" alt="Desktop Recipe Simulator" width="96%" />
+</div>
+
+---
+
+### 02 · Strategy Wiki & Dual Ladders
+
+![Wiki](https://img.shields.io/badge/MODULE-Strategy%20Wiki-0284c7?style=flat-square) ![Subtabs](https://img.shields.io/badge/Includes-8%20Strategy%20Subtabs-475569?style=flat-square)
+
+<table>
+  <tr>
+    <td width="50%">
+      <strong>Ingredient Yield Ladder</strong><br />
+      <sub>Daily output rankings across 20 ingredients with AAA / ABB / AAX spreads, 3-meal self-sufficiency thresholds & subskill simulation</sub>
+    </td>
+    <td width="50%">
+      <strong>Main Skill Ladder</strong><br />
+      <sub>9 horizontal skill tracks with dual-track hover highlighting for hybrid main skills and quick ranking popovers</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <strong>Training & Rating Guide</strong><br />
+      <sub>Evaluation criteria for Berry, Ingredient, and Skill specialists plus a sleep-days leveling calculator</sub>
+    </td>
+    <td width="50%">
+      <strong>Main Skills Database</strong><br />
+      <sub>Lv.1–8 scaling tables, charge matrices, legendary helper-boost calculations, and Ingredient Draw pools</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <strong>Subskills & Natures</strong><br />
+      <sub>12-combination skill trigger matrix, subskill tiers, helping speed cap breakdown, and nature multipliers</sub>
+    </td>
+    <td width="50%">
+      <strong>Berry & Ingredient Power</strong><br />
+      <sub>Lv.1–70 berry growth with 2x favorite bonus simulation and base ingredient energy lookup</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <strong>Islands & EX Modes</strong><br />
+      <sub>9 area rank strength tables, spawn thresholds, and complete 1–4 Star sleep style unlock lookups</sub>
+    </td>
+    <td width="50%">
+      <strong>Items Encyclopedia</strong><br />
+      <sub>All 34 official items with descriptions and linked evolution Pokémon</sub>
+    </td>
+  </tr>
+</table>
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/desktop-wiki-ladder.webp" alt="Desktop Ingredient Yield Ladder" width="100%" /><br />
+      <sub><strong>Ingredient Yield Ladder</strong> — Target dish highlighting & spread filters</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/desktop-wiki-islands.webp" alt="Desktop Islands & Sleep Styles" width="100%" /><br />
+      <sub><strong>Islands & Sleep Styles</strong> — 9 area thresholds & 1–4 Star sleep style dex</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
+### 03 · Pokémon Box, Screenshot OCR & Research Lab
+
+![Box & Lab](https://img.shields.io/badge/MODULE-Box%20%26%20Research%20Lab-7c3aed?style=flat-square) ![Sync](https://img.shields.io/badge/Features-On--Device%20OCR%20%2B%20Cloud%20Sync-475569?style=flat-square)
+
+- **Single & Batch Screenshot OCR**: Parses level, ingredient spread, nature, Neutralizing Mint, Good-Night Ribbon, and subskills locally in your browser with smart duplicate/upgrade detection.
+- **Cross-Device Cloud Sync**: Works offline with JSON export/import, or sign in to sync your Box seamlessly between Desktop and Mobile.
+- **Research Lab Suite**: Target-dish **Team Builder** (with Greengrass random berry roller), **6-Axis Radar Comparison**, and Lv.30 / 50 / 60 **Investment Cost Estimator**.
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/desktop-box.webp" alt="Desktop Pokémon Box" width="100%" /><br />
+      <sub><strong>Pokémon Box</strong> — Batch OCR import & flexible filtering</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/desktop-lab.webp" alt="Desktop Research Lab" width="100%" /><br />
+      <sub><strong>Research Lab</strong> — 6-axis radar comparison & team simulator</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
+### 04 · Official News & Interactive Event Calendar
+
+![News](https://img.shields.io/badge/MODULE-News%20%26%20Event%20Calendar-059669?style=flat-square)
+
+Transforms official announcements into a clean monthly calendar with an "Active Today" schedule panel, category filters, concise highlights, and direct links to official posts.
+
+<div align="center">
+  <img src="docs/screenshots/desktop-news.webp" alt="Desktop News & Event Calendar" width="96%" />
+</div>
+
+---
+
+## Mobile H5 App Experience
+
+Built specifically for one-handed phone browsing and standalone PWA installation (entry: [`app/index.html`](https://s102213039.github.io/pokemon-sleep-app/app/index.html)):
+
+<table>
+  <tr>
+    <td align="center" width="25%">
+      <img src="docs/screenshots/mobile-pokedex.webp" alt="Mobile H5 Pokédex" width="100%" /><br />
+      <strong>Pokédex</strong><br />
+      <sub>Sticky icon column · Filter FAB</sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="docs/screenshots/mobile-recipes.webp" alt="Mobile H5 Recipes" width="100%" /><br />
+      <strong>Recipes</strong><br />
+      <sub>Color-coded bars · Live scores</sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="docs/screenshots/mobile-wiki.webp" alt="Mobile H5 Strategy Wiki" width="100%" /><br />
+      <strong>Strategy Wiki</strong><br />
+      <sub>Horizontal swipe · 8 subtabs</sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="docs/screenshots/mobile-box.webp" alt="Mobile H5 Pokémon Box" width="100%" /><br />
+      <strong>Box & OCR</strong><br />
+      <sub>Screenshot import · Cloud sync</sub>
+    </td>
+  </tr>
+</table>
+
+| Mobile UX Highlight | Description |
+|---|---|
+| **5-Tab Bottom Dock & Back-Button Stack** | Switch between Pokédex, Recipes, Wiki, Box, and News with one tap; hardware/gesture Back cleanly dismisses modals and drawers first, returns to Pokédex, and requires a rapid double-back on root to exit |
+| **Native-Feel Horizontal Swipe & TabLayout** | Wiki, Box (with Research Lab), and News support ViewPager2-style live-peek horizontal swiping with persistent scroll positions and an elastic Material tab indicator |
+| **Draggable Floating Action Buttons (FAB)** | Drag filter and dish-highlight buttons freely with smooth edge-snapping; tap to open responsive bottom sheets |
+| **Installable Offline PWA & Cloud Sync** | Add to Home Screen for full-screen standalone play with offline caching and real-time Desktop–Mobile Box sync |
+
+---
+
+## Languages & Appearance Themes
+
+- **Instant Trilingual Switching**: Switch seamlessly between **English**, **繁體中文**, and **简体中文** in Settings — Pokédex names, dishes, skills, items, and filter sidebars update immediately without reloading.
+- **8 High-Contrast Theme Variants**: 4 palettes, each supporting both standard and inverted light/dark modes:
+
+| Palette | Swatches | Default Mode | Inverted Mode | Best For |
+|---|---|---|---|---|
+| **Midnight** | ![#0a0f1d](https://img.shields.io/badge/-%230a0f1d-0a0f1d?style=flat-square) ![#38bdf8](https://img.shields.io/badge/-%2338bdf8-38bdf8?style=flat-square) | Deep Navy Dark | Crisp Sky Light | Balanced default for both night and daytime |
+| **Onyx** | ![#050505](https://img.shields.io/badge/-%23050505-050505?style=flat-square) ![#94a3b8](https://img.shields.io/badge/-%2394a3b8-94a3b8?style=flat-square) | True OLED Black | Pure Bright White | OLED battery savings & maximum contrast |
+| **Dawn** | ![#f8fafc](https://img.shields.io/badge/-%23f8fafc-f8fafc?style=flat-square) ![#0284c7](https://img.shields.io/badge/-%230284c7-0284c7?style=flat-square) | Warm Cream Light | Warm Charcoal Dark | Low-glare daytime reading |
+| **Emerald** | ![#f1f5f9](https://img.shields.io/badge/-%23f1f5f9-f1f5f9?style=flat-square) ![#475569](https://img.shields.io/badge/-%23475569-475569?style=flat-square) | Clean Light Slate | Deep Titanium Dark | Minimalist distraction-free data review |
 
 ---
 
 ## References & Data Sources
 
-All game references, announcements, and open-source packages follow non-commercial fan-community standards and their respective open-source licenses. Full attribution is also accessible in-app under **Settings → Data Sources & Licenses**:
+> [!NOTE]
+> Full data attributions and open-source notices are also accessible inside the web app under **Settings → Data Sources & Licenses**.
 
-| Source Website / Project | Usage Scope | License / Usage Notes |
+| Source Website / Project | Category | Usage Scope & License Notes |
 |---|---|---|
-| [Pokémon Sleep Official](https://www.pokemonsleep.net/) | Official event notices, schedules & patch notes (with direct links to originals) | Official copyright; indexed for non-commercial community reference |
-| [Serebii.net (Pokémon Sleep)](https://www.serebii.net/pokemonsleep/) | Pokédex, dishes, items, islands data reference & icon source | Original site text/layouts © Serebii.net; icons are self-hosted as optimized local WebP to avoid hotlinking bandwidth |
-| [RaenonX Pokémon Sleep Wiki](https://pks.raenonx.cc/) | Cross-reference for production & skill trigger mechanics | Independent community platform; no runtime scraping, cited for game mechanics cross-checking |
-| [Community Pokémon Data Sheet](https://docs.google.com/spreadsheets/d/1JkV2QxGGFDBzUfDxfOhTD3hrJJzu9qCS4A6c_HicIDc/edit#gid=87785598) | Structured base stats, ingredient & skill probability sheet | Public community spreadsheet with source link |
-| [FlagsAPI](https://flagsapi.com/) | Language selector country flags (cached locally as WebP) | Free public utility resource |
+| [Pokémon Sleep Official](https://www.pokemonsleep.net/) | `Official` | Official event notices, schedules & patch notes (linked directly to originals); indexed for non-commercial community reference |
+| [Serebii.net (Pokémon Sleep)](https://www.serebii.net/pokemonsleep/) | `Fan Reference` | Pokédex, dishes, items, islands data reference & icon source; original site text/layouts © Serebii.net, icons self-hosted as optimized local WebP to avoid hotlinking |
+| [RaenonX Pokémon Sleep Wiki](https://pks.raenonx.cc/) | `Community` | Cross-reference for production & skill trigger mechanics; no runtime scraping, cited for game mechanics verification |
+| [Community Pokémon Data Sheet](https://docs.google.com/spreadsheets/d/1JkV2QxGGFDBzUfDxfOhTD3hrJJzu9qCS4A6c_HicIDc/edit#gid=87785598) | `Community` | Structured base stats, ingredient & skill probability sheet maintained by the community |
+| [FlagsAPI](https://flagsapi.com/) | `Public Utility` | Language selector country flags (cached locally as WebP) |
 
-### Open-Source Libraries & Fonts
+<details>
+<summary><strong>Expand: Open-Source Libraries & Fonts (5 items)</strong></summary>
+
+<br />
 
 | Package / Asset | Purpose | License |
 |---|---|---|
-| [history](https://github.com/remix-run/history) (`v5.3.0`) | SPA & Mobile H5 back-navigation history stack | MIT License |
-| [Tesseract.js](https://github.com/naptha/tesseract.js) & [tessdata](https://github.com/naptha/tessdata) | Client-side Pokémon Box screenshot OCR | Apache-2.0 License |
-| [@supabase/supabase-js](https://github.com/supabase/supabase-js) | Optional cross-device cloud Box sync | MIT License |
-| [Inter Font](https://rsms.me/inter/) (Rasmus Andersson) | Self-hosted variable UI font | SIL Open Font License 1.1 (OFL-1.1) |
-| [esbuild](https://esbuild.github.io/) | Build-time bundling & minification | MIT License |
+| [history](https://github.com/remix-run/history) (`v5.3.0`) | SPA & Mobile H5 back-navigation history stack | `MIT License` |
+| [Tesseract.js](https://github.com/naptha/tesseract.js) & [tessdata](https://github.com/naptha/tessdata) | Client-side Pokémon Box screenshot OCR | `Apache-2.0 License` |
+| [@supabase/supabase-js](https://github.com/supabase/supabase-js) | Optional cross-device cloud Box sync | `MIT License` |
+| [Inter Font](https://rsms.me/inter/) (Rasmus Andersson) | Self-hosted variable UI font | `SIL OFL-1.1` |
+| [esbuild](https://esbuild.github.io/) | Build-time bundling & minification | `MIT License` |
+
+</details>
+
+<details>
+<summary><strong>Expand: Local Preview & Developer Docs</strong></summary>
+
+<br />
+
+This is a static frontend web app — serve the repository with any local HTTP server to preview:
+
+```bash
+python3 -m http.server 8000
+# Desktop Web: http://localhost:8000/
+# Mobile H5:   http://localhost:8000/app/index.html
+```
+
+Developer documentation:
+- [Maintenance & Development Guide](docs/MAINTENANCE_AND_DEVELOPMENT_GUIDE.md)
+- [Testing Strategy](docs/TESTING_STRATEGY.md)
+- [Verified Features & Baselines](docs/VERIFIED_FEATURES_AND_BASELINES.md)
+
+</details>
 
 ---
 
