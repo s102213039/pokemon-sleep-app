@@ -67,11 +67,23 @@ jobs:
                   print(f"Warning {fn}: {e}")
           EOF
 
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Install Node Dependencies
+        run: npm ci
+
+      - name: Minify synced data JSON
+        run: npm run data:minify
+
       - name: Git commit & push
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/data.json data/recipes.json data/news.json data/special_icons.json data/manifest.json
+          git add data/data.json data/recipes.json data/news.json data/sleep_styles.json data/items.json data/special_icons.json data/ladder_lv60.json data/manifest.json
           if git diff --cached --quiet; then
             echo "No data changes to commit"
           else
