@@ -27,3 +27,4 @@ scratch/
 .agent-tmp/
 .claude-flow/
 assets/islands/hd-snorlax/
+docs/NATIVE_APP_PORTING_GUIDE.md
