@@ -61,11 +61,12 @@
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
 }
 
-/* Mobile H5: Positioned on the right, directly ABOVE the filter FAB (bottom: 76px + 50px + 12px) */
+/* Mobile H5: Bound inside #wiki-subpanel-ingredients directly ABOVE the filter FAB */
 .mobile-h5-app .ladder-recipe-highlight-fab {
+  position: absolute !important;
   right: 16px;
   left: auto;
-  bottom: calc(138px + env(safe-area-inset-bottom, 0px)) !important;
+  bottom: 76px;
   width: 50px !important;
   height: 50px !important;
 }

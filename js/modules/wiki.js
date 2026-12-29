@@ -1521,6 +1521,9 @@
       if (wp && typeof wp._renderWikiSubpanelBody === 'function') {
         panel.innerHTML = wp._renderWikiSubpanelBody(targetTab);
         if (typeof panel.removeAttribute === 'function') panel.removeAttribute('data-wiki-pending');
+        if (targetTab === 'ingredients' && typeof bindWikiFloatingFabs === 'function') {
+          try { bindWikiFloatingFabs(); } catch (e) {}
+        }
         if (targetTab === 'ratings') {
           try { initCalcCustomSelects(); recalcSleepDays(); } catch (e) {}
         } else if (targetTab === 'items') {
@@ -1599,19 +1602,6 @@
         },
         stickyHeaderOffset: 38,
         windowStickyOffset: isMobileH5 ? 0 : 128,
-        getTabFabs: (tabId) => {
-          if (!isMobileH5) return [];
-          if (tabId === 'ingredients') {
-            return [
-              document.getElementById('ladder-sidebar-bookmark-handle'),
-              document.getElementById('ladder-recipe-highlight-fab')
-            ];
-          }
-          if (tabId === 'skills_ladder') {
-            return [document.getElementById('skill-ladder-sidebar-bookmark-handle')];
-          }
-          return [];
-        },
         preparePanel: (tabId) => _prepareWikiSubpanelForPeek(tabId),
         onDragStart: (fromTab) => {
           if (fromTab === 'islands' && isMobileH5) {
@@ -1809,7 +1799,17 @@
     }
 
     if (ladderHandle && ladderHandle.classList && ladderHandle.style) {
-      if (isWikiMainActive && targetTab === 'ingredients') {
+      if (isMobileH5) {
+        const isCollapsed = (ladderSidebar && ladderSidebar.classList) ? ladderSidebar.classList.contains('collapsed') : true;
+        ladderHandle.classList.toggle('drawer-open', !isCollapsed);
+        if (typeof ladderHandle.style.removeProperty === 'function') {
+          ladderHandle.style.removeProperty('display');
+          ladderHandle.style.removeProperty('opacity');
+          ladderHandle.style.removeProperty('pointer-events');
+          ladderHandle.style.removeProperty('visibility');
+        }
+        if (isWikiMainActive && targetTab === 'ingredients') updateLadderActiveFilterBadge();
+      } else if (isWikiMainActive && targetTab === 'ingredients') {
         const isCollapsed = (ladderSidebar && ladderSidebar.classList) ? ladderSidebar.classList.contains('collapsed') : true;
         if (isCollapsed) {
           ladderHandle.classList.remove('drawer-open');
@@ -1844,7 +1844,13 @@
       if (typeof ladderRecipeFab.style.removeProperty === 'function') {
         ladderRecipeFab.style.removeProperty('display');
       }
-      if (isWikiMainActive && targetTab === 'ingredients') {
+      if (isMobileH5) {
+        if (isWikiMainActive && targetTab === 'ingredients') {
+          updateLadderRecipeFabState();
+        } else {
+          closeLadderRecipeModal();
+        }
+      } else if (isWikiMainActive && targetTab === 'ingredients') {
         ladderRecipeFab.style.display = 'flex';
         updateLadderRecipeFabState();
       } else {
@@ -9765,7 +9771,16 @@
     if (handles && handles.length > 0) {
       handles.forEach(handle => {
         if (!handle || !handle.classList || !handle.style) return;
-        if (isWikiMainActive && targetTab === 'skills_ladder') {
+        if (isMobileH5) {
+          const isCollapsed = (sidebar && sidebar.classList) ? sidebar.classList.contains('collapsed') : true;
+          handle.classList.toggle('drawer-open', !isCollapsed);
+          if (typeof handle.style.removeProperty === 'function') {
+            handle.style.removeProperty('display');
+            handle.style.removeProperty('opacity');
+            handle.style.removeProperty('pointer-events');
+            handle.style.removeProperty('visibility');
+          }
+        } else if (isWikiMainActive && targetTab === 'skills_ladder') {
           const isCollapsed = (sidebar && sidebar.classList) ? sidebar.classList.contains('collapsed') : true;
           if (isCollapsed) {
             handle.classList.remove('drawer-open');
@@ -12173,6 +12188,36 @@
     `;
   }
 
+  function _buildIngredientsMobileFabsHtml() {
+    return `
+      <button type="button" id="ladder-recipe-highlight-fab" class="ladder-recipe-highlight-fab ${ladderHighlightRecipe ? 'has-active' : ''}" onclick="window.WikiDB.openLadderRecipeModal()" title="${window.I18N?.t?.('wiki.ui_highlight_recipe') ?? '選取料理高亮食材'}" aria-label="${window.I18N?.t?.('wiki.ui_highlight_recipe') ?? '選取料理高亮食材'}">
+        <span class="recipe-fab-icon">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 11h18a1 1 0 0 1 1 1v2a7 7 0 0 1-14 0v-2"></path>
+            <path d="M7 11V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v5"></path>
+            <line x1="12" y1="2" x2="12" y2="4"></line>
+          </svg>
+        </span>
+        <span id="ladder-recipe-fab-badge" class="ladder-recipe-fab-badge" style="${ladderHighlightRecipe ? 'display:flex;' : 'display:none;'}">✓</span>
+      </button>
+      <button type="button" id="ladder-sidebar-bookmark-handle" class="sidebar-bookmark-handle sidebar-fab-btn" onclick="window.WikiDB.openLadderSidebar()" title="${window.I18N?.t?.('wiki.ui_open_ladder_filter') ?? '展開天梯篩選器'}" aria-label="${window.I18N?.t?.('wiki.ui_open_ladder_filter') ?? '展開天梯篩選器'}">
+        <span class="bookmark-icon">
+          <svg class="fab-svg" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="4" y1="21" x2="4" y2="14"></line>
+            <line x1="4" y1="10" x2="4" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12" y2="3"></line>
+            <line x1="20" y1="21" x2="20" y2="16"></line>
+            <line x1="20" y1="12" x2="20" y2="3"></line>
+            <line x1="1" y1="14" x2="7" y2="14"></line>
+            <line x1="9" y1="8" x2="15" y2="8"></line>
+            <line x1="17" y1="16" x2="23" y2="16"></line>
+          </svg>
+        </span>
+        <span id="ladder-sidebar-bookmark-badge" class="sidebar-bookmark-badge" style="display:none;"></span>
+      </button>`;
+  }
+
   // --- Wiki 主框架與側邊欄 HTML 殼層建構器 ---
   function _buildWikiLayoutHtml(ctx) {
     const {
@@ -12186,9 +12231,9 @@
       renderSkillsBody,
       renderSubskillsBody
     } = ctx;
-    return `
+    const recipeFabHtml = `
       <!-- 天梯頂級料理食材高亮懸浮按鈕 (FAB) -->
-      <button type="button" id="ladder-recipe-highlight-fab" class="ladder-recipe-highlight-fab ${ladderHighlightRecipe ? 'has-active' : ''}" onclick="window.WikiDB.openLadderRecipeModal()" title="${window.I18N?.t?.('wiki.ui_highlight_recipe') ?? '選取料理高亮食材'}" aria-label="${window.I18N?.t?.('wiki.ui_highlight_recipe') ?? '選取料理高亮食材'}" style="${(ctx.isWikiMainActive && currentWikiSubTab === 'ingredients') ? 'display:flex;' : 'display:none;'}">
+      <button type="button" id="ladder-recipe-highlight-fab" class="ladder-recipe-highlight-fab ${ladderHighlightRecipe ? 'has-active' : ''}" onclick="window.WikiDB.openLadderRecipeModal()" title="${window.I18N?.t?.('wiki.ui_highlight_recipe') ?? '選取料理高亮食材'}" aria-label="${window.I18N?.t?.('wiki.ui_highlight_recipe') ?? '選取料理高亮食材'}"${ctx.isMobileH5 ? '' : ` style="${(ctx.isWikiMainActive && currentWikiSubTab === 'ingredients') ? 'display:flex;' : 'display:none;'}"`}>
         <span class="recipe-fab-icon">
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M3 11h18a1 1 0 0 1 1 1v2a7 7 0 0 1-14 0v-2"></path>
@@ -12197,7 +12242,30 @@
           </svg>
         </span>
         <span id="ladder-recipe-fab-badge" class="ladder-recipe-fab-badge" style="${ladderHighlightRecipe ? 'display:flex;' : 'display:none;'}">✓</span>
-      </button>
+      </button>`;
+    const mobileLadderHandleHtml = ctx.isMobileH5 ? `
+      <!-- 食材天梯專屬懸浮篩選按鈕 (直接綁定於 #wiki-subpanel-ingredients 頁面內) -->
+      <button type="button" id="ladder-sidebar-bookmark-handle" class="sidebar-bookmark-handle sidebar-fab-btn" onclick="window.WikiDB.openLadderSidebar()" title="${window.I18N?.t?.('wiki.ui_open_ladder_filter') ?? '展開天梯篩選器'}" aria-label="${window.I18N?.t?.('wiki.ui_open_ladder_filter') ?? '展開天梯篩選器'}">
+        <span class="bookmark-icon">
+          <svg class="fab-svg" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="4" y1="21" x2="4" y2="14"></line>
+            <line x1="4" y1="10" x2="4" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12" y2="3"></line>
+            <line x1="20" y1="21" x2="20" y2="16"></line>
+            <line x1="20" y1="12" x2="20" y2="3"></line>
+            <line x1="1" y1="14" x2="7" y2="14"></line>
+            <line x1="9" y1="8" x2="15" y2="8"></line>
+            <line x1="17" y1="16" x2="23" y2="16"></line>
+          </svg>
+        </span>
+        <span id="ladder-sidebar-bookmark-badge" class="sidebar-bookmark-badge" style="display:none;"></span>
+      </button>` : '';
+    const mobileSkillHandleHtml = (ctx.isMobileH5 && typeof renderSkillLadderMobileHandle === 'function')
+      ? renderSkillLadderMobileHandle('skills_ladder')
+      : '';
+    return `
+      ${!ctx.isMobileH5 ? recipeFabHtml : ''}
 
       <!-- 天梯頂級料理食材高亮彈窗 (Modal) -->
       <div id="ladder-recipe-modal" class="ladder-recipe-modal" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="ladder-recipe-modal-title">
@@ -12232,28 +12300,6 @@
           <button type="button" class="ladder-recipe-modal-close modal-floating-close-btn" onclick="window.WikiDB.closeLadderRecipeModal()" aria-label="${window.I18N?.t?.('wiki.ui_close') ?? '關閉'}"><svg class="pokedex-close-x-svg" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line></svg></button>
         </div>
       </div>
-
-      ${ctx.isMobileH5 ? `
-        <!-- 右下懸浮天梯篩選按鈕 (與圖鑑/料理完全一致的 FAB 結構) -->
-        <button type="button" id="ladder-sidebar-bookmark-handle" class="sidebar-bookmark-handle sidebar-fab-btn ${currentWikiSubTab === 'ingredients' ? '' : 'drawer-open'}" onclick="window.WikiDB.openLadderSidebar()" title="${window.I18N?.t?.('wiki.ui_open_ladder_filter') ?? '展開天梯篩選器'}" aria-label="${window.I18N?.t?.('wiki.ui_open_ladder_filter') ?? '展開天梯篩選器'}" style="${currentWikiSubTab === 'ingredients' ? 'display:flex;' : 'display:none;'}">
-          <span class="bookmark-icon">
-            <svg class="fab-svg" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="4" y1="21" x2="4" y2="14"></line>
-              <line x1="4" y1="10" x2="4" y2="3"></line>
-              <line x1="12" y1="21" x2="12" y2="12"></line>
-              <line x1="12" y1="8" x2="12" y2="3"></line>
-              <line x1="20" y1="21" x2="20" y2="16"></line>
-              <line x1="20" y1="12" x2="20" y2="3"></line>
-              <line x1="1" y1="14" x2="7" y2="14"></line>
-              <line x1="9" y1="8" x2="15" y2="8"></line>
-              <line x1="17" y1="16" x2="23" y2="16"></line>
-            </svg>
-          </span>
-          <span id="ladder-sidebar-bookmark-badge" class="sidebar-bookmark-badge" style="display:none;"></span>
-        </button>
-
-        ${typeof renderSkillLadderMobileHandle === 'function' ? renderSkillLadderMobileHandle(currentWikiSubTab) : ''}
-      ` : ''}
 
       <!-- 天梯專屬側邊篩選器 (Mobile: 抽屜式 / Desktop: 左側滑動) -->
       <aside id="ladder-filter-sidebar" class="pokemon-filter-sidebar ladder-fixed-sidebar ${ctx.initialLadderCollapsed}" style="${currentWikiSubTab === 'ingredients' ? 'display:flex;' : 'display:none;'}" aria-label="${window.I18N?.t?.('wiki.ui_filter_label') ?? '篩選器'}">
@@ -12456,12 +12502,14 @@
         <div id="wiki-subpanel-ingredients" class="wiki-subpanel ${currentWikiSubTab === 'ingredients' ? 'active' : ''}" style="${currentWikiSubTab === 'ingredients' ? '' : 'display:none;'}"${ctx.shouldRenderSubpanel('ingredients') ? '' : ' data-wiki-pending="1"'}>
           <!-- 橫向視覺天梯座標圖 (預設顯示) -->
           ${ctx.shouldRenderSubpanel('ingredients') ? `<div id="wiki-ingredient-ladder-coordinate">${renderCoordinateLadder()}</div>` : ''}
+          ${ctx.isMobileH5 ? recipeFabHtml + mobileLadderHandleHtml : ''}
         </div>
 
         <!-- 子分頁：主技能天梯榜 (Skill Proc Ladder) -->
         <div id="wiki-subpanel-skills_ladder" class="wiki-subpanel ${currentWikiSubTab === 'skills_ladder' ? 'active' : ''}" style="${currentWikiSubTab === 'skills_ladder' ? '' : 'display:none;'}"${ctx.shouldRenderSubpanel('skills_ladder') ? '' : ' data-wiki-pending="1"'}>
           <!-- 橫向視覺技能天梯座標圖 -->
           ${ctx.shouldRenderSubpanel('skills_ladder') ? `<div id="wiki-skill-ladder-coordinate">${typeof renderSkillCoordinateLadder === 'function' ? renderSkillCoordinateLadder() : ''}</div>` : ''}
+          ${mobileSkillHandleHtml}
         </div>
 
         <!-- 子分頁 4：樹果與食材基礎能量 (Berry & Ingredient Values) -->
@@ -12993,14 +13041,18 @@
     function _renderWikiSubpanelBody(subTabId) {
       if (subTabId === 'skills') return _renderWikiSkillsBody();
       if (subTabId === 'subskills') return _renderWikiSubskillsBody(base);
-      if (subTabId === 'ingredients') return `<div id="wiki-ingredient-ladder-coordinate">${renderCoordinateLadder()}</div>`;
+      if (subTabId === 'ingredients') {
+        const ingFabs = (isMobileH5 && typeof _buildIngredientsMobileFabsHtml === 'function') ? _buildIngredientsMobileFabsHtml() : '';
+        return `<div id="wiki-ingredient-ladder-coordinate">${renderCoordinateLadder()}</div>${ingFabs}`;
+      }
       if (subTabId === 'skills_ladder') {
+        const skillFab = (isMobileH5 && typeof renderSkillLadderMobileHandle === 'function') ? renderSkillLadderMobileHandle('skills_ladder') : '';
         if (typeof _isWikiSubtabChunkReady === 'function' && !_isWikiSubtabChunkReady('skills_ladder')) {
           _ensureWikiSubtabChunk('skills_ladder').then((ok) => {
             if (!ok) return;
             const p = document.getElementById('wiki-subpanel-skills_ladder');
             if (p) {
-              p.innerHTML = `<div id="wiki-skill-ladder-coordinate">${typeof renderSkillCoordinateLadder === 'function' ? renderSkillCoordinateLadder() : ''}</div>`;
+              p.innerHTML = `<div id="wiki-skill-ladder-coordinate">${typeof renderSkillCoordinateLadder === 'function' ? renderSkillCoordinateLadder() : ''}</div>${skillFab}`;
               if (typeof p.removeAttribute === 'function') p.removeAttribute('data-wiki-pending');
               if (typeof bindWikiFloatingFabs === 'function') { try { bindWikiFloatingFabs(); } catch (e) {} }
               if (typeof window !== 'undefined' && window.I18N && typeof window.I18N.updatePageTranslations === 'function') {
@@ -13014,9 +13066,9 @@
               }
             }
           }).catch(() => {});
-          return `<div style="text-align:center;padding:48px 16px;color:var(--text-muted);">${window.I18N?.t?.('pokedex.loading') ?? '載入中...'}</div>`;
+          return `<div style="text-align:center;padding:48px 16px;color:var(--text-muted);">${window.I18N?.t?.('pokedex.loading') ?? '載入中...'}</div>${skillFab}`;
         }
-        return `<div id="wiki-skill-ladder-coordinate">${typeof renderSkillCoordinateLadder === 'function' ? renderSkillCoordinateLadder() : ''}</div>`;
+        return `<div id="wiki-skill-ladder-coordinate">${typeof renderSkillCoordinateLadder === 'function' ? renderSkillCoordinateLadder() : ''}</div>${skillFab}`;
       }
       if (subTabId === 'values') return renderValuesBoard();
       if (subTabId === 'ratings') return _renderWikiRatingsBody(caps, sleepExpTargetLevels);

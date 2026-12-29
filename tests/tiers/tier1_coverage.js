@@ -2141,10 +2141,10 @@ test('Tier 1 - Feature Coverage', '7 Research Camps & EX Mode Data Coverage & i1
     const appJs = fs.readFileSync(path.join(WORKSPACE_ROOT, 'js/modules/app.js'), 'utf8');
     const boxJs = fs.readFileSync(path.join(WORKSPACE_ROOT, 'js/modules/box.js'), 'utf8');
 
-    // 1. Filter FAB positioned safely above box-fab-container
+    // 1. Filter FAB bound inside #box-subpanel-list and elevated safely above box-fab-container
     assert(
-      stylesCss.includes('.mobile-h5-app #box-sidebar-bookmark-handle') &&
-      stylesCss.includes('bottom: calc(180px + env(safe-area-inset-bottom, 0px)) !important;'),
+      stylesCss.includes('.mobile-h5-app #box-subpanel-list > #box-sidebar-bookmark-handle') &&
+      stylesCss.includes('bottom: 118px;'),
       'Box sidebar bookmark handle must be elevated above box-fab-container'
     );
 

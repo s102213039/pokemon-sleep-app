@@ -133,7 +133,16 @@
     if (handles && handles.length > 0) {
       handles.forEach(handle => {
         if (!handle || !handle.classList || !handle.style) return;
-        if (isWikiMainActive && targetTab === 'skills_ladder') {
+        if (isMobileH5) {
+          const isCollapsed = (sidebar && sidebar.classList) ? sidebar.classList.contains('collapsed') : true;
+          handle.classList.toggle('drawer-open', !isCollapsed);
+          if (typeof handle.style.removeProperty === 'function') {
+            handle.style.removeProperty('display');
+            handle.style.removeProperty('opacity');
+            handle.style.removeProperty('pointer-events');
+            handle.style.removeProperty('visibility');
+          }
+        } else if (isWikiMainActive && targetTab === 'skills_ladder') {
           const isCollapsed = (sidebar && sidebar.classList) ? sidebar.classList.contains('collapsed') : true;
           if (isCollapsed) {
             handle.classList.remove('drawer-open');

@@ -5,6 +5,17 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-29 行動端冷啟動重置堆疊回預設圖鑑分頁與懸浮按鈕真正綁定各自頁面 Fragment
+
+- **冷啟動（殺進程重開）堆疊重置回圖鑑首頁**：
+  - [pokedex_nav.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/pokedex/pokedex_nav.js)：於行動版 H5 透過 `sessionStorage.getItem('pksleep_app_session_active')` 辨識冷啟動（殺進程重開時 `sessionStorage` 自動清空，而同會話下拉重整仍會保留）。冷啟動一律將初始分頁與路由歸零為 `#pokemon`（圖鑑分頁）並交由 `HistoryRouter.init` 初始化乾淨的 3 槽位返回堆疊（完整維持：先關彈窗／抽屜 -> 非圖鑑分頁回圖鑑 -> 圖鑑頁 2 秒內快速雙擊才退出、慢按不累計）。
+- **懸浮按鈕真正 DOM 綁定至各自所屬頁面（不再靠全域切頁切換顯示／隱藏）**：
+  - [app/index.html](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/app/index.html)：將 `#box-sidebar-bookmark-handle` 與 `#box-fab-container` 直接移入 `#box-subpanel-list` 內部。
+  - [wiki_render_layout.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/wiki/wiki_render_layout.js) 與 [wiki_main.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/wiki/wiki_main.js)：於 Mobile H5 將 `#ladder-sidebar-bookmark-handle`、`#ladder-recipe-highlight-fab` 直接渲染在 `#wiki-subpanel-ingredients` 內，將 `#skill-ladder-sidebar-bookmark-handle` 直接渲染在 `#wiki-subpanel-skills_ladder` 內（含延遲載入 chunk 時保留）。
+  - [box_main.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/box/box_main.js)、[wiki_nav_ctrl.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/wiki/wiki_nav_ctrl.js)、[wiki_skill_ladder.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/wiki/wiki_skill_ladder.js) 與 [pokedex_nav.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/pokedex/pokedex_nav.js)：移除 Mobile H5 切頁時對懸浮按鈕全域下 `display: none` / `.drawer-open` 的邏輯，改由各頁 Fragment 自行控制；`.drawer-open` 僅代表該頁篩選抽屜展開中。
+  - [h5_fab_drawer.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/h5_fab_drawer.css)、[box_fab_themes.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/box_fab_themes.css)、[wiki_ladder_meals.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/wiki/wiki_ladder_meals.css)、[wiki_skill_ladder.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/wiki/wiki_skill_ladder.css) 與 [pokedex_sort.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/pokedex/pokedex_sort.js)：頁面內建懸浮按鈕採相對於非捲動外層 Fragment 的 `position: absolute`（移除 `visibility` 過渡延遲），垂直捲動不跟捲、水平滑動隨 Fragment 原生 GPU 同步滑入滑出且拖曳座標自動換算並持久化。
+- **驗證**：`tests/run_tests.js --fast`（181/181）、`tests/test_history_router.js`（9/9）、`tests/test_subtab_pager.js`（15/15）全數通過；`ego-browser` 實測冷啟動即使殘留 `#box` 與 `localStorage='box'` 仍重置至 `#/pokemon`，且百科與盒子滑動途中（尚未放手）進場頁面的懸浮按鈕皆已即時 `visibility: visible / opacity: 1` 且 `0px` 垂直跳動。
+
 ## 交接：2026-12-29 左右滑動再減速、單次不離手即時上下軌跡控制懸浮鈕、進場頁懸浮鈕零延遲同步滑入與位置持久化
 
 - **左右滑動與縮放動畫再放慢**：

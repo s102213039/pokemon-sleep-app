@@ -27,14 +27,18 @@
     function _renderWikiSubpanelBody(subTabId) {
       if (subTabId === 'skills') return _renderWikiSkillsBody();
       if (subTabId === 'subskills') return _renderWikiSubskillsBody(base);
-      if (subTabId === 'ingredients') return `<div id="wiki-ingredient-ladder-coordinate">${renderCoordinateLadder()}</div>`;
+      if (subTabId === 'ingredients') {
+        const ingFabs = (isMobileH5 && typeof _buildIngredientsMobileFabsHtml === 'function') ? _buildIngredientsMobileFabsHtml() : '';
+        return `<div id="wiki-ingredient-ladder-coordinate">${renderCoordinateLadder()}</div>${ingFabs}`;
+      }
       if (subTabId === 'skills_ladder') {
+        const skillFab = (isMobileH5 && typeof renderSkillLadderMobileHandle === 'function') ? renderSkillLadderMobileHandle('skills_ladder') : '';
         if (typeof _isWikiSubtabChunkReady === 'function' && !_isWikiSubtabChunkReady('skills_ladder')) {
           _ensureWikiSubtabChunk('skills_ladder').then((ok) => {
             if (!ok) return;
             const p = document.getElementById('wiki-subpanel-skills_ladder');
             if (p) {
-              p.innerHTML = `<div id="wiki-skill-ladder-coordinate">${typeof renderSkillCoordinateLadder === 'function' ? renderSkillCoordinateLadder() : ''}</div>`;
+              p.innerHTML = `<div id="wiki-skill-ladder-coordinate">${typeof renderSkillCoordinateLadder === 'function' ? renderSkillCoordinateLadder() : ''}</div>${skillFab}`;
               if (typeof p.removeAttribute === 'function') p.removeAttribute('data-wiki-pending');
               if (typeof bindWikiFloatingFabs === 'function') { try { bindWikiFloatingFabs(); } catch (e) {} }
               if (typeof window !== 'undefined' && window.I18N && typeof window.I18N.updatePageTranslations === 'function') {
@@ -48,9 +52,9 @@
               }
             }
           }).catch(() => {});
-          return `<div style="text-align:center;padding:48px 16px;color:var(--text-muted);">${window.I18N?.t?.('pokedex.loading') ?? '載入中...'}</div>`;
+          return `<div style="text-align:center;padding:48px 16px;color:var(--text-muted);">${window.I18N?.t?.('pokedex.loading') ?? '載入中...'}</div>${skillFab}`;
         }
-        return `<div id="wiki-skill-ladder-coordinate">${typeof renderSkillCoordinateLadder === 'function' ? renderSkillCoordinateLadder() : ''}</div>`;
+        return `<div id="wiki-skill-ladder-coordinate">${typeof renderSkillCoordinateLadder === 'function' ? renderSkillCoordinateLadder() : ''}</div>${skillFab}`;
       }
       if (subTabId === 'values') return renderValuesBoard();
       if (subTabId === 'ratings') return _renderWikiRatingsBody(caps, sleepExpTargetLevels);

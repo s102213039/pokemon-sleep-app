@@ -7890,13 +7890,6 @@
             }
           }
         },
-        getTabFabs: (tabId) => {
-          if (!isMobileH5 || tabId !== 'list') return [];
-          return [
-            document.getElementById('box-fab-container'),
-            document.getElementById('box-sidebar-bookmark-handle')
-          ];
-        },
         commitTab: (targetTab) => switchBoxSubtab(targetTab, { fromPager: true })
       });
       if (_boxPager) _boxPager._stageHost = stageHost;
@@ -7963,7 +7956,7 @@
           }
         }
       }
-      if (fabContainer && fabContainer.style) {
+      if (!isMobileH5 && fabContainer && fabContainer.style) {
         fabContainer.style.display = 'none';
         if (typeof fabContainer.style.setProperty === 'function') {
           fabContainer.style.setProperty('display', 'none', 'important');
@@ -7977,7 +7970,7 @@
         boxSidebar.style.display = 'none';
         boxSidebar.classList.add('collapsed');
       }
-      if (boxBookmarkHandle && boxBookmarkHandle.style) {
+      if (!isMobileH5 && boxBookmarkHandle && boxBookmarkHandle.style) {
         boxBookmarkHandle.style.display = 'none';
         boxBookmarkHandle.style.opacity = '0';
         boxBookmarkHandle.style.pointerEvents = 'none';
@@ -7986,14 +7979,16 @@
           boxBookmarkHandle.style.setProperty('display', 'none', 'important');
         }
       }
-      document.querySelectorAll('#panel-box .sidebar-fab-btn, #panel-box .sidebar-bookmark-handle, .box-fab-container').forEach(el => {
-        if (el && el.style) {
-          el.style.display = 'none';
-          if (typeof el.style.setProperty === 'function') {
-            el.style.setProperty('display', 'none', 'important');
+      if (!isMobileH5) {
+        document.querySelectorAll('#panel-box .sidebar-fab-btn, #panel-box .sidebar-bookmark-handle, .box-fab-container').forEach(el => {
+          if (el && el.style) {
+            el.style.display = 'none';
+            if (typeof el.style.setProperty === 'function') {
+              el.style.setProperty('display', 'none', 'important');
+            }
           }
-        }
-      });
+        });
+      }
       if (boxBackdrop) boxBackdrop.classList.remove('active');
       const labContainer = document.getElementById('appraisal-lab-container');
       if (labContainer) {

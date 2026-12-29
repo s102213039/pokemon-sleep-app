@@ -98,6 +98,9 @@
       if (wp && typeof wp._renderWikiSubpanelBody === 'function') {
         panel.innerHTML = wp._renderWikiSubpanelBody(targetTab);
         if (typeof panel.removeAttribute === 'function') panel.removeAttribute('data-wiki-pending');
+        if (targetTab === 'ingredients' && typeof bindWikiFloatingFabs === 'function') {
+          try { bindWikiFloatingFabs(); } catch (e) {}
+        }
         if (targetTab === 'ratings') {
           try { initCalcCustomSelects(); recalcSleepDays(); } catch (e) {}
         } else if (targetTab === 'items') {
@@ -176,19 +179,6 @@
         },
         stickyHeaderOffset: 38,
         windowStickyOffset: isMobileH5 ? 0 : 128,
-        getTabFabs: (tabId) => {
-          if (!isMobileH5) return [];
-          if (tabId === 'ingredients') {
-            return [
-              document.getElementById('ladder-sidebar-bookmark-handle'),
-              document.getElementById('ladder-recipe-highlight-fab')
-            ];
-          }
-          if (tabId === 'skills_ladder') {
-            return [document.getElementById('skill-ladder-sidebar-bookmark-handle')];
-          }
-          return [];
-        },
         preparePanel: (tabId) => _prepareWikiSubpanelForPeek(tabId),
         onDragStart: (fromTab) => {
           if (fromTab === 'islands' && isMobileH5) {
@@ -386,7 +376,17 @@
     }
 
     if (ladderHandle && ladderHandle.classList && ladderHandle.style) {
-      if (isWikiMainActive && targetTab === 'ingredients') {
+      if (isMobileH5) {
+        const isCollapsed = (ladderSidebar && ladderSidebar.classList) ? ladderSidebar.classList.contains('collapsed') : true;
+        ladderHandle.classList.toggle('drawer-open', !isCollapsed);
+        if (typeof ladderHandle.style.removeProperty === 'function') {
+          ladderHandle.style.removeProperty('display');
+          ladderHandle.style.removeProperty('opacity');
+          ladderHandle.style.removeProperty('pointer-events');
+          ladderHandle.style.removeProperty('visibility');
+        }
+        if (isWikiMainActive && targetTab === 'ingredients') updateLadderActiveFilterBadge();
+      } else if (isWikiMainActive && targetTab === 'ingredients') {
         const isCollapsed = (ladderSidebar && ladderSidebar.classList) ? ladderSidebar.classList.contains('collapsed') : true;
         if (isCollapsed) {
           ladderHandle.classList.remove('drawer-open');
@@ -421,7 +421,13 @@
       if (typeof ladderRecipeFab.style.removeProperty === 'function') {
         ladderRecipeFab.style.removeProperty('display');
       }
-      if (isWikiMainActive && targetTab === 'ingredients') {
+      if (isMobileH5) {
+        if (isWikiMainActive && targetTab === 'ingredients') {
+          updateLadderRecipeFabState();
+        } else {
+          closeLadderRecipeModal();
+        }
+      } else if (isWikiMainActive && targetTab === 'ingredients') {
         ladderRecipeFab.style.display = 'flex';
         updateLadderRecipeFabState();
       } else {

@@ -273,7 +273,7 @@ html[lang="en"] .mobile-h5-app .pokemon-table .th-ing {
   user-select: none !important;
   -webkit-user-select: none !important;
   -webkit-tap-highlight-color: transparent !important;
-  transition: scale 0.38s cubic-bezier(0.22, 1, 0.36, 1), transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.32s ease, visibility 0.32s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+  transition: scale 0.38s cubic-bezier(0.22, 1, 0.36, 1), transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.32s ease, box-shadow 0.15s ease, border-color 0.15s ease;
   scale: 1;
 }
 
@@ -342,25 +342,77 @@ body:not(.fab-scroll-hidden).mobile-h5-app.ladder-active #panel-wiki:has(#wiki-s
   pointer-events: auto !important;
 }
 
-/* 深度評測室 (Lab) 模式下，全面徹底隱藏側邊欄書籤標籤、FAB 按鈕以及盒子新增 FAB 容器 */
-body.box-lab-active #box-sidebar-bookmark-handle,
-body.box-lab-active .sidebar-bookmark-handle,
-body.box-lab-active .sidebar-fab-btn,
-body.box-lab-active #box-fab-container,
-body.box-lab-active .box-fab-container,
-#panel-box.box-lab-active #box-sidebar-bookmark-handle,
-#panel-box.box-lab-active .sidebar-bookmark-handle,
-#panel-box.box-lab-active .sidebar-fab-btn,
-#panel-box.box-lab-active #box-fab-container,
-#panel-box.box-lab-active .box-fab-container,
-#panel-box:has(#box-subpanel-lab:not([style*="display: none"]):not([style*="display:none"]):not(.vp-pane-offscreen):not(.vp-pane-visible)) #box-sidebar-bookmark-handle,
-#panel-box:has(#box-subpanel-lab:not([style*="display: none"]):not([style*="display:none"]):not(.vp-pane-offscreen):not(.vp-pane-visible)) .sidebar-bookmark-handle,
-#panel-box:has(#box-subpanel-lab:not([style*="display: none"]):not([style*="display:none"]):not(.vp-pane-offscreen):not(.vp-pane-visible)) .sidebar-fab-btn,
-#panel-box:has(#box-subpanel-lab:not([style*="display: none"]):not([style*="display:none"]):not(.vp-pane-offscreen):not(.vp-pane-visible)) #box-fab-container,
-#panel-box:has(#box-subpanel-lab:not([style*="display: none"]):not([style*="display:none"]):not(.vp-pane-offscreen):not(.vp-pane-visible)) .box-fab-container,
-.mobile-h5-app #panel-box.box-lab-active #box-sidebar-bookmark-handle,
-.mobile-h5-app #panel-box.box-lab-active .box-fab-container,
-.mobile-h5-app body.box-lab-active .box-fab-container {
+/* Mobile H5 頁面內建懸浮按鈕 (直接綁定在各自所屬子分頁 Fragment 容器內，隨頁面原生滑入滑出，不靠全域切換隱藏) */
+.mobile-h5-app #box-subpanel-list:not(.vp-pane-offscreen):not(.vp-pane-visible),
+.mobile-h5-app #wiki-subpanel-ingredients:not(.vp-pane-offscreen):not(.vp-pane-visible),
+.mobile-h5-app #wiki-subpanel-skills_ladder:not(.vp-pane-offscreen):not(.vp-pane-visible) {
+  position: relative !important;
+}
+
+.mobile-h5-app #box-subpanel-list > #box-sidebar-bookmark-handle {
+  position: absolute !important;
+  right: 16px;
+  bottom: 118px;
+  left: auto;
+  top: auto;
+  z-index: 61 !important;
+}
+
+.mobile-h5-app #box-subpanel-list > #box-fab-container {
+  position: absolute !important;
+  right: 16px !important;
+  bottom: 14px !important;
+  left: auto !important;
+  top: auto !important;
+  z-index: 60 !important;
+  display: flex !important;
+}
+
+.mobile-h5-app #wiki-subpanel-ingredients > #ladder-sidebar-bookmark-handle,
+.mobile-h5-app #wiki-subpanel-skills_ladder > #skill-ladder-sidebar-bookmark-handle {
+  position: absolute !important;
+  right: 16px;
+  bottom: 14px;
+  left: auto;
+  top: auto;
+  z-index: 60 !important;
+}
+
+.mobile-h5-app #wiki-subpanel-ingredients > #ladder-recipe-highlight-fab {
+  position: absolute !important;
+  right: 16px;
+  bottom: 76px;
+  left: auto;
+  top: auto;
+  z-index: 60 !important;
+  display: flex !important;
+}
+
+/* 離屏預熱 Fragment 內的懸浮按鈕隨所屬頁面自動隱藏與停用互動 */
+.vp-pane-offscreen .sidebar-bookmark-handle,
+.vp-pane-offscreen .sidebar-fab-btn,
+.vp-pane-offscreen .box-fab-container,
+.vp-pane-offscreen .ladder-recipe-highlight-fab,
+body.mobile-h5-app .vp-pane-offscreen #box-sidebar-bookmark-handle,
+body.mobile-h5-app .vp-pane-offscreen #box-fab-container,
+body.mobile-h5-app .vp-pane-offscreen #ladder-sidebar-bookmark-handle,
+body.mobile-h5-app .vp-pane-offscreen #ladder-recipe-highlight-fab,
+body.mobile-h5-app .vp-pane-offscreen #skill-ladder-sidebar-bookmark-handle {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* 深度評測室 (Lab) 模式下，僅隱藏非頁面內建的舊層級按鈕；#box-subpanel-list 內的按鈕由所屬 Fragment 自主控制 */
+body:not(.mobile-h5-app).box-lab-active #box-sidebar-bookmark-handle,
+body:not(.mobile-h5-app).box-lab-active .sidebar-bookmark-handle,
+body:not(.mobile-h5-app).box-lab-active .sidebar-fab-btn,
+body:not(.mobile-h5-app).box-lab-active #box-fab-container,
+body:not(.mobile-h5-app).box-lab-active .box-fab-container,
+body:not(.mobile-h5-app) #panel-box.box-lab-active #box-sidebar-bookmark-handle,
+body:not(.mobile-h5-app) #panel-box.box-lab-active .sidebar-bookmark-handle,
+body:not(.mobile-h5-app) #panel-box.box-lab-active .sidebar-fab-btn,
+body:not(.mobile-h5-app) #panel-box.box-lab-active #box-fab-container,
+body:not(.mobile-h5-app) #panel-box.box-lab-active .box-fab-container {
   display: none !important;
   opacity: 0 !important;
   visibility: hidden !important;
@@ -379,9 +431,9 @@ body.box-lab-active .box-fab-container,
   cursor: grabbing !important;
 }
 
-/* 盒子頁面篩選按鈕：置於新增寶可夢 FAB (box-fab-container) 的上方，避免初始重疊覆蓋 */
+/* 盒子頁面篩選按鈕：置於新增寶可夢 FAB (box-fab-container) 的上方，避免初始重疊覆蓋（不加 !important 以利拖曳定位） */
 .mobile-h5-app #box-sidebar-bookmark-handle {
-  bottom: calc(180px + env(safe-area-inset-bottom, 0px)) !important;
+  bottom: 118px;
 }
 
 .mobile-h5-app .sidebar-bookmark-handle .bookmark-text,

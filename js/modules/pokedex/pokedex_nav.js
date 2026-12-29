@@ -374,16 +374,16 @@
         const boxBackdrop = document.getElementById('box-sidebar-backdrop');
         const isMobileH5 = typeof document !== 'undefined' && document.body && document.body.classList.contains('mobile-h5-app');
 
-        // 隱藏非當前分頁的側邊欄 DOM（不覆寫其內部 collapsed 記憶狀態）
+        // 隱藏非當前分頁的側邊欄 DOM（Mobile H5 懸浮按鈕皆已直接綁定在各自頁面內，無需全域強制 display:none）
         if (target !== 'recipes') {
-          if (recipeBookmarkHandle) recipeBookmarkHandle.style.display = 'none';
+          if (!isMobileH5 && recipeBookmarkHandle) recipeBookmarkHandle.style.display = 'none';
           if (recipeSidebar) recipeSidebar.style.display = 'none';
           if (recipeBackdrop) recipeBackdrop.classList.remove('active');
         }
 
         if (target !== 'pokemon') {
           if (isMobileH5) document.body.classList.remove('pokemon-active');
-          if (bookmarkHandle) bookmarkHandle.style.display = 'none';
+          if (!isMobileH5 && bookmarkHandle) bookmarkHandle.style.display = 'none';
           if (filterSidebar) filterSidebar.style.display = 'none';
           if (backdrop) backdrop.classList.remove('active');
         }
@@ -392,13 +392,15 @@
           if (document.body) document.body.classList.remove('box-active');
           if (document.body) document.body.classList.remove('box-lab-active');
           if (panelBox) panelBox.classList.remove('box-lab-active');
-          if (boxBookmarkHandle) boxBookmarkHandle.style.display = 'none';
+          if (!isMobileH5 && boxBookmarkHandle) boxBookmarkHandle.style.display = 'none';
           if (boxSidebar) boxSidebar.style.display = 'none';
           if (boxBackdrop) boxBackdrop.classList.remove('active');
-          const boxFab = document.getElementById('box-fab-container');
-          if (boxFab && boxFab.style) {
-            boxFab.style.display = 'none';
-            if (typeof boxFab.style.setProperty === 'function') boxFab.style.setProperty('display', 'none', 'important');
+          if (!isMobileH5) {
+            const boxFab = document.getElementById('box-fab-container');
+            if (boxFab && boxFab.style) {
+              boxFab.style.display = 'none';
+              if (typeof boxFab.style.setProperty === 'function') boxFab.style.setProperty('display', 'none', 'important');
+            }
           }
         }
 
@@ -407,20 +409,24 @@
           document.body.classList.remove('ing-ladder-active');
           document.body.classList.remove('skill-ladder-active');
           document.body.classList.remove('values-active');
-          const curLadderHandle = document.getElementById('ladder-sidebar-bookmark-handle');
-          if (curLadderHandle && curLadderHandle.style) {
-            curLadderHandle.style.display = 'none';
-            if (typeof curLadderHandle.style.setProperty === 'function') curLadderHandle.style.setProperty('display', 'none', 'important');
+          if (!isMobileH5) {
+            const curLadderHandle = document.getElementById('ladder-sidebar-bookmark-handle');
+            if (curLadderHandle && curLadderHandle.style) {
+              curLadderHandle.style.display = 'none';
+              if (typeof curLadderHandle.style.setProperty === 'function') curLadderHandle.style.setProperty('display', 'none', 'important');
+            }
           }
           if (ladderSidebar && ladderSidebar.style) {
             ladderSidebar.style.display = 'none';
             if (typeof ladderSidebar.style.setProperty === 'function') ladderSidebar.style.setProperty('display', 'none', 'important');
           }
           if (ladderBackdrop) ladderBackdrop.classList.remove('active');
-          const curSkillLadderHandle = document.getElementById('skill-ladder-sidebar-bookmark-handle');
-          if (curSkillLadderHandle && curSkillLadderHandle.style) {
-            curSkillLadderHandle.style.display = 'none';
-            if (typeof curSkillLadderHandle.style.setProperty === 'function') curSkillLadderHandle.style.setProperty('display', 'none', 'important');
+          if (!isMobileH5) {
+            const curSkillLadderHandle = document.getElementById('skill-ladder-sidebar-bookmark-handle');
+            if (curSkillLadderHandle && curSkillLadderHandle.style) {
+              curSkillLadderHandle.style.display = 'none';
+              if (typeof curSkillLadderHandle.style.setProperty === 'function') curSkillLadderHandle.style.setProperty('display', 'none', 'important');
+            }
           }
           const skillLadderSidebar = document.getElementById('skill-ladder-filter-sidebar');
           if (skillLadderSidebar && skillLadderSidebar.style) {
@@ -429,10 +435,12 @@
           }
           const skillLadderBackdrop = document.getElementById('skill-ladder-sidebar-backdrop');
           if (skillLadderBackdrop) skillLadderBackdrop.classList.remove('active');
-          const curLadderRecipeFab = document.getElementById('ladder-recipe-highlight-fab');
-          if (curLadderRecipeFab && curLadderRecipeFab.style) {
-            curLadderRecipeFab.style.display = 'none';
-            if (typeof curLadderRecipeFab.style.setProperty === 'function') curLadderRecipeFab.style.setProperty('display', 'none', 'important');
+          if (!isMobileH5) {
+            const curLadderRecipeFab = document.getElementById('ladder-recipe-highlight-fab');
+            if (curLadderRecipeFab && curLadderRecipeFab.style) {
+              curLadderRecipeFab.style.display = 'none';
+              if (typeof curLadderRecipeFab.style.setProperty === 'function') curLadderRecipeFab.style.setProperty('display', 'none', 'important');
+            }
           }
           if (panelWiki && panelWiki.style) {
             panelWiki.style.display = 'none';
@@ -803,25 +811,46 @@
         }
       });
 
-      // 依網址 hash 或 localStorage 載入預設 tab 與子 tab
-      const initialParsed = parseSpaHash(window.location.hash);
+      // 行動版冷啟動（App 被殺進程重開，sessionStorage 已清空）：一律重置導航堆疊並回到預設圖鑑分頁
+      let isMobileColdStart = false;
+      try {
+        const isH5Boot = !!(typeof document !== 'undefined' && document.body && document.body.classList && document.body.classList.contains('mobile-h5-app'));
+        if (isH5Boot && typeof sessionStorage !== 'undefined') {
+          if (!sessionStorage.getItem('pksleep_app_session_active')) {
+            isMobileColdStart = true;
+            sessionStorage.setItem('pksleep_app_session_active', '1');
+          }
+        }
+      } catch (e) {}
+
+      // 依網址 hash 或 localStorage 載入預設 tab 與子 tab（冷啟動時一律歸零至圖鑑首頁）
+      const initialParsed = isMobileColdStart ? { main: '', sub: '' } : parseSpaHash(window.location.hash);
       let mainFromHash = initialParsed.main;
       if (mainFromHash === 'pokedex') mainFromHash = 'pokemon';
       const subFromHash = initialParsed.sub;
 
       let savedMainTab = null;
-      try {
-        const storage = getStorage();
-        if (storage) savedMainTab = storage.getItem(STORAGE_KEY_MAIN_TAB);
-      } catch (e) {}
+      if (!isMobileColdStart) {
+        try {
+          const storage = getStorage();
+          if (storage) savedMainTab = storage.getItem(STORAGE_KEY_MAIN_TAB);
+        } catch (e) {}
+      }
 
-      const initialTab = (VALID_MAIN_TABS.includes(mainFromHash) ? mainFromHash : null)
-        || (VALID_MAIN_TABS.includes(savedMainTab) ? savedMainTab : null)
-        || 'pokemon';
+      const initialTab = isMobileColdStart
+        ? 'pokemon'
+        : ((VALID_MAIN_TABS.includes(mainFromHash) ? mainFromHash : null)
+          || (VALID_MAIN_TABS.includes(savedMainTab) ? savedMainTab : null)
+          || 'pokemon');
 
       const storage = getStorage();
       if (storage) {
-        if (initialTab === 'wiki' && subFromHash && VALID_WIKI_SUBTABS.includes(subFromHash)) {
+        if (isMobileColdStart) {
+          try {
+            storage.setItem(STORAGE_KEY_MAIN_TAB, 'pokemon');
+            storage.setItem('pksleep_active_box_subtab', 'list');
+          } catch (e) {}
+        } else if (initialTab === 'wiki' && subFromHash && VALID_WIKI_SUBTABS.includes(subFromHash)) {
           try { storage.setItem('pksleep_active_wiki_subtab', subFromHash); } catch (e) {}
         } else if (initialTab === 'box' && subFromHash && VALID_BOX_SUBTABS.includes(subFromHash)) {
           try { storage.setItem('pksleep_active_box_subtab', subFromHash); } catch (e) {}
@@ -829,6 +858,9 @@
       }
 
       let initialRoute = `#${initialTab}`;
+      if (isMobileColdStart && typeof window !== 'undefined' && window.history && typeof window.history.replaceState === 'function') {
+        try { window.history.replaceState(null, '', '#pokemon'); } catch (e) {}
+      }
       if (initialTab === 'wiki') {
         const initWikiSub = (subFromHash && VALID_WIKI_SUBTABS.includes(subFromHash))
           ? subFromHash

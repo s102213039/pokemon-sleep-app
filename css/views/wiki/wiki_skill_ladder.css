@@ -16,6 +16,17 @@
   flex-direction: column !important;
 }
 
+.mobile-h5-app #wiki-subpanel-skills_ladder {
+  overflow: hidden !important;
+  height: 100% !important;
+  min-height: 0 !important;
+}
+
+.mobile-h5-app #wiki-skill-ladder-coordinate {
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+
 #wiki-skill-ladder-coordinate {
   flex: 1;
   display: flex;

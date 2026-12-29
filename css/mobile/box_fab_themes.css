@@ -104,24 +104,17 @@
   border-radius: 4px !important;
 }
 
-/* 7. 原生 App 浮動操作按鈕 (Floating Action Buttons - FAB) */
+/* 7. 原生 App 浮動操作按鈕 (直接綁定於 #box-subpanel-list 頁面容器內) */
 .mobile-h5-app .box-fab-container {
-  position: fixed !important;
-  bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
+  position: absolute !important;
+  bottom: 14px !important;
   right: 16px !important;
-  z-index: 95 !important;
+  z-index: 60 !important;
   display: flex !important;
   flex-direction: column !important;
   gap: 10px !important;
   align-items: flex-end !important;
   pointer-events: none !important;
-}
-
-/* 僅在倉庫 list 分頁時顯示，非倉庫分頁或深度研究室模式時隱藏 */
-.mobile-h5-app:not(:has(#tab-box.active)) #box-fab-container,
-.mobile-h5-app body:not(:has(#tab-box.active)) #box-fab-container,
-.mobile-h5-app body.box-lab-active #box-fab-container {
-  display: none !important;
 }
 
 .mobile-h5-app .box-fab-btn {

@@ -248,6 +248,41 @@ function makeFloatingDraggable(el, onClick) {
   let snappedSide = 'right';
   const storageKey = el.id ? `pokemon_sleep_fab_pos_v1:${el.id}` : '';
 
+  function getContainingBlock() {
+    if (typeof window !== 'undefined' && typeof window.getComputedStyle === 'function') {
+      const pos = window.getComputedStyle(el).position;
+      if (pos === 'absolute') {
+        const parent = el.offsetParent || el.parentElement;
+        if (parent && parent !== document.body && parent !== document.documentElement) {
+          const r = parent.getBoundingClientRect();
+          if (r && r.width > 40 && r.height > 40) {
+            return { isPane: true, left: r.left, top: r.top, width: r.width, height: r.height };
+          }
+        }
+      }
+    }
+    return {
+      isPane: false,
+      left: 0,
+      top: 0,
+      width: (typeof window !== 'undefined' && window.innerWidth) || 390,
+      height: (typeof window !== 'undefined' && window.innerHeight) || 800
+    };
+  }
+
+  function getBounds() {
+    const isMobileH5 = typeof document !== 'undefined' && document.body && document.body.classList && document.body.classList.contains('mobile-h5-app');
+    const cb = getContainingBlock();
+    const screenW = cb.width || 390;
+    const screenH = cb.height || 800;
+    const edgeMargin = isMobileH5 ? 14 : 20;
+    const minX = 8;
+    const maxX = Math.max(minX, screenW - cachedBtnW - 8);
+    const minY = cb.isPane ? 8 : (isMobileH5 ? 56 : 16);
+    const maxY = Math.max(minY, screenH - (cb.isPane ? 8 : (isMobileH5 ? 68 : 16)) - cachedBtnH);
+    return { cb, screenW, screenH, edgeMargin, minX, maxX, minY, maxY };
+  }
+
   function saveFabPosition(side, topPx) {
     if (!storageKey) return;
     try {
@@ -286,18 +321,6 @@ function makeFloatingDraggable(el, onClick) {
 
   restoreSavedFabPosition();
 
-  function getBounds() {
-    const isMobileH5 = typeof document !== 'undefined' && document.body && document.body.classList && document.body.classList.contains('mobile-h5-app');
-    const screenW = window.innerWidth || 390;
-    const screenH = window.innerHeight || 800;
-    const edgeMargin = isMobileH5 ? 14 : 20;
-    const minX = 8;
-    const maxX = Math.max(minX, screenW - cachedBtnW - 8);
-    const minY = isMobileH5 ? 56 : 16;
-    const maxY = Math.max(minY, screenH - (isMobileH5 ? 68 : 16) - cachedBtnH);
-    return { screenW, screenH, edgeMargin, minX, maxX, minY, maxY };
-  }
-
   function clearSnapTimer() {
     if (snapResetTimer !== null) {
       clearTimeout(snapResetTimer);
@@ -315,8 +338,9 @@ function makeFloatingDraggable(el, onClick) {
     startY = e.clientY;
 
     const rect = el.getBoundingClientRect();
-    initialLeft = rect.left;
-    initialTop = rect.top;
+    const cb = getContainingBlock();
+    initialLeft = rect.left - cb.left;
+    initialTop = rect.top - cb.top;
     cachedBtnW = el.offsetWidth || rect.width || 50;
     cachedBtnH = el.offsetHeight || rect.height || 50;
     pendingLeft = initialLeft;
