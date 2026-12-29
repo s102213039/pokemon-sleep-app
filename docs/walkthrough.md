@@ -5,6 +5,19 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-29 左右滑動再減速、單次不離手即時上下軌跡控制懸浮鈕、進場頁懸浮鈕零延遲同步滑入與位置持久化
+
+- **左右滑動與縮放動畫再放慢**：
+  - [subtabPager.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/components/subtabPager.js)：手勢放開提交改為 `360~500ms`、回彈 `300~420ms`、點擊分頁 `420ms`。
+  - [h5_fab_drawer.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/h5_fab_drawer.css)：懸浮按鈕縮小隱藏改為 `340ms`、由小到大原地展開改為 `380ms`。
+- **單次不離手即時軌跡偵測**：
+  - [tabIndicator.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/components/tabIndicator.js)：新增全域被動 `touchstart/touchmove/touchend` 追蹤器；於可捲動頁面單次不離手拖曳途中，只要手指方向反轉即立刻重設累計位移並即時觸發隱藏（上滑 >= 8px）或展開（下滑 >= 6px），同時保留 `scroll` 監聽支援慣性捲動與回頂自動展開。
+- **進場頁懸浮按鈕於滑入首像素即已就位**：
+  - [tabIndicator.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/components/tabIndicator.js) 與 [subtabPager.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/components/subtabPager.js)：`syncSlidingFabs` 改以 `Map` 記錄原行內樣式並以行內 `!important` 強制設為可見（覆蓋離頁時的 `display: none !important`），確保進場頁面的懸浮按鈕在滑動第一像素就隨該頁一同滑入，並於提交前還原交由 `commitTab` 接管最終狀態。
+- **懸浮按鈕拖曳位置持久化**：
+  - [pokedex_sort.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/pokedex/pokedex_sort.js)：於 `makeFloatingDraggable` 鬆手貼邊後將 `{ side, top }` 寫入 `localStorage`（鍵名 `pokemon_sleep_fab_pos_v1:<id>`），重新整理或子分頁重繪時自動還原至用戶上次拖曳的位置。
+- **驗證**：`tests/run_tests.js --fast`（181/181）通過，`ego-browser` 實測單次不離手反轉（`hiddenAfterUp: true -> hiddenAfterReverseDown: false`）與重整後位置還原（`left: 14px, top: 240px`）均正常。
+
 ## 交接：2026-12-29 左右滑動節奏調優、懸浮按鈕綁定頁面滑入滑出＋捲動自動縮放隱藏，與目標料理頂部卡片重設計
 
 - **左右滑動切換節奏調優**：

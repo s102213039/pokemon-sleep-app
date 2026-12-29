@@ -246,6 +246,45 @@ function makeFloatingDraggable(el, onClick) {
   let suppressClickUntil = 0;
   let hasDraggedOnce = false;
   let snappedSide = 'right';
+  const storageKey = el.id ? `pokemon_sleep_fab_pos_v1:${el.id}` : '';
+
+  function saveFabPosition(side, topPx) {
+    if (!storageKey) return;
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem(storageKey, JSON.stringify({ side: side === 'left' ? 'left' : 'right', top: Math.round(topPx) }));
+      }
+    } catch (_) {}
+  }
+
+  function restoreSavedFabPosition() {
+    if (!storageKey) return;
+    try {
+      if (typeof localStorage === 'undefined') return;
+      const raw = localStorage.getItem(storageKey);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed.top !== 'number' || !Number.isFinite(parsed.top)) return;
+      const rect = el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+      cachedBtnW = el.offsetWidth || (rect && rect.width) || 50;
+      cachedBtnH = el.offsetHeight || (rect && rect.height) || 50;
+      const b = getBounds();
+      snappedSide = parsed.side === 'left' ? 'left' : 'right';
+      hasDraggedOnce = true;
+      const snapMinX = b.edgeMargin;
+      const snapMaxX = Math.max(snapMinX, b.screenW - cachedBtnW - b.edgeMargin);
+      const nextLeft = snappedSide === 'left' ? snapMinX : snapMaxX;
+      const nextTop = Math.max(b.minY, Math.min(b.maxY, parsed.top));
+      pendingLeft = nextLeft;
+      pendingTop = nextTop;
+      el.style.setProperty('left', `${nextLeft}px`, 'important');
+      el.style.setProperty('top', `${nextTop}px`, 'important');
+      el.style.setProperty('right', 'auto', 'important');
+      el.style.setProperty('bottom', 'auto', 'important');
+    } catch (_) {}
+  }
+
+  restoreSavedFabPosition();
 
   function getBounds() {
     const isMobileH5 = typeof document !== 'undefined' && document.body && document.body.classList && document.body.classList.contains('mobile-h5-app');
@@ -382,6 +421,7 @@ function makeFloatingDraggable(el, onClick) {
       el.style.removeProperty('cursor');
       el.style.setProperty('transition', 'left 0.24s cubic-bezier(0.22, 1, 0.36, 1)', 'important');
       el.style.setProperty('left', `${snapLeft}px`, 'important');
+      saveFabPosition(snappedSide, pendingTop);
 
       clearSnapTimer();
       snapResetTimer = setTimeout(() => {

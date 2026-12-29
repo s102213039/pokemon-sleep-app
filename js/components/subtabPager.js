@@ -67,7 +67,7 @@
       peekWasOffscreen: false,
       peekScrollOffset: 0,
       peekScroller: null,
-      touchedFabs: new Set(),
+      touchedFabs: new Map(),
       moveAttached: false,
       animating: false,
       cleanupTimer: null,
@@ -678,10 +678,10 @@
       const shouldCommit = !isCancel && hasValidPeek && (passedDist || passedFlick);
 
       const remainingPx = shouldCommit ? Math.max(0, W - Math.abs(dx)) : Math.abs(dx);
-      const releaseSpeed = Math.max(0.7, Math.abs(vx) * 1.15);
+      const releaseSpeed = Math.max(0.52, Math.abs(vx) * 0.9);
       const rawDur = shouldCommit
-        ? clamp(Math.round(remainingPx / releaseSpeed), 220, 340)
-        : clamp(Math.round(remainingPx / 1.1), 190, 280);
+        ? clamp(Math.round(remainingPx / releaseSpeed), 360, 500)
+        : clamp(Math.round(remainingPx / 0.8), 300, 420);
       const dur = prefersReducedMotion() ? 0 : rawDur;
       const easing = 'cubic-bezier(0.22, 1, 0.36, 1)';
       const transitionVal = dur > 0 ? `transform ${dur}ms ${easing}` : 'none';
@@ -705,6 +705,7 @@
           ? (scrollTarget === window ? (window.scrollY || window.pageYOffset || 0) : (scrollTarget.scrollTop || 0))
           : 0;
         if (willCommit) {
+          clearSlidingFabs(state.touchedFabs);
           try { opts.commitTab(targetTab); } catch (err) {}
           clearStageArtifacts(true);
           if (scrollOffset > 0 && scrollTarget) {
@@ -813,7 +814,7 @@
         return;
       }
 
-      const dur = 300;
+      const dur = 420;
       const easing = 'cubic-bezier(0.22, 1, 0.36, 1)';
       setActiveButtonIndex(toIdx, true);
       if (ind) ind.sync(true, dur, false);
@@ -839,6 +840,7 @@
         const startScrollPos = (scrollOffset > 0 && scrollTarget)
           ? (scrollTarget === window ? (window.scrollY || window.pageYOffset || 0) : (scrollTarget.scrollTop || 0))
           : 0;
+        clearSlidingFabs(state.touchedFabs);
         if (typeof onCommit === 'function') { try { onCommit(false); } catch (err) {} }
         clearStageArtifacts(true);
         if (scrollOffset > 0 && scrollTarget) {

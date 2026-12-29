@@ -430,35 +430,66 @@
     }
   }
 
-  function syncSlidingFabs(activeFabs, peekFabs, activeDx, peekDx, transitionVal, touchedSet) {
+  function syncSlidingFabs(activeFabs, peekFabs, activeDx, peekDx, transitionVal, touchedMap) {
     const tVal = transitionVal || 'none';
-    for (let i = 0; i < activeFabs.length; i++) {
-      const el = activeFabs[i];
-      if (!el || !el.style || el.classList.contains('drawer-open') || el.classList.contains('fab-dragging')) continue;
-      if (touchedSet) touchedSet.add(el);
-      el.classList.add('fab-vp-sliding');
-      el.style.transition = tVal;
-      el.style.translate = `${activeDx.toFixed(1)}px 0px`;
-    }
-    for (let i = 0; i < peekFabs.length; i++) {
-      const el = peekFabs[i];
-      if (!el || !el.style || el.classList.contains('drawer-open') || el.classList.contains('fab-dragging')) continue;
-      if (touchedSet) touchedSet.add(el);
-      el.classList.add('fab-vp-sliding');
-      el.style.transition = tVal;
-      el.style.translate = `${peekDx.toFixed(1)}px 0px`;
-    }
+    const applyTo = (list, dx) => {
+      for (let i = 0; i < list.length; i++) {
+        const el = list[i];
+        if (!el || !el.style || el.classList.contains('drawer-open') || el.classList.contains('fab-dragging')) continue;
+        if (touchedMap && !touchedMap.has(el)) {
+          touchedMap.set(el, {
+            display: el.style.getPropertyValue ? el.style.getPropertyValue('display') : (el.style.display || ''),
+            displayPrio: el.style.getPropertyPriority ? el.style.getPropertyPriority('display') : '',
+            opacity: el.style.getPropertyValue ? el.style.getPropertyValue('opacity') : (el.style.opacity || ''),
+            opacityPrio: el.style.getPropertyPriority ? el.style.getPropertyPriority('opacity') : '',
+            visibility: el.style.getPropertyValue ? el.style.getPropertyValue('visibility') : (el.style.visibility || ''),
+            visibilityPrio: el.style.getPropertyPriority ? el.style.getPropertyPriority('visibility') : ''
+          });
+        }
+        el.classList.add('fab-vp-sliding');
+        if (typeof el.style.setProperty === 'function') {
+          el.style.setProperty('display', 'flex', 'important');
+          el.style.setProperty('opacity', '1', 'important');
+          el.style.setProperty('visibility', 'visible', 'important');
+        } else {
+          el.style.display = 'flex';
+          el.style.opacity = '1';
+          el.style.visibility = 'visible';
+        }
+        el.style.transition = tVal;
+        el.style.translate = `${dx.toFixed(1)}px 0px`;
+      }
+    };
+    applyTo(activeFabs, activeDx);
+    applyTo(peekFabs, peekDx);
   }
 
-  function clearSlidingFabs(touchedSet) {
-    if (!touchedSet || typeof touchedSet.forEach !== 'function') return;
-    touchedSet.forEach((el) => {
+  function clearSlidingFabs(touchedMap) {
+    if (!touchedMap || typeof touchedMap.forEach !== 'function') return;
+    touchedMap.forEach((saved, el) => {
       if (!el || !el.style) return;
       el.classList.remove('fab-vp-sliding');
       el.style.removeProperty('translate');
       el.style.removeProperty('transition');
+      const restore = (prop, val, prio) => {
+        if (val) {
+          if (typeof el.style.setProperty === 'function') el.style.setProperty(prop, val, prio || '');
+          else el.style[prop] = val;
+        } else {
+          el.style.removeProperty(prop);
+        }
+      };
+      if (saved) {
+        restore('display', saved.display, saved.displayPrio);
+        restore('opacity', saved.opacity, saved.opacityPrio);
+        restore('visibility', saved.visibility, saved.visibilityPrio);
+      } else {
+        el.style.removeProperty('display');
+        el.style.removeProperty('opacity');
+        el.style.removeProperty('visibility');
+      }
     });
-    touchedSet.clear();
+    touchedMap.clear();
   }
 
   function resetFabScrollVisibility() {
@@ -472,7 +503,82 @@
     if (_fabScrollAutoHideBound || typeof document === 'undefined' || typeof window === 'undefined') return;
     _fabScrollAutoHideBound = true;
     const _lastScrollMap = typeof WeakMap === 'function' ? new WeakMap() : null;
-    const IGNORE_SCROLL_SEL = '.modal-overlay, .settings-modal-overlay, .filter-sidebar, .custom-select-menu, .box-auth-overlay, .wiki-subnav-tabs, .news-category-tags, .lab-subnav-bar';
+    const IGNORE_SCROLL_SEL = '.modal-overlay, .settings-modal-overlay, .filter-sidebar, .custom-select-menu, .box-auth-overlay, .wiki-subnav-tabs, .news-category-tags, .lab-subnav-bar, .sidebar-bookmark-handle, .sidebar-fab-btn, .box-fab-container, .ladder-recipe-highlight-fab';
+
+    let isTouching = false;
+    let touchCanScroll = false;
+    let lastTouchY = 0;
+    let lastTouchX = 0;
+    let accumDy = 0;
+
+    function findVerticalScroller(startEl) {
+      let cur = startEl && startEl.nodeType === 3 ? startEl.parentElement : startEl;
+      while (cur && cur !== document.body && cur !== document.documentElement) {
+        if (cur.scrollHeight - cur.clientHeight > 24) {
+          try {
+            const ov = window.getComputedStyle(cur).overflowY;
+            if (ov === 'auto' || ov === 'scroll' || ov === 'overlay') return cur;
+          } catch (e) {
+            return cur;
+          }
+        }
+        cur = cur.parentElement;
+      }
+      const docEl = document.documentElement;
+      if (docEl && (docEl.scrollHeight - (window.innerHeight || 0)) > 24) return docEl;
+      return null;
+    }
+
+    const onTouchStart = (ev) => {
+      if (!document.body || !document.body.classList || !document.body.classList.contains('mobile-h5-app')) return;
+      if (!ev || !ev.touches || ev.touches.length !== 1) return;
+      const rawTarget = ev.target && ev.target.nodeType === 3 ? ev.target.parentElement : ev.target;
+      if (rawTarget && typeof rawTarget.closest === 'function' && rawTarget.closest(IGNORE_SCROLL_SEL)) {
+        isTouching = false;
+        touchCanScroll = false;
+        return;
+      }
+      isTouching = true;
+      touchCanScroll = !!findVerticalScroller(rawTarget);
+      lastTouchY = ev.touches[0].clientY;
+      lastTouchX = ev.touches[0].clientX;
+      accumDy = 0;
+    };
+
+    const onTouchMove = (ev) => {
+      if (!isTouching || !touchCanScroll) return;
+      if (!document.body || !document.body.classList || !document.body.classList.contains('mobile-h5-app')) return;
+      if (!ev || !ev.touches || ev.touches.length !== 1) return;
+      if (document.querySelector('.vp-stage-active, .fab-dragging')) return;
+
+      const curY = ev.touches[0].clientY;
+      const curX = ev.touches[0].clientX;
+      const stepY = curY - lastTouchY;
+      const stepX = curX - lastTouchX;
+      lastTouchY = curY;
+      lastTouchX = curX;
+
+      if (Math.abs(stepY) < 0.5 || Math.abs(stepX) > Math.abs(stepY) * 1.4) return;
+
+      // Instant direction-reversal reset within a single unbroken touch gesture
+      if (accumDy !== 0 && ((stepY > 0) !== (accumDy > 0))) {
+        accumDy = stepY;
+      } else {
+        accumDy += stepY;
+      }
+
+      if (accumDy <= -8) {
+        document.body.classList.add('fab-scroll-hidden');
+      } else if (accumDy >= 6) {
+        document.body.classList.remove('fab-scroll-hidden');
+      }
+    };
+
+    const onTouchEnd = () => {
+      isTouching = false;
+      touchCanScroll = false;
+      accumDy = 0;
+    };
 
     const onAnyScroll = (ev) => {
       if (!document.body || !document.body.classList || !document.body.classList.contains('mobile-h5-app')) return;
@@ -505,6 +611,7 @@
         document.body.classList.remove('fab-scroll-hidden');
         return;
       }
+      if (isTouching) return; // Active finger trajectory is handled in real time by touchmove
       if (deltaY >= 10 && curTop > 20) {
         if (document.querySelector('.fab-dragging')) return;
         document.body.classList.add('fab-scroll-hidden');
@@ -514,6 +621,10 @@
     };
 
     if (typeof document.addEventListener === 'function') {
+      document.addEventListener('touchstart', onTouchStart, { capture: true, passive: true });
+      document.addEventListener('touchmove', onTouchMove, { capture: true, passive: true });
+      document.addEventListener('touchend', onTouchEnd, { capture: true, passive: true });
+      document.addEventListener('touchcancel', onTouchEnd, { capture: true, passive: true });
       document.addEventListener('scroll', onAnyScroll, { capture: true, passive: true });
     }
     if (typeof window.addEventListener === 'function') {

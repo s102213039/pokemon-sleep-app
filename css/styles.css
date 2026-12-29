@@ -23040,7 +23040,7 @@ html[lang="en"] .mobile-h5-app .pokemon-table .th-ing {
   user-select: none !important;
   -webkit-user-select: none !important;
   -webkit-tap-highlight-color: transparent !important;
-  transition: scale 0.26s cubic-bezier(0.22, 1, 0.36, 1), transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.22s ease, visibility 0.24s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+  transition: scale 0.38s cubic-bezier(0.22, 1, 0.36, 1), transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.32s ease, visibility 0.32s ease, box-shadow 0.15s ease, border-color 0.15s ease;
   scale: 1;
 }
 
@@ -23048,7 +23048,7 @@ html[lang="en"] .mobile-h5-app .pokemon-table .th-ing {
 .mobile-h5-app .box-fab-container,
 .mobile-h5-app .ladder-recipe-highlight-fab {
   scale: 1;
-  transition: scale 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease, transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: scale 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease, transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 body.mobile-h5-app.fab-scroll-hidden .sidebar-bookmark-handle:not(.fab-dragging):not(.drawer-open):not(.fab-vp-sliding),
@@ -23065,7 +23065,7 @@ body.mobile-h5-app.fab-scroll-hidden .ladder-recipe-highlight-fab:not(.fab-dragg
   scale: 0 !important;
   opacity: 0 !important;
   pointer-events: none !important;
-  transition: scale 0.22s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.18s ease !important;
+  transition: scale 0.34s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.28s ease !important;
 }
 
 /* ViewPager 左右滑動切換時，懸浮按鈕與所屬頁面同步滑入／滑出 */
@@ -23095,14 +23095,14 @@ body.mobile-h5-app.fab-scroll-hidden .ladder-recipe-highlight-fab:not(.fab-dragg
 }
 
 /* Mobile H5 側邊欄抽屜收合且面板為活躍狀態時，FAB 按鈕明確展示 (排除深度評測室與往下捲動隱藏態) */
-.mobile-h5-app.pokemon-active:not(.fab-scroll-hidden) #sidebar-bookmark-handle:not(.drawer-open),
-.mobile-h5-app:not(.fab-scroll-hidden) #panel-pokemon:not([style*="display: none"]):not([style*="display:none"]) #sidebar-bookmark-handle:not(.drawer-open),
-.mobile-h5-app:not(.fab-scroll-hidden) #panel-recipes:not([style*="display: none"]):not([style*="display:none"]) #recipe-sidebar-bookmark-handle:not(.drawer-open),
-.mobile-h5-app:not(.fab-scroll-hidden) #panel-box:not(.box-lab-active):not([style*="display: none"]):not([style*="display:none"]):not(:has(#box-subpanel-lab:not([style*="display: none"]):not([style*="display:none"]):not(.vp-pane-offscreen):not(.vp-pane-visible))) #box-sidebar-bookmark-handle:not(.drawer-open),
-.mobile-h5-app.ing-ladder-active:not(.fab-scroll-hidden) #ladder-sidebar-bookmark-handle:not(.drawer-open),
-.mobile-h5-app.ladder-active:not(.fab-scroll-hidden) #panel-wiki:has(#wiki-subpanel-ingredients.active) #ladder-sidebar-bookmark-handle:not(.drawer-open),
-.mobile-h5-app.skill-ladder-active:not(.fab-scroll-hidden) #skill-ladder-sidebar-bookmark-handle:not(.drawer-open),
-.mobile-h5-app.ladder-active:not(.fab-scroll-hidden) #panel-wiki:has(#wiki-subpanel-skills_ladder.active) #skill-ladder-sidebar-bookmark-handle:not(.drawer-open) {
+body:not(.fab-scroll-hidden).mobile-h5-app.pokemon-active #sidebar-bookmark-handle:not(.drawer-open),
+body:not(.fab-scroll-hidden).mobile-h5-app #panel-pokemon:not([style*="display: none"]):not([style*="display:none"]) #sidebar-bookmark-handle:not(.drawer-open),
+body:not(.fab-scroll-hidden).mobile-h5-app #panel-recipes:not([style*="display: none"]):not([style*="display:none"]) #recipe-sidebar-bookmark-handle:not(.drawer-open),
+body:not(.fab-scroll-hidden).mobile-h5-app #panel-box:not(.box-lab-active):not([style*="display: none"]):not([style*="display:none"]):not(:has(#box-subpanel-lab:not([style*="display: none"]):not([style*="display:none"]):not(.vp-pane-offscreen):not(.vp-pane-visible))) #box-sidebar-bookmark-handle:not(.drawer-open),
+body:not(.fab-scroll-hidden).mobile-h5-app.ing-ladder-active #ladder-sidebar-bookmark-handle:not(.drawer-open),
+body:not(.fab-scroll-hidden).mobile-h5-app.ladder-active #panel-wiki:has(#wiki-subpanel-ingredients.active) #ladder-sidebar-bookmark-handle:not(.drawer-open),
+body:not(.fab-scroll-hidden).mobile-h5-app.skill-ladder-active #skill-ladder-sidebar-bookmark-handle:not(.drawer-open),
+body:not(.fab-scroll-hidden).mobile-h5-app.ladder-active #panel-wiki:has(#wiki-subpanel-skills_ladder.active) #skill-ladder-sidebar-bookmark-handle:not(.drawer-open) {
   display: flex !important;
   opacity: 1 !important;
   visibility: visible !important;
