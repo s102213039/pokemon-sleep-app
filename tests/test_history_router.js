@@ -538,5 +538,23 @@ test('historyRouter.min.js is bundled offline via esbuild and wired into HTML + 
   assert.ok(en.includes("'common.back_exit_toast': 'Press back again to exit'"));
 });
 
+test('all modular JS hash parsers strip optional leading slash (#/route) so backdrop dismiss never hides FABs', () => {
+  const filesToGuard = [
+    'js/modules/pokedex/pokedex_filters.js',
+    'js/modules/pokedex/pokedex_nav.js',
+    'js/modules/box/box_main.js',
+    'js/modules/wiki/wiki_skills_matrix.js',
+    'js/modules/wiki/wiki_nav_ctrl.js'
+  ];
+  for (const rel of filesToGuard) {
+    const src = fs.readFileSync(path.join(ROOT, rel), 'utf8');
+    assert.strictEqual(
+      /location\.hash\.replace\(\/\^#\//g.test(src),
+      false,
+      `${rel} must strip optional leading slash (/^#\\/?/) when parsing history@5 hash routes`
+    );
+  }
+});
+
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 process.exit(failed ? 1 : 0);

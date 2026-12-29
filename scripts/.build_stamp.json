@@ -1,6 +1,6 @@
 {
-  "hash": "a90a06f0bc2f9f78ec70fd632c3e4048fab45ef8e9791b6ff2a543f75d860f4f",
-  "version": "20261229_0229",
+  "hash": "2c08f664e75f37c12d67143da749c706bbb560c4b19585f360ce83a0e5fd4880",
+  "version": "20261229_0337",
   "fileHashes": {
     "css/core-desktop.min.css": "92aa33da",
     "css/core-mobile.min.css": "4cc0799f",
@@ -30,12 +30,12 @@
     "js/data/ladder_data.min.js": "c56c3c40",
     "js/data/wiki_camps_data.min.js": "7628a02f",
     "js/data/wiki_skill_ladder_data.min.js": "ba9a0d48",
-    "js/modules/app.min.js": "4b9aeb67",
+    "js/modules/app.min.js": "53bf3594",
     "js/modules/appraisal.min.js": "2aaa0aa0",
-    "js/modules/box.min.js": "78e310ca",
+    "js/modules/box.min.js": "e1333e2d",
     "js/modules/news.min.js": "dc1f71db",
     "js/modules/recipes.min.js": "533c7717",
-    "js/modules/wiki.min.js": "b5494295"
+    "js/modules/wiki.min.js": "fade6765"
   },
   "webpHash": "e936933c0ee5ec69a3bbaab04ab534254f2681919b49968f18819d3b21a0e74a",
   "webpCount": 439,

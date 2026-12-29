@@ -7757,7 +7757,7 @@
   function getSavedBoxSubtab() {
     try {
       if (typeof window !== 'undefined' && window.location && window.location.hash) {
-        const rawHash = window.location.hash.replace(/^#/, '');
+        const rawHash = window.location.hash.replace(/^#\/?/, '');
         const parts = rawHash.split(/[/_?]/);
         if (parts[0] === 'box') {
           if (parts[1] === 'lab') return 'lab';

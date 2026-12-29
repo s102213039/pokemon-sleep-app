@@ -5,6 +5,18 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-29 全站篩選器遮罩關閉後懸浮按鈕消失修復（`history@5` `#/route` 前導斜線解析統一）
+
+- **問題根因**：
+  - 導入 `history@5.3.0`（`createHashHistory`）後，網址 hash 統一帶前導斜線（`#/recipes`、`#/wiki/ingredients`、`#/box`、`#/pokemon`）。
+  - [pokedex_filters.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/pokedex/pokedex_filters.js) 的 `closeMobileDrawer()`（點擊遮罩 `touchend` 觸發）、`_getActiveWikiSubtabForDrawer()` 與 `resize` 監聽仍使用 `location.hash.replace(/^#/, '')`，導致 `"/recipes".split(/[/_]/)[0]` 解析為空字串 `""`，誤判當前為圖鑑分頁而把料理／倉庫／食材天梯／技能天梯的懸浮按鈕全數設為 `display: none`。
+  - 同步巡查全站發現 [box_main.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/box/box_main.js)（`getSavedBoxSubtab`）與 [wiki_skills_matrix.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/wiki/wiki_skills_matrix.js)（`getSavedWikiSubTab`）亦有相同 `replace(/^#/, '')` 缺陷。
+- **修復與防護**：
+  - 將上述 5 處 hash 解析全數改為 `replace(/^#\/?/, '')`；於 `pokedex_filters.js` 新增 `_resolveActiveMainTabForDrawer()`（支援 `#/route` 與 DOM active tab 雙重回退），並讓 `closeMobileDrawer()` 同步正確恢復食材天梯的 `#ladder-recipe-highlight-fab`。
+  - 於 [test_history_router.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/test_history_router.js) 新增靜態回歸測試，防止日後再次出現漏去前導斜線的 hash 解析。
+- **驗證**：
+  - `tests/run_tests.js --fast`（180/180）與 `tests/test_history_router.js`（8/8）通過；並於 `ego-browser` 實機（`394x806`）逐一開啟並透過遮罩 `touchend` 關閉全站 5 個篩選抽屜（圖鑑、料理、百科食材天梯含橘色料理高亮球、百科技能天梯、倉庫），確認 6 顆懸浮球皆 100% 恢復顯示（`50x50`、`opacity: 1`）。
+
 ## 交接：2026-12-29 培育指南睡眠升級計算器排版調整（睡眠EXP獎勵移至等級列）
 
 - **調整內容**：

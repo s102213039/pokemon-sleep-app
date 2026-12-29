@@ -542,12 +542,29 @@
           const live = window.WikiDB.getCurrentSubTab();
           if (live) return live;
         }
-        const rawHash = (typeof window !== 'undefined' && window.location && window.location.hash) ? window.location.hash.replace(/^#/, '').split('?')[0] : '';
+        const rawHash = (typeof window !== 'undefined' && window.location && window.location.hash) ? window.location.hash.replace(/^#\/?/, '').split('?')[0] : '';
         const slashIdx = rawHash.indexOf('/');
         if (slashIdx !== -1 && rawHash.slice(0, slashIdx) === 'wiki') {
           return rawHash.slice(slashIdx + 1);
         }
         return _safeReadStorage('pksleep_active_wiki_subtab', 'skills') || 'skills';
+      }
+
+      function _resolveActiveMainTabForDrawer() {
+        const rawHash = (typeof window !== 'undefined' && window.location && window.location.hash) ? window.location.hash.replace(/^#\/?/, '').split('?')[0] : '';
+        if (rawHash) {
+          const seg = rawHash.split(/[/_]/)[0];
+          if (seg === 'pokedex') return 'pokemon';
+          if (seg) return seg;
+        }
+        if (typeof document !== 'undefined' && document.querySelector) {
+          const activeDock = document.querySelector('.dock-tab.active[data-tab]');
+          if (activeDock) {
+            const tab = activeDock.getAttribute('data-tab');
+            if (tab) return tab;
+          }
+        }
+        return _safeReadStorage('pksleep_active_main_tab', 'pokemon') || 'pokemon';
       }
 
       function closeMobileDrawer() {
@@ -570,10 +587,8 @@
           sb.classList.add('collapsed');
         });
         document.querySelectorAll('.sidebar-backdrop').forEach(bd => bd.classList.remove('active'));
-        const rawHash = (typeof window !== 'undefined' && window.location && window.location.hash) ? window.location.hash.replace(/^#/, '').split('?')[0] : '';
-        const curMainTab = rawHash
-          ? rawHash.split(/[/_]/)[0]
-          : (_safeReadStorage('pksleep_active_main_tab', 'pokemon') || 'pokemon');
+        const rawHash = (typeof window !== 'undefined' && window.location && window.location.hash) ? window.location.hash.replace(/^#\/?/, '').split('?')[0] : '';
+        const curMainTab = _resolveActiveMainTabForDrawer();
         const isPoke = curMainTab === 'pokemon' || curMainTab === '';
         const isRecipe = curMainTab === 'recipes';
         const isWiki = curMainTab === 'wiki';
@@ -588,6 +603,7 @@
         const f3 = document.getElementById('ladder-sidebar-bookmark-handle');
         const f4 = document.getElementById('box-sidebar-bookmark-handle');
         const f5 = document.getElementById('skill-ladder-sidebar-bookmark-handle');
+        const fRecipeHighlight = document.getElementById('ladder-recipe-highlight-fab');
 
         const syncFab = (el, show) => {
           if (!el) return;
@@ -605,6 +621,13 @@
         const isLabSubtab = rawHash.includes('/lab') || _safeReadStorage('pksleep_active_box_subtab', '') === 'lab';
         syncFab(f4, isBox && !isLabSubtab);
         syncFab(f5, isSkillLadderSubtab);
+        if (fRecipeHighlight && fRecipeHighlight.style) {
+          fRecipeHighlight.classList.toggle('drawer-open', !isIngredientSubtab);
+          if (isIngredientSubtab && typeof fRecipeHighlight.style.removeProperty === 'function') {
+            fRecipeHighlight.style.removeProperty('display');
+          }
+          fRecipeHighlight.style.display = isIngredientSubtab ? 'flex' : 'none';
+        }
         if (typeof window.syncOverlayOpenState === 'function') {
           window.syncOverlayOpenState();
         }
@@ -626,10 +649,7 @@
         if (!isMobileH5 && window.innerWidth > 980) return;
         const f3 = document.getElementById('ladder-sidebar-bookmark-handle');
         const f5 = document.getElementById('skill-ladder-sidebar-bookmark-handle');
-        const rawHash = (typeof window !== 'undefined' && window.location && window.location.hash) ? window.location.hash.replace(/^#/, '').split('?')[0] : '';
-        const curMainTab = rawHash
-          ? rawHash.split(/[/_]/)[0]
-          : (_safeReadStorage('pksleep_active_main_tab', 'pokemon') || 'pokemon');
+        const curMainTab = _resolveActiveMainTabForDrawer();
         const isWiki = curMainTab === 'wiki';
         const wikiSubtab = _getActiveWikiSubtabForDrawer();
         const isIngredientSubtab = isWiki && wikiSubtab === 'ingredients';

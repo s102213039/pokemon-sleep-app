@@ -555,7 +555,7 @@
   function getSavedWikiSubTab() {
     try {
       if (typeof window !== 'undefined' && window.location && window.location.hash) {
-        const rawClean = window.location.hash.replace(/^#/, '').split('?')[0];
+        const rawClean = window.location.hash.replace(/^#\/?/, '').split('?')[0];
         const slashIdx = rawClean.indexOf('/');
         const mainPart = slashIdx !== -1 ? rawClean.slice(0, slashIdx) : rawClean.split('_')[0];
         const subPart = slashIdx !== -1 ? rawClean.slice(slashIdx + 1) : (rawClean.includes('_') ? rawClean.slice(rawClean.indexOf('_') + 1) : '');
