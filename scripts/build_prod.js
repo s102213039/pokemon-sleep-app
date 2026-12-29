@@ -102,6 +102,8 @@ async function buildProd() {
         fs.readFileSync(path.join(ROOT_DIR, 'js/core/telemetry.js'), 'utf8'),
         fs.readFileSync(path.join(ROOT_DIR, 'js/components/customSelect.js'), 'utf8'),
         fs.readFileSync(path.join(ROOT_DIR, 'js/components/popoverCoordinator.js'), 'utf8'),
+        fs.readFileSync(path.join(ROOT_DIR, 'js/components/tabIndicator.js'), 'utf8'),
+        fs.readFileSync(path.join(ROOT_DIR, 'js/components/subtabPager.js'), 'utf8'),
         fs.readFileSync(path.join(ROOT_DIR, 'js/core/historyRouter.min.js'), 'utf8')
       ];
       const contents = bootParts.join('\n;\n');

@@ -1459,11 +1459,117 @@
   }
 
   // --- 核心互動控制函數 ---
+  let _wikiTabIndicator = null;
+  let _wikiPager = null;
 
-  // 1. 切換子分頁 (skills / subskills / ratings / ingredients / values)
-  function switchWikiSubTab(targetTab) {
-    if (!targetTab) return;
-    if (!VALID_WIKI_SUBTABS.includes(targetTab)) targetTab = 'skills';
+  function _getWikiOrderedSubtabs() {
+    if (typeof document !== 'undefined' && typeof document.querySelectorAll === 'function') {
+      const btns = document.querySelectorAll('#panel-wiki .wiki-subtab-btn[data-subtab]');
+      if (btns && btns.length > 1) {
+        const list = [];
+        btns.forEach((b) => {
+          const id = b.getAttribute('data-subtab');
+          if (id && VALID_WIKI_SUBTABS.includes(id) && !list.includes(id)) list.push(id);
+        });
+        if (list.length > 1) return list;
+      }
+    }
+    return ['ingredients', 'skills_ladder', 'ratings', 'skills', 'subskills', 'values', 'islands', 'items'];
+  }
+
+  function _prepareWikiSubpanelForPeek(targetTab) {
+    const panel = document.getElementById(`wiki-subpanel-${targetTab}`);
+    if (!panel) return;
+    const isPending = (panel.getAttribute && panel.getAttribute('data-wiki-pending') === '1') || !(panel.innerHTML && panel.innerHTML.trim());
+    if (!_isWikiSubtabChunkReady(targetTab)) {
+      if (!panel.innerHTML || !panel.innerHTML.trim()) {
+        const loadingText = (typeof window !== 'undefined' && window.I18N && typeof window.I18N.t === 'function')
+          ? window.I18N.t('pokedex.loading')
+          : '載入中...';
+        panel.innerHTML = `<div style="text-align:center;padding:48px 16px;color:var(--text-muted);">${loadingText}</div>`;
+      }
+      _ensureWikiSubtabChunk(targetTab).then((ok) => {
+        if (!ok) return;
+        const curPanel = document.getElementById(`wiki-subpanel-${targetTab}`);
+        const wp = document.getElementById('panel-wiki');
+        if (curPanel && wp && typeof wp._renderWikiSubpanelBody === 'function') {
+          curPanel.innerHTML = wp._renderWikiSubpanelBody(targetTab);
+          if (typeof curPanel.removeAttribute === 'function') curPanel.removeAttribute('data-wiki-pending');
+          if (targetTab === 'skills_ladder' && typeof bindWikiFloatingFabs === 'function') {
+            try { bindWikiFloatingFabs(); } catch (e) {}
+          }
+          if (targetTab === 'islands' && currentWikiSubTab === 'islands') {
+            try { placeIslandSceneLayer(); } catch (e) {}
+            try { bindIslandSpawnsCoordinator(); } catch (e) {}
+          }
+          if (typeof window !== 'undefined' && window.I18N && typeof window.I18N.updatePageTranslations === 'function') {
+            try { window.I18N.updatePageTranslations(); } catch (e) {}
+          }
+        }
+      }).catch(() => {});
+    } else if (isPending) {
+      const wp = document.getElementById('panel-wiki');
+      if (wp && typeof wp._renderWikiSubpanelBody === 'function') {
+        panel.innerHTML = wp._renderWikiSubpanelBody(targetTab);
+        if (typeof panel.removeAttribute === 'function') panel.removeAttribute('data-wiki-pending');
+        if (targetTab === 'ratings') {
+          try { initCalcCustomSelects(); recalcSleepDays(); } catch (e) {}
+        } else if (targetTab === 'items') {
+          try { renderFilteredItemsGrid(); } catch (e) {}
+        }
+      }
+    }
+  }
+
+  function bindWikiSubtabPager() {
+    if (typeof document === 'undefined') return;
+    const panelWiki = document.getElementById('panel-wiki');
+    if (!panelWiki) return;
+
+    // Toggle scrolled state on #panel-wiki so transparent sticky subnav adopts content bg on scroll
+    if (!panelWiki._wikiScrollBound && typeof panelWiki.addEventListener === 'function') {
+      panelWiki._wikiScrollBound = true;
+      panelWiki.addEventListener('scroll', () => {
+        if (panelWiki.classList) {
+          panelWiki.classList.toggle('wiki-scrolled', (panelWiki.scrollTop || 0) > 8);
+        }
+      }, { passive: true });
+    }
+
+    if (typeof window === 'undefined' || !window.SubtabPager) return;
+    const subnavTabs = panelWiki.querySelector ? panelWiki.querySelector('.wiki-subnav-tabs') : null;
+    const stageHost = panelWiki.querySelector ? panelWiki.querySelector('.wiki-main-container') : null;
+    if (subnavTabs) {
+      _wikiTabIndicator = window.SubtabPager.attachTabIndicator({
+        bar: subnavTabs,
+        btnSelector: '.wiki-subtab-btn',
+        mode: 'pill'
+      });
+    }
+    if (stageHost) {
+      _wikiPager = window.SubtabPager.attachViewPager({
+        id: 'wiki',
+        gestureHost: panelWiki,
+        stageHost: stageHost,
+        btnSelector: '.wiki-subtab-btn',
+        getIndicator: () => _wikiTabIndicator,
+        getTabs: _getWikiOrderedSubtabs,
+        getCurrentTab: () => currentWikiSubTab,
+        getPanel: (tabId) => document.getElementById(`wiki-subpanel-${tabId}`),
+        getScrollContainer: () => panelWiki,
+        stickyHeaderOffset: 38,
+        preparePanel: (tabId) => _prepareWikiSubpanelForPeek(tabId),
+        onDragStart: (fromTab) => {
+          if (fromTab === 'islands') {
+            try { releaseIslandSpawnsPin(); } catch (e) {}
+          }
+        },
+        commitTab: (targetTab) => switchWikiSubTab(targetTab, { fromPager: true })
+      });
+    }
+  }
+
+  function _commitWikiSubTabSwitch(targetTab) {
     currentWikiSubTab = targetTab;
 
     try {
@@ -1540,6 +1646,15 @@
           if (typeof activePanel.removeAttribute === 'function') activePanel.removeAttribute('data-wiki-pending');
         }
       }
+    }
+
+    const panelWikiEl = document.getElementById('panel-wiki');
+    if (panelWikiEl) {
+      if (panelWikiEl.scrollTop) panelWikiEl.scrollTop = 0;
+      if (panelWikiEl.classList) panelWikiEl.classList.remove('wiki-scrolled');
+    }
+    if (_wikiTabIndicator) {
+      _wikiTabIndicator.sync(false);
     }
 
     const isMobileH5 = typeof document !== 'undefined' && document.body && document.body.classList && document.body.classList.contains('mobile-h5-app');
@@ -1663,6 +1778,37 @@
       try { releaseIslandSpawnsPin(); } catch (e) {}
       try { placeIslandSceneLayer(); } catch (e) {}
     }
+  }
+
+  // 1. 切換子分頁 (skills / subskills / ratings / ingredients / values / islands / items)
+  function switchWikiSubTab(targetTab, options) {
+    if (!targetTab) return;
+    if (!VALID_WIKI_SUBTABS.includes(targetTab)) targetTab = 'skills';
+    const prevTab = currentWikiSubTab;
+    const fromPager = !!(options && options.fromPager);
+    if (!_wikiPager) {
+      try { bindWikiSubtabPager(); } catch (e) {}
+    }
+
+    if (!fromPager && _wikiPager && prevTab && prevTab !== targetTab) {
+      const allSubtabBtns = document.querySelectorAll('.wiki-subtab-btn');
+      allSubtabBtns.forEach(b => {
+        if (b.getAttribute('data-subtab') === targetTab) {
+          b.classList.add('active');
+          try {
+            if (typeof b.scrollIntoView === 'function') {
+              b.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
+            }
+          } catch (e) {}
+        } else {
+          b.classList.remove('active');
+        }
+      });
+      _wikiPager.animateTo(prevTab, targetTab, () => _commitWikiSubTabSwitch(targetTab));
+      return;
+    }
+
+    _commitWikiSubTabSwitch(targetTab);
   }
 
   function openLadderSidebar() {
@@ -12766,6 +12912,7 @@
     try {
       initCalcCustomSelects();
       if (typeof bindWikiFloatingFabs === 'function') bindWikiFloatingFabs();
+      if (typeof bindWikiSubtabPager === 'function') bindWikiSubtabPager();
       if (typeof _isWikiSubtabChunkReady === 'function' && !_isWikiSubtabChunkReady(currentWikiSubTab)) {
         const activeSub = document.getElementById(`wiki-subpanel-${currentWikiSubTab}`);
         if (activeSub) activeSub.innerHTML = _renderWikiSubpanelBody(currentWikiSubTab);

@@ -3836,6 +3836,9 @@ if (typeof document !== 'undefined') {
         if (typeof window !== 'undefined' && typeof window.cancelPullToRefresh === 'function') {
           try { window.cancelPullToRefresh(); } catch (e) {}
         }
+        if (typeof window !== 'undefined' && window.SubtabPager && typeof window.SubtabPager.cancelAll === 'function') {
+          try { window.SubtabPager.cancelAll(); } catch (e) {}
+        }
         if (target === 'pokedex') target = 'pokemon';
         if (!VALID_MAIN_TABS.includes(target)) target = 'pokemon';
         _activeMainTab = target;
@@ -4242,8 +4245,19 @@ if (typeof document !== 'undefined') {
           syncSpaHistoryRoute('#pokemon', options);
         }
 
-        if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => scrollActiveSubnavIntoView());
-        else scrollActiveSubnavIntoView();
+        if (typeof requestAnimationFrame === 'function') {
+          requestAnimationFrame(() => {
+            scrollActiveSubnavIntoView();
+            if (window.SubtabPager && typeof window.SubtabPager.syncAll === 'function') {
+              try { window.SubtabPager.syncAll(false); } catch (e) {}
+            }
+          });
+        } else {
+          scrollActiveSubnavIntoView();
+          if (typeof window !== 'undefined' && window.SubtabPager && typeof window.SubtabPager.syncAll === 'function') {
+            try { window.SubtabPager.syncAll(false); } catch (e) {}
+          }
+        }
         if (typeof window.updateBackToTopVisibility === 'function') {
           window.updateBackToTopVisibility();
           if (typeof requestAnimationFrame === 'function') {

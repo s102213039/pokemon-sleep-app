@@ -86,8 +86,8 @@ body.mobile-h5-app *::-webkit-scrollbar {
 .mobile-h5-app #panel-wiki,
 .mobile-h5-app #panel-box,
 .mobile-h5-app #panel-news,
-.mobile-h5-app .box-subpanel-view,
-.mobile-h5-app #box-subpanel-list {
+.mobile-h5-app .box-subpanel-view:not(.vp-active-pane):not(.vp-pane-visible),
+.mobile-h5-app #box-subpanel-list:not(.vp-active-pane):not(.vp-pane-visible) {
   max-width: 100% !important;
   box-sizing: border-box !important;
   overflow-x: hidden !important;

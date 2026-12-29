@@ -4465,8 +4465,26 @@ const TARGET_TOP_RECIPES = [
 
   /* ─── 子分頁與營地/槽位切換控制 (Tab & Slot Actions) ───────────────── */
 
-  function switchSubTab(tab) {
+  function switchSubTab(tab, options) {
     if (!['team', 'compare', 'growth'].includes(tab)) tab = 'team';
+    const prevTab = labState.currentSubTab;
+    const fromPager = !!(options && options.fromPager);
+    if (!fromPager && prevTab !== tab && !labState.editMode && typeof window !== 'undefined' && window._labPager) {
+      const container = typeof document !== 'undefined' ? document.getElementById('appraisal-lab-container') : null;
+      if (container) {
+        const tabs = ['team', 'compare', 'growth'];
+        const targetIdx = tabs.indexOf(tab);
+        container.querySelectorAll('.lab-subtab-btn').forEach((b, idx) => {
+          b.classList.toggle('active', idx === targetIdx);
+        });
+      }
+      window._labPager.animateTo(prevTab, tab, () => {
+        labState.currentSubTab = tab;
+        labState.editMode = false;
+        updateLabUI();
+      });
+      return;
+    }
     labState.currentSubTab = tab;
     labState.editMode = false;
     updateLabUI();
@@ -7369,6 +7387,44 @@ const TARGET_TOP_RECIPES = [
         });
       }
       initLabPokemonCombobox(pokemons, currentPkm);
+    } else if (typeof window !== 'undefined' && window.SubtabPager) {
+      try {
+        const labSubnavBar = targetElement.querySelector('.lab-subnav-bar');
+        const seamlessView = targetElement.querySelector('.appraisal-lab-seamless-view');
+        if (labSubnavBar) {
+          window._labTabIndicator = window.SubtabPager.attachTabIndicator({
+            bar: labSubnavBar,
+            btnSelector: '.lab-subtab-btn',
+            mode: 'pill'
+          });
+        }
+        if (seamlessView) {
+          window._labPager = window.SubtabPager.attachViewPager({
+            id: 'lab',
+            gestureHost: targetElement,
+            stageHost: seamlessView,
+            btnSelector: '.lab-subtab-btn',
+            getIndicator: () => window._labTabIndicator || null,
+            getTabs: () => ['team', 'compare', 'growth'],
+            getCurrentTab: () => labState.currentSubTab,
+            getPanel: (tabId) => document.getElementById(`lab-subpanel-${tabId}`),
+            shouldBlockSwipe: (targetEl, dx, dy, currentTab) => {
+              if (labState.editMode) return true;
+              // At first inner tab ('team'), swiping right yields to parent Box pager to slide back to Box List
+              if (currentTab === 'team' && dx > 0) return true;
+              return false;
+            },
+            preparePanel: (tabId) => {
+              const p = document.getElementById(`lab-subpanel-${tabId}`);
+              if (!p || (p.innerHTML && p.innerHTML.trim())) return;
+              if (tabId === 'team') p.innerHTML = renderTeamBuilderView(userBox, pokemons, undefined, isMobileH5);
+              else if (tabId === 'compare') p.innerHTML = renderComparisonView(userBox, pokemons, undefined, isMobileH5);
+              else if (tabId === 'growth') p.innerHTML = renderGrowthView(userBox, pokemons, undefined, isMobileH5);
+            },
+            commitTab: (targetTab) => switchSubTab(targetTab, { fromPager: true })
+          });
+        }
+      } catch (e) {}
     }
   }
 

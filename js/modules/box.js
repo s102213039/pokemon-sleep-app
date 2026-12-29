@@ -7793,12 +7793,93 @@
     }
   }
 
-  function switchBoxSubtab(tab) {
-    ensureBoxInitialized();
-    if (typeof window !== 'undefined' && typeof window.cancelPullToRefresh === 'function') {
-      try { window.cancelPullToRefresh(); } catch (e) {}
+  let _boxTabIndicator = null;
+  let _boxPager = null;
+
+  function bindBoxSubtabPager() {
+    if (typeof document === 'undefined' || typeof window === 'undefined' || !window.SubtabPager) return;
+    const panelBox = document.getElementById('panel-box');
+    if (!panelBox) return;
+    const isMobileH5 = !!(document.body && document.body.classList && document.body.classList.contains('mobile-h5-app'));
+    const subnavBar = panelBox.querySelector ? panelBox.querySelector('.box-subnav-bar') : null;
+    if (subnavBar) {
+      _boxTabIndicator = window.SubtabPager.attachTabIndicator({
+        bar: subnavBar,
+        btnSelector: '.box-subnav-item',
+        mode: 'underline',
+        insetRatio: isMobileH5 ? 0.16 : 0.06
+      });
     }
-    if (!VALID_BOX_SUBTABS.includes(tab)) tab = 'list';
+    const stageHost = isMobileH5 ? panelBox : ((panelBox.querySelector && panelBox.querySelector('.box-main-content')) || panelBox);
+    if (!_boxPager || _boxPager._stageHost !== stageHost) {
+      _boxPager = window.SubtabPager.attachViewPager({
+        id: 'box',
+        gestureHost: panelBox,
+        stageHost: stageHost,
+        btnSelector: '.box-subnav-item',
+        fillStageBelowSubnav: isMobileH5,
+        getIndicator: () => _boxTabIndicator,
+        getTabs: () => VALID_BOX_SUBTABS,
+        getCurrentTab: () => (panelBox.classList && panelBox.classList.contains('box-lab-active') ? 'lab' : 'list'),
+        getPanel: (tabId) => document.getElementById(tabId === 'lab' ? 'box-subpanel-lab' : 'box-subpanel-list'),
+        shouldBlockSwipe: (targetEl, dx, dy, currentTab) => {
+          if (currentTab !== 'lab') return false;
+          const labBar = panelBox.querySelector ? panelBox.querySelector('.lab-subnav-bar') : null;
+          if (!labBar) return false;
+          const labBtns = Array.from(labBar.querySelectorAll('.lab-subtab-btn'));
+          const activeIdx = labBtns.findIndex((b) => b.classList.contains('active'));
+          // Inside Lab: swipe left or swipe right when not on first Lab subtab belongs to nested Lab pager
+          if (dx < 0) return true;
+          if (dx > 0 && activeIdx > 0) return true;
+          return false;
+        },
+        preparePanel: (tabId) => {
+          ensureBoxInitialized();
+          if (tabId === 'lab') {
+            const labContainer = document.getElementById('appraisal-lab-container');
+            if (labContainer) {
+              labContainer.style.display = 'block';
+              if (window.AppraisalLab && typeof window.AppraisalLab.renderLab === 'function' && (!labContainer.children || labContainer.children.length === 0)) {
+                try { window.AppraisalLab.renderLab(labContainer); } catch (e) {}
+              }
+            }
+          } else {
+            const area = document.getElementById('box-content-area');
+            if (area && (!area.children || area.children.length === 0)) {
+              try { renderBox(); } catch (e) {}
+            }
+          }
+        },
+        onDragProgress: (progress, fromTab, toTab, isCleanup) => {
+          if (!isMobileH5) return;
+          const fabContainer = document.getElementById('box-fab-container');
+          const boxBookmarkHandle = document.getElementById('box-sidebar-bookmark-handle');
+          if (isCleanup) {
+            [fabContainer, boxBookmarkHandle].forEach((el) => {
+              if (el && el.style) {
+                el.style.removeProperty('opacity');
+                el.style.removeProperty('transform');
+              }
+            });
+            return;
+          }
+          const labRatio = fromTab === 'list' && toTab === 'lab' ? progress : (fromTab === 'lab' && toTab === 'list' ? (1 - progress) : 0);
+          const vis = Math.max(0, Math.min(1, 1 - labRatio * 1.4));
+          if (fabContainer && fabContainer.style && fromTab === 'list') {
+            fabContainer.style.opacity = String(vis.toFixed(2));
+            fabContainer.style.transform = `translate3d(0, ${(labRatio * 18).toFixed(1)}px, 0)`;
+          }
+          if (boxBookmarkHandle && boxBookmarkHandle.style && fromTab === 'list') {
+            boxBookmarkHandle.style.opacity = String(vis.toFixed(2));
+          }
+        },
+        commitTab: (targetTab) => switchBoxSubtab(targetTab, { fromPager: true })
+      });
+      if (_boxPager) _boxPager._stageHost = stageHost;
+    }
+  }
+
+  function _commitBoxSubtab(tab) {
     if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
       window.scrollTo(0, 0);
     }
@@ -7953,6 +8034,33 @@
       }
       renderBox();
     }
+    if (_boxTabIndicator) {
+      _boxTabIndicator.sync(false);
+    }
+  }
+
+  function switchBoxSubtab(tab, options) {
+    ensureBoxInitialized();
+    if (typeof window !== 'undefined' && typeof window.cancelPullToRefresh === 'function') {
+      try { window.cancelPullToRefresh(); } catch (e) {}
+    }
+    if (!VALID_BOX_SUBTABS.includes(tab)) tab = 'list';
+    try { bindBoxSubtabPager(); } catch (e) {}
+
+    const panelBox = document.getElementById('panel-box');
+    const prevTab = (panelBox && panelBox.classList && panelBox.classList.contains('box-lab-active')) ? 'lab' : 'list';
+    const fromPager = !!(options && options.fromPager);
+
+    if (!fromPager && _boxPager && prevTab !== tab) {
+      const subtabList = document.getElementById('box-subtab-list');
+      const subtabLab = document.getElementById('box-subtab-lab');
+      if (subtabList) subtabList.classList.toggle('active', tab === 'list');
+      if (subtabLab) subtabLab.classList.toggle('active', tab === 'lab');
+      _boxPager.animateTo(prevTab, tab, () => _commitBoxSubtab(tab));
+      return;
+    }
+
+    _commitBoxSubtab(tab);
   }
 
   if (typeof window !== 'undefined') {
@@ -7966,8 +8074,9 @@
       initBoxEvents();
       initBoxFilters();
       const initialSubtab = getSavedBoxSubtab();
+      try { bindBoxSubtabPager(); } catch (e) {}
       if (initialSubtab === 'lab') {
-        switchBoxSubtab('lab');
+        switchBoxSubtab('lab', { fromPager: true });
       } else {
         renderBox();
       }

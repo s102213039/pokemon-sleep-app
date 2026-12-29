@@ -27,14 +27,22 @@
   min-height: 0;
 }
 
-.wiki-header-card,
-.wiki-subnav-bar {
+.wiki-header-card {
   background: var(--bg-card);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
   padding: 8px 12px;
   box-shadow: var(--shadow-sm);
   margin-bottom: 14px;
+}
+
+.wiki-subnav-bar {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 2px 0 6px;
+  box-shadow: none;
+  margin-bottom: 12px;
 }
 
 .wiki-main-title,
@@ -54,8 +62,8 @@
 
 .wiki-subtab-btn {
   padding: 5px 11px;
-  background: var(--bg-card-inner);
-  border: 1px solid var(--border-color);
+  background: transparent;
+  border: 1px solid transparent;
   border-radius: 18px;
   color: var(--text-secondary);
   font-size: 12.5px;
@@ -69,9 +77,9 @@
 }
 
 .wiki-subtab-btn:hover {
-  background: var(--bg-card-hover);
+  background: rgba(148, 163, 184, 0.14);
   color: var(--text-primary);
-  border-color: var(--accent-blue);
+  border-color: transparent;
 }
 
 .wiki-subtab-btn.active {

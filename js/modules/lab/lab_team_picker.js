@@ -1,5 +1,23 @@
-  function switchSubTab(tab) {
+  function switchSubTab(tab, options) {
     if (!['team', 'compare', 'growth'].includes(tab)) tab = 'team';
+    const prevTab = labState.currentSubTab;
+    const fromPager = !!(options && options.fromPager);
+    if (!fromPager && prevTab !== tab && !labState.editMode && typeof window !== 'undefined' && window._labPager) {
+      const container = typeof document !== 'undefined' ? document.getElementById('appraisal-lab-container') : null;
+      if (container) {
+        const tabs = ['team', 'compare', 'growth'];
+        const targetIdx = tabs.indexOf(tab);
+        container.querySelectorAll('.lab-subtab-btn').forEach((b, idx) => {
+          b.classList.toggle('active', idx === targetIdx);
+        });
+      }
+      window._labPager.animateTo(prevTab, tab, () => {
+        labState.currentSubTab = tab;
+        labState.editMode = false;
+        updateLabUI();
+      });
+      return;
+    }
     labState.currentSubTab = tab;
     labState.editMode = false;
     updateLabUI();

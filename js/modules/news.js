@@ -875,6 +875,91 @@
   }
 
   /* ─── 初始化分類標籤 ─────────────────────────────────── */
+  let _newsTabIndicator = null;
+  let _newsPager = null;
+  let _newsPeekEl = null;
+
+  function _getNewsOrderedCategories() {
+    return CATEGORY_MAP.map(c => c.key);
+  }
+
+  function _commitNewsCategory(catKey) {
+    currentCategory = catKey;
+    if (newsCategoryContainer) {
+      newsCategoryContainer.querySelectorAll('.news-tag-btn').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-cat') === catKey);
+      });
+    }
+    renderNews();
+    if (_newsTabIndicator) {
+      _newsTabIndicator.sync(false);
+    }
+  }
+
+  function switchNewsCategory(catKey, options) {
+    const validKeys = _getNewsOrderedCategories();
+    if (!validKeys.includes(catKey)) catKey = 'ALL';
+    const prevCat = currentCategory;
+    const fromPager = !!(options && options.fromPager);
+    if (!fromPager && _newsPager && prevCat !== catKey) {
+      if (newsCategoryContainer) {
+        newsCategoryContainer.querySelectorAll('.news-tag-btn').forEach(b => {
+          b.classList.toggle('active', b.getAttribute('data-cat') === catKey);
+        });
+      }
+      _newsPager.animateTo(prevCat, catKey, () => _commitNewsCategory(catKey));
+      return;
+    }
+    _commitNewsCategory(catKey);
+  }
+
+  function bindNewsSubtabPager() {
+    if (typeof document === 'undefined' || typeof window === 'undefined' || !window.SubtabPager) return;
+    ensureNewsDomRefs();
+    const panelNews = document.getElementById('panel-news');
+    if (!panelNews) return;
+
+    if (newsCategoryContainer) {
+      _newsTabIndicator = window.SubtabPager.attachTabIndicator({
+        bar: newsCategoryContainer,
+        btnSelector: '.news-tag-btn',
+        mode: 'pill'
+      });
+    }
+
+    const contentContainer = panelNews.querySelector ? panelNews.querySelector('.news-content-container') : null;
+    if (contentContainer && newsListContainer) {
+      _newsPager = window.SubtabPager.attachViewPager({
+        id: 'news',
+        gestureHost: panelNews,
+        stageHost: contentContainer,
+        btnSelector: '.news-tag-btn',
+        getIndicator: () => _newsTabIndicator,
+        getTabs: _getNewsOrderedCategories,
+        getCurrentTab: () => currentCategory,
+        getPanel: () => newsListContainer,
+        getScrollContainer: () => panelNews,
+        stickyHeaderOffset: 0,
+        getPeekPanel: (targetCat) => {
+          if (!_newsPeekEl || !_newsPeekEl.isConnected || _newsPeekEl.parentNode !== contentContainer) {
+            _newsPeekEl = document.createElement('div');
+            _newsPeekEl.className = 'vp-news-peek-pane news-list-grid';
+            contentContainer.appendChild(_newsPeekEl);
+          }
+          _newsPeekEl.innerHTML = buildNewsListHtml(targetCat);
+          return _newsPeekEl;
+        },
+        cleanupPeekPane: (peekEl) => {
+          if (peekEl && peekEl.parentNode) {
+            try { peekEl.parentNode.removeChild(peekEl); } catch (e) {}
+          }
+          if (_newsPeekEl === peekEl) _newsPeekEl = null;
+        },
+        commitTab: (targetCat) => switchNewsCategory(targetCat, { fromPager: true })
+      });
+    }
+  }
+
   function initCategoryTags() {
     ensureNewsDomRefs();
     if (!newsCategoryContainer) return;
@@ -910,13 +995,11 @@
       newsCategoryContainer.addEventListener('click', e => {
         const btn = e.target.closest('.news-tag-btn');
         if (btn) {
-          currentCategory = btn.getAttribute('data-cat');
-          newsCategoryContainer.querySelectorAll('.news-tag-btn').forEach(b => b.classList.remove('active'));
-          btn.classList.add('active');
-          renderNews();
+          switchNewsCategory(btn.getAttribute('data-cat'));
         }
       });
     }
+    try { bindNewsSubtabPager(); } catch (e) {}
   }
 
   /* ─── 初始化搜尋功能與一鍵清空 ─────────────────────────── */
@@ -958,7 +1041,8 @@
   }
 
   /* ─── 篩選新聞清單 ───────────────────────────────────── */
-  function getFilteredNews() {
+  function getFilteredNews(categoryOverride) {
+    const activeCat = categoryOverride !== undefined ? categoryOverride : currentCategory;
     let ongoingEventIds = null;
     if (filterOnlyOngoing) {
       const ganttData = parseEventTimeline(allNews);
@@ -975,7 +1059,7 @@
         return false;
       }
       // 1. 分類過濾
-      if (currentCategory !== 'ALL' && item.badge_key !== currentCategory) {
+      if (activeCat !== 'ALL' && item.badge_key !== activeCat) {
         return false;
       }
       // 2. 關鍵字搜尋（標題、英文標題、簡述、重點項目、預覽、日期）
@@ -1011,29 +1095,22 @@
       : rawName;
   }
 
-  function renderNews() {
-    ensureNewsDomRefs();
-    if (!newsListContainer) return;
-    const filtered = getFilteredNews();
-
-    // 隱藏統計數量列
-    if (newsCountBadge) {
-      newsCountBadge.style.display = 'none';
-    }
+  function buildNewsListHtml(categoryOverride) {
+    const activeCat = categoryOverride !== undefined ? categoryOverride : currentCategory;
+    const filtered = getFilteredNews(activeCat);
 
     if (filtered.length === 0) {
-      newsListContainer.innerHTML = `
+      return `
         <div class="empty-state" style="padding: 50px 20px; text-align: center;">
           <div style="font-size: 16px; font-weight: 600; color: var(--text-primary); margin-bottom: 6px;">${window.I18N?.t?.('news.ui_empty_title') ?? '找不到符合的新聞或公告'}</div>
           <div style="font-size: 13px; color: var(--text-muted);">${window.I18N?.t?.('news.ui_empty_sub') ?? '請嘗試更換搜尋關鍵字，或切換至「全部」分類。'}</div>
         </div>
       `;
-      return;
     }
 
-    newsListContainer.innerHTML = filtered.map((item, index) => {
+    return filtered.map((item, index) => {
       const isExpanded = expandedMap.has(item.id);
-      const isLatest = index === 0 && currentCategory === 'ALL' && !searchQuery;
+      const isLatest = index === 0 && activeCat === 'ALL' && !searchQuery;
 
       // 新登場寶可夢 / 焦點寶可夢頂部橫條
       let debutBannerHTML = '';
@@ -1156,6 +1233,18 @@
         </article>
       `;
     }).join('');
+  }
+
+  function renderNews() {
+    ensureNewsDomRefs();
+    if (!newsListContainer) return;
+
+    // 隱藏統計數量列
+    if (newsCountBadge) {
+      newsCountBadge.style.display = 'none';
+    }
+
+    newsListContainer.innerHTML = buildNewsListHtml(currentCategory);
 
     // 點選整個卡片直接展開與隱藏 (單一委派監聽)
     if (!newsListContainer._hasAccordionListener) {
@@ -1453,6 +1542,8 @@
       parseEventTimeline
     };
     window.NewsApp = {
+      switchCategory: switchNewsCategory,
+      renderCategoryHtml: buildNewsListHtml,
       render: function(force) {
         ensureNewsDomRefs();
         if (!newsLoadStarted) {

@@ -111,6 +111,7 @@
     try {
       initCalcCustomSelects();
       if (typeof bindWikiFloatingFabs === 'function') bindWikiFloatingFabs();
+      if (typeof bindWikiSubtabPager === 'function') bindWikiSubtabPager();
       if (typeof _isWikiSubtabChunkReady === 'function' && !_isWikiSubtabChunkReady(currentWikiSubTab)) {
         const activeSub = document.getElementById(`wiki-subpanel-${currentWikiSubTab}`);
         if (activeSub) activeSub.innerHTML = _renderWikiSubpanelBody(currentWikiSubTab);

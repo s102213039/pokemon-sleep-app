@@ -5936,6 +5936,14 @@ aria-label="搜尋料理">
           try { window.CloudSync.updateBoxAuthOverlay(); } catch (e) {}
         }
       }
+      if (window.SubtabPager && typeof window.SubtabPager.syncAll === 'function') {
+        try {
+          window.SubtabPager.syncAll(false);
+          if (typeof requestAnimationFrame === 'function') {
+            requestAnimationFrame(() => { try { window.SubtabPager.syncAll(false); } catch (e) {} });
+          }
+        } catch (e) {}
+      }
       if (typeof CustomEvent !== 'undefined' && typeof window.dispatchEvent === 'function') {
         window.dispatchEvent(new CustomEvent('appLanguageChanged', { detail: { lang: currentLang } }));
       }

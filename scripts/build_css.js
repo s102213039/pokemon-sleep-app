@@ -92,7 +92,8 @@ const CSS_MODULES = [
   'views/lab/lab_growth.css',
   'views/box/box_quick_filters.css',
   'views/recipes_pantry.css',
-  'views/wiki/wiki_ladder_overrides.css'
+  'views/wiki/wiki_ladder_overrides.css',
+  'components/subtab_pager.css'
 ];
 
 function validateBraceBalance(cssText, label) {
@@ -166,7 +167,8 @@ const _CORE_DESKTOP_MODULES = [
   'components/modals/pokedex_modal_light.css',
   'mobile/responsive_panels.css',
   'mobile/responsive_modals.css',
-  'mobile/modal_overrides.css'
+  'mobile/modal_overrides.css',
+  'components/subtab_pager.css'
 ];
 
 const _CORE_MOBILE_EXTRA = [

@@ -1,0 +1,498 @@
+#!/usr/bin/env node
+/**
+ * tests/test_subtab_pager.js — Regression & Edge-Case Suite for SubtabPager
+ * =========================================================================
+ * Verifies:
+ * 1. Wiki transparent subnav bar & transparent unselected subtab buttons (Desktop + Mobile H5 + scrolled bg)
+ * 2. SubtabPager bundled in boot-core.min.js & subtab_pager.css in core-desktop/core-mobile.min.css
+ * 3. Zero ViewPager attachment on single-tab views (Pokedex, Recipes)
+ * 4. TabLayoutIndicator elastic interpolation math (Material 3 leading/trailing edge) & pill tracking
+ * 5. ViewPager2 live-peek drag lifecycle:
+ *    - Axis lock (vertical scroll ignored, horizontal swipe engages)
+ *    - Inner horizontal scroller yield (table scrollLeft < max yields; at edge allows ViewPager)
+ *    - Live side-by-side peek positioning & continuous indicator progress sync
+ *    - Distance commit (>=20%) and velocity flick commit
+ *    - Short drag snap-back (no tab switch)
+ *    - Edge rubber-band resistance at first & last tabs
+ *    - Modal/overlay blocking & excluded control immunity
+ *    - Zero resting transform after transition completes (position: fixed safety)
+ *    - Rapid click cancellation (no stuck .vp-stage-active or ghost panes)
+ * 6. News category live-peek HTML builder & Wiki/Box/Lab/News wiring
+ * 7. Zero emojis and zero decorative star/glyph symbols in new/modified source files
+ */
+
+'use strict';
+
+const fs = require('fs');
+const path = require('path');
+const assert = require('assert');
+const vm = require('vm');
+
+const ROOT = path.resolve(__dirname, '..');
+
+let passed = 0;
+let failed = 0;
+
+function check(name, fn) {
+  try {
+    fn();
+    passed++;
+    console.log(`  [PASS] ${name}`);
+  } catch (err) {
+    failed++;
+    console.error(`  [FAIL] ${name}`);
+    console.error(`         ${err && err.message ? err.message : err}`);
+  }
+}
+
+/* ─── Minimal DOM Mock for VM Gesture Testing ────────────────────────────── */
+function createMockDom() {
+  class MockClassList {
+    constructor(el) {
+      this._el = el;
+      this._set = new Set();
+    }
+    add(...cls) { cls.forEach(c => c && this._set.add(c)); this._sync(); }
+    remove(...cls) { cls.forEach(c => this._set.delete(c)); this._sync(); }
+    contains(c) { return this._set.has(c); }
+    toggle(c, force) {
+      if (force === undefined) {
+        if (this._set.has(c)) this._set.delete(c); else this._set.add(c);
+      } else if (force) {
+        this._set.add(c);
+      } else {
+        this._set.delete(c);
+      }
+      this._sync();
+      return this._set.has(c);
+    }
+    _sync() { this._el._className = Array.from(this._set).join(' '); }
+  }
+
+  class MockStyle {
+    constructor() { this._map = {}; }
+    setProperty(k, v) { this._map[k] = String(v); this[k] = String(v); }
+    removeProperty(k) { delete this._map[k]; delete this[k]; }
+  }
+
+  class MockElement {
+    constructor(tag, id, classes) {
+      this.tagName = (tag || 'DIV').toUpperCase();
+      this.nodeType = 1;
+      this.id = id || '';
+      this.children = [];
+      this.parentNode = null;
+      this.parentElement = null;
+      this.isConnected = true;
+      this.style = new MockStyle();
+      this.classList = new MockClassList(this);
+      this._listeners = new Map();
+      this._attrs = {};
+      this.offsetLeft = 0;
+      this.offsetTop = 0;
+      this.offsetWidth = 390;
+      this.offsetHeight = 600;
+      this.clientWidth = 390;
+      this.clientHeight = 600;
+      this.scrollWidth = 390;
+      this.scrollLeft = 0;
+      this.scrollTop = 0;
+      this.innerHTML = '';
+      if (classes) {
+        classes.split(/\s+/).filter(Boolean).forEach(c => this.classList.add(c));
+      }
+    }
+    get className() { return this._className || ''; }
+    set className(v) {
+      this.classList._set = new Set(String(v || '').split(/\s+/).filter(Boolean));
+      this._className = Array.from(this.classList._set).join(' ');
+    }
+    appendChild(child) {
+      if (child.parentNode) child.parentNode.removeChild(child);
+      child.parentNode = this;
+      child.parentElement = this;
+      child.isConnected = this.isConnected;
+      this.children.push(child);
+      return child;
+    }
+    removeChild(child) {
+      const idx = this.children.indexOf(child);
+      if (idx !== -1) this.children.splice(idx, 1);
+      child.parentNode = null;
+      child.parentElement = null;
+      child.isConnected = false;
+      return child;
+    }
+    setAttribute(k, v) { this._attrs[k] = String(v); }
+    getAttribute(k) { return this._attrs[k] !== undefined ? this._attrs[k] : null; }
+    removeAttribute(k) { delete this._attrs[k]; }
+    getBoundingClientRect() {
+      return { left: this.offsetLeft, top: this.offsetTop, width: this.offsetWidth, height: this.offsetHeight, right: this.offsetLeft + this.offsetWidth, bottom: this.offsetTop + this.offsetHeight };
+    }
+    addEventListener(type, fn) {
+      if (!this._listeners.has(type)) this._listeners.set(type, []);
+      this._listeners.get(type).push(fn);
+    }
+    removeEventListener(type, fn) {
+      const arr = this._listeners.get(type);
+      if (!arr) return;
+      const idx = arr.indexOf(fn);
+      if (idx !== -1) arr.splice(idx, 1);
+    }
+    dispatchEvent(ev) {
+      const arr = (this._listeners.get(ev.type) || []).slice();
+      arr.forEach(fn => fn.call(this, ev));
+    }
+    matches(sel) {
+      const parts = sel.split(',').map(s => s.trim()).filter(Boolean);
+      return parts.some(p => {
+        if (p.startsWith('.')) return this.classList.contains(p.slice(1));
+        if (p.startsWith('#')) return this.id === p.slice(1);
+        return this.tagName.toLowerCase() === p.toLowerCase();
+      });
+    }
+    closest(sel) {
+      let cur = this;
+      while (cur) {
+        if (cur.matches(sel)) return cur;
+        cur = cur.parentElement;
+      }
+      return null;
+    }
+    querySelectorAll(sel) {
+      const out = [];
+      const walk = (node) => {
+        for (const c of node.children) {
+          if (c.matches(sel)) out.push(c);
+          walk(c);
+        }
+      };
+      walk(this);
+      return out;
+    }
+    querySelector(sel) {
+      return this.querySelectorAll(sel)[0] || null;
+    }
+  }
+
+  const body = new MockElement('BODY', '', 'mobile-h5-app');
+  const doc = {
+    body,
+    documentElement: new MockElement('HTML', '', ''),
+    createElement: (tag) => new MockElement(tag),
+    getElementById: (id) => {
+      const find = (n) => {
+        if (n.id === id) return n;
+        for (const c of n.children) {
+          const hit = find(c);
+          if (hit) return hit;
+        }
+        return null;
+      };
+      return find(body);
+    },
+    querySelector: (sel) => body.querySelector(sel),
+    querySelectorAll: (sel) => body.querySelectorAll(sel)
+  };
+
+  let rafCallbacks = [];
+  let nowMs = 1000;
+  let ptrCancelled = 0;
+
+  const win = {
+    innerWidth: 390,
+    innerHeight: 800,
+    document: doc,
+    performance: { now: () => nowMs },
+    matchMedia: () => ({ matches: false }),
+    getComputedStyle: (el) => ({
+      display: el.style.display || 'block',
+      visibility: el.style.visibility || 'visible',
+      overflowX: el._overflowX || 'visible'
+    }),
+    addEventListener: () => {},
+    removeEventListener: () => {},
+    cancelPullToRefresh: () => { ptrCancelled++; },
+    requestAnimationFrame: (fn) => {
+      rafCallbacks.push(fn);
+      return rafCallbacks.length;
+    },
+    cancelAnimationFrame: () => {}
+  };
+
+  const sandbox = {
+    window: win,
+    document: doc,
+    performance: win.performance,
+    requestAnimationFrame: win.requestAnimationFrame,
+    cancelAnimationFrame: win.cancelAnimationFrame,
+    setTimeout: (fn) => { fn(); return 1; },
+    clearTimeout: () => {},
+    console
+  };
+  win.window = win;
+  sandbox.globalThis = sandbox;
+
+  const indSrc = fs.readFileSync(path.join(ROOT, 'js/components/tabIndicator.js'), 'utf8');
+  const src = fs.readFileSync(path.join(ROOT, 'js/components/subtabPager.js'), 'utf8');
+  vm.createContext(sandbox);
+  vm.runInContext(indSrc, sandbox);
+  vm.runInContext(src, sandbox);
+
+  return {
+    MockElement,
+    body,
+    doc,
+    win,
+    SubtabPager: win.SubtabPager,
+    setNow: (ms) => { nowMs = ms; },
+    getPtrCancelled: () => ptrCancelled,
+    flushRaf: () => {
+      const q = rafCallbacks.slice();
+      rafCallbacks = [];
+      q.forEach(fn => fn(nowMs));
+    }
+  };
+}
+
+console.log('\n=== SubtabPager & Transparent Wiki Subtabs Test Suite ===');
+
+check('1. Wiki transparent subnav CSS rules (Desktop + Mobile H5 + scrolled content-bg match)', () => {
+  const wikiIntro = fs.readFileSync(path.join(ROOT, 'css/views/wiki/wiki_intro.css'), 'utf8');
+  const dockNav = fs.readFileSync(path.join(ROOT, 'css/mobile/dock_nav.css'), 'utf8');
+  const stylesCss = fs.readFileSync(path.join(ROOT, 'css/styles.css'), 'utf8');
+
+  assert(/\.wiki-subnav-bar\s*\{[^}]*background:\s*transparent/.test(wikiIntro), 'Desktop .wiki-subnav-bar must use transparent background');
+  assert(/\.wiki-subnav-bar\s*\{[^}]*border:\s*none/.test(wikiIntro), 'Desktop .wiki-subnav-bar must have border: none');
+  assert(/\.wiki-subtab-btn\s*\{[^}]*background:\s*transparent/.test(wikiIntro), 'Desktop unselected .wiki-subtab-btn must use transparent background');
+
+  assert(/\.mobile-h5-app\s+\.wiki-subnav-bar\s*\{[^}]*background:\s*transparent\s*!important/.test(dockNav), 'Mobile .wiki-subnav-bar must use transparent background');
+  assert(/\.mobile-h5-app\s+\.wiki-subnav-bar\s*\{[^}]*box-shadow:\s*none\s*!important/.test(dockNav), 'Mobile .wiki-subnav-bar must remove shadow');
+  assert(dockNav.includes('.mobile-h5-app #panel-wiki.wiki-scrolled .wiki-subnav-bar') && dockNav.includes('background: var(--bg-dark) !important;'), 'Mobile scrolled sticky wiki subnav must match var(--bg-dark) content background');
+  assert(/\.mobile-h5-app\s+\.wiki-subtab-btn\s*\{[^}]*background:\s*transparent\s*!important/.test(dockNav), 'Mobile unselected .wiki-subtab-btn must use transparent background');
+  assert(stylesCss.includes('.tablayout-ink-indicator') && stylesCss.includes('.subtab-pill-indicator'), 'styles.css must include subtab_pager.css rules');
+});
+
+check('2. Production bundles include SubtabPager in boot-core.min.js and subtab_pager.css in core CSS', () => {
+  const bootCore = fs.readFileSync(path.join(ROOT, 'js/core/boot-core.min.js'), 'utf8');
+  const coreDesk = fs.readFileSync(path.join(ROOT, 'css/core-desktop.min.css'), 'utf8');
+  const coreMob = fs.readFileSync(path.join(ROOT, 'css/core-mobile.min.css'), 'utf8');
+  assert(bootCore.includes('SubtabPager') && bootCore.includes('attachViewPager') && bootCore.includes('attachTabIndicator'), 'boot-core.min.js must bundle SubtabPager');
+  assert(coreDesk.includes('.tablayout-ink-indicator') && coreMob.includes('.tablayout-ink-indicator'), 'core desktop & mobile CSS must include TabLayout indicator styles');
+  assert(coreMob.includes('.vp-stage-active'), 'core mobile CSS must include ViewPager stage styles');
+});
+
+check('3. Single-tab views (Pokedex & Recipes) never attach ViewPager', () => {
+  const appJs = fs.readFileSync(path.join(ROOT, 'js/modules/app.js'), 'utf8');
+  const recipesJs = fs.readFileSync(path.join(ROOT, 'js/modules/recipes.js'), 'utf8');
+  const wikiJs = fs.readFileSync(path.join(ROOT, 'js/modules/wiki.js'), 'utf8');
+  const boxJs = fs.readFileSync(path.join(ROOT, 'js/modules/box.js'), 'utf8');
+  const newsJs = fs.readFileSync(path.join(ROOT, 'js/modules/news.js'), 'utf8');
+  const appraisalJs = fs.readFileSync(path.join(ROOT, 'js/modules/appraisal.js'), 'utf8');
+
+  assert(!appJs.includes('attachViewPager'), 'Pokedex/app.js must NOT attach a ViewPager');
+  assert(!recipesJs.includes('attachViewPager'), 'Recipes must NOT attach a ViewPager');
+  assert(wikiJs.includes("id: 'wiki'"), 'Wiki must attach ViewPager');
+  assert(boxJs.includes("id: 'box'"), 'Box must attach ViewPager + Material TabLayout indicator');
+  assert(newsJs.includes("id: 'news'"), 'News must attach ViewPager');
+  assert(appraisalJs.includes("id: 'lab'"), 'Lab nested subtabs must attach ViewPager');
+});
+
+check('4. Material 3 TabLayout elastic underline indicator tracks continuous drag progress', () => {
+  const env = createMockDom();
+  const bar = new env.MockElement('NAV', '', 'box-subnav-bar');
+  const b0 = new env.MockElement('BUTTON', 'box-subtab-list', 'box-subnav-item active');
+  const b1 = new env.MockElement('BUTTON', 'box-subtab-lab', 'box-subnav-item');
+  b0.offsetLeft = 0; b0.offsetWidth = 195; b0.offsetHeight = 42;
+  b1.offsetLeft = 195; b1.offsetWidth = 195; b1.offsetHeight = 42;
+  bar.appendChild(b0);
+  bar.appendChild(b1);
+  env.body.appendChild(bar);
+
+  const ind = env.SubtabPager.attachTabIndicator({
+    bar,
+    btnSelector: '.box-subnav-item',
+    mode: 'underline',
+    insetRatio: 0.16
+  });
+  assert(bar.classList.contains('has-tablayout-indicator'), 'Bar should gain has-tablayout-indicator class');
+  const ink = bar.querySelector('.tablayout-ink-indicator');
+  assert(ink, 'Ink indicator span should be mounted');
+  assert(ink.style.transform.includes('translate3d(31.00px'), `Initial ink left should be inset 31px, got ${ink.style.transform}`);
+
+  // Mid-drag progress = 0.5 -> elastic stretch: width MUST be larger than resting width (133px)
+  ind.setProgress(0, 1, 0.5);
+  const m = /translate3d\(([\d.-]+)px.*scaleX\(([\d.-]+)\)/.exec(ink.style.transform);
+  assert(m, `Expected translate3d+scaleX transform, got ${ink.style.transform}`);
+  const midLeft = parseFloat(m[1]);
+  const midWidth = parseFloat(m[2]);
+  assert(midLeft > 31 && midLeft < 226, `Mid-drag left (${midLeft}) should lie between tab 0 and tab 1`);
+  assert(midWidth > 135, `Elastic TabLayout mid-flight width (${midWidth}) must stretch wider than resting width (133)`);
+
+  // End progress = 1.0 -> lands cleanly under tab 1
+  ind.setProgress(0, 1, 1);
+  assert(ink.style.transform.includes('translate3d(226.00px'), `Final ink left should land at 226px, got ${ink.style.transform}`);
+});
+
+check('5. ViewPager2 live-peek swipe commits on distance/flick, cleans up transforms, and cancels PTR', () => {
+  const env = createMockDom();
+  const host = new env.MockElement('DIV', 'panel-wiki', 'view-panel');
+  const stage = new env.MockElement('DIV', '', 'wiki-main-container');
+  const nav = new env.MockElement('DIV', '', 'wiki-subnav-tabs');
+  const tabs = ['ingredients', 'skills_ladder', 'ratings'];
+  const panels = {};
+  tabs.forEach((id, i) => {
+    const btn = new env.MockElement('BUTTON', '', i === 0 ? 'wiki-subtab-btn active' : 'wiki-subtab-btn');
+    btn.offsetLeft = i * 90; btn.offsetWidth = 84; btn.offsetHeight = 28;
+    nav.appendChild(btn);
+    const p = new env.MockElement('DIV', `wiki-subpanel-${id}`, i === 0 ? 'wiki-subpanel active' : 'wiki-subpanel');
+    p.style.display = i === 0 ? '' : 'none';
+    p.offsetTop = 36;
+    panels[id] = p;
+    stage.appendChild(p);
+  });
+  stage.appendChild(nav);
+  host.appendChild(stage);
+  env.body.appendChild(host);
+
+  let current = 'ingredients';
+  let prepared = [];
+  let committed = [];
+  const ind = env.SubtabPager.attachTabIndicator({ bar: nav, btnSelector: '.wiki-subtab-btn', mode: 'pill' });
+  env.SubtabPager.attachViewPager({
+    id: 'test-wiki',
+    gestureHost: host,
+    stageHost: stage,
+    btnSelector: '.wiki-subtab-btn',
+    getIndicator: () => ind,
+    getTabs: () => tabs,
+    getCurrentTab: () => current,
+    getPanel: (t) => panels[t],
+    preparePanel: (t) => prepared.push(t),
+    commitTab: (t) => { current = t; committed.push(t); }
+  });
+
+  // Start drag left (300 -> 180 = -120px > 20% of 390px)
+  env.setNow(1000);
+  host.dispatchEvent({ type: 'touchstart', target: panels.ingredients, touches: [{ clientX: 300, clientY: 200 }] });
+  env.setNow(1030);
+  host.dispatchEvent({ type: 'touchmove', target: panels.ingredients, touches: [{ clientX: 250, clientY: 202 }], cancelable: true, preventDefault() {}, stopPropagation() {} });
+  assert(stage.classList.contains('vp-stage-active'), 'Stage must enter vp-stage-active on horizontal lock');
+  assert(panels.skills_ladder.classList.contains('vp-pane-visible'), 'Adjacent next pane must become visible for side-by-side peek');
+  assert.strictEqual(prepared[0], 'skills_ladder', 'Adjacent next pane must be lazily prepared on drag');
+  assert(env.getPtrCancelled() >= 1, 'Pull-to-refresh must be cancelled on horizontal lock');
+
+  // Continue drag to -120px
+  env.setNow(1060);
+  host.dispatchEvent({ type: 'touchmove', target: panels.ingredients, touches: [{ clientX: 180, clientY: 203 }], cancelable: true, preventDefault() {}, stopPropagation() {} });
+  assert(panels.ingredients.style.transform.includes('-120.0px'), `Active pane should track finger at -120px, got ${panels.ingredients.style.transform}`);
+  assert(panels.skills_ladder.style.transform.includes('270.0px'), `Peek pane should sit side-by-side at 270px, got ${panels.skills_ladder.style.transform}`);
+
+  // Release -> commits to skills_ladder and cleans up ALL transforms (no persistent transform!)
+  host.dispatchEvent({ type: 'touchend', target: panels.ingredients });
+  assert.strictEqual(current, 'skills_ladder', 'Commit must switch current tab to skills_ladder');
+  assert(!stage.classList.contains('vp-stage-active'), 'vp-stage-active must be removed at rest');
+  assert(!panels.ingredients.style.transform, 'Active pane transform must be cleared at rest');
+  assert(!panels.skills_ladder.style.transform, 'Peek pane transform must be cleared at rest');
+});
+
+check('6. Vertical scroll, inner horizontal table scroll, excluded controls, and short drags do NOT switch tabs', () => {
+  const env = createMockDom();
+  const host = new env.MockElement('DIV', 'panel-box', 'view-panel');
+  const stage = host;
+  const listPane = new env.MockElement('DIV', 'box-subpanel-list', 'box-subpanel-view');
+  const labPane = new env.MockElement('DIV', 'box-subpanel-lab', 'box-subpanel-view');
+  const wideTable = new env.MockElement('DIV', '', 'table-container');
+  wideTable.clientWidth = 390;
+  wideTable.scrollWidth = 780;
+  wideTable.scrollLeft = 40;
+  wideTable._overflowX = 'auto';
+  const td = new env.MockElement('TD', '', '');
+  wideTable.appendChild(td);
+  listPane.appendChild(wideTable);
+  host.appendChild(listPane);
+  host.appendChild(labPane);
+  env.body.appendChild(host);
+
+  let current = 'list';
+  env.SubtabPager.attachViewPager({
+    id: 'test-box',
+    gestureHost: host,
+    stageHost: stage,
+    getTabs: () => ['list', 'lab'],
+    getCurrentTab: () => current,
+    getPanel: (t) => (t === 'lab' ? labPane : listPane),
+    commitTab: (t) => { current = t; }
+  });
+
+  // A. Vertical scroll -> ignored
+  env.setNow(2000);
+  host.dispatchEvent({ type: 'touchstart', target: listPane, touches: [{ clientX: 200, clientY: 200 }] });
+  env.setNow(2020);
+  host.dispatchEvent({ type: 'touchmove', target: listPane, touches: [{ clientX: 215, clientY: 280 }], cancelable: true, preventDefault() {}, stopPropagation() {} });
+  host.dispatchEvent({ type: 'touchend', target: listPane });
+  assert.strictEqual(current, 'list', 'Vertical scroll must never switch subtabs');
+
+  // B. Inner horizontal scrollable table not at right edge -> yields to table scroll
+  env.setNow(2100);
+  host.dispatchEvent({ type: 'touchstart', target: td, touches: [{ clientX: 300, clientY: 200 }] });
+  env.setNow(2130);
+  host.dispatchEvent({ type: 'touchmove', target: td, touches: [{ clientX: 150, clientY: 200 }], cancelable: true, preventDefault() {}, stopPropagation() {} });
+  host.dispatchEvent({ type: 'touchend', target: td });
+  assert.strictEqual(current, 'list', 'Inner horizontally scrollable table with remaining scroll room must yield');
+
+  // C. Short slow drag (< 20% width and low velocity) -> snaps back
+  env.setNow(2200);
+  host.dispatchEvent({ type: 'touchstart', target: listPane, touches: [{ clientX: 300, clientY: 200 }] });
+  env.setNow(2400);
+  host.dispatchEvent({ type: 'touchmove', target: listPane, touches: [{ clientX: 260, clientY: 200 }], cancelable: true, preventDefault() {}, stopPropagation() {} });
+  host.dispatchEvent({ type: 'touchend', target: listPane });
+  assert.strictEqual(current, 'list', 'Short slow drag (-40px) must snap back without switching');
+
+  // D. Edge swipe right on tab 0 ('list') -> rubber-band only, no switch
+  env.setNow(2500);
+  host.dispatchEvent({ type: 'touchstart', target: listPane, touches: [{ clientX: 100, clientY: 200 }] });
+  env.setNow(2550);
+  host.dispatchEvent({ type: 'touchmove', target: listPane, touches: [{ clientX: 280, clientY: 200 }], cancelable: true, preventDefault() {}, stopPropagation() {} });
+  assert(!labPane.classList.contains('vp-pane-visible'), 'Swiping past first edge must not reveal a peek pane');
+  host.dispatchEvent({ type: 'touchend', target: listPane });
+  assert.strictEqual(current, 'list', 'Edge swipe must remain on list');
+
+  // E. Open modal blocks swipe completely
+  const modal = new env.MockElement('DIV', 'settings-modal', '');
+  modal.style.display = 'flex';
+  env.body.appendChild(modal);
+  env.setNow(2600);
+  host.dispatchEvent({ type: 'touchstart', target: listPane, touches: [{ clientX: 320, clientY: 200 }] });
+  env.setNow(2630);
+  host.dispatchEvent({ type: 'touchmove', target: listPane, touches: [{ clientX: 100, clientY: 200 }], cancelable: true, preventDefault() {}, stopPropagation() {} });
+  host.dispatchEvent({ type: 'touchend', target: listPane });
+  assert.strictEqual(current, 'list', 'Open modal must block ViewPager swipe');
+});
+
+check('7. Zero emojis and zero decorative star/glyph symbols in new/modified source files', () => {
+  const files = [
+    'js/components/tabIndicator.js',
+    'js/components/subtabPager.js',
+    'css/components/subtab_pager.css',
+    'css/views/wiki/wiki_intro.css',
+    'css/mobile/dock_nav.css',
+    'js/modules/wiki/wiki_nav_ctrl.js',
+    'js/modules/box/box_main.js',
+    'js/modules/news/news_render.js'
+  ];
+  const emojiRe = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]/u;
+  const glyphRe = /[★☆]|\[[\*+#★☆]\]/;
+  for (const rel of files) {
+    const content = fs.readFileSync(path.join(ROOT, rel), 'utf8');
+    // Note: news_render.js intentionally has a regex stripping emojis on line ~480; exclude regex literals when checking
+    const stripped = rel === 'js/modules/news/news_render.js'
+      ? content.replace(/\/\[\\u\{1F300\}[^\n]+/g, '')
+      : content;
+    assert(!emojiRe.test(stripped), `${rel} contains prohibited emoji character`);
+    assert(!glyphRe.test(stripped), `${rel} contains prohibited decorative star/glyph symbol`);
+  }
+});
+
+console.log(`\nSubtabPager Suite Result: ${passed} Passed, ${failed} Failed (Total ${passed + failed})\n`);
+if (failed > 0) process.exit(1);

@@ -1,0 +1,249 @@
+/* ==========================================================================
+   components/subtab_pager.css — Android Material TabLayout & ViewPager2 UI
+   ==========================================================================
+   Zero resting transform overhead: GPU transforms apply ONLY during active
+   drag or 250ms snap transitions (.vp-stage-active / .vp-active-pane / .vp-pane-visible).
+   ========================================================================== */
+
+/* ─── 1. Android Material 3 Elastic TabLayout Indicator (Box Top 2 Tabs & Lab Tabs) ─── */
+body:not(.mobile-h5-app) .box-subnav-bar.has-tablayout-indicator,
+.lab-subnav-bar.has-tablayout-indicator {
+  position: relative;
+}
+
+.box-subnav-bar.has-tablayout-indicator .box-subnav-item,
+.lab-subnav-bar.has-tablayout-indicator .lab-subtab-btn {
+  position: relative;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Hide static CSS active underline once dynamic TabLayout ink indicator is mounted */
+body:not(.mobile-h5-app) .box-subnav-bar.has-tablayout-indicator .box-subnav-item.active {
+  border-bottom-color: transparent !important;
+}
+
+.mobile-h5-app .box-subnav-bar.has-tablayout-indicator .box-subnav-item.active::after {
+  display: none !important;
+  opacity: 0 !important;
+}
+
+/* Smooth label emphasis for Box Material TabLayout */
+.box-subnav-bar.has-tablayout-indicator .box-subnav-item {
+  transition: color 0.24s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease !important;
+}
+
+.box-subnav-bar.has-tablayout-indicator .box-subnav-item .subnav-label {
+  position: relative;
+  z-index: 1;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+}
+
+.box-subnav-bar.has-tablayout-indicator .box-subnav-item.active .subnav-label {
+  transform: translateY(-0.5px);
+}
+
+/* Elastic sliding ink bar (GPU translate3d + scaleX from origin left) */
+.tablayout-ink-indicator {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 1px;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--accent-gradient, linear-gradient(90deg, #38bdf8, #6366f1));
+  box-shadow: 0 -1px 8px rgba(56, 189, 248, 0.35);
+  transform-origin: left center;
+  will-change: transform;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0;
+  transition: opacity 0.16s ease;
+}
+
+body:not(.mobile-h5-app) .box-subnav-bar.has-tablayout-indicator .tablayout-ink-indicator {
+  bottom: -2px;
+  height: 3px;
+  border-radius: 3px;
+}
+
+.mobile-h5-app .box-subnav-bar.has-tablayout-indicator .tablayout-ink-indicator {
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--color-primary, var(--accent-color, #6366f1));
+  box-shadow: 0 -1px 8px rgba(99, 102, 241, 0.38);
+}
+
+/* Subtle Material touch ripple burst on TabLayout tap */
+.tablayout-ripple-burst {
+  position: absolute;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.14;
+  transform: scale(0);
+  pointer-events: none;
+  z-index: 0;
+  animation: tablayoutRippleExpand 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes tablayoutRippleExpand {
+  0% {
+    transform: scale(0);
+    opacity: 0.18;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+/* ─── 2. Sliding Pill Indicator (Wiki 8 Subtabs & News 4 Category Tabs & Lab Tabs) ─── */
+.wiki-subnav-tabs.has-tab-indicator,
+.news-category-tags.has-tab-indicator,
+.lab-subnav-bar.has-tab-indicator {
+  position: relative !important;
+}
+
+.wiki-subnav-tabs.has-tab-indicator .wiki-subtab-btn,
+.news-category-tags.has-tab-indicator .news-tag-btn,
+.lab-subnav-bar.has-tab-indicator .lab-subtab-btn {
+  position: relative;
+  z-index: 1;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Let the single sliding pill own the active highlight background */
+.wiki-subnav-tabs.has-tab-indicator .wiki-subtab-btn.active,
+.mobile-h5-app .wiki-subnav-tabs.has-tab-indicator .wiki-subtab-btn.active {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  color: #ffffff !important;
+}
+
+.news-category-tags.has-tab-indicator .news-tag-btn.active,
+.mobile-h5-app .news-category-tags.has-tab-indicator .news-tag-btn.active,
+:root[data-surface="light"] .mobile-h5-app .news-category-tags.has-tab-indicator .news-tag-btn.active {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  color: #ffffff !important;
+}
+
+.lab-subnav-bar.has-tab-indicator .lab-subtab-btn.active {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  color: var(--accent-btn-text, #ffffff) !important;
+}
+
+.subtab-pill-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  border-radius: 18px;
+  background: var(--accent-gradient, linear-gradient(135deg, #38bdf8, #6366f1));
+  box-shadow: 0 2px 10px rgba(56, 189, 248, 0.32);
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  will-change: transform, width;
+  transition: opacity 0.16s ease;
+}
+
+.mobile-h5-app .wiki-subnav-tabs .subtab-pill-indicator {
+  border-radius: 14px;
+  box-shadow: 0 2px 8px rgba(56, 189, 248, 0.35);
+}
+
+.news-category-tags .subtab-pill-indicator {
+  border-radius: 9999px;
+}
+
+.mobile-h5-app .news-category-tags .subtab-pill-indicator {
+  border-radius: 18px;
+  background: var(--color-primary, #6366f1);
+  box-shadow: 0 2px 8px rgba(99, 102, 241, 0.35);
+}
+
+.lab-subnav-bar .subtab-pill-indicator {
+  border-radius: 8px;
+  background: var(--accent-btn-bg, var(--accent-color, #0369a1));
+  box-shadow: 0 2px 10px rgba(56, 189, 248, 0.3);
+}
+
+/* ─── 3. ViewPager2 Live-Peek Stage Rules (Active ONLY during drag / slide) ─── */
+.vp-stage-active {
+  position: relative !important;
+  overflow-x: hidden !important;
+}
+
+.vp-stage-active .vp-active-pane,
+.vp-stage-active .vp-pane-visible {
+  animation: none !important;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* Ensure Box subpanels can render side-by-side ONLY while ViewPager drag/slide is active */
+body.mobile-h5-app #panel-box.vp-stage-active #box-subpanel-list.vp-pane-visible,
+body.mobile-h5-app #panel-box.vp-stage-active #box-subpanel-lab.vp-pane-visible,
+body:not(.mobile-h5-app) #panel-box .vp-stage-active #box-subpanel-list.vp-pane-visible,
+body:not(.mobile-h5-app) #panel-box .vp-stage-active #box-subpanel-lab.vp-pane-visible,
+body:not(.mobile-h5-app) #panel-box.vp-stage-active #box-subpanel-list.vp-pane-visible,
+body:not(.mobile-h5-app) #panel-box.vp-stage-active #box-subpanel-lab.vp-pane-visible,
+#panel-box.vp-stage-active #box-subpanel-list.vp-pane-visible,
+#panel-box.vp-stage-active #box-subpanel-lab.vp-pane-visible,
+.box-main-content.vp-stage-active #box-subpanel-list.vp-pane-visible,
+.box-main-content.vp-stage-active #box-subpanel-lab.vp-pane-visible {
+  display: flex !important;
+  flex-direction: column !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+body.mobile-h5-app #panel-box.vp-stage-active #box-subpanel-lab.vp-pane-visible,
+body:not(.mobile-h5-app) #panel-box .vp-stage-active #box-subpanel-lab.vp-pane-visible,
+body:not(.mobile-h5-app) #panel-box.vp-stage-active #box-subpanel-lab.vp-pane-visible,
+.box-main-content.vp-stage-active #box-subpanel-lab.vp-pane-visible {
+  display: block !important;
+}
+
+/* Ensure Wiki & Lab subpanels can render side-by-side ONLY while ViewPager drag/slide is active */
+.wiki-main-container.vp-stage-active .wiki-subpanel.vp-pane-visible,
+.appraisal-lab-seamless-view.vp-stage-active .lab-subpanel.vp-pane-visible {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+.mobile-h5-app .wiki-main-container.vp-stage-active #wiki-subpanel-ingredients.vp-pane-visible,
+.mobile-h5-app .wiki-main-container.vp-stage-active #wiki-subpanel-values.vp-pane-visible {
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+/* News live-peek sibling list container */
+.news-content-container.vp-stage-active {
+  position: relative !important;
+  overflow-x: hidden !important;
+}
+
+.vp-news-peek-pane {
+  box-sizing: border-box;
+}
+
+/* Light theme TabLayout ink bar tuning */
+:root[data-surface="light"] .mobile-h5-app .box-subnav-bar.has-tablayout-indicator .tablayout-ink-indicator {
+  background: var(--color-primary, #4f46e5);
+  box-shadow: 0 -1px 6px rgba(79, 70, 229, 0.25);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tablayout-ripple-burst {
+    animation: none !important;
+    display: none !important;
+  }
+}
