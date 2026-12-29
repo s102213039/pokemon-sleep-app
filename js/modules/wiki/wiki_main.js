@@ -40,6 +40,12 @@
               if (typeof window !== 'undefined' && window.I18N && typeof window.I18N.updatePageTranslations === 'function') {
                 try { window.I18N.updatePageTranslations(); } catch (e) {}
               }
+              if (typeof _wikiPager !== 'undefined' && _wikiPager && typeof _wikiPager.syncFragments === 'function') {
+                try { _wikiPager.syncFragments(); } catch (e) {}
+              }
+              if (typeof window !== 'undefined' && window.SubtabPager && typeof window.SubtabPager.prewarmPaneImages === 'function') {
+                try { window.SubtabPager.prewarmPaneImages(p, 120); } catch (e) {}
+              }
             }
           }).catch(() => {});
           return `<div style="text-align:center;padding:48px 16px;color:var(--text-muted);">${window.I18N?.t?.('pokedex.loading') ?? '載入中...'}</div>`;
@@ -56,8 +62,18 @@
             if (p) {
               p.innerHTML = renderIslandsSubpanel();
               if (typeof p.removeAttribute === 'function') p.removeAttribute('data-wiki-pending');
+              try { placeIslandSceneLayer(true); } catch (e) {}
+              if (currentWikiSubTab === 'islands') {
+                try { bindIslandSpawnsCoordinator(); } catch (e) {}
+              }
               if (typeof window !== 'undefined' && window.I18N && typeof window.I18N.updatePageTranslations === 'function') {
                 try { window.I18N.updatePageTranslations(); } catch (e) {}
+              }
+              if (typeof _wikiPager !== 'undefined' && _wikiPager && typeof _wikiPager.syncFragments === 'function') {
+                try { _wikiPager.syncFragments(); } catch (e) {}
+              }
+              if (typeof window !== 'undefined' && window.SubtabPager && typeof window.SubtabPager.prewarmPaneImages === 'function') {
+                try { window.SubtabPager.prewarmPaneImages(p, 120); } catch (e) {}
               }
             }
           }).catch(() => {});

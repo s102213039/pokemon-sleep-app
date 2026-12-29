@@ -18,19 +18,53 @@
   function releaseIslandSpawnsPin() {
     const els = getIslandSpawnsCoordinatorEls();
     if (els.card) {
-      els.card.classList.remove('is-spawns-pinned');
+      els.card.classList.remove('is-spawns-pinned', 'is-spawns-drag-frozen');
       els.card.style.left = '';
       els.card.style.width = '';
       els.card.style.removeProperty('--spawns-pin-top');
       els.card.style.removeProperty('--spawns-pin-h');
+      els.card.style.removeProperty('--spawns-drag-top');
     }
     if (els.host) els.host.style.height = '';
     if (els.wrap) els.wrap.scrollTop = 0;
   }
 
+  function freezeIslandSpawnsPinForDrag(freeze) {
+    if (!document.body || !document.body.classList.contains('mobile-h5-app')) return;
+    const els = getIslandSpawnsCoordinatorEls();
+    if (!els.card || !els.host) return;
+    if (freeze) {
+      if (!els.card.classList.contains('is-spawns-pinned')) return;
+      if (els.card.classList.contains('is-spawns-drag-frozen')) return;
+      const pinTop = els.subnav
+        ? els.subnav.getBoundingClientRect().bottom
+        : (els.scroller ? els.scroller.getBoundingClientRect().top : 0);
+      const hostRect = els.host.getBoundingClientRect();
+      const offsetTop = Math.max(0, Math.round(pinTop - hostRect.top));
+      els.card.style.setProperty('--spawns-drag-top', offsetTop + 'px');
+      els.card.classList.add('is-spawns-drag-frozen');
+    } else {
+      if (els.card.classList.contains('is-spawns-drag-frozen')) {
+        els.card.classList.remove('is-spawns-drag-frozen');
+        els.card.style.removeProperty('--spawns-drag-top');
+      }
+      if (islandSpawnsTabActive()) {
+        applyIslandSpawnsCoordinator();
+      }
+    }
+  }
+
   function applyIslandSpawnsCoordinator() {
     if (!document.body || !document.body.classList.contains('mobile-h5-app')) return;
+    const islandsPane = document.getElementById('wiki-subpanel-islands');
+    if (islandsPane && (islandsPane.classList.contains('vp-active-pane') || islandsPane.classList.contains('vp-pane-visible'))) {
+      return;
+    }
     if (!islandSpawnsTabActive()) {
+      if (islandsPane && islandsPane.classList.contains('vp-pane-offscreen')) {
+        freezeIslandSpawnsPinForDrag(true);
+        return;
+      }
       releaseIslandSpawnsPin();
       return;
     }

@@ -291,11 +291,13 @@
     try {
       if (typeof navigator !== 'undefined' && navigator.connection && navigator.connection.saveData) return;
     } catch (e) {}
-    const limit = typeof maxCount === 'number' ? maxCount : 48;
+    const decodeBudget = typeof maxCount === 'number' ? maxCount : 120;
+    const eagerCap = 1200;
     const imgs = pane.querySelectorAll('img');
     if (!imgs || !imgs.length) return;
-    let count = 0;
-    for (let i = 0; i < imgs.length && count < limit; i++) {
+    let decodedCount = 0;
+    const eagerLimit = Math.min(imgs.length, eagerCap);
+    for (let i = 0; i < eagerLimit; i++) {
       const img = imgs[i];
       if (!img) continue;
       if (img.loading === 'lazy') {
@@ -304,13 +306,15 @@
       if (typeof img.removeAttribute === 'function' && img.getAttribute && img.getAttribute('loading') === 'lazy') {
         try { img.removeAttribute('loading'); } catch (e) {}
       }
+      if (decodedCount >= decodeBudget) continue;
+      const src = img.currentSrc || (typeof img.getAttribute === 'function' ? img.getAttribute('src') : img.src) || '';
       if (typeof img.decode === 'function' && !img.complete) {
         try { img.decode().catch(() => {}); } catch (e) {}
       }
-      const src = img.currentSrc || (typeof img.getAttribute === 'function' ? img.getAttribute('src') : img.src) || '';
       if (src && !src.startsWith('data:') && !_decodedImageUrls.has(src)) {
         _decodedImageUrls.add(src);
-        if (_decodedImageUrls.size > 600) _decodedImageUrls.clear();
+        if (_decodedImageUrls.size > 900) _decodedImageUrls.clear();
+        decodedCount++;
         try {
           if (typeof Image === 'function') {
             const loader = new Image();
@@ -320,7 +324,6 @@
           }
         } catch (e) {}
       }
-      count++;
     }
   }
 

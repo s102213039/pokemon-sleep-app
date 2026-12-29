@@ -201,7 +201,8 @@ body:not(.mobile-h5-app) .box-subnav-bar.has-tablayout-indicator .tablayout-ink-
 
 .vp-fragment-stage.vp-stage-fixed-viewport .vp-pane-offscreen,
 .mobile-h5-app #panel-wiki .vp-stage-fixed-viewport .wiki-subpanel.vp-pane-offscreen,
-.mobile-h5-app #panel-box.vp-stage-fixed-viewport .box-subpanel-view.vp-pane-offscreen {
+.mobile-h5-app #panel-box.vp-stage-fixed-viewport .box-subpanel-view.vp-pane-offscreen,
+.mobile-h5-app #appraisal-lab-container .vp-stage-fixed-viewport .lab-subpanel.vp-pane-offscreen {
   height: var(--vp-stage-h, 100%) !important;
   max-height: var(--vp-stage-h, 100%) !important;
 }
@@ -284,6 +285,8 @@ body:not(.mobile-h5-app) #panel-box.vp-stage-active #box-subpanel-lab.vp-pane-vi
   opacity: 1 !important;
 }
 
+.wiki-main-container.vp-stage-active #wiki-subpanel-skills_ladder.vp-pane-visible,
+.wiki-main-container.vp-fragment-stage #wiki-subpanel-skills_ladder.vp-pane-offscreen,
 .mobile-h5-app .wiki-main-container.vp-stage-active #wiki-subpanel-ingredients.vp-pane-visible,
 .mobile-h5-app .wiki-main-container.vp-stage-active #wiki-subpanel-skills_ladder.vp-pane-visible,
 .mobile-h5-app .wiki-main-container.vp-stage-active #wiki-subpanel-values.vp-pane-visible,

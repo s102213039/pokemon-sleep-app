@@ -263,6 +263,14 @@ body:not(.mobile-h5-app) #pokedex-detail-modal .pokedex-calc-unified-box {
   max-height: none !important;
 }
 
+.mobile-h5-app #wiki-subpanel-islands .island-spawns-card.is-spawns-pinned.is-spawns-drag-frozen {
+  position: absolute !important;
+  top: var(--spawns-drag-top, 0px) !important;
+  left: 0 !important;
+  right: 0 !important;
+  width: 100% !important;
+}
+
 .mobile-h5-app #wiki-subpanel-islands .island-spawns-card > .wiki-card-header {
   position: relative !important;
   top: auto !important;

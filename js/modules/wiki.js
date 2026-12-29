@@ -1587,22 +1587,58 @@
         getTabs: _getWikiOrderedSubtabs,
         getCurrentTab: () => currentWikiSubTab,
         getPanel: (tabId) => document.getElementById(`wiki-subpanel-${tabId}`),
-        getPeekDisplay: (tabId) => (isMobileH5 && (tabId === 'ingredients' || tabId === 'skills_ladder' || tabId === 'values') ? 'flex' : 'block'),
+        getPeekDisplay: (tabId) => (tabId === 'skills_ladder' || (isMobileH5 && (tabId === 'ingredients' || tabId === 'values')) ? 'flex' : 'block'),
         getScrollContainer: () => (isMobileH5 ? (document.getElementById(`wiki-subpanel-${currentWikiSubTab}`) || panelWiki) : panelWiki),
+        getClipTop: isMobileH5 ? null : () => {
+          const bar = panelWiki.querySelector ? panelWiki.querySelector('.wiki-subnav-bar') : null;
+          if (bar && typeof bar.getBoundingClientRect === 'function') {
+            const b = bar.getBoundingClientRect().bottom;
+            if (b > 0) return Math.round(b);
+          }
+          return 128;
+        },
         stickyHeaderOffset: 38,
-        windowStickyOffset: isMobileH5 ? 0 : 64,
+        windowStickyOffset: isMobileH5 ? 0 : 128,
         preparePanel: (tabId) => _prepareWikiSubpanelForPeek(tabId),
         onDragStart: (fromTab) => {
-          if (fromTab === 'islands') {
-            try { releaseIslandSpawnsPin(); } catch (e) {}
+          if (fromTab === 'islands' && isMobileH5) {
+            try { freezeIslandSpawnsPinForDrag(true); } catch (e) {}
           }
         },
-        commitTab: (targetTab) => switchWikiSubTab(targetTab, { fromPager: true })
+        onDragProgress: (progress, fromTab, toTab, isCleanup) => {
+          if (isCleanup) {
+            if (isMobileH5 && currentWikiSubTab === 'islands') {
+              try { freezeIslandSpawnsPinForDrag(false); } catch (e) {}
+            }
+            if (!isMobileH5) {
+              const layer = document.querySelector('#panel-wiki > .island-scene-layer');
+              if (layer && layer.style) layer.style.removeProperty('opacity');
+              try { placeIslandSceneLayer(); } catch (e) {}
+            }
+            return;
+          }
+          if (!isMobileH5 && (toTab === 'islands' || fromTab === 'islands')) {
+            try {
+              const layer = ensureIslandSceneLayer(panelWiki);
+              if (layer) {
+                const isl = ISLANDS_DATA.find(i => i.id === currentIslandId) || ISLANDS_DATA[0];
+                const src = islandSceneSrc(isl);
+                const img = layer.querySelector && layer.querySelector('.island-scene-photo');
+                if (img && src && img.getAttribute('src') !== src) img.src = src;
+                layer.classList.remove('island-scene-hidden');
+                panelWiki.classList.add('has-island-scene');
+                const op = toTab === 'islands' ? progress : (1 - progress);
+                layer.style.opacity = String(Math.max(0, Math.min(1, op)).toFixed(2));
+              }
+            } catch (e) {}
+          }
+        },
+        commitTab: (targetTab) => switchWikiSubTab(targetTab, { fromPager: true, preserveScroll: true })
       });
     }
   }
 
-  function _commitWikiSubTabSwitch(targetTab) {
+  function _commitWikiSubTabSwitch(targetTab, preserveScroll) {
     currentWikiSubTab = targetTab;
 
     try {
@@ -1734,7 +1770,7 @@
       }
     }
 
-    if (!isMobileH5 && typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+    if (!isMobileH5 && !preserveScroll && typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
       window.scrollTo(0, 0);
     }
     const ladderSidebar = document.getElementById('ladder-filter-sidebar');
@@ -1831,10 +1867,15 @@
         } else {
           placeIslandSceneLayer();
         }
+        try { freezeIslandSpawnsPinForDrag(false); } catch (e) {}
         try { bindIslandSpawnsCoordinator(); } catch (e) {}
       } catch (e) {}
     } else {
-      try { releaseIslandSpawnsPin(); } catch (e) {}
+      if (isMobileH5) {
+        try { freezeIslandSpawnsPinForDrag(true); } catch (e) {}
+      } else {
+        try { releaseIslandSpawnsPin(); } catch (e) {}
+      }
       try { placeIslandSceneLayer(); } catch (e) {}
     }
 
@@ -1850,18 +1891,19 @@
     if (!VALID_WIKI_SUBTABS.includes(targetTab)) targetTab = 'skills';
     const prevTab = currentWikiSubTab;
     const fromPager = !!(options && options.fromPager);
+    const preserveScroll = !!(options && options.preserveScroll);
     if (!_wikiPager) {
       try { bindWikiSubtabPager(); } catch (e) {}
     }
 
     if (!fromPager && _wikiPager && prevTab && prevTab !== targetTab) {
       _wikiPager.animateTo(prevTab, targetTab, (aborted) => {
-        if (!aborted) _commitWikiSubTabSwitch(targetTab);
+        if (!aborted) _commitWikiSubTabSwitch(targetTab, true);
       });
       return;
     }
 
-    _commitWikiSubTabSwitch(targetTab);
+    _commitWikiSubTabSwitch(targetTab, preserveScroll);
   }
 
   function openLadderSidebar() {
@@ -6812,19 +6854,53 @@
   function releaseIslandSpawnsPin() {
     const els = getIslandSpawnsCoordinatorEls();
     if (els.card) {
-      els.card.classList.remove('is-spawns-pinned');
+      els.card.classList.remove('is-spawns-pinned', 'is-spawns-drag-frozen');
       els.card.style.left = '';
       els.card.style.width = '';
       els.card.style.removeProperty('--spawns-pin-top');
       els.card.style.removeProperty('--spawns-pin-h');
+      els.card.style.removeProperty('--spawns-drag-top');
     }
     if (els.host) els.host.style.height = '';
     if (els.wrap) els.wrap.scrollTop = 0;
   }
 
+  function freezeIslandSpawnsPinForDrag(freeze) {
+    if (!document.body || !document.body.classList.contains('mobile-h5-app')) return;
+    const els = getIslandSpawnsCoordinatorEls();
+    if (!els.card || !els.host) return;
+    if (freeze) {
+      if (!els.card.classList.contains('is-spawns-pinned')) return;
+      if (els.card.classList.contains('is-spawns-drag-frozen')) return;
+      const pinTop = els.subnav
+        ? els.subnav.getBoundingClientRect().bottom
+        : (els.scroller ? els.scroller.getBoundingClientRect().top : 0);
+      const hostRect = els.host.getBoundingClientRect();
+      const offsetTop = Math.max(0, Math.round(pinTop - hostRect.top));
+      els.card.style.setProperty('--spawns-drag-top', offsetTop + 'px');
+      els.card.classList.add('is-spawns-drag-frozen');
+    } else {
+      if (els.card.classList.contains('is-spawns-drag-frozen')) {
+        els.card.classList.remove('is-spawns-drag-frozen');
+        els.card.style.removeProperty('--spawns-drag-top');
+      }
+      if (islandSpawnsTabActive()) {
+        applyIslandSpawnsCoordinator();
+      }
+    }
+  }
+
   function applyIslandSpawnsCoordinator() {
     if (!document.body || !document.body.classList.contains('mobile-h5-app')) return;
+    const islandsPane = document.getElementById('wiki-subpanel-islands');
+    if (islandsPane && (islandsPane.classList.contains('vp-active-pane') || islandsPane.classList.contains('vp-pane-visible'))) {
+      return;
+    }
     if (!islandSpawnsTabActive()) {
+      if (islandsPane && islandsPane.classList.contains('vp-pane-offscreen')) {
+        freezeIslandSpawnsPinForDrag(true);
+        return;
+      }
       releaseIslandSpawnsPin();
       return;
     }
@@ -12917,6 +12993,12 @@
               if (typeof window !== 'undefined' && window.I18N && typeof window.I18N.updatePageTranslations === 'function') {
                 try { window.I18N.updatePageTranslations(); } catch (e) {}
               }
+              if (typeof _wikiPager !== 'undefined' && _wikiPager && typeof _wikiPager.syncFragments === 'function') {
+                try { _wikiPager.syncFragments(); } catch (e) {}
+              }
+              if (typeof window !== 'undefined' && window.SubtabPager && typeof window.SubtabPager.prewarmPaneImages === 'function') {
+                try { window.SubtabPager.prewarmPaneImages(p, 120); } catch (e) {}
+              }
             }
           }).catch(() => {});
           return `<div style="text-align:center;padding:48px 16px;color:var(--text-muted);">${window.I18N?.t?.('pokedex.loading') ?? '載入中...'}</div>`;
@@ -12933,8 +13015,18 @@
             if (p) {
               p.innerHTML = renderIslandsSubpanel();
               if (typeof p.removeAttribute === 'function') p.removeAttribute('data-wiki-pending');
+              try { placeIslandSceneLayer(true); } catch (e) {}
+              if (currentWikiSubTab === 'islands') {
+                try { bindIslandSpawnsCoordinator(); } catch (e) {}
+              }
               if (typeof window !== 'undefined' && window.I18N && typeof window.I18N.updatePageTranslations === 'function') {
                 try { window.I18N.updatePageTranslations(); } catch (e) {}
+              }
+              if (typeof _wikiPager !== 'undefined' && _wikiPager && typeof _wikiPager.syncFragments === 'function') {
+                try { _wikiPager.syncFragments(); } catch (e) {}
+              }
+              if (typeof window !== 'undefined' && window.SubtabPager && typeof window.SubtabPager.prewarmPaneImages === 'function') {
+                try { window.SubtabPager.prewarmPaneImages(p, 120); } catch (e) {}
               }
             }
           }).catch(() => {});

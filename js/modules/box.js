@@ -900,6 +900,10 @@
 
   function saveUserBox(skipCloudPush = false) {
     try {
+      const area = typeof document !== 'undefined' && typeof document.getElementById === 'function'
+        ? document.getElementById('box-content-area')
+        : null;
+      if (area && area.dataset) area.dataset.boxDirty = '1';
       const storage = getBoxStorage();
       if (storage) {
         storage.setItem(STORAGE_KEY, JSON.stringify(userBox));
@@ -7800,6 +7804,26 @@
   let _boxTabIndicator = null;
   let _boxPager = null;
 
+  function _computeBoxLabSig() {
+    const lang = (typeof window !== 'undefined' && window.I18N && typeof window.I18N.getLanguage === 'function') ? window.I18N.getLanguage() : 'zh-TW';
+    return `${lang}|${userBox.length}|${userBox.map(p => [
+      p.uid || '',
+      p.pokemonId || p.pkmId || '',
+      p.name || '',
+      p.nickname || '',
+      p.level || 1,
+      p.skillLevel || p.mainSkillLevel || p.main_skill_level || 1,
+      p.nature || '',
+      p.cleanseMint ? 1 : 0,
+      p.ribbon || 0,
+      p.isShiny || p.shiny ? 1 : 0,
+      p.ing1 || '',
+      p.ing2 || '',
+      p.ing3 || '',
+      (p.subskills || []).join('.')
+    ].join(':')).join(',')}`;
+  }
+
   function bindBoxSubtabPager() {
     if (typeof document === 'undefined' || typeof window === 'undefined' || !window.SubtabPager) return;
     const panelBox = document.getElementById('panel-box');
@@ -7851,8 +7875,7 @@
             const labContainer = document.getElementById('appraisal-lab-container');
             if (labContainer) {
               labContainer.style.display = 'block';
-              const lang = (window.I18N && typeof window.I18N.getLanguage === 'function') ? window.I18N.getLanguage() : 'zh-TW';
-              const sig = `${lang}|${userBox.map(p => `${p.uid}:${p.level}:${p.nature || ''}:${p.ing2 || ''}:${p.ing3 || ''}:${(p.subskills || []).join('.')}`).join(',')}`;
+              const sig = _computeBoxLabSig();
               if (window.AppraisalLab && typeof window.AppraisalLab.renderLab === 'function' && (!labContainer.children || labContainer.children.length === 0 || labContainer.dataset.labSig !== sig)) {
                 try {
                   window.AppraisalLab.renderLab(labContainer);
@@ -7991,8 +8014,7 @@
       const labContainer = document.getElementById('appraisal-lab-container');
       if (labContainer) {
         labContainer.style.display = 'block';
-        const lang = (window.I18N && typeof window.I18N.getLanguage === 'function') ? window.I18N.getLanguage() : 'zh-TW';
-        const sig = `${lang}|${userBox.map(p => `${p.uid}:${p.level}:${p.nature || ''}:${p.ing2 || ''}:${p.ing3 || ''}:${(p.subskills || []).join('.')}`).join(',')}`;
+        const sig = _computeBoxLabSig();
         if (window.AppraisalLab && typeof window.AppraisalLab.renderLab === 'function' && (!labContainer.children || labContainer.children.length === 0 || labContainer.dataset.labSig !== sig)) {
           window.AppraisalLab.renderLab(labContainer);
           labContainer.dataset.labSig = sig;
@@ -8177,7 +8199,11 @@
         if (typeof window !== 'undefined' && window.AppraisalLab && typeof window.AppraisalLab.updateBoxItems === 'function') {
           try { window.AppraisalLab.updateBoxItems(); } catch (e) {}
         }
+        if (_boxPager && typeof _boxPager.prewarm === 'function') {
+          try { _boxPager.prewarm(35); } catch (e) {}
+        }
       },
+      _computeBoxLabSig,
       ensureInitialized: ensureBoxInitialized,
       reloadUserBox: () => { loadUserBox(); renderBox(); },
       sanitizeImportedPokemon: sanitizeImportedPokemon,

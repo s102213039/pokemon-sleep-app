@@ -3192,8 +3192,10 @@ const TARGET_TOP_RECIPES = [
   }
 
   function enterEditMode() {
+    const prevSubTab = ['team', 'compare', 'growth'].includes(labState.currentSubTab) ? labState.currentSubTab : 'team';
     labState.currentSubTab = 'single';
     labState.editBackup = {
+      prevSubTab: prevSubTab,
       selectedPkmId: labState.selectedPkmId,
       nickname: labState.nickname,
       level: labState.level,
@@ -3209,6 +3211,9 @@ const TARGET_TOP_RECIPES = [
   }
 
   function cancelEditMode() {
+    const restoreSubTab = (labState.editBackup && ['team', 'compare', 'growth'].includes(labState.editBackup.prevSubTab))
+      ? labState.editBackup.prevSubTab
+      : 'team';
     if (labState.editBackup) {
       if (labState.editBackup.selectedPkmId) {
         labState.selectedPkmId = labState.editBackup.selectedPkmId;
@@ -3224,6 +3229,7 @@ const TARGET_TOP_RECIPES = [
     } else {
       resetToBoxOriginal();
     }
+    labState.currentSubTab = restoreSubTab;
     labState.editMode = false;
     labState.activeSubskillSlot = 1;
     updateLabUI();
@@ -3252,7 +3258,11 @@ const TARGET_TOP_RECIPES = [
       labState.skillLevel = parseInt(skillSel.value, 10) || 1;
     }
 
+    const restoreSubTab = (labState.editBackup && ['team', 'compare', 'growth'].includes(labState.editBackup.prevSubTab))
+      ? labState.editBackup.prevSubTab
+      : 'team';
     if (!labState.selectedBoxUid) {
+      labState.currentSubTab = restoreSubTab;
       labState.editMode = false;
       labState.editBackup = null;
       updateLabUI();
@@ -3287,6 +3297,7 @@ const TARGET_TOP_RECIPES = [
       if (window.UserBox && typeof window.UserBox.setUserBox === 'function') {
         window.UserBox.setUserBox(userBox);
       }
+      labState.currentSubTab = restoreSubTab;
       labState.editMode = false;
       labState.editBackup = null;
       labState.isCustomized = false;
@@ -7333,6 +7344,10 @@ const TARGET_TOP_RECIPES = [
     const currentPkm = findBasePkm(labState.selectedPkmId) || pokemons[0];
     // Spec icon helper reference for subviews: getSpecialtyIconHtml(currentPkm.specialty, 16)
 
+    if (!labState.editMode && !['team', 'compare', 'growth'].includes(labState.currentSubTab)) {
+      labState.currentSubTab = 'team';
+    }
+
     // Auto populate team if empty
     if (labState.teamSlots.every(s => !s) && userBox.length > 0) {
       autoOptimizeTeam(false);
@@ -7415,13 +7430,16 @@ const TARGET_TOP_RECIPES = [
             gestureHost: targetElement,
             stageHost: seamlessView,
             btnSelector: '.lab-subtab-btn',
+            fillStageBelowSubnav: isMobileH5,
             keepOffscreenLaidOut: true,
             prewarmAll: true,
             getIndicator: () => window._labTabIndicator || null,
             getTabs: () => ['team', 'compare', 'growth'],
             getCurrentTab: () => labState.currentSubTab,
             getPanel: (tabId) => document.getElementById(`lab-subpanel-${tabId}`),
-            getScrollContainer: () => document.getElementById('box-subpanel-lab'),
+            getScrollContainer: () => (isMobileH5
+              ? (document.getElementById(`lab-subpanel-${labState.currentSubTab}`) || document.getElementById('box-subpanel-lab'))
+              : document.getElementById('box-subpanel-lab')),
             stickyHeaderOffset: 0,
             windowStickyOffset: isMobileH5 ? 0 : 64,
             shouldBlockSwipe: (targetEl, dx, dy, currentTab) => {
@@ -7435,6 +7453,10 @@ const TARGET_TOP_RECIPES = [
           });
         }
       } catch (e) {}
+    }
+
+    if (targetElement.dataset && typeof window !== 'undefined' && window.PokemonBoxApp && typeof window.PokemonBoxApp._computeBoxLabSig === 'function') {
+      try { targetElement.dataset.labSig = window.PokemonBoxApp._computeBoxLabSig(); } catch (e) {}
     }
   }
 

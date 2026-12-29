@@ -813,5 +813,79 @@ check('13. Fragment CSS & JS architectural guards across Wiki, Box, Lab, and New
   assert(stylesCss.includes('#wiki-subpanel-islands:not(.vp-pane-offscreen):not(.vp-pane-visible)'), 'CSS must scope #wiki-subpanel-islands position:relative away from offscreen/peek panes');
 });
 
+check('14. Scrolled shared-scroller compensation & >48 eager image promotion', () => {
+  const env = createMockDom();
+  const scroller = new env.MockElement('DIV', 'panel-news', 'view-panel');
+  scroller.scrollTop = 500;
+  scroller.getBoundingClientRect = () => ({ left: 0, top: 52, width: 394, height: 700, bottom: 752 });
+  const stage = new env.MockElement('DIV', '', 'news-content-container');
+  stage.getBoundingClientRect = () => ({ left: 0, top: 4, width: 394, height: 1400, bottom: 1404 });
+  const p0 = new env.MockElement('DIV', 'news-list-container', 'news-list-grid');
+  const p1 = new env.MockElement('DIV', 'news-list-pane-event', 'news-list-grid');
+  p0.offsetParent = stage;
+  p0.offsetTop = 0;
+  p0.innerHTML = '<article>All</article>';
+  p1.innerHTML = '<article>Event</article>';
+  // Attach 80 mock lazy images to p1 to verify >48 eager promotion
+  const imgs = [];
+  for (let i = 0; i < 80; i++) {
+    const img = new env.MockElement('IMG', '', '');
+    img.loading = 'lazy';
+    img.setAttribute('loading', 'lazy');
+    img.src = `assets/icons/pkm_${i % 20}.webp`;
+    img.complete = false;
+    imgs.push(img);
+  }
+  p1.querySelectorAll = (sel) => (sel === 'img' ? imgs : []);
+  stage.appendChild(p0);
+  stage.appendChild(p1);
+  scroller.appendChild(stage);
+  env.body.appendChild(scroller);
+
+  let current = 'ALL';
+  env.SubtabPager.attachViewPager({
+    id: 'scrolled-shared-test',
+    gestureHost: scroller,
+    stageHost: stage,
+    keepOffscreenLaidOut: true,
+    prewarmAll: true,
+    getTabs: () => ['ALL', 'event'],
+    getCurrentTab: () => current,
+    getPanel: (t) => (t === 'ALL' ? p0 : p1),
+    getScrollContainer: () => scroller,
+    commitTab: (t) => { current = t; }
+  });
+
+  // Verify ALL 80 images had loading="lazy" promoted to eager (not capped at 48)
+  const stillLazy = imgs.filter(img => img.loading === 'lazy' || img.getAttribute('loading') === 'lazy').length;
+  assert.strictEqual(stillLazy, 0, 'prewarmPaneImages must promote loading=lazy on all >48 images in fragment');
+
+  // Swipe ALL -> event while scrolled (stageRect.top=4, clipTop=52 => offset=48px)
+  env.setNow(8000);
+  scroller.dispatchEvent({ type: 'touchstart', target: p0, touches: [{ clientX: 320, clientY: 200 }] });
+  env.setNow(8040);
+  scroller.dispatchEvent({ type: 'touchmove', target: p0, touches: [{ clientX: 120, clientY: 200 }], cancelable: true, preventDefault() {}, stopPropagation() {} });
+  assert.strictEqual(p1.style.top, '48px', 'Peek pane must mount at visibleTop=48px while scrolled');
+  scroller.dispatchEvent({ type: 'touchend', target: p0 });
+  assert.strictEqual(current, 'event', 'Swipe must commit to event');
+  assert.strictEqual(scroller.scrollTop, 452, 'Shared scroller must synchronously compensate scrollTop by -48px on settle to eliminate vertical jump');
+});
+
+check('15. Regression guards: Box FAB :has() offscreen exclusion, labSig completeness, Lab editMode restore, Islands drag-freeze, News sibling refresh', () => {
+  const stylesCss = fs.readFileSync(path.join(ROOT, 'css/styles.css'), 'utf8');
+  const boxJs = fs.readFileSync(path.join(ROOT, 'js/modules/box.js'), 'utf8');
+  const labJs = fs.readFileSync(path.join(ROOT, 'js/modules/appraisal.js'), 'utf8');
+  const wikiJs = fs.readFileSync(path.join(ROOT, 'js/modules/wiki.js'), 'utf8');
+  const newsJs = fs.readFileSync(path.join(ROOT, 'js/modules/news.js'), 'utf8');
+
+  assert(stylesCss.includes('#box-subpanel-lab:not([style*="display: none"]):not([style*="display:none"]):not(.vp-pane-offscreen):not(.vp-pane-visible)'), 'h5_fab_drawer.css must exclude offscreen/peek Lab from hiding Box FAB and bookmark handle');
+  assert(stylesCss.includes('.is-spawns-drag-frozen'), 'modal_overrides.css must include .is-spawns-drag-frozen for zero-jump Islands drag');
+  assert(stylesCss.includes('.wiki-main-container.vp-stage-active #wiki-subpanel-skills_ladder.vp-pane-visible'), 'subtab_pager.css must enforce flex display on Desktop skills_ladder peek/offscreen');
+  assert(boxJs.includes('_computeBoxLabSig') && boxJs.includes('p.nickname') && boxJs.includes('boxDirty'), 'box.js must hash all Pokemon fields in _computeBoxLabSig and mark boxDirty on saveUserBox');
+  assert(labJs.includes('prevSubTab') && labJs.includes('fillStageBelowSubnav: isMobileH5'), 'appraisal.js must restore prevSubTab after editMode and enable fixed-viewport fragments on Mobile H5');
+  assert(wikiJs.includes('freezeIslandSpawnsPinForDrag'), 'wiki.js must freeze/restore Islands spawns pin across drags without jumping');
+  assert(newsJs.includes('Keep already-mounted sibling News category fragments synchronized'), 'news.js renderNews must keep sibling fragments synced across hidden language switches');
+});
+
 console.log(`\nSubtabPager Suite Result: ${passed} Passed, ${failed} Failed (Total ${passed + failed})\n`);
 if (failed > 0) process.exit(1);

@@ -16343,7 +16343,6 @@ body:not(.mobile-h5-app) .appraisal-radar-block {
 
 .lab-subpanel {
   width: 100%;
-  animation: fadeIn 0.2s ease;
 }
 
 /* 幫手組隊 (Team Builder & Simulator) */
@@ -22700,7 +22699,7 @@ html[lang="en"] .mobile-h5-app .pokemon-table .th-ing {
 .mobile-h5-app.pokemon-active #sidebar-bookmark-handle:not(.drawer-open),
 .mobile-h5-app #panel-pokemon:not([style*="display: none"]):not([style*="display:none"]) #sidebar-bookmark-handle:not(.drawer-open),
 .mobile-h5-app #panel-recipes:not([style*="display: none"]):not([style*="display:none"]) #recipe-sidebar-bookmark-handle:not(.drawer-open),
-.mobile-h5-app #panel-box:not(.box-lab-active):not([style*="display: none"]):not([style*="display:none"]):not(:has(#box-subpanel-lab:not([style*="display: none"]):not([style*="display:none"]))) #box-sidebar-bookmark-handle:not(.drawer-open),
+.mobile-h5-app #panel-box:not(.box-lab-active):not([style*="display: none"]):not([style*="display:none"]):not(:has(#box-subpanel-lab:not([style*="display: none"]):not([style*="display:none"]):not(.vp-pane-offscreen):not(.vp-pane-visible))) #box-sidebar-bookmark-handle:not(.drawer-open),
 .mobile-h5-app.ing-ladder-active #ladder-sidebar-bookmark-handle:not(.drawer-open),
 .mobile-h5-app.ladder-active #panel-wiki:has(#wiki-subpanel-ingredients.active) #ladder-sidebar-bookmark-handle:not(.drawer-open),
 .mobile-h5-app.skill-ladder-active #skill-ladder-sidebar-bookmark-handle:not(.drawer-open),
@@ -22722,11 +22721,11 @@ body.box-lab-active .box-fab-container,
 #panel-box.box-lab-active .sidebar-fab-btn,
 #panel-box.box-lab-active #box-fab-container,
 #panel-box.box-lab-active .box-fab-container,
-#panel-box:has(#box-subpanel-lab:not([style*="display: none"]):not([style*="display:none"])) #box-sidebar-bookmark-handle,
-#panel-box:has(#box-subpanel-lab:not([style*="display: none"]):not([style*="display:none"])) .sidebar-bookmark-handle,
-#panel-box:has(#box-subpanel-lab:not([style*="display: none"]):not([style*="display:none"])) .sidebar-fab-btn,
-#panel-box:has(#box-subpanel-lab:not([style*="display: none"]):not([style*="display:none"])) #box-fab-container,
-#panel-box:has(#box-subpanel-lab:not([style*="display: none"]):not([style*="display:none"])) .box-fab-container,
+#panel-box:has(#box-subpanel-lab:not([style*="display: none"]):not([style*="display:none"]):not(.vp-pane-offscreen):not(.vp-pane-visible)) #box-sidebar-bookmark-handle,
+#panel-box:has(#box-subpanel-lab:not([style*="display: none"]):not([style*="display:none"]):not(.vp-pane-offscreen):not(.vp-pane-visible)) .sidebar-bookmark-handle,
+#panel-box:has(#box-subpanel-lab:not([style*="display: none"]):not([style*="display:none"]):not(.vp-pane-offscreen):not(.vp-pane-visible)) .sidebar-fab-btn,
+#panel-box:has(#box-subpanel-lab:not([style*="display: none"]):not([style*="display:none"]):not(.vp-pane-offscreen):not(.vp-pane-visible)) #box-fab-container,
+#panel-box:has(#box-subpanel-lab:not([style*="display: none"]):not([style*="display:none"]):not(.vp-pane-offscreen):not(.vp-pane-visible)) .box-fab-container,
 .mobile-h5-app #panel-box.box-lab-active #box-sidebar-bookmark-handle,
 .mobile-h5-app #panel-box.box-lab-active .box-fab-container,
 .mobile-h5-app body.box-lab-active .box-fab-container {
@@ -28680,6 +28679,45 @@ body.box-lab-active #box-subpanel-lab {
 #panel-box.box-lab-active #box-subpanel-lab,
 body.box-lab-active #box-subpanel-lab {
   visibility: visible !important;
+}
+
+/* Mobile H5 深度研究室獨立 Fragment 滾動架構 (零滑動跳動 + 保留各分頁獨立滾動位置) */
+.mobile-h5-app #panel-box #box-subpanel-lab:has(.appraisal-lab-seamless-view[data-edit-mode="0"]) {
+  overflow: hidden !important;
+  padding-bottom: 0 !important;
+}
+
+.mobile-h5-app #panel-box #box-subpanel-lab:has(.appraisal-lab-seamless-view[data-edit-mode="0"]) > .box-lab-content-container {
+  padding-bottom: 0 !important;
+}
+
+.mobile-h5-app #panel-box #box-subpanel-lab:has(.appraisal-lab-seamless-view[data-edit-mode="0"]) > .box-lab-content-container,
+.mobile-h5-app #panel-box #box-subpanel-lab:has(.appraisal-lab-seamless-view[data-edit-mode="0"]) #appraisal-lab-container,
+.mobile-h5-app #panel-box .appraisal-lab-seamless-view[data-edit-mode="0"] {
+  display: flex !important;
+  flex-direction: column !important;
+  height: 100% !important;
+  max-height: 100% !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+}
+
+.mobile-h5-app #panel-box .appraisal-lab-seamless-view[data-edit-mode="0"] > .lab-subnav-bar {
+  flex-shrink: 0 !important;
+  margin-bottom: 0 !important;
+}
+
+.mobile-h5-app #panel-box .appraisal-lab-seamless-view[data-edit-mode="0"] > .lab-subpanel {
+  flex: 1 1 0% !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch !important;
+  overscroll-behavior-y: contain !important;
+  padding-top: 8px !important;
+  padding-bottom: 84px !important;
+  box-sizing: border-box !important;
 }
 
 .mobile-h5-app #panel-box .box-cards-grid:not(:has(.table-container)),
@@ -38122,6 +38160,14 @@ body:not(.mobile-h5-app) #pokedex-detail-modal .pokedex-calc-unified-box {
   max-height: none !important;
 }
 
+.mobile-h5-app #wiki-subpanel-islands .island-spawns-card.is-spawns-pinned.is-spawns-drag-frozen {
+  position: absolute !important;
+  top: var(--spawns-drag-top, 0px) !important;
+  left: 0 !important;
+  right: 0 !important;
+  width: 100% !important;
+}
+
 .mobile-h5-app #wiki-subpanel-islands .island-spawns-card > .wiki-card-header {
   position: relative !important;
   top: auto !important;
@@ -42345,7 +42391,8 @@ body:not(.mobile-h5-app) .box-subnav-bar.has-tablayout-indicator .tablayout-ink-
 
 .vp-fragment-stage.vp-stage-fixed-viewport .vp-pane-offscreen,
 .mobile-h5-app #panel-wiki .vp-stage-fixed-viewport .wiki-subpanel.vp-pane-offscreen,
-.mobile-h5-app #panel-box.vp-stage-fixed-viewport .box-subpanel-view.vp-pane-offscreen {
+.mobile-h5-app #panel-box.vp-stage-fixed-viewport .box-subpanel-view.vp-pane-offscreen,
+.mobile-h5-app #appraisal-lab-container .vp-stage-fixed-viewport .lab-subpanel.vp-pane-offscreen {
   height: var(--vp-stage-h, 100%) !important;
   max-height: var(--vp-stage-h, 100%) !important;
 }
@@ -42428,6 +42475,8 @@ body:not(.mobile-h5-app) #panel-box.vp-stage-active #box-subpanel-lab.vp-pane-vi
   opacity: 1 !important;
 }
 
+.wiki-main-container.vp-stage-active #wiki-subpanel-skills_ladder.vp-pane-visible,
+.wiki-main-container.vp-fragment-stage #wiki-subpanel-skills_ladder.vp-pane-offscreen,
 .mobile-h5-app .wiki-main-container.vp-stage-active #wiki-subpanel-ingredients.vp-pane-visible,
 .mobile-h5-app .wiki-main-container.vp-stage-active #wiki-subpanel-skills_ladder.vp-pane-visible,
 .mobile-h5-app .wiki-main-container.vp-stage-active #wiki-subpanel-values.vp-pane-visible,

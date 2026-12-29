@@ -5,6 +5,30 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-29 Android Fragment 持久化視圖架構深度審查與 8 項邊界缺陷修復
+
+- **實機對抗式驗證發現之 8 項缺陷與修復**：
+  1. **捲動後水平滑動落位垂直跳動（Mobile H5 News `-48px`、Mobile H5 Lab `-108px`、Desktop Wiki `+65px`）**：
+     - [subtabPager.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/components/subtabPager.js)：共享捲動容器（如 Mobile H5 最新公告、Desktop 百科／最新）於 `mountPeekPane()` 紀錄 `peekScrollOffset` 與 `peekScroller`，並支援 `opts.getClipTop()`；在落位 `finalize()` 清除 `position: absolute; top: visibleTop` 前擷取 `startScrollPos`，清除當幀同步補償 `scrollTop = Math.max(0, startScrollPos - scrollOffset)`，將 Mobile H5 News（含深度捲動 `scrollTop=900`）落位跳動降至 `0px`。
+     - [box_list.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/box_list.css)、[subtab_pager.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/components/subtab_pager.css)、[lab_team_nav.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/lab/lab_team_nav.css)、[lab_main.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/lab/lab_main.js)：將 Mobile H5 深度研究室（`[data-edit-mode="0"]`）改為獨立 Fragment 固定視窗 Flex 捲動架構（`fillStageBelowSubnav: true`），`team`/`compare`/`growth` 各自保留獨立 `scrollTop` 且落位跳動歸零（實測 `team scrollTop=350 -> compare -> team` 精準還原 `350`、`rectTopJump: 0`），並移除 `.lab-subpanel` 的 `animation: fadeIn`。
+  2. **倉庫列表 FAB 與篩選書籤被離屏 Lab `:has()` 規則誤隱藏**：
+     - [h5_fab_drawer.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/h5_fab_drawer.css)：所有 `#panel-box:has(#box-subpanel-lab:not([style*="display: none"]))` 補上 `:not(.vp-pane-offscreen):not(.vp-pane-visible)`，防止離屏預熱的 Lab 誤隱藏倉庫列表 FAB 與篩選抽屜把手。
+  3. **倉庫編輯後深度研究室資料陳舊與 `boxDirty` 未標記**：
+     - [box_main.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/box/box_main.js)、[box_storage_crud.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/box/box_storage_crud.js)、[lab_main.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/lab/lab_main.js)：抽離 `_computeBoxLabSig()` 涵蓋 `uid`/`pokemonId`/`name`/`nickname`/`level`/`skillLevel`/`nature`/`cleanseMint`/`ribbon`/`isShiny`/`ing1..3`/`subskills` 全欄位，於 `renderAppraisalLabContainer()` 同步寫回 `dataset.labSig`，並於 `saveUserBox()` 標記 `boxDirty = '1'` 與在 `setUserBox()` 觸發 `_boxPager.prewarm(35)`。
+  4. **深度研究室進出編輯模式後全分頁空白**：
+     - [lab_editor.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/lab/lab_editor.js) & [lab_main.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/lab/lab_main.js)：`enterEditMode()` 保存 `prevSubTab`，於 `cancelEditMode()` 與 `saveEditMode()` 還原，並在 `renderAppraisalLabContainer()` 加入非編輯態合法子分頁防禦校正。
+  5. **百科島嶼深度捲動釘選（`is-spawns-pinned`）在取消拖曳時跳動 `+61px` 且失效**：
+     - [wiki_camps_render.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/wiki/wiki_camps_render.js)、[modal_overrides.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/modal_overrides.css)、[wiki_nav_ctrl.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/wiki/wiki_nav_ctrl.js)：以 `freezeIslandSpawnsPinForDrag()` + `.is-spawns-drag-frozen`（相對 `.island-spawns-coordinator` 絕對定位凍結）取代拖曳啟動時破壞性的 `releaseIslandSpawnsPin()`，實測取消拖曳與切走再切回皆達成 `top: 87 -> 87`（`0px` 跳動、保留表格捲動與釘選狀態）。
+  6. **食材天梯 `651/717` 可見圖示仍殘留 `loading="lazy"`**：
+     - [tabIndicator.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/components/tabIndicator.js) & [subtabPager.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/components/subtabPager.js)：`prewarmPaneImages()` 全面升級為全量移除 `loading="lazy"`（上限 1200 張）並以唯一圖片 URL 計數解碼預算（預設 120 唯一 URL），且同步對當前作用中 Fragment 執行預熱，實測 `ingredients` 717 張圖示 `ingStillLazy: 0`。
+  7. **隱藏狀態切換語系後最新公告離屏分類殘留舊語系**：
+     - [news_render.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/news/news_render.js)：`renderNews()` 同步刷新所有已掛載之兄弟分類 Fragment（含 `#panel-news` 隱藏時由 `setLanguage()` 觸發的刷新），確保切回最新分頁時全部 4 個分類皆為最新語系與篩選結果。
+  8. **桌面版百科 `skills_ladder` 預覽態 `block -> flex` 跳動與 `islands` 背景延遲彈出**：
+     - [wiki_nav_ctrl.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/wiki/wiki_nav_ctrl.js)、[wiki_main.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/wiki/wiki_main.js)、[subtab_pager.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/components/subtab_pager.css)：桌面版 `skills_ladder` 離屏／預覽統一採 `display: flex`，`onDragProgress` 於滑入／點擊 `islands` 時平滑預顯 `.island-scene-layer`，並補齊 `_renderWikiSubpanelBody()` 非同步分塊完成後的 `syncFragments()` 與圖片預熱。
+- **驗證**：
+  - [test_subtab_pager.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/test_subtab_pager.js) 擴充至 **15/15** 通過；全量 `tests/run_tests.js` **305/305** 全數通過；全部修改之模組檔案皆嚴格小於 1,000 行且零表情符號／裝飾字形。
+  - `ego-browser` 實機複測：Mobile H5 深度捲動 News（`scrollTop=900 -> 452, rectTopJump: 0`）、Mobile H5 捲動 Lab（`team scrollTop=350` 保留、`rectTopJump: 0`）、Box 編輯後 Lab 簽章即時刷新（`labHasNewNick: true`）、Lab `enterEditMode -> cancelEditMode` 正確還原 `compare`、Wiki `ingredients` `717/717` 零 `lazy`、Wiki `islands` 釘選取消與往返滑動 `cancelTopDelta: 0`／`returnTopDelta: 0`、隱藏態語系切換後最新全部離屏 Fragment 即時轉英、Desktop `skills_ladder` 全程 `flex` 且 `islands` 場景層無落位彈出，雙端零 JS 錯誤。
+
 ## 交接：2026-12-29 Android Fragment 持久化視圖架構升級（徹底根除水平滑動落位跳動與重複重載）
 
 - **七大根因診斷（為何先前版本仍在滑到定位才完整渲染並出現跳動）**：

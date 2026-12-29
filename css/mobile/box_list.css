@@ -509,6 +509,45 @@ body.box-lab-active #box-subpanel-lab {
   visibility: visible !important;
 }
 
+/* Mobile H5 深度研究室獨立 Fragment 滾動架構 (零滑動跳動 + 保留各分頁獨立滾動位置) */
+.mobile-h5-app #panel-box #box-subpanel-lab:has(.appraisal-lab-seamless-view[data-edit-mode="0"]) {
+  overflow: hidden !important;
+  padding-bottom: 0 !important;
+}
+
+.mobile-h5-app #panel-box #box-subpanel-lab:has(.appraisal-lab-seamless-view[data-edit-mode="0"]) > .box-lab-content-container {
+  padding-bottom: 0 !important;
+}
+
+.mobile-h5-app #panel-box #box-subpanel-lab:has(.appraisal-lab-seamless-view[data-edit-mode="0"]) > .box-lab-content-container,
+.mobile-h5-app #panel-box #box-subpanel-lab:has(.appraisal-lab-seamless-view[data-edit-mode="0"]) #appraisal-lab-container,
+.mobile-h5-app #panel-box .appraisal-lab-seamless-view[data-edit-mode="0"] {
+  display: flex !important;
+  flex-direction: column !important;
+  height: 100% !important;
+  max-height: 100% !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+}
+
+.mobile-h5-app #panel-box .appraisal-lab-seamless-view[data-edit-mode="0"] > .lab-subnav-bar {
+  flex-shrink: 0 !important;
+  margin-bottom: 0 !important;
+}
+
+.mobile-h5-app #panel-box .appraisal-lab-seamless-view[data-edit-mode="0"] > .lab-subpanel {
+  flex: 1 1 0% !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch !important;
+  overscroll-behavior-y: contain !important;
+  padding-top: 8px !important;
+  padding-bottom: 84px !important;
+  box-sizing: border-box !important;
+}
+
 .mobile-h5-app #panel-box .box-cards-grid:not(:has(.table-container)),
 .mobile-h5-app #panel-box .box-grid {
   flex: 1 1 0% !important;

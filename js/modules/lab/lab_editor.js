@@ -146,8 +146,10 @@
   }
 
   function enterEditMode() {
+    const prevSubTab = ['team', 'compare', 'growth'].includes(labState.currentSubTab) ? labState.currentSubTab : 'team';
     labState.currentSubTab = 'single';
     labState.editBackup = {
+      prevSubTab: prevSubTab,
       selectedPkmId: labState.selectedPkmId,
       nickname: labState.nickname,
       level: labState.level,
@@ -163,6 +165,9 @@
   }
 
   function cancelEditMode() {
+    const restoreSubTab = (labState.editBackup && ['team', 'compare', 'growth'].includes(labState.editBackup.prevSubTab))
+      ? labState.editBackup.prevSubTab
+      : 'team';
     if (labState.editBackup) {
       if (labState.editBackup.selectedPkmId) {
         labState.selectedPkmId = labState.editBackup.selectedPkmId;
@@ -178,6 +183,7 @@
     } else {
       resetToBoxOriginal();
     }
+    labState.currentSubTab = restoreSubTab;
     labState.editMode = false;
     labState.activeSubskillSlot = 1;
     updateLabUI();
@@ -206,7 +212,11 @@
       labState.skillLevel = parseInt(skillSel.value, 10) || 1;
     }
 
+    const restoreSubTab = (labState.editBackup && ['team', 'compare', 'growth'].includes(labState.editBackup.prevSubTab))
+      ? labState.editBackup.prevSubTab
+      : 'team';
     if (!labState.selectedBoxUid) {
+      labState.currentSubTab = restoreSubTab;
       labState.editMode = false;
       labState.editBackup = null;
       updateLabUI();
@@ -241,6 +251,7 @@
       if (window.UserBox && typeof window.UserBox.setUserBox === 'function') {
         window.UserBox.setUserBox(userBox);
       }
+      labState.currentSubTab = restoreSubTab;
       labState.editMode = false;
       labState.editBackup = null;
       labState.isCustomized = false;

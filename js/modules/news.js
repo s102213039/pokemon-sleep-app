@@ -1042,8 +1042,16 @@
         getPanel: (catKey) => _getNewsCategoryPane(catKey),
         getPeekDisplay: () => 'flex',
         getScrollContainer: () => panelNews,
+        getClipTop: isMobileH5 ? null : () => {
+          const hdr = document.querySelector ? document.querySelector('.app-header, header') : null;
+          if (hdr && typeof hdr.getBoundingClientRect === 'function') {
+            const b = hdr.getBoundingClientRect().bottom;
+            if (b > 0) return Math.round(b);
+          }
+          return 72;
+        },
         stickyHeaderOffset: 0,
-        windowStickyOffset: isMobileH5 ? 0 : 64,
+        windowStickyOffset: isMobileH5 ? 0 : 72,
         preparePanel: (targetCat) => {
           _ensureNewsCategoryPane(targetCat);
         },
@@ -1342,6 +1350,19 @@
       if (activePane.dataset) activePane.dataset.newsSig = _getNewsHtmlCacheKey(currentCategory);
       if (activePane.classList) activePane.classList.remove('vp-pane-offscreen');
       if (activePane.style) activePane.style.display = '';
+    }
+    // Keep already-mounted sibling News category fragments synchronized (e.g. after language switch while News is hidden or search/date filter change)
+    const allCats = _getNewsOrderedCategories();
+    for (let i = 0; i < allCats.length; i++) {
+      const cat = allCats[i];
+      if (cat === currentCategory) continue;
+      const sibPane = cat === 'ALL' ? newsListContainer : (typeof document !== 'undefined' ? document.getElementById(`news-list-pane-${cat}`) : null);
+      if (!sibPane) continue;
+      const sibKey = _getNewsHtmlCacheKey(cat);
+      if (!sibPane.dataset || sibPane.dataset.newsSig !== sibKey) {
+        sibPane.innerHTML = _getCachedNewsListHtml(cat);
+        if (sibPane.dataset) sibPane.dataset.newsSig = sibKey;
+      }
     }
     _bindNewsAccordionDelegate();
     if (_newsPager) {

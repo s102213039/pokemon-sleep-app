@@ -61,6 +61,8 @@
       peekPane: null,
       peekSavedDisplay: null,
       peekWasOffscreen: false,
+      peekScrollOffset: 0,
+      peekScroller: null,
       moveAttached: false,
       animating: false,
       cleanupTimer: null,
@@ -162,6 +164,14 @@
       const curIdx = tabs.indexOf(currentTab);
       if (curIdx === -1) return;
 
+      // Also promote lazy images on the currently active fragment so visible icons never defer
+      if (typeof opts.getPanel === 'function') {
+        try {
+          const curPane = opts.getPanel(currentTab);
+          if (curPane) prewarmPaneImages(curPane, 160);
+        } catch (e) {}
+      }
+
       const ordered = [];
       for (let dist = 1; dist < tabs.length; dist++) {
         if (curIdx + dist < tabs.length) ordered.push(tabs[curIdx + dist]);
@@ -170,7 +180,7 @@
 
       const immediateCount = Math.min(2, ordered.length);
       for (let i = 0; i < immediateCount; i++) {
-        hydrateSingleTab(ordered[i], 48);
+        hydrateSingleTab(ordered[i], 140);
       }
       if (opts.keepOffscreenLaidOut) syncFragments();
 
@@ -185,7 +195,7 @@
           state.prewarmQueueTimer = setTimeout(drainNext, 160);
           return;
         }
-        hydrateSingleTab(ordered[nextIdx++], 36);
+        hydrateSingleTab(ordered[nextIdx++], 100);
         if (opts.keepOffscreenLaidOut) syncFragments();
         if (nextIdx < ordered.length) {
           state.prewarmQueueTimer = setTimeout(() => {
@@ -285,6 +295,8 @@
       state.peekPane = null;
       state.peekSavedDisplay = null;
       state.peekWasOffscreen = false;
+      state.peekScrollOffset = 0;
+      state.peekScroller = null;
       state.peekDir = 0;
       state.peekIdx = -1;
       state.peekTab = null;
@@ -318,18 +330,25 @@
 
       if (opts.fillStageBelowSubnav) {
         const availH = Math.max(240, (stageHost.clientHeight || viewportH) - paneTop);
-        return { stageW, left: paneLeft, width: paneWidth, top: paneTop, height: availH, useFixedHeight: true };
+        return { stageW, left: paneLeft, width: paneWidth, top: paneTop, paneTop, height: availH, useFixedHeight: true, scroller: null };
       }
 
       let visibleTop = paneTop;
+      let activeScroller = null;
       if (stageRect && stageRect.height > 0) {
         const scrollerScrolls = !!(scroller && (scroller.scrollTop || 0) > 1);
         const scrollerRect = (scrollerScrolls && typeof scroller.getBoundingClientRect === 'function')
           ? scroller.getBoundingClientRect()
           : null;
-        const clipTop = scrollerRect
-          ? scrollerRect.top + (opts.stickyHeaderOffset || 0)
-          : (opts.windowStickyOffset || 0);
+        const winScrollY = (typeof window !== 'undefined' && (window.scrollY || window.pageYOffset || 0)) || 0;
+        if (scrollerScrolls) activeScroller = scroller;
+        else if (winScrollY > 1) activeScroller = window;
+        const customClipTop = typeof opts.getClipTop === 'function' ? opts.getClipTop() : null;
+        const clipTop = (typeof customClipTop === 'number' && !isNaN(customClipTop))
+          ? customClipTop
+          : (scrollerRect
+            ? scrollerRect.top + (opts.stickyHeaderOffset || 0)
+            : (opts.windowStickyOffset || 0));
         const topInStage = Math.round(clipTop - stageRect.top);
         if (topInStage > paneTop) {
           visibleTop = topInStage;
@@ -339,7 +358,7 @@
       const stageTopInWin = stageRect ? stageRect.top : 0;
       const visibleScreenTop = Math.max(0, stageTopInWin + visibleTop);
       const availH = Math.max(280, viewportH - visibleScreenTop);
-      return { stageW, left: paneLeft, width: paneWidth, top: visibleTop, height: availH, useFixedHeight: false };
+      return { stageW, left: paneLeft, width: paneWidth, top: visibleTop, paneTop, height: availH, useFixedHeight: false, scroller: activeScroller };
     }
 
     function mountPeekPane(targetIdx, dir) {
@@ -380,6 +399,8 @@
 
       const geo = computePeekGeometry(state.activePane);
       state.stageWidth = geo.stageW;
+      state.peekScrollOffset = (!geo.useFixedHeight && geo.top > geo.paneTop) ? (geo.top - geo.paneTop) : 0;
+      state.peekScroller = geo.scroller || null;
 
       const wasOffscreen = !!(peekPane.classList && peekPane.classList.contains('vp-pane-offscreen'));
       state.peekWasOffscreen = wasOffscreen;
@@ -661,9 +682,24 @@
         if (doneCalled) return;
         doneCalled = true;
         const willCommit = !!(shouldCommit && !aborted && typeof opts.commitTab === 'function');
+        const scrollOffset = willCommit ? (state.peekScrollOffset || 0) : 0;
+        const scrollTarget = willCommit ? state.peekScroller : null;
+        const startScrollPos = (scrollOffset > 0 && scrollTarget)
+          ? (scrollTarget === window ? (window.scrollY || window.pageYOffset || 0) : (scrollTarget.scrollTop || 0))
+          : 0;
         if (willCommit) {
           try { opts.commitTab(targetTab); } catch (err) {}
           clearStageArtifacts(true);
+          if (scrollOffset > 0 && scrollTarget) {
+            try {
+              const nextPos = Math.max(0, startScrollPos - scrollOffset);
+              if (scrollTarget === window && typeof window.scrollTo === 'function') {
+                window.scrollTo(0, nextPos);
+              } else if (typeof scrollTarget.scrollTop === 'number') {
+                scrollTarget.scrollTop = nextPos;
+              }
+            } catch (e) {}
+          }
         } else {
           clearStageArtifacts(false);
         }
@@ -762,6 +798,9 @@
       const easing = 'cubic-bezier(0.2, 0.9, 0.3, 1)';
       setActiveButtonIndex(toIdx, true);
       if (ind) ind.sync(true, dur, false);
+      if (typeof opts.onDragProgress === 'function') {
+        try { opts.onDragProgress(1, fromTab, toTab, false); } catch (e) {}
+      }
 
       state.animating = true;
       let doneCalled = false;
@@ -776,8 +815,23 @@
           if (postInd) postInd.sync(false);
           return;
         }
+        const scrollOffset = state.peekScrollOffset || 0;
+        const scrollTarget = state.peekScroller;
+        const startScrollPos = (scrollOffset > 0 && scrollTarget)
+          ? (scrollTarget === window ? (window.scrollY || window.pageYOffset || 0) : (scrollTarget.scrollTop || 0))
+          : 0;
         if (typeof onCommit === 'function') { try { onCommit(false); } catch (err) {} }
         clearStageArtifacts(true);
+        if (scrollOffset > 0 && scrollTarget) {
+          try {
+            const nextPos = Math.max(0, startScrollPos - scrollOffset);
+            if (scrollTarget === window && typeof window.scrollTo === 'function') {
+              window.scrollTo(0, nextPos);
+            } else if (typeof scrollTarget.scrollTop === 'number') {
+              scrollTarget.scrollTop = nextPos;
+            }
+          } catch (e) {}
+        }
         const postInd = getIndicator();
         if (postInd) postInd.sync(false);
         schedulePrewarm(140);

@@ -45,6 +45,10 @@
     const currentPkm = findBasePkm(labState.selectedPkmId) || pokemons[0];
     // Spec icon helper reference for subviews: getSpecialtyIconHtml(currentPkm.specialty, 16)
 
+    if (!labState.editMode && !['team', 'compare', 'growth'].includes(labState.currentSubTab)) {
+      labState.currentSubTab = 'team';
+    }
+
     // Auto populate team if empty
     if (labState.teamSlots.every(s => !s) && userBox.length > 0) {
       autoOptimizeTeam(false);
@@ -127,13 +131,16 @@
             gestureHost: targetElement,
             stageHost: seamlessView,
             btnSelector: '.lab-subtab-btn',
+            fillStageBelowSubnav: isMobileH5,
             keepOffscreenLaidOut: true,
             prewarmAll: true,
             getIndicator: () => window._labTabIndicator || null,
             getTabs: () => ['team', 'compare', 'growth'],
             getCurrentTab: () => labState.currentSubTab,
             getPanel: (tabId) => document.getElementById(`lab-subpanel-${tabId}`),
-            getScrollContainer: () => document.getElementById('box-subpanel-lab'),
+            getScrollContainer: () => (isMobileH5
+              ? (document.getElementById(`lab-subpanel-${labState.currentSubTab}`) || document.getElementById('box-subpanel-lab'))
+              : document.getElementById('box-subpanel-lab')),
             stickyHeaderOffset: 0,
             windowStickyOffset: isMobileH5 ? 0 : 64,
             shouldBlockSwipe: (targetEl, dx, dy, currentTab) => {
@@ -147,6 +154,10 @@
           });
         }
       } catch (e) {}
+    }
+
+    if (targetElement.dataset && typeof window !== 'undefined' && window.PokemonBoxApp && typeof window.PokemonBoxApp._computeBoxLabSig === 'function') {
+      try { targetElement.dataset.labSig = window.PokemonBoxApp._computeBoxLabSig(); } catch (e) {}
     }
   }
 

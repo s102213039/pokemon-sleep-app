@@ -70,6 +70,10 @@
 
   function saveUserBox(skipCloudPush = false) {
     try {
+      const area = typeof document !== 'undefined' && typeof document.getElementById === 'function'
+        ? document.getElementById('box-content-area')
+        : null;
+      if (area && area.dataset) area.dataset.boxDirty = '1';
       const storage = getBoxStorage();
       if (storage) {
         storage.setItem(STORAGE_KEY, JSON.stringify(userBox));
