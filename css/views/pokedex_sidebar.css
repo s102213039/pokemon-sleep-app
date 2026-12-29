@@ -114,7 +114,7 @@
   top: 70px;
   left: 0;
   bottom: 0;
-  width: 240px;
+  width: var(--desktop-sidebar-w, 240px);
   height: calc(100vh - 70px);
   background-color: var(--bg-sidebar);
   background-image: 
@@ -139,6 +139,36 @@
 .pokemon-filter-sidebar.collapsed {
   transform: translateX(-100%);
   box-shadow: none;
+}
+
+/* 桌面端自適應側邊欄寬度與主內容避讓 (防止中寬度螢幕側邊欄蓋住主內容) */
+@media (min-width: 1025px) {
+  :root {
+    --desktop-sidebar-w: clamp(204px, 16vw, 240px);
+  }
+
+  body:not(.mobile-h5-app) .pokemon-main-content,
+  body:not(.mobile-h5-app) .recipe-main-content,
+  body:not(.mobile-h5-app) .box-main-content {
+    transition: padding-left 0.25s ease;
+    box-sizing: border-box;
+  }
+
+  body:not(.mobile-h5-app) #panel-pokemon:has(#pokemon-filter-sidebar:not(.collapsed)) .pokemon-main-content,
+  body:not(.mobile-h5-app) #panel-recipes:has(#recipe-filter-sidebar:not(.collapsed)) .recipe-main-content,
+  body:not(.mobile-h5-app) #panel-box:has(#box-filter-sidebar:not(.collapsed)) .box-main-content {
+    padding-left: var(--desktop-sidebar-w);
+  }
+
+  body:not(.mobile-h5-app) #panel-wiki .wiki-main-container {
+    transition: margin-left 0.25s ease, width 0.25s ease;
+  }
+
+  body:not(.mobile-h5-app) #panel-wiki:has(#ladder-filter-sidebar:not(.collapsed):not([style*="display: none"]):not([style*="display:none"])) .wiki-main-container,
+  body:not(.mobile-h5-app) #panel-wiki:has(#skill-ladder-filter-sidebar:not(.collapsed):not([style*="display: none"]):not([style*="display:none"])) .wiki-main-container {
+    margin-left: max(var(--desktop-sidebar-w), calc((100vw - 1200px) / 2));
+    width: min(1200px, calc(100vw - var(--desktop-sidebar-w) - 24px));
+  }
 }
 
 /* 側邊欄頂部 Header：在頂部導航列下方 */

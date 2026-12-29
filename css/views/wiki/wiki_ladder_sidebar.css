@@ -9,7 +9,7 @@
   top: 70px;
   left: 0;
   bottom: 0;
-  width: 240px;
+  width: var(--desktop-sidebar-w, 240px);
   height: calc(100vh - 70px);
   background-color: var(--bg-sidebar);
   background-image: 

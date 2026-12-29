@@ -103,9 +103,10 @@ Turns official announcements into an interactive monthly calendar with an "Activ
 ## Mobile H5 App Preview
 
 Built specifically for one-handed phone use and Add-to-Home-Screen PWA installation (`app/index.html`):
-- **5-Tab Bottom Dock**: Switch effortlessly between Pokédex, Recipes, Wiki, Box, and News.
-- **Floating Filter FAB & Bottom Sheets**: Full multi-filter and energy sliders tucked cleanly away until needed.
-- **Cross-Device Cloud Sync**: Sign in to keep your Pokémon Box synced between mobile and desktop.
+- **5-Tab Bottom Dock & Native Back Stack**: Switch effortlessly between Pokédex, Recipes, Wiki, Box, and News, with layered hardware/gesture back-button dismissal, non-home return to Pokédex, and double-back-to-exit guard.
+- **ViewPager2 Horizontal Swipe & TabLayout Animations**: Wiki, Box (including Research Lab), and News support live-peek horizontal swiping with persistent offscreen Fragment state, paired with a Material elastic underline indicator for Box tabs.
+- **Draggable Floating Filter FAB & Bottom Sheets**: Edge-snapping floating controls keep full Multi-Filter and Energy Sliders tucked cleanly away until needed.
+- **Cross-Device Cloud Sync & Offline PWA**: Sign in to keep your Pokémon Box synced between mobile and desktop, with full-screen standalone PWA support.
 
 <table>
   <tr>

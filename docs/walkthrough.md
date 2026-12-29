@@ -5,6 +5,15 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-29 桌面側邊欄自適應防遮擋、H5 技能天梯自然高度堆疊與三語 README／截圖更新
+
+- **桌面端側邊篩選欄寬度自適應與零遮擋**：
+  - [pokedex_sidebar.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/pokedex_sidebar.css) 與 [wiki_ladder_sidebar.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/wiki/wiki_ladder_sidebar.css)：於 `@media (min-width: 1025px)` 引入 `--desktop-sidebar-w: clamp(204px, 16vw, 240px)` 動態寬度，並在任一側邊篩選欄展開（`:not(.collapsed)`）時透過 `:has()` 為 `.pokemon-main-content`、`.recipe-main-content`、`.box-main-content` 與 `.wiki-main-container` 精準避讓左側空間；1280px 與 1440px 實測全部 0px 遮擋且側邊欄內容不擠壓。
+- **行動端 H5 技能天梯自然高度由上往下排列**：
+  - [wiki_skill_ladder.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/wiki/wiki_skill_ladder.css)：移除手機 H5 技能天梯（`.mobile-h5-app .wiki-skill-coordinate-ladder`）的 `flex: 1` 全高均分拉伸，改為固定舒適高度 `48px` 搭配 `6px` 垂直間距由上往下自然堆疊（9 軌合計 `486px`），不再強迫填滿整頁高度。
+- **三語 README 與最新截圖更新**：
+  - 重新擷取並壓縮更新 `docs/screenshots/desktop-pokedex.webp`、`desktop-recipes.webp` 與 `desktop-wiki-ladder.webp`（零側邊欄遮擋），並同步更新 [README.md](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/README.md)、[README.zh-CN.md](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/README.zh-CN.md) 與 [README.en.md](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/README.en.md) 補充 ViewPager2 左右滑動、TabLayout 彈性動畫與手機返回鍵堆疊說明。
+
 ## 交接：2026-12-29 切換頁面背景顏色跳動修復（移除預覽層不透明底色與吸頂列閃色）
 
 - **問題根因**：
