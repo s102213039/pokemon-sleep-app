@@ -163,8 +163,32 @@ python3 -m http.server 8000
 
 ---
 
+## 參考網站與資料來源
+
+本專案之遊戲資料、公告與開源元件皆遵循非營利社群參考與各開源授權條款，並於網頁「系統設定 → 資料來源與授權說明」中完整標註：
+
+| 來源網站 / 專案 | 用途說明 | 授權 / 使用規範 |
+|---|---|---|
+| [Pokémon Sleep 官方網站](https://www.pokemonsleep.net/) | 官方活動公告、維護通知與版本資訊（附原文連結） | 官方版權所有；僅作非營利攻略索引與資訊摘要 |
+| [Serebii.net (Pokémon Sleep)](https://www.serebii.net/pokemonsleep/) | 寶可夢圖鑑、料理、道具、島嶼資料參考與圖示素材來源 | 原創版面與文字歸 Serebii.net 所有；本站僅參考公開遊戲數值並將圖示轉存本機 WebP，避免熱連結消耗對方頻寬 |
+| [RaenonX Pokémon Sleep Wiki](https://pks.raenonx.cc/) | 寶可夢產量與技能機制數值交叉參考 | 社群平台；本站不即時爬取其頁面，僅於開發期交叉比對公開遊戲機制並標註出處 |
+| [社群寶可夢資料試算表](https://docs.google.com/spreadsheets/d/1JkV2QxGGFDBzUfDxfOhTD3hrJJzu9qCS4A6c_HicIDc/edit#gid=87785598) | 寶可夢基礎參數、食材率與技能機率參考表 | 公開社群整理資料，註明來源連結 |
+| [FlagsAPI](https://flagsapi.com/) | 語系切換國旗圖示（已快取轉存為本機 WebP） | 免費公開國旗資源工具 |
+
+### 開源套件與字型授權
+
+| 套件 / 資源 | 用途 | 授權條款 |
+|---|---|---|
+| [history](https://github.com/remix-run/history) (`v5.3.0`) | 手機 H5 與網頁路由／返回鍵堆疊管理 | MIT License |
+| [Tesseract.js](https://github.com/naptha/tesseract.js) & [tessdata](https://github.com/naptha/tessdata) | 本機端寶可夢倉庫截圖 OCR 文字辨識 | Apache-2.0 License |
+| [@supabase/supabase-js](https://github.com/supabase/supabase-js) | 選配跨裝置雲端倉庫同步 | MIT License |
+| [Inter Font](https://rsms.me/inter/) (Rasmus Andersson) | 介面數值與西文可變字型（本機自託管） | SIL Open Font License 1.1 (OFL-1.1) |
+| [esbuild](https://esbuild.github.io/) | 開發期資源打包與壓縮工具 | MIT License |
+
+---
+
 ## 授權與免責聲明
 
-- 本專案以 MIT License 開源釋出。
-- **Pokémon** 與 **Pokémon Sleep** 為 Nintendo、Creatures Inc. 與 GAME FREAK inc. 之註冊商標。
-- 本網站為玩家社群製作之非官方攻略與數據參考工具，與官方無隸屬關係。
+- 本專案程式碼以 [MIT License](LICENSE) 開源釋出。
+- **Pokémon** 與 **Pokémon Sleep** 及相關名稱、圖像與遊戲資產均為 Nintendo、Creatures Inc.、GAME FREAK inc. 與 SELECT BUTTON inc. 之註冊商標與版權所有。
+- 本網站為玩家社群製作之非營利、非官方攻略與數據參考工具，與官方無任何隸屬關係。

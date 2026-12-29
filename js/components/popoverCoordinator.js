@@ -161,6 +161,7 @@
         { modal: 'cloud-auth-modal', close: 'cloud-auth-close-btn' },
         { modal: 'box-conflict-modal', close: 'box-conflict-cancel-btn' },
         { modal: 'box-edit-modal', close: 'box-modal-close-btn' },
+        { modal: 'settings-credits-modal', close: 'settings-credits-close-btn' },
         { modal: 'settings-modal', close: 'settings-modal-close-btn' },
         { modal: 'wiki-item-detail-modal', close: 'wiki-item-modal-close-btn' },
         { modal: 'ing-ranking-modal', close: 'ing-ranking-modal-close' },

@@ -69,6 +69,17 @@
       'settings.telemetry_section': '系統健康與診斷',
       'settings.telemetry_desc': '監控首屏載入耗時、Web Vitals 與本地快取健康狀態。若遇到功能異常，可一鍵複製診斷報告排查問題。',
       'settings.copy_diag_btn': '複製系統診斷日誌報告',
+      'settings.credits_btn': '資料來源與授權說明',
+      'settings.credits_title': '資料來源與授權說明',
+      'settings.credits_sources_heading': '參考網站與資料來源',
+      'settings.credits_src_official': '官方公告、活動排程與版本更新資訊',
+      'settings.credits_src_serebii': '遊戲資料參考與圖示素材來源（已轉存本機最佳化 WebP，避免熱連結消耗頻寬）',
+      'settings.credits_src_raenonx': '寶可夢產量與技能機制數值交叉參考',
+      'settings.credits_src_sheet': '社群整理之寶可夢基礎參數與食材／技能機率表',
+      'settings.credits_src_flags': '語系國旗圖示（已快取於本機 WebP）',
+      'settings.credits_oss_heading': '開源套件與字型授權',
+      'settings.credits_disclaimer_heading': '商標與免責聲明',
+      'settings.credits_disclaimer_text': '本網站為玩家社群製作之非營利、非官方攻略輔助工具，與官方無任何隸屬關係。Pokémon、Pokémon Sleep 及相關遊戲名稱、圖像與商標均歸 Nintendo、Creatures Inc.、GAME FREAK inc. 及 SELECT BUTTON inc. 所有。本專案原始碼以 MIT License 開源釋出。',
       'settings.save': '儲存設定',
       'settings.close': '關閉',
 
@@ -509,6 +520,17 @@
       'settings.telemetry_section': '系统健康与诊断',
       'settings.telemetry_desc': '监控首屏加载耗时、Web Vitals 与本地缓存健康状态。若遇到功能异常，可一键复制诊断报告排查问题。',
       'settings.copy_diag_btn': '复制系统诊断日志报告',
+      'settings.credits_btn': '数据来源与授权说明',
+      'settings.credits_title': '数据来源与授权说明',
+      'settings.credits_sources_heading': '参考网站与数据来源',
+      'settings.credits_src_official': '官方公告、活动排程与版本更新信息',
+      'settings.credits_src_serebii': '游戏资料参考与图标素材来源（已转存本地优化 WebP，避免热链接消耗带宽）',
+      'settings.credits_src_raenonx': '宝可梦产量与技能机制数值交叉参考',
+      'settings.credits_src_sheet': '社区整理之宝可梦基础参数与食材／技能概率表',
+      'settings.credits_src_flags': '语言国旗图标（已缓存于本地 WebP）',
+      'settings.credits_oss_heading': '开源套件与字体许可',
+      'settings.credits_disclaimer_heading': '商标与免责声明',
+      'settings.credits_disclaimer_text': '本网站为玩家社区制作之非营利、非官方攻略辅助工具，与官方无任何隶属关系。Pokémon、Pokémon Sleep 及相关游戏名称、图像与商标均归 Nintendo、Creatures Inc.、GAME FREAK inc. 及 SELECT BUTTON inc. 所有。本项目源代码以 MIT License 开源释放。',
       'settings.save': '保存设置',
       'settings.close': '关闭',
 
@@ -949,6 +971,17 @@
       'settings.telemetry_section': 'System Diagnostics',
       'settings.telemetry_desc': 'Monitor Web Vitals and local cache health. Copy diagnostic logs with one click for support.',
       'settings.copy_diag_btn': 'Copy Diagnostics',
+      'settings.credits_btn': 'Data Sources & Licenses',
+      'settings.credits_title': 'Data Sources & Licenses',
+      'settings.credits_sources_heading': 'Reference Websites & Data Sources',
+      'settings.credits_src_official': 'Official announcements, event schedules & patch notes',
+      'settings.credits_src_serebii': 'Game data reference & icon source (self-hosted as optimized WebP to avoid hotlinking)',
+      'settings.credits_src_raenonx': 'Community production & skill mechanics cross-reference',
+      'settings.credits_src_sheet': 'Community Pokémon base stats & ingredient/skill probability sheet',
+      'settings.credits_src_flags': 'Language selector flag icons (cached locally as WebP)',
+      'settings.credits_oss_heading': 'Open-Source Libraries & Fonts',
+      'settings.credits_disclaimer_heading': 'Trademark & Disclaimer',
+      'settings.credits_disclaimer_text': 'This site is a non-commercial, unofficial fan-made companion tool with no affiliation to the official franchise. Pokémon, Pokémon Sleep, and all related names, assets, and trademarks belong to Nintendo, Creatures Inc., GAME FREAK inc., and SELECT BUTTON inc. Project source code is released under the MIT License.',
       'settings.save': 'Save',
       'settings.close': 'Close',
 
@@ -5140,6 +5173,17 @@ registerResources({
 </button>
 </div>
 </div>
+<button type="button" id="settings-credits-btn" class="settings-credits-trigger-btn" onclick="window.openCreditsModal && window.openCreditsModal()">
+<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="12" cy="12" r="10"></circle>
+<line x1="12" y1="16" x2="12" y2="12"></line>
+<line x1="12" y1="8" x2="12.01" y2="8"></line>
+</svg>
+<span class="settings-credits-trigger-label" data-i18n="settings.credits_btn">資料來源與授權說明</span>
+<svg class="settings-credits-chevron" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<polyline points="9 18 15 12 9 6"></polyline>
+</svg>
+</button>
 </div>
 </div>` : `<div class="settings-modal-container">
 <div class="settings-modal-header">
@@ -5307,8 +5351,155 @@ registerResources({
 <span data-i18n="settings.copy_diag_btn">複製系統診斷日誌報告</span>
 </button>
 </div>
+<button type="button" id="settings-credits-btn" class="settings-credits-trigger-btn" onclick="window.openCreditsModal && window.openCreditsModal()">
+<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="12" cy="12" r="10"></circle>
+<line x1="12" y1="16" x2="12" y2="12"></line>
+<line x1="12" y1="8" x2="12.01" y2="8"></line>
+</svg>
+<span class="settings-credits-trigger-label" data-i18n="settings.credits_btn">資料來源與授權說明</span>
+<svg class="settings-credits-chevron" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<polyline points="9 18 15 12 9 6"></polyline>
+</svg>
+</button>
 </div>
 </div>`;
+  }
+
+  function _getCreditsModalHtml() {
+    return `<div class="settings-modal-container settings-credits-dialog">
+<div class="settings-modal-header">
+<h3 class="settings-modal-title">
+<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="12" cy="12" r="10"></circle>
+<line x1="12" y1="16" x2="12" y2="12"></line>
+<line x1="12" y1="8" x2="12.01" y2="8"></line>
+</svg>
+<span data-i18n="settings.credits_title">資料來源與授權說明</span>
+</h3>
+<button type="button" id="settings-credits-close-btn" class="settings-modal-close-btn" title="關閉" aria-label="關閉" data-i18n-title="common.close" data-i18n-aria="common.close">
+<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<line x1="18" y1="6" x2="6" y2="18"></line>
+<line x1="6" y1="6" x2="18" y2="18"></line>
+</svg>
+</button>
+</div>
+<div class="settings-modal-body settings-credits-body">
+<section class="settings-credits-section">
+<h4 class="settings-credits-heading" data-i18n="settings.credits_sources_heading">參考網站與資料來源</h4>
+<ul class="settings-credits-list">
+<li>
+<div class="settings-credits-row">
+<a href="https://www.pokemonsleep.net/" target="_blank" rel="noopener noreferrer" class="settings-credits-link">Pokémon Sleep Official</a>
+<span class="settings-credits-badge">Official</span>
+</div>
+<p class="settings-credits-desc" data-i18n="settings.credits_src_official">官方公告、活動排程與版本更新資訊</p>
+</li>
+<li>
+<div class="settings-credits-row">
+<a href="https://www.serebii.net/pokemonsleep/" target="_blank" rel="noopener noreferrer" class="settings-credits-link">Serebii.net</a>
+<span class="settings-credits-badge">Fan Reference</span>
+</div>
+<p class="settings-credits-desc" data-i18n="settings.credits_src_serebii">遊戲資料參考與圖示素材來源（已轉存本機最佳化 WebP，避免熱連結消耗頻寬）</p>
+</li>
+<li>
+<div class="settings-credits-row">
+<a href="https://pks.raenonx.cc/" target="_blank" rel="noopener noreferrer" class="settings-credits-link">RaenonX Pokémon Sleep Wiki</a>
+<span class="settings-credits-badge">Community</span>
+</div>
+<p class="settings-credits-desc" data-i18n="settings.credits_src_raenonx">寶可夢產量與技能機制數值交叉參考</p>
+</li>
+<li>
+<div class="settings-credits-row">
+<a href="https://docs.google.com/spreadsheets/d/1JkV2QxGGFDBzUfDxfOhTD3hrJJzu9qCS4A6c_HicIDc/edit#gid=87785598" target="_blank" rel="noopener noreferrer" class="settings-credits-link">Community Data Sheet</a>
+<span class="settings-credits-badge">Community</span>
+</div>
+<p class="settings-credits-desc" data-i18n="settings.credits_src_sheet">社群整理之寶可夢基礎參數與食材／技能機率表</p>
+</li>
+<li>
+<div class="settings-credits-row">
+<a href="https://flagsapi.com/" target="_blank" rel="noopener noreferrer" class="settings-credits-link">FlagsAPI</a>
+<span class="settings-credits-badge">Public Utility</span>
+</div>
+<p class="settings-credits-desc" data-i18n="settings.credits_src_flags">語系國旗圖示（已快取於本機 WebP）</p>
+</li>
+</ul>
+</section>
+<section class="settings-credits-section">
+<h4 class="settings-credits-heading" data-i18n="settings.credits_oss_heading">開源套件與字型授權</h4>
+<ul class="settings-credits-list settings-credits-oss-list">
+<li>
+<div class="settings-credits-row">
+<a href="https://github.com/remix-run/history" target="_blank" rel="noopener noreferrer" class="settings-credits-link">history (v5.3.0)</a>
+<span class="settings-credits-badge">MIT</span>
+</div>
+</li>
+<li>
+<div class="settings-credits-row">
+<a href="https://github.com/naptha/tesseract.js" target="_blank" rel="noopener noreferrer" class="settings-credits-link">Tesseract.js &amp; tessdata</a>
+<span class="settings-credits-badge">Apache-2.0</span>
+</div>
+</li>
+<li>
+<div class="settings-credits-row">
+<a href="https://github.com/supabase/supabase-js" target="_blank" rel="noopener noreferrer" class="settings-credits-link">@supabase/supabase-js</a>
+<span class="settings-credits-badge">MIT</span>
+</div>
+</li>
+<li>
+<div class="settings-credits-row">
+<a href="https://rsms.me/inter/" target="_blank" rel="noopener noreferrer" class="settings-credits-link">Inter Font (Rasmus Andersson)</a>
+<span class="settings-credits-badge">SIL OFL-1.1</span>
+</div>
+</li>
+<li>
+<div class="settings-credits-row">
+<a href="https://esbuild.github.io/" target="_blank" rel="noopener noreferrer" class="settings-credits-link">esbuild (Build Tool)</a>
+<span class="settings-credits-badge">MIT</span>
+</div>
+</li>
+</ul>
+</section>
+<section class="settings-credits-section settings-credits-section--last">
+<h4 class="settings-credits-heading" data-i18n="settings.credits_disclaimer_heading">商標與免責聲明</h4>
+<p class="settings-credits-disclaimer" data-i18n="settings.credits_disclaimer_text">本網站為玩家社群製作之非營利、非官方攻略輔助工具，與官方無任何隸屬關係。Pokémon、Pokémon Sleep 及相關遊戲名稱、圖像與商標均歸 Nintendo、Creatures Inc.、GAME FREAK inc. 及 SELECT BUTTON inc. 所有。本專案原始碼以 MIT License 開源釋出。</p>
+</section>
+</div>
+</div>`;
+  }
+
+  function closeCreditsModal() {
+    if (typeof document === "undefined") return;
+    const modal = document.getElementById("settings-credits-modal");
+    if (modal) modal.style.display = "none";
+  }
+
+  function openCreditsModal() {
+    if (typeof document === "undefined") return;
+    let modal = document.getElementById("settings-credits-modal");
+    if (!modal) {
+      modal = document.createElement("div");
+      modal.id = "settings-credits-modal";
+      modal.className = "settings-modal-overlay settings-credits-overlay";
+      modal.setAttribute("role", "dialog");
+      modal.setAttribute("aria-modal", "true");
+      modal.innerHTML = _getCreditsModalHtml();
+      modal.addEventListener("click", function (e) {
+        if (e.target === modal) closeCreditsModal();
+      });
+      const closeBtn = modal.querySelector("#settings-credits-close-btn");
+      if (closeBtn) closeBtn.addEventListener("click", closeCreditsModal);
+      document.body.appendChild(modal);
+    }
+    if (typeof window !== "undefined" && window.I18N && typeof window.I18N.applyTranslations === "function") {
+      window.I18N.applyTranslations();
+    }
+    modal.style.display = "flex";
+  }
+
+  if (typeof window !== "undefined") {
+    window.openCreditsModal = openCreditsModal;
+    window.closeCreditsModal = closeCreditsModal;
   }
   // ─── 靜態 Shell 動態掛載引擎 (Static HTML Shell Hydration Engine) ───
   let _shellsHydrated = false;

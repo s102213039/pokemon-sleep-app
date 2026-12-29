@@ -285,6 +285,7 @@ function createHistoryRouter(envOptions) {
         selector: '.cloud-auth-close-btn',
         closeFn: () => win && win.CloudSync && typeof win.CloudSync.closeAuthModal === 'function' && win.CloudSync.closeAuthModal()
       },
+      { id: 'settings-credits-modal', closeId: 'settings-credits-close-btn', selector: '#settings-credits-close-btn' },
       { id: 'settings-modal', closeId: 'settings-modal-close-btn', selector: '.settings-modal-close-btn' },
       {
         id: 'lab-picker-modal',

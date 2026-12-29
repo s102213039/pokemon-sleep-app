@@ -5,6 +5,18 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-29 參考網站與開源授權盤點、三語 README 補齊、MIT LICENSE 與系統設定「資料來源與授權說明」按鈕
+
+- **外部網站與開源套件合規盤點**：
+  - 全專案盤點外部網站（`pokemonsleep.net`、`serebii.net`、`pks.raenonx.cc`、社群 Google Sheet、`flagsapi.com`）與開源相依／字型（`history` MIT、`Tesseract.js` & `tessdata` Apache-2.0、`@supabase/supabase-js` MIT、`Inter Font` SIL OFL-1.1、`esbuild` MIT）。
+  - 新增根目錄 [LICENSE](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/LICENSE)（MIT License），並補齊先前缺少之三方來源標註、開源授權聲明與商標免責聲明。
+- **系統設定「資料來源與授權說明」單一按鈕與彈窗**：
+  - [i18n_shell_settings.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/core/i18n/i18n_shell_settings.js) 與 [settings_modal.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/components/modals/settings_modal.css)：於桌面版與手機 H5 版系統設定彈窗（`#settings-modal`）底部新增單一入口按鈕 `#settings-credits-btn`，點擊開啟 `#settings-credits-modal`（`z-index: 100005`，無巢狀雙層外框，完整支援 8 種深淺／反色主題與三語即時切換）。
+  - 同步註冊至 [historyRouter.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/core/historyRouter.js) 與 [popoverCoordinator.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/components/popoverCoordinator.js)，手機返回鍵與 `Esc` 可依序先關閉授權彈窗再返回系統設定。
+- **三語 README 更新與驗證**：
+  - 更新 [README.md](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/README.md)、[README.zh-CN.md](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/README.zh-CN.md) 與 [README.en.md](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/README.en.md) 加入參考網站與開源授權對照表。
+  - 建置與自動化測試通過（`run_tests.js --fast` 181/181、`test_instant_language_switch.js` 7/7、`test_history_router.js` 9/9），並於 `ego-browser` 實測桌面版 `1440x900` 與手機 H5 `394x806`（Dawn 淺色主題）均零溢位、即時切換英文與正常開關。
+
 ## 交接：2026-12-29 桌面側邊欄自適應防遮擋、H5 技能天梯自然高度堆疊與三語 README／截圖更新
 
 - **桌面端側邊篩選欄寬度自適應與零遮擋**：

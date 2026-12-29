@@ -163,8 +163,32 @@ For contributors looking to update game data, build bundles, or run the automate
 
 ---
 
+## References & Data Sources
+
+All game references, announcements, and open-source packages follow non-commercial fan-community standards and their respective open-source licenses. Full attribution is also accessible in-app under **Settings → Data Sources & Licenses**:
+
+| Source Website / Project | Usage Scope | License / Usage Notes |
+|---|---|---|
+| [Pokémon Sleep Official](https://www.pokemonsleep.net/) | Official event notices, schedules & patch notes (with direct links to originals) | Official copyright; indexed for non-commercial community reference |
+| [Serebii.net (Pokémon Sleep)](https://www.serebii.net/pokemonsleep/) | Pokédex, dishes, items, islands data reference & icon source | Original site text/layouts © Serebii.net; icons are self-hosted as optimized local WebP to avoid hotlinking bandwidth |
+| [RaenonX Pokémon Sleep Wiki](https://pks.raenonx.cc/) | Cross-reference for production & skill trigger mechanics | Independent community platform; no runtime scraping, cited for game mechanics cross-checking |
+| [Community Pokémon Data Sheet](https://docs.google.com/spreadsheets/d/1JkV2QxGGFDBzUfDxfOhTD3hrJJzu9qCS4A6c_HicIDc/edit#gid=87785598) | Structured base stats, ingredient & skill probability sheet | Public community spreadsheet with source link |
+| [FlagsAPI](https://flagsapi.com/) | Language selector country flags (cached locally as WebP) | Free public utility resource |
+
+### Open-Source Libraries & Fonts
+
+| Package / Asset | Purpose | License |
+|---|---|---|
+| [history](https://github.com/remix-run/history) (`v5.3.0`) | SPA & Mobile H5 back-navigation history stack | MIT License |
+| [Tesseract.js](https://github.com/naptha/tesseract.js) & [tessdata](https://github.com/naptha/tessdata) | Client-side Pokémon Box screenshot OCR | Apache-2.0 License |
+| [@supabase/supabase-js](https://github.com/supabase/supabase-js) | Optional cross-device cloud Box sync | MIT License |
+| [Inter Font](https://rsms.me/inter/) (Rasmus Andersson) | Self-hosted variable UI font | SIL Open Font License 1.1 (OFL-1.1) |
+| [esbuild](https://esbuild.github.io/) | Build-time bundling & minification | MIT License |
+
+---
+
 ## License & Disclaimer
 
-- Released under the MIT License.
-- **Pokémon** and **Pokémon Sleep** are registered trademarks of Nintendo, Creatures Inc., and GAME FREAK inc.
-- This is an unofficial fan-made companion and reference site created for the player community.
+- Project source code is released under the [MIT License](LICENSE).
+- **Pokémon**, **Pokémon Sleep**, and all related names, assets, and trademarks are registered trademarks and property of Nintendo, Creatures Inc., GAME FREAK inc., and SELECT BUTTON inc.
+- This is a non-commercial, unofficial fan-made companion and reference site with no affiliation to the official franchise.
