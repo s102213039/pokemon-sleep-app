@@ -434,11 +434,25 @@
   line-height: 1.1;
 }
 
-.lab-slot-ings-right {
-  display: flex;
+.lab-slot-ings-right,
+.lab-slot-ings-inline {
+  display: inline-flex;
   align-items: center;
   gap: 4px;
+}
+
+.lab-slot-ings-right {
   margin-left: auto;
+}
+
+.lab-slot-meta-divider {
+  display: inline-block;
+  width: 1px;
+  height: 13px;
+  background: var(--border-color);
+  margin: 0 3px;
+  flex-shrink: 0;
+  opacity: 0.85;
 }
 
 .lab-slot-ing-strip {
@@ -586,10 +600,10 @@
   body:not(.mobile-h5-app) .lab-team-slot-card:not(.lab-team-slot-empty) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: auto auto 1fr;
-    column-gap: 8px;
+    grid-template-rows: auto 1fr;
+    column-gap: 6px;
     row-gap: 6px;
-    padding: 10px 11px 9px;
+    padding: 9px 10px 8px;
   }
 
   body:not(.mobile-h5-app) .lab-slot-main-row {
@@ -597,16 +611,17 @@
   }
 
   body:not(.mobile-h5-app) .lab-slot-identity-group {
-    grid-column: 1 / -1;
+    grid-column: 1;
     grid-row: 1;
     width: 100%;
     align-items: flex-start;
     gap: 8px;
+    min-width: 0;
   }
 
   body:not(.mobile-h5-app) .lab-slot-avatar-img {
-    width: 40px;
-    height: 40px;
+    width: 38px;
+    height: 38px;
   }
 
   body:not(.mobile-h5-app) .lab-slot-name-row {
@@ -623,22 +638,14 @@
     word-break: break-word;
   }
 
-  body:not(.mobile-h5-app) .lab-slot-spec-row {
-    grid-column: 1;
-    grid-row: 2;
-    align-self: center;
-    justify-content: flex-start;
-    margin: 0;
-    min-width: 0;
-  }
-
-  body:not(.mobile-h5-app) .lab-slot-ings-right {
-    margin-left: 0;
+  body:not(.mobile-h5-app) .lab-slot-spec-left {
+    flex-wrap: wrap;
+    gap: 4px;
   }
 
   body:not(.mobile-h5-app) .lab-slot-bottom-row {
     grid-column: 1 / -1;
-    grid-row: 3;
+    grid-row: 2;
     flex-direction: column;
     align-items: stretch;
     gap: 4px;
@@ -658,12 +665,12 @@
 
   body:not(.mobile-h5-app) .lab-slot-replace-top-btn {
     grid-column: 2;
-    grid-row: 2;
-    align-self: center;
+    grid-row: 1;
+    align-self: flex-start;
     justify-self: end;
-    margin-top: 0;
-    width: 30px;
-    height: 30px;
+    margin-top: 2px;
+    width: 28px;
+    height: 28px;
     padding: 0;
     border-radius: 999px;
   }

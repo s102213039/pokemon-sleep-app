@@ -16774,11 +16774,25 @@ body:not(.mobile-h5-app) .appraisal-radar-block {
   line-height: 1.1;
 }
 
-.lab-slot-ings-right {
-  display: flex;
+.lab-slot-ings-right,
+.lab-slot-ings-inline {
+  display: inline-flex;
   align-items: center;
   gap: 4px;
+}
+
+.lab-slot-ings-right {
   margin-left: auto;
+}
+
+.lab-slot-meta-divider {
+  display: inline-block;
+  width: 1px;
+  height: 13px;
+  background: var(--border-color);
+  margin: 0 3px;
+  flex-shrink: 0;
+  opacity: 0.85;
 }
 
 .lab-slot-ing-strip {
@@ -16926,10 +16940,10 @@ body:not(.mobile-h5-app) .appraisal-radar-block {
   body:not(.mobile-h5-app) .lab-team-slot-card:not(.lab-team-slot-empty) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: auto auto 1fr;
-    column-gap: 8px;
+    grid-template-rows: auto 1fr;
+    column-gap: 6px;
     row-gap: 6px;
-    padding: 10px 11px 9px;
+    padding: 9px 10px 8px;
   }
 
   body:not(.mobile-h5-app) .lab-slot-main-row {
@@ -16937,16 +16951,17 @@ body:not(.mobile-h5-app) .appraisal-radar-block {
   }
 
   body:not(.mobile-h5-app) .lab-slot-identity-group {
-    grid-column: 1 / -1;
+    grid-column: 1;
     grid-row: 1;
     width: 100%;
     align-items: flex-start;
     gap: 8px;
+    min-width: 0;
   }
 
   body:not(.mobile-h5-app) .lab-slot-avatar-img {
-    width: 40px;
-    height: 40px;
+    width: 38px;
+    height: 38px;
   }
 
   body:not(.mobile-h5-app) .lab-slot-name-row {
@@ -16963,22 +16978,14 @@ body:not(.mobile-h5-app) .appraisal-radar-block {
     word-break: break-word;
   }
 
-  body:not(.mobile-h5-app) .lab-slot-spec-row {
-    grid-column: 1;
-    grid-row: 2;
-    align-self: center;
-    justify-content: flex-start;
-    margin: 0;
-    min-width: 0;
-  }
-
-  body:not(.mobile-h5-app) .lab-slot-ings-right {
-    margin-left: 0;
+  body:not(.mobile-h5-app) .lab-slot-spec-left {
+    flex-wrap: wrap;
+    gap: 4px;
   }
 
   body:not(.mobile-h5-app) .lab-slot-bottom-row {
     grid-column: 1 / -1;
-    grid-row: 3;
+    grid-row: 2;
     flex-direction: column;
     align-items: stretch;
     gap: 4px;
@@ -16998,12 +17005,12 @@ body:not(.mobile-h5-app) .appraisal-radar-block {
 
   body:not(.mobile-h5-app) .lab-slot-replace-top-btn {
     grid-column: 2;
-    grid-row: 2;
-    align-self: center;
+    grid-row: 1;
+    align-self: flex-start;
     justify-self: end;
-    margin-top: 0;
-    width: 30px;
-    height: 30px;
+    margin-top: 2px;
+    width: 28px;
+    height: 28px;
     padding: 0;
     border-radius: 999px;
   }
@@ -28602,11 +28609,11 @@ body:not(.mobile-h5-app) .box-subnav-item.active {
   content: '' !important;
   position: absolute !important;
   bottom: 0 !important;
-  left: 20% !important;
-  right: 20% !important;
-  height: 3px !important;
+  left: 0 !important;
+  right: 0 !important;
+  height: 2px !important;
   background: var(--color-primary, #6366f1) !important;
-  border-radius: 3px 3px 0 0 !important;
+  border-radius: 0 !important;
 }
 
 .mobile-h5-app .box-subpanel-view {
@@ -42475,16 +42482,16 @@ body:not(.mobile-h5-app) .box-subnav-bar.has-tablayout-indicator .box-subnav-ite
   transform: translateY(-0.5px);
 }
 
-/* Elastic sliding ink bar (GPU translate3d + scaleX from origin left) */
+/* Simple flat sliding underline matching active tab text color (GPU translate3d + scaleX) */
 .tablayout-ink-indicator {
   position: absolute;
   left: 0;
   bottom: 0;
   width: 1px;
-  height: 3px;
-  border-radius: 3px 3px 0 0;
-  background: var(--accent-gradient, linear-gradient(90deg, #38bdf8, #6366f1));
-  box-shadow: 0 -1px 8px rgba(56, 189, 248, 0.35);
+  height: 2px;
+  border-radius: 0;
+  background: var(--color-primary, #6366f1);
+  box-shadow: none;
   transform-origin: left center;
   will-change: transform;
   pointer-events: none;
@@ -42494,16 +42501,18 @@ body:not(.mobile-h5-app) .box-subnav-bar.has-tablayout-indicator .box-subnav-ite
 }
 
 body:not(.mobile-h5-app) .box-subnav-bar.has-tablayout-indicator .tablayout-ink-indicator {
-  bottom: -2px;
-  height: 3px;
-  border-radius: 3px;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 0;
+  background: var(--color-primary, #6366f1);
+  box-shadow: none;
 }
 
 .mobile-h5-app .box-subnav-bar.has-tablayout-indicator .tablayout-ink-indicator {
-  height: 3px;
-  border-radius: 3px 3px 0 0;
-  background: var(--color-primary, var(--accent-color, #6366f1));
-  box-shadow: 0 -1px 8px rgba(99, 102, 241, 0.38);
+  height: 2px;
+  border-radius: 0;
+  background: var(--color-primary, #6366f1);
+  box-shadow: none;
 }
 
 /* Subtle Material touch ripple burst on TabLayout tap */
@@ -42749,10 +42758,10 @@ body:not(.mobile-h5-app) #panel-box.vp-stage-active #box-subpanel-lab.vp-pane-vi
   flex-shrink: 0 !important;
 }
 
-/* Light theme TabLayout ink bar tuning */
+/* Light theme TabLayout underline matches active tab text color cleanly */
 :root[data-surface="light"] .mobile-h5-app .box-subnav-bar.has-tablayout-indicator .tablayout-ink-indicator {
-  background: var(--color-primary, #4f46e5);
-  box-shadow: 0 -1px 6px rgba(79, 70, 229, 0.25);
+  background: var(--color-primary, #6366f1);
+  box-shadow: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

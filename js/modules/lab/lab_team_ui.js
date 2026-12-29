@@ -446,7 +446,10 @@
                     ${berry.icon ? `<img src="${resolveLabImg(berry.icon)}" class="lab-slot-berry-icon" width="15" height="15" loading="lazy" decoding="async" alt="Berry">` : ''}
                     ${isFav ? `<span class="lab-slot-fav-badge">2x</span>` : ''}
                   </div>
-                  <span class="lab-slot-nature-name">${escapeHtml(natureDisplayName)}${(item.cleanseMint || item.mint) ? ` (${window.I18N?.t?.('lab.t_mint_short') ?? 'lab.t_mint_short'})` : ''}</span>
+                  <span class="lab-slot-meta-divider" aria-hidden="true"></span>
+                  <div class="lab-slot-ings-inline">
+                    ${ingStripHtml}
+                  </div>
                 </div>
               </div>
             </div>
@@ -458,12 +461,6 @@
                 <path d="M4 17h16"></path>
               </svg>
             </button>
-          </div>
-
-          <div class="lab-slot-spec-row">
-            <div class="lab-slot-ings-right">
-              ${ingStripHtml}
-            </div>
           </div>
 
           <div class="lab-slot-bottom-row">

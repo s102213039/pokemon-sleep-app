@@ -5,6 +5,14 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-29 深度研究室頂部頁籤極簡底線指示器與幫手組隊卡片單行壓縮
+
+- **寶可夢倉庫／深度研究室頁籤底線簡化**：
+  - [subtab_pager.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/components/subtab_pager.css) 與 [box_list.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/box_list.css)：將 `.tablayout-ink-indicator`（與回退 `::after`）改為最簡潔的 2px 平直純色底線（`height: 2px`、`border-radius: 0`、`box-shadow: none`），色彩統一為 `var(--color-primary, #6366f1)`，與選中頁籤文字顏色 100% 一致。
+- **幫手組隊卡片高度壓縮**：
+  - [lab_team_ui.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/lab/lab_team_ui.js) 與 [lab_team_nav.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/lab/lab_team_nav.css)：移除樹果／專長列中的性格文字（`.lab-slot-nature-name`），於專長與樹果圖示後方加入細垂直分隔線（`.lab-slot-meta-divider`）並將 3 格食材圖示（`.lab-slot-ings-inline`）直接併入同一列，刪去原先獨立的食材列（`.lab-slot-spec-row`）以顯著壓縮每張卡片高度，並同步調整電腦版網格佈局。
+- **驗證**：`tests/run_tests.js --fast`（181/181）與 `tests/test_subtab_pager.js`（15/15）全數通過，`ego-browser` 實測手機 H5（`394x806`）底線顏色與選中文字完全一致（`rgb(99, 102, 241)`、`2px`、`0px` 圓角、無陰影）。
+
 ## 交接：2026-12-29 三語 README 視覺化改版（Hero 雙端並排、6 欄數據條、2x4 百科卡片、4 欄手機展示與色票主題表）
 
 - **視覺層次與可讀性全面升級**：

@@ -43,16 +43,16 @@ body:not(.mobile-h5-app) .box-subnav-bar.has-tablayout-indicator .box-subnav-ite
   transform: translateY(-0.5px);
 }
 
-/* Elastic sliding ink bar (GPU translate3d + scaleX from origin left) */
+/* Simple flat sliding underline matching active tab text color (GPU translate3d + scaleX) */
 .tablayout-ink-indicator {
   position: absolute;
   left: 0;
   bottom: 0;
   width: 1px;
-  height: 3px;
-  border-radius: 3px 3px 0 0;
-  background: var(--accent-gradient, linear-gradient(90deg, #38bdf8, #6366f1));
-  box-shadow: 0 -1px 8px rgba(56, 189, 248, 0.35);
+  height: 2px;
+  border-radius: 0;
+  background: var(--color-primary, #6366f1);
+  box-shadow: none;
   transform-origin: left center;
   will-change: transform;
   pointer-events: none;
@@ -62,16 +62,18 @@ body:not(.mobile-h5-app) .box-subnav-bar.has-tablayout-indicator .box-subnav-ite
 }
 
 body:not(.mobile-h5-app) .box-subnav-bar.has-tablayout-indicator .tablayout-ink-indicator {
-  bottom: -2px;
-  height: 3px;
-  border-radius: 3px;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 0;
+  background: var(--color-primary, #6366f1);
+  box-shadow: none;
 }
 
 .mobile-h5-app .box-subnav-bar.has-tablayout-indicator .tablayout-ink-indicator {
-  height: 3px;
-  border-radius: 3px 3px 0 0;
-  background: var(--color-primary, var(--accent-color, #6366f1));
-  box-shadow: 0 -1px 8px rgba(99, 102, 241, 0.38);
+  height: 2px;
+  border-radius: 0;
+  background: var(--color-primary, #6366f1);
+  box-shadow: none;
 }
 
 /* Subtle Material touch ripple burst on TabLayout tap */
@@ -317,10 +319,10 @@ body:not(.mobile-h5-app) #panel-box.vp-stage-active #box-subpanel-lab.vp-pane-vi
   flex-shrink: 0 !important;
 }
 
-/* Light theme TabLayout ink bar tuning */
+/* Light theme TabLayout underline matches active tab text color cleanly */
 :root[data-surface="light"] .mobile-h5-app .box-subnav-bar.has-tablayout-indicator .tablayout-ink-indicator {
-  background: var(--color-primary, #4f46e5);
-  box-shadow: 0 -1px 6px rgba(79, 70, 229, 0.25);
+  background: var(--color-primary, #6366f1);
+  box-shadow: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

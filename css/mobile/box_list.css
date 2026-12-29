@@ -127,11 +127,11 @@ body:not(.mobile-h5-app) .box-subnav-item.active {
   content: '' !important;
   position: absolute !important;
   bottom: 0 !important;
-  left: 20% !important;
-  right: 20% !important;
-  height: 3px !important;
+  left: 0 !important;
+  right: 0 !important;
+  height: 2px !important;
   background: var(--color-primary, #6366f1) !important;
-  border-radius: 3px 3px 0 0 !important;
+  border-radius: 0 !important;
 }
 
 .mobile-h5-app .box-subpanel-view {
