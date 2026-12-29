@@ -8,7 +8,7 @@
 ## 交接：2026-12-29 行動端冷啟動重置堆疊回預設圖鑑分頁與懸浮按鈕真正綁定各自頁面 Fragment
 
 - **冷啟動（殺進程重開）堆疊重置回圖鑑首頁**：
-  - [pokedex_nav.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/pokedex/pokedex_nav.js)：於行動版 H5 透過 `sessionStorage.getItem('pksleep_app_session_active')` 辨識冷啟動（殺進程重開時 `sessionStorage` 自動清空，而同會話下拉重整仍會保留）。冷啟動一律將初始分頁與路由歸零為 `#pokemon`（圖鑑分頁）並交由 `HistoryRouter.init` 初始化乾淨的 3 槽位返回堆疊（完整維持：先關彈窗／抽屜 -> 非圖鑑分頁回圖鑑 -> 圖鑑頁 2 秒內快速雙擊才退出、慢按不累計）。
+  - [pokedex_nav.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/pokedex/pokedex_nav.js)：於行動版 H5 透過 `sessionStorage.getItem('pksleep_app_session_active')` 辨識冷啟動（殺進程重開時 `sessionStorage` 自動清空，而同會話下拉重整仍會保留）。冷啟動一律將主分頁與全部子分頁歸零為預設首頁（主頁 `#pokemon`、百科 `ingredients`、盒子 `list`、研究室與最新維持預設首子頁），並完整保留用戶篩選器、組隊與料理選擇、主題語系、懸浮按鈕位置及登入狀態，交由 `HistoryRouter.init` 初始化乾淨的 3 槽位返回堆疊（先關彈窗／抽屜 -> 非圖鑑分頁回圖鑑 -> 圖鑑頁 2 秒內快速雙擊才退出、慢按不累計）。
 - **懸浮按鈕真正 DOM 綁定至各自所屬頁面（不再靠全域切頁切換顯示／隱藏）**：
   - [app/index.html](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/app/index.html)：將 `#box-sidebar-bookmark-handle` 與 `#box-fab-container` 直接移入 `#box-subpanel-list` 內部。
   - [wiki_render_layout.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/wiki/wiki_render_layout.js) 與 [wiki_main.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/wiki/wiki_main.js)：於 Mobile H5 將 `#ladder-sidebar-bookmark-handle`、`#ladder-recipe-highlight-fab` 直接渲染在 `#wiki-subpanel-ingredients` 內，將 `#skill-ladder-sidebar-bookmark-handle` 直接渲染在 `#wiki-subpanel-skills_ladder` 內（含延遲載入 chunk 時保留）。

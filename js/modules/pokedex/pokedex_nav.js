@@ -848,7 +848,9 @@
         if (isMobileColdStart) {
           try {
             storage.setItem(STORAGE_KEY_MAIN_TAB, 'pokemon');
+            storage.setItem('pksleep_active_wiki_subtab', 'ingredients');
             storage.setItem('pksleep_active_box_subtab', 'list');
+            storage.setItem('pksleep_box_subtab', 'list');
           } catch (e) {}
         } else if (initialTab === 'wiki' && subFromHash && VALID_WIKI_SUBTABS.includes(subFromHash)) {
           try { storage.setItem('pksleep_active_wiki_subtab', subFromHash); } catch (e) {}
