@@ -7890,28 +7890,12 @@
             }
           }
         },
-        onDragProgress: (progress, fromTab, toTab, isCleanup) => {
-          if (!isMobileH5) return;
-          const fabContainer = document.getElementById('box-fab-container');
-          const boxBookmarkHandle = document.getElementById('box-sidebar-bookmark-handle');
-          if (isCleanup) {
-            [fabContainer, boxBookmarkHandle].forEach((el) => {
-              if (el && el.style) {
-                el.style.removeProperty('opacity');
-                el.style.removeProperty('transform');
-              }
-            });
-            return;
-          }
-          const labRatio = fromTab === 'list' && toTab === 'lab' ? progress : (fromTab === 'lab' && toTab === 'list' ? (1 - progress) : 0);
-          const vis = Math.max(0, Math.min(1, 1 - labRatio * 1.4));
-          if (fabContainer && fabContainer.style && fromTab === 'list') {
-            fabContainer.style.opacity = String(vis.toFixed(2));
-            fabContainer.style.transform = `translate3d(0, ${(labRatio * 18).toFixed(1)}px, 0)`;
-          }
-          if (boxBookmarkHandle && boxBookmarkHandle.style && fromTab === 'list') {
-            boxBookmarkHandle.style.opacity = String(vis.toFixed(2));
-          }
+        getTabFabs: (tabId) => {
+          if (!isMobileH5 || tabId !== 'list') return [];
+          return [
+            document.getElementById('box-fab-container'),
+            document.getElementById('box-sidebar-bookmark-handle')
+          ];
         },
         commitTab: (targetTab) => switchBoxSubtab(targetTab, { fromPager: true })
       });

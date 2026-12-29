@@ -141,7 +141,7 @@ check('B4-1: Split CSS bundles cover 100% of CSS_MODULES, keep @layer tokens fre
   const labTeamNavCss = readMod('views/lab/lab_team_nav.css');
   const labGrowthCss = readMod('views/lab/lab_growth.css');
   const labRadarCss = readMod('views/lab/lab_appraisal_radar.css');
-  assert(labTeamUiJs.includes('lab-slot-replace-top-btn lab-icon-action-btn') && labTeamUiJs.includes('lab-supply-change-btn lab-icon-action-btn') && labGrowthJs.includes('lab-growth-change-btn lab-icon-action-btn'), 'Lab replace buttons must use borderless lab-icon-action-btn swap icons');
+  assert(labTeamUiJs.includes('lab-slot-replace-top-btn lab-icon-action-btn') && labTeamUiJs.includes('lab-supply-board-header--clickable') && labTeamUiJs.includes('lab-supply-change-badge') && labGrowthJs.includes('lab-growth-change-btn lab-icon-action-btn'), 'Lab replace buttons must use borderless lab-icon-action-btn swap icons and clickable recipe supply header badge');
   assert(labTeamNavCss.includes('.lab-icon-action-btn') && labTeamNavCss.includes('border: none !important;') && labGrowthCss.includes('.lab-growth-change-btn') && labGrowthCss.includes('border: none !important;') && labRadarCss.includes('.lab-supply-change-btn') && labRadarCss.includes('border: none !important;'), 'Lab replace icon CSS must stay borderless across themes');
   // Full-app modal/bottom-sheet GPU animations and reduced-motion safeguard
   const modalOverridesCss = readMod('mobile/modal_overrides.css');

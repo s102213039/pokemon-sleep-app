@@ -5,6 +5,18 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-29 左右滑動節奏調優、懸浮按鈕綁定頁面滑入滑出＋捲動自動縮放隱藏，與目標料理頂部卡片重設計
+
+- **左右滑動切換節奏調優**：
+  - [subtabPager.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/components/subtabPager.js)：調整手勢放開後的提交轉場至 `220~340ms`、回彈至 `190~280ms`，點擊分頁 `animateTo` 調至 `300ms`，統一採 `cubic-bezier(0.22, 1, 0.36, 1)` 柔順減速曲線。
+- **懸浮按鈕綁定所屬頁面滑入／滑出 + 捲動自動縮放隱藏／展開**：
+  - [tabIndicator.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/components/tabIndicator.js)、[subtabPager.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/components/subtabPager.js)、[box_main.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/box/box_main.js)、[wiki_nav_ctrl.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/wiki/wiki_nav_ctrl.js) 與 [h5_fab_drawer.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/h5_fab_drawer.css)：
+    - 透過獨立 CSS `translate` 屬性與 `getTabFabs(tabId)` 掛鉤，盒子（`#box-fab-container`、`#box-sidebar-bookmark-handle`）與百科（`#ladder-sidebar-bookmark-handle`、`#ladder-recipe-highlight-fab`、`#skill-ladder-sidebar-bookmark-handle`）的懸浮按鈕在左右滑動與點擊切換時完全跟隨所屬頁面同步滑入滑出，不再突兀閃現。
+    - 新增全域被動式捲動偵測器：於可向下捲動頁面往下滑動時透過獨立 CSS `scale: 0` 與 `opacity: 0` 縮小隱藏懸浮按鈕；任一向上滑動手勢或回到頂部／切換分頁時立即由小到大原地展開（`scale: 1`），與拖曳座標完全解耦不衝突。
+- **深度研究室目標料理看板頂部重設計**：
+  - [lab_team_ui.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/lab/lab_team_ui.js) 與 [lab_team.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/lab/lab_team.css)：放大料理圖示至 `54px`（手機 H5 `52px`），將更換按鈕移至料理圖示右下角成為 `22px` 圓形角標（`.lab-supply-change-badge`），刪除原先獨立佔行的按鈕列，並讓整個卡片頂部（`.lab-supply-board-header--clickable`）皆可點擊切換目標料理。
+- **驗證**：`tests/run_tests.js --fast`（181/181）、`tests/test_subtab_pager.js`（15/15）、`tests/test_r1_r5_theme_pwa_css.js`（15/15）全數通過，`ego-browser` 實測往下捲動 `scale: 0 / opacity: 0 / pointer-events: none`、往上捲動即時還原 `scale: 1 / opacity: 1 / pointer-events: auto`。
+
 ## 交接：2026-12-29 深度研究室頂部頁籤極簡底線指示器與幫手組隊卡片單行壓縮
 
 - **寶可夢倉庫／深度研究室頁籤底線簡化**：

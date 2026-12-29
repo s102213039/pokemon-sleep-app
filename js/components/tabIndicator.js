@@ -420,16 +420,125 @@
     return false;
   }
 
+  function _resolveTabFabs(opts, tabId) {
+    if (!opts || typeof opts.getTabFabs !== 'function' || !tabId) return [];
+    try {
+      const list = opts.getTabFabs(tabId);
+      return Array.isArray(list) ? list.filter((el) => el && el.style) : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function syncSlidingFabs(activeFabs, peekFabs, activeDx, peekDx, transitionVal, touchedSet) {
+    const tVal = transitionVal || 'none';
+    for (let i = 0; i < activeFabs.length; i++) {
+      const el = activeFabs[i];
+      if (!el || !el.style || el.classList.contains('drawer-open') || el.classList.contains('fab-dragging')) continue;
+      if (touchedSet) touchedSet.add(el);
+      el.classList.add('fab-vp-sliding');
+      el.style.transition = tVal;
+      el.style.translate = `${activeDx.toFixed(1)}px 0px`;
+    }
+    for (let i = 0; i < peekFabs.length; i++) {
+      const el = peekFabs[i];
+      if (!el || !el.style || el.classList.contains('drawer-open') || el.classList.contains('fab-dragging')) continue;
+      if (touchedSet) touchedSet.add(el);
+      el.classList.add('fab-vp-sliding');
+      el.style.transition = tVal;
+      el.style.translate = `${peekDx.toFixed(1)}px 0px`;
+    }
+  }
+
+  function clearSlidingFabs(touchedSet) {
+    if (!touchedSet || typeof touchedSet.forEach !== 'function') return;
+    touchedSet.forEach((el) => {
+      if (!el || !el.style) return;
+      el.classList.remove('fab-vp-sliding');
+      el.style.removeProperty('translate');
+      el.style.removeProperty('transition');
+    });
+    touchedSet.clear();
+  }
+
+  function resetFabScrollVisibility() {
+    if (typeof document !== 'undefined' && document.body && document.body.classList) {
+      document.body.classList.remove('fab-scroll-hidden');
+    }
+  }
+
+  let _fabScrollAutoHideBound = false;
+  function _bindFabScrollAutoHide() {
+    if (_fabScrollAutoHideBound || typeof document === 'undefined' || typeof window === 'undefined') return;
+    _fabScrollAutoHideBound = true;
+    const _lastScrollMap = typeof WeakMap === 'function' ? new WeakMap() : null;
+    const IGNORE_SCROLL_SEL = '.modal-overlay, .settings-modal-overlay, .filter-sidebar, .custom-select-menu, .box-auth-overlay, .wiki-subnav-tabs, .news-category-tags, .lab-subnav-bar';
+
+    const onAnyScroll = (ev) => {
+      if (!document.body || !document.body.classList || !document.body.classList.contains('mobile-h5-app')) return;
+      const rawTarget = ev && ev.target ? ev.target : window;
+      const isWin = rawTarget === window || rawTarget === document || rawTarget === document.documentElement || rawTarget === document.body;
+      let curTop = 0;
+      let canVertScroll = false;
+      let keyObj = window;
+
+      if (isWin) {
+        const docEl = document.documentElement;
+        curTop = window.scrollY || window.pageYOffset || (docEl ? docEl.scrollTop : 0) || 0;
+        const maxScroll = (docEl ? docEl.scrollHeight : 0) - (window.innerHeight || 0);
+        canVertScroll = maxScroll > 24;
+      } else if (rawTarget && rawTarget.nodeType === 1) {
+        if (typeof rawTarget.closest === 'function' && rawTarget.closest(IGNORE_SCROLL_SEL)) return;
+        curTop = rawTarget.scrollTop || 0;
+        canVertScroll = (rawTarget.scrollHeight - rawTarget.clientHeight) > 24;
+        keyObj = rawTarget;
+      } else {
+        return;
+      }
+
+      if (!canVertScroll) return;
+      const prevTop = _lastScrollMap && _lastScrollMap.has(keyObj) ? _lastScrollMap.get(keyObj) : curTop;
+      if (_lastScrollMap) _lastScrollMap.set(keyObj, curTop);
+      const deltaY = curTop - prevTop;
+
+      if (curTop <= 16) {
+        document.body.classList.remove('fab-scroll-hidden');
+        return;
+      }
+      if (deltaY >= 10 && curTop > 20) {
+        if (document.querySelector('.fab-dragging')) return;
+        document.body.classList.add('fab-scroll-hidden');
+      } else if (deltaY <= -6) {
+        document.body.classList.remove('fab-scroll-hidden');
+      }
+    };
+
+    if (typeof document.addEventListener === 'function') {
+      document.addEventListener('scroll', onAnyScroll, { capture: true, passive: true });
+    }
+    if (typeof window.addEventListener === 'function') {
+      window.addEventListener('scroll', onAnyScroll, { passive: true });
+      window.addEventListener('hashchange', resetFabScrollVisibility, { passive: true });
+    }
+  }
+
+  _bindFabScrollAutoHide();
+
   const TabIndicator = {
     attachTabIndicator,
     syncAll,
+    resetFabScrollVisibility,
     _helpers: {
       EXCLUDED_TARGET_SELECTOR,
       prewarmPaneImages,
       isElementDisplayed,
       isNotDisplayNone,
       isOverlayBlocking,
-      canInnerHorizontalScroll
+      canInnerHorizontalScroll,
+      resolveTabFabs: _resolveTabFabs,
+      syncSlidingFabs,
+      clearSlidingFabs,
+      resetFabScrollVisibility
     }
   };
   if (typeof window !== 'undefined') window.TabIndicator = TabIndicator;

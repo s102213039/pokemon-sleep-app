@@ -1599,6 +1599,19 @@
         },
         stickyHeaderOffset: 38,
         windowStickyOffset: isMobileH5 ? 0 : 128,
+        getTabFabs: (tabId) => {
+          if (!isMobileH5) return [];
+          if (tabId === 'ingredients') {
+            return [
+              document.getElementById('ladder-sidebar-bookmark-handle'),
+              document.getElementById('ladder-recipe-highlight-fab')
+            ];
+          }
+          if (tabId === 'skills_ladder') {
+            return [document.getElementById('skill-ladder-sidebar-bookmark-handle')];
+          }
+          return [];
+        },
         preparePanel: (tabId) => _prepareWikiSubpanelForPeek(tabId),
         onDragStart: (fromTab) => {
           if (fromTab === 'islands' && isMobileH5) {

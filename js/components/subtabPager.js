@@ -16,6 +16,10 @@
   const isNotDisplayNone = _H.isNotDisplayNone || isElementDisplayed;
   const isOverlayBlocking = _H.isOverlayBlocking || function () { return false; };
   const canInnerHorizontalScroll = _H.canInnerHorizontalScroll || function () { return false; };
+  const resolveTabFabs = _H.resolveTabFabs || function () { return []; };
+  const syncSlidingFabs = _H.syncSlidingFabs || function () {};
+  const clearSlidingFabs = _H.clearSlidingFabs || function () {};
+  const resetFabScrollVisibility = _H.resetFabScrollVisibility || function () {};
 
   function isBrowserEnv() {
     return typeof window !== 'undefined' && typeof document !== 'undefined';
@@ -63,6 +67,7 @@
       peekWasOffscreen: false,
       peekScrollOffset: 0,
       peekScroller: null,
+      touchedFabs: new Set(),
       moveAttached: false,
       animating: false,
       cleanupTimer: null,
@@ -291,6 +296,8 @@
       if (typeof opts.onDragProgress === 'function') {
         try { opts.onDragProgress(0, state.currentTab, null, true); } catch (e) {}
       }
+      clearSlidingFabs(state.touchedFabs);
+      if (preservePeekDisplay) resetFabScrollVisibility();
       state.activePane = null;
       state.peekPane = null;
       state.peekSavedDisplay = null;
@@ -515,6 +522,14 @@
         state.peekPane.style.transition = 'none';
         state.peekPane.style.transform = `translate3d(${(clampedDx + dir * W).toFixed(1)}px, 0, 0)`;
       }
+      syncSlidingFabs(
+        resolveTabFabs(opts, state.currentTab),
+        resolveTabFabs(opts, state.peekTab),
+        clampedDx,
+        clampedDx + dir * W,
+        'none',
+        state.touchedFabs
+      );
 
       const progress = clamp(Math.abs(clampedDx) / W, 0, 1);
       if (ind) ind.setProgress(state.currentIdx, targetIdx, progress);
@@ -663,12 +678,14 @@
       const shouldCommit = !isCancel && hasValidPeek && (passedDist || passedFlick);
 
       const remainingPx = shouldCommit ? Math.max(0, W - Math.abs(dx)) : Math.abs(dx);
-      const releaseSpeed = Math.max(0.85, Math.abs(vx) * 1.35);
+      const releaseSpeed = Math.max(0.7, Math.abs(vx) * 1.15);
       const rawDur = shouldCommit
-        ? clamp(Math.round(remainingPx / releaseSpeed), 105, 185)
-        : clamp(Math.round(remainingPx / 1.45), 95, 155);
+        ? clamp(Math.round(remainingPx / releaseSpeed), 220, 340)
+        : clamp(Math.round(remainingPx / 1.1), 190, 280);
       const dur = prefersReducedMotion() ? 0 : rawDur;
-      const transitionVal = dur > 0 ? `transform ${dur}ms cubic-bezier(0.2, 0.9, 0.3, 1)` : 'none';
+      const easing = 'cubic-bezier(0.22, 1, 0.36, 1)';
+      const transitionVal = dur > 0 ? `transform ${dur}ms ${easing}` : 'none';
+      const fabTransVal = dur > 0 ? `translate ${dur}ms ${easing}` : 'none';
 
       const activePane = state.activePane;
       const peekPane = state.peekPane;
@@ -716,6 +733,7 @@
       if (shouldCommit) {
         if (activePane) { activePane.style.transition = transitionVal; activePane.style.transform = `translate3d(${(-dir * W).toFixed(1)}px, 0, 0)`; }
         if (peekPane) { peekPane.style.transition = transitionVal; peekPane.style.transform = 'translate3d(0px, 0, 0)'; }
+        syncSlidingFabs(resolveTabFabs(opts, state.currentTab), resolveTabFabs(opts, targetTab), -dir * W, 0, fabTransVal, state.touchedFabs);
         if (ind) {
           setActiveButtonIndex(state.peekIdx, false);
           ind.sync(dur > 0, dur, true);
@@ -726,6 +744,7 @@
       } else {
         if (activePane) { activePane.style.transition = transitionVal; activePane.style.transform = 'translate3d(0px, 0, 0)'; }
         if (peekPane) { peekPane.style.transition = transitionVal; peekPane.style.transform = `translate3d(${(dir * W).toFixed(1)}px, 0, 0)`; }
+        syncSlidingFabs(resolveTabFabs(opts, state.currentTab), resolveTabFabs(opts, targetTab), 0, dir * W, fabTransVal, state.touchedFabs);
         if (ind) ind.sync(dur > 0, dur, true);
         if (typeof opts.onDragProgress === 'function') {
           try { opts.onDragProgress(0, state.currentTab, targetTab, false); } catch (err) {}
@@ -794,8 +813,8 @@
         return;
       }
 
-      const dur = 180;
-      const easing = 'cubic-bezier(0.2, 0.9, 0.3, 1)';
+      const dur = 300;
+      const easing = 'cubic-bezier(0.22, 1, 0.36, 1)';
       setActiveButtonIndex(toIdx, true);
       if (ind) ind.sync(true, dur, false);
       if (typeof opts.onDragProgress === 'function') {
@@ -843,6 +862,9 @@
       activePane.style.transform = 'translate3d(0px, 0, 0)';
       peekPane.style.transition = 'none';
       peekPane.style.transform = `translate3d(${(dir * W).toFixed(1)}px, 0, 0)`;
+      const fromFabs = resolveTabFabs(opts, fromTab);
+      const toFabs = resolveTabFabs(opts, toTab);
+      syncSlidingFabs(fromFabs, toFabs, 0, dir * W, 'none', state.touchedFabs);
       void activePane.offsetWidth;
 
       requestAnimationFrame(() => {
@@ -851,6 +873,7 @@
         peekPane.style.transition = `transform ${dur}ms ${easing}`;
         activePane.style.transform = `translate3d(${(-dir * W).toFixed(1)}px, 0, 0)`;
         peekPane.style.transform = 'translate3d(0px, 0, 0)';
+        syncSlidingFabs(fromFabs, toFabs, -dir * W, 0, `translate ${dur}ms ${easing}`, state.touchedFabs);
       });
 
       const onEnd = (ev) => {

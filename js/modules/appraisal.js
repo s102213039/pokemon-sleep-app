@@ -5875,10 +5875,20 @@ const TARGET_TOP_RECIPES = [
 
       supplyDemandBoardHtml = `
         <div class="lab-recipe-supply-board ${supplyCatClass}" id="lab-team-recipe-supply-demand">
-          <div class="lab-supply-board-header">
+          <div class="lab-supply-board-header lab-supply-board-header--clickable" role="button" tabindex="0" title="${escapeHtml(changeRecipeLabel)}" aria-label="${escapeHtml(changeRecipeLabel)}" onclick="window.AppraisalLab.openPicker({ type: 'recipe' })" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.AppraisalLab.openPicker({ type: 'recipe' });}">
             <div class="lab-supply-board-title-group">
-              ${targetRecipe.icon ? `<img src="${resolveLabImg(targetRecipe.icon)}" class="lab-supply-dish-icon" width="44" height="44" loading="lazy" decoding="async" alt="${escapeHtml(targetRecipeDisplayName)}" title="${escapeHtml(targetRecipeDisplayName)}">` : ''}
-              <div>
+              <div class="lab-supply-dish-avatar-wrap">
+                ${targetRecipe.icon ? `<img src="${resolveLabImg(targetRecipe.icon)}" class="lab-supply-dish-icon" width="54" height="54" loading="lazy" decoding="async" alt="${escapeHtml(targetRecipeDisplayName)}" title="${escapeHtml(targetRecipeDisplayName)}">` : ''}
+                <span class="lab-supply-change-badge" aria-hidden="true">
+                  <svg class="lab-replace-icon-svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M16 3l4 4-4 4"></path>
+                    <path d="M20 7H4"></path>
+                    <path d="M8 21l-4-4 4-4"></path>
+                    <path d="M4 17h16"></path>
+                  </svg>
+                </span>
+              </div>
+              <div class="lab-supply-dish-info">
                 <div class="lab-supply-dish-title-row">
                   <span class="sr-only">${escapeHtml(targetRecipeDisplayName)}</span>
                   <span class="lab-supply-dish-badge">${escapeHtml(targetRecipeCategory)}</span>
@@ -5889,16 +5899,6 @@ const TARGET_TOP_RECIPES = [
                   ${window.I18N?.t?.('lab.t_supply_board_sub') ?? 'lab.t_supply_board_sub'}
                 </div>
               </div>
-            </div>
-            <div class="lab-supply-board-actions">
-              <button type="button" class="lab-supply-change-btn lab-icon-action-btn" title="${escapeHtml(changeRecipeLabel)}" aria-label="${escapeHtml(changeRecipeLabel)}" onclick="window.AppraisalLab.openPicker({ type: 'recipe' })">
-                <svg class="lab-replace-icon-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M16 3l4 4-4 4"></path>
-                  <path d="M20 7H4"></path>
-                  <path d="M8 21l-4-4 4-4"></path>
-                  <path d="M4 17h16"></path>
-                </svg>
-              </button>
             </div>
           </div>
           <div class="lab-supply-table-wrapper">
