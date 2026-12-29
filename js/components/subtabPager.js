@@ -164,6 +164,7 @@
       peekTab: null,
       activePane: null,
       peekPane: null,
+      peekSavedDisplay: null,
       moveAttached: false,
       animating: false,
       cleanupTimer: null,
@@ -174,22 +175,46 @@
       return typeof opts.getIndicator === 'function' ? opts.getIndicator() : (opts.indicator || null);
     }
 
-    function resetPaneStyles(pane) {
+    function resetPaneStyles(pane, savedDisplay) {
       if (!pane || !pane.style) return;
       pane.classList.remove('vp-active-pane', 'vp-pane-visible', 'vp-pane-animating');
       [
         'transform', 'transition', 'will-change', 'position', 'top', 'left', 'right',
         'bottom', 'width', 'height', 'max-height', 'min-height', 'z-index', 'overflow',
-        'pointer-events', 'background'
+        'pointer-events', 'background', 'visibility'
       ].forEach((prop) => pane.style.removeProperty(prop));
+      if (savedDisplay) {
+        if (savedDisplay.val) {
+          if (typeof pane.style.setProperty === 'function') {
+            pane.style.setProperty('display', savedDisplay.val, savedDisplay.prio || '');
+          } else {
+            pane.style.display = savedDisplay.val;
+          }
+        } else {
+          pane.style.removeProperty('display');
+        }
+      }
+    }
+
+    function setActiveButtonIndex(targetIdx, scrollIntoView) {
+      const ind = getIndicator();
+      if (!ind || !ind.bar || typeof ind.bar.querySelectorAll !== 'function') return;
+      const btns = Array.from(ind.bar.querySelectorAll(opts.btnSelector || 'button'));
+      btns.forEach((b, idx) => {
+        const isAct = idx === targetIdx;
+        b.classList.toggle('active', isAct);
+        if (isAct && scrollIntoView && typeof b.scrollIntoView === 'function') {
+          try { b.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' }); } catch (e) {}
+        }
+      });
     }
 
     function clearStageArtifacts() {
       if (state.cleanupTimer) { clearTimeout(state.cleanupTimer); state.cleanupTimer = null; }
       stageHost.classList.remove('vp-stage-active');
-      if (state.activePane) resetPaneStyles(state.activePane);
+      if (state.activePane) resetPaneStyles(state.activePane, null);
       if (state.peekPane) {
-        resetPaneStyles(state.peekPane);
+        resetPaneStyles(state.peekPane, state.peekSavedDisplay);
         if (typeof opts.cleanupPeekPane === 'function') {
           try { opts.cleanupPeekPane(state.peekPane, state.peekTab); } catch (e) {}
         }
@@ -199,6 +224,7 @@
       }
       state.activePane = null;
       state.peekPane = null;
+      state.peekSavedDisplay = null;
       state.peekDir = 0;
       state.peekIdx = -1;
       state.peekTab = null;
@@ -221,21 +247,38 @@
 
     function computePeekGeometry(activePane) {
       const stageW = stageHost.clientWidth || window.innerWidth || 375;
-      const topOffset = activePane ? (activePane.offsetTop || 0) : 0;
+      const isDirectOffsetChild = !!(activePane && activePane.offsetParent === stageHost);
+      const paneTop = isDirectOffsetChild ? (activePane.offsetTop || 0) : (activePane ? (activePane.offsetTop || 0) : 0);
+      const paneLeft = isDirectOffsetChild ? (activePane.offsetLeft || 0) : 0;
+      const paneWidth = (isDirectOffsetChild && activePane.offsetWidth > 0) ? activePane.offsetWidth : stageW;
       const scroller = typeof opts.getScrollContainer === 'function' ? opts.getScrollContainer() : (opts.scrollContainer || null);
-      const scrollTop = scroller ? (scroller.scrollTop || 0) : 0;
       const stageRect = typeof stageHost.getBoundingClientRect === 'function' ? stageHost.getBoundingClientRect() : null;
       const viewportH = window.innerHeight || 720;
 
       if (opts.fillStageBelowSubnav) {
-        const availH = Math.max(240, (stageHost.clientHeight || viewportH) - topOffset);
-        return { stageW, top: topOffset, height: availH, useFixedHeight: true };
+        const availH = Math.max(240, (stageHost.clientHeight || viewportH) - paneTop);
+        return { stageW, left: paneLeft, width: paneWidth, top: paneTop, height: availH, useFixedHeight: true };
+      }
+
+      let visibleTop = paneTop;
+      if (stageRect && stageRect.height > 0) {
+        const scrollerScrolls = !!(scroller && (scroller.scrollTop || 0) > 1);
+        const scrollerRect = (scrollerScrolls && typeof scroller.getBoundingClientRect === 'function')
+          ? scroller.getBoundingClientRect()
+          : null;
+        const clipTop = scrollerRect
+          ? scrollerRect.top + (opts.stickyHeaderOffset || 0)
+          : (opts.windowStickyOffset || 0);
+        const topInStage = Math.round(clipTop - stageRect.top);
+        if (topInStage > paneTop) {
+          visibleTop = topInStage;
+        }
       }
 
       const stageTopInWin = stageRect ? stageRect.top : 0;
-      const visibleTopInStage = scrollTop > 4 ? Math.max(topOffset, scrollTop + (opts.stickyHeaderOffset || topOffset)) : topOffset;
-      const availH = Math.max(280, viewportH - Math.max(0, stageTopInWin) - (topOffset > 0 ? topOffset : 0));
-      return { stageW, top: visibleTopInStage, height: availH, useFixedHeight: false };
+      const visibleScreenTop = Math.max(0, stageTopInWin + visibleTop);
+      const availH = Math.max(280, viewportH - visibleScreenTop);
+      return { stageW, left: paneLeft, width: paneWidth, top: visibleTop, height: availH, useFixedHeight: false };
     }
 
     function mountPeekPane(targetIdx, dir) {
@@ -243,11 +286,12 @@
       if (!targetTab) return null;
 
       if (state.peekPane && state.peekTab !== targetTab) {
-        resetPaneStyles(state.peekPane);
+        resetPaneStyles(state.peekPane, state.peekSavedDisplay);
         if (typeof opts.cleanupPeekPane === 'function') {
           try { opts.cleanupPeekPane(state.peekPane, state.peekTab); } catch (e) {}
         }
         state.peekPane = null;
+        state.peekSavedDisplay = null;
       }
 
       if (typeof opts.preparePanel === 'function') {
@@ -260,27 +304,51 @@
 
       if (!peekPane || peekPane === state.activePane) return null;
 
-      const geo = computePeekGeometry(state.activePane);
-      state.stageWidth = geo.stageW;
-
+      // Activate stage positioning BEFORE measuring offsetTop/offsetLeft/offsetWidth
       stageHost.classList.add('vp-stage-active');
       if (state.activePane) {
         state.activePane.classList.add('vp-active-pane');
         state.activePane.style.willChange = 'transform';
       }
 
+      const geo = computePeekGeometry(state.activePane);
+      state.stageWidth = geo.stageW;
+
+      const savedVal = typeof peekPane.style.getPropertyValue === 'function'
+        ? peekPane.style.getPropertyValue('display')
+        : (peekPane.style.display || '');
+      const savedPrio = typeof peekPane.style.getPropertyPriority === 'function'
+        ? peekPane.style.getPropertyPriority('display')
+        : '';
+      state.peekSavedDisplay = { val: savedVal, prio: savedPrio };
+
+      const peekDisplay = typeof opts.getPeekDisplay === 'function'
+        ? (opts.getPeekDisplay(targetTab) || 'block')
+        : 'block';
+
       peekPane.classList.add('vp-pane-visible');
+      if (typeof peekPane.style.setProperty === 'function') {
+        peekPane.style.setProperty('display', peekDisplay, 'important');
+        peekPane.style.setProperty('visibility', 'visible', 'important');
+      } else {
+        peekPane.style.display = peekDisplay;
+        peekPane.style.visibility = 'visible';
+      }
       peekPane.style.position = 'absolute';
       peekPane.style.top = `${geo.top}px`;
-      peekPane.style.left = '0px';
-      peekPane.style.width = '100%';
+      peekPane.style.left = `${geo.left}px`;
+      peekPane.style.width = `${geo.width}px`;
       peekPane.style.zIndex = '5';
       peekPane.style.willChange = 'transform';
       peekPane.style.pointerEvents = 'none';
       peekPane.style.overflow = 'hidden';
       peekPane.style.background = 'var(--bg-dark)';
       if (geo.useFixedHeight) {
-        peekPane.style.height = `${geo.height}px`;
+        if (typeof peekPane.style.setProperty === 'function') {
+          peekPane.style.setProperty('height', `${geo.height}px`, 'important');
+        } else {
+          peekPane.style.height = `${geo.height}px`;
+        }
       } else {
         peekPane.style.minHeight = `${geo.height}px`;
         peekPane.style.maxHeight = `${Math.max(geo.height, window.innerHeight || 720)}px`;
@@ -310,11 +378,12 @@
       const targetIdx = state.currentIdx + dir;
       if (targetIdx < 0 || targetIdx >= state.tabs.length) {
         if (state.peekPane) {
-          resetPaneStyles(state.peekPane);
+          resetPaneStyles(state.peekPane, state.peekSavedDisplay);
           if (typeof opts.cleanupPeekPane === 'function') {
             try { opts.cleanupPeekPane(state.peekPane, state.peekTab); } catch (e) {}
           }
           state.peekPane = null;
+          state.peekSavedDisplay = null;
           state.peekTab = null;
           state.peekIdx = -1;
           state.peekDir = 0;
@@ -482,7 +551,8 @@
 
       const W = state.stageWidth || stageHost.clientWidth || window.innerWidth || 375;
       const dx = state.dx;
-      const vx = state.vx;
+      const now = typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now();
+      const vx = (now - (state.lastTime || 0)) > 100 ? 0 : state.vx;
       const dir = state.peekDir;
       const hasValidPeek = !!(state.peekPane && state.peekTab && dir !== 0);
 
@@ -522,9 +592,8 @@
         if (activePane) { activePane.style.transition = transitionVal; activePane.style.transform = `translate3d(${(-dir * W).toFixed(1)}px, 0, 0)`; }
         if (peekPane) { peekPane.style.transition = transitionVal; peekPane.style.transform = 'translate3d(0px, 0, 0)'; }
         if (ind) {
-          const btns = Array.from(ind.bar.querySelectorAll(opts.btnSelector || 'button'));
-          btns.forEach((b, idx) => b.classList.toggle('active', idx === state.peekIdx));
-          ind.sync(dur > 0);
+          setActiveButtonIndex(state.peekIdx, false);
+          ind.sync(dur > 0, dur, true);
         }
         if (typeof opts.onDragProgress === 'function') {
           try { opts.onDragProgress(1, state.currentTab, targetTab, false); } catch (err) {}
@@ -532,7 +601,7 @@
       } else {
         if (activePane) { activePane.style.transition = transitionVal; activePane.style.transform = 'translate3d(0px, 0, 0)'; }
         if (peekPane) { peekPane.style.transition = transitionVal; peekPane.style.transform = `translate3d(${(dir * W).toFixed(1)}px, 0, 0)`; }
-        if (ind) ind.sync(dur > 0);
+        if (ind) ind.sync(dur > 0, dur, true);
         if (typeof opts.onDragProgress === 'function') {
           try { opts.onDragProgress(0, state.currentTab, targetTab, false); } catch (err) {}
         }
@@ -570,7 +639,7 @@
         W < 40 || prefersReducedMotion() || typeof requestAnimationFrame !== 'function' ||
         !isElementDisplayed(gestureHost)
       ) {
-        if (typeof onCommit === 'function') onCommit();
+        if (typeof onCommit === 'function') onCommit(false);
         if (ind) ind.sync(true);
         return;
       }
@@ -578,7 +647,7 @@
       const dir = toIdx > fromIdx ? 1 : -1;
       const activePane = typeof opts.getPanel === 'function' ? opts.getPanel(fromTab) : null;
       if (!activePane) {
-        if (typeof onCommit === 'function') onCommit();
+        if (typeof onCommit === 'function') onCommit(false);
         if (ind) ind.sync(true);
         return;
       }
@@ -595,15 +664,16 @@
       const peekPane = mountPeekPane(toIdx, dir);
       if (!peekPane) {
         clearStageArtifacts();
-        if (typeof onCommit === 'function') onCommit();
+        if (typeof onCommit === 'function') onCommit(false);
         if (ind) ind.sync(true);
         return;
       }
 
-      if (ind) ind.sync(true);
-
       const dur = 250;
       const easing = 'cubic-bezier(0.22, 1, 0.36, 1)';
+      setActiveButtonIndex(toIdx, true);
+      if (ind) ind.sync(true, dur, false);
+
       state.animating = true;
       let doneCalled = false;
 
@@ -611,7 +681,13 @@
         if (doneCalled) return;
         doneCalled = true;
         clearStageArtifacts();
-        if (typeof onCommit === 'function') { try { onCommit(aborted); } catch (err) {} }
+        if (aborted) {
+          setActiveButtonIndex(fromIdx, false);
+          const postInd = getIndicator();
+          if (postInd) postInd.sync(false);
+          return;
+        }
+        if (typeof onCommit === 'function') { try { onCommit(false); } catch (err) {} }
         const postInd = getIndicator();
         if (postInd) postInd.sync(false);
       };

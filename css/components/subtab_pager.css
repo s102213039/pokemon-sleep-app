@@ -220,6 +220,7 @@ body:not(.mobile-h5-app) #panel-box.vp-stage-active #box-subpanel-lab.vp-pane-vi
 }
 
 .mobile-h5-app .wiki-main-container.vp-stage-active #wiki-subpanel-ingredients.vp-pane-visible,
+.mobile-h5-app .wiki-main-container.vp-stage-active #wiki-subpanel-skills_ladder.vp-pane-visible,
 .mobile-h5-app .wiki-main-container.vp-stage-active #wiki-subpanel-values.vp-pane-visible {
   display: flex !important;
   flex-direction: column !important;

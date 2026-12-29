@@ -70,9 +70,11 @@ function createMockDom() {
   }
 
   class MockStyle {
-    constructor() { this._map = {}; }
-    setProperty(k, v) { this._map[k] = String(v); this[k] = String(v); }
-    removeProperty(k) { delete this._map[k]; delete this[k]; }
+    constructor() { this._map = {}; this._prio = {}; }
+    setProperty(k, v, p) { this._map[k] = String(v); this._prio[k] = p ? String(p) : ''; this[k] = String(v); }
+    getPropertyValue(k) { return this._map[k] !== undefined ? this._map[k] : (this[k] !== undefined ? String(this[k]) : ''); }
+    getPropertyPriority(k) { return this._prio[k] || ''; }
+    removeProperty(k) { delete this._map[k]; delete this._prio[k]; delete this[k]; }
   }
 
   class MockElement {
@@ -492,6 +494,195 @@ check('7. Zero emojis and zero decorative star/glyph symbols in new/modified sou
     assert(!emojiRe.test(stripped), `${rel} contains prohibited emoji character`);
     assert(!glyphRe.test(stripped), `${rel} contains prohibited decorative star/glyph symbol`);
   }
+});
+
+check('8. Box inline display:none!important override & snap-back restoration + box_list.css guard', () => {
+  const boxListCss = fs.readFileSync(path.join(ROOT, 'css/mobile/box_list.css'), 'utf8');
+  assert(boxListCss.includes('#box-subpanel-list:not(.vp-pane-visible)'), 'box_list.css must exclude .vp-pane-visible when hiding #box-subpanel-list');
+  assert(boxListCss.includes('#box-subpanel-lab:not(.vp-pane-visible)'), 'box_list.css must exclude .vp-pane-visible when hiding #box-subpanel-lab');
+
+  const env = createMockDom();
+  const host = new env.MockElement('DIV', 'panel-box', 'view-panel');
+  const listPane = new env.MockElement('DIV', 'box-subpanel-list', 'box-subpanel-view');
+  const labPane = new env.MockElement('DIV', 'box-subpanel-lab', 'box-subpanel-view');
+  listPane.offsetTop = 42;
+  listPane.offsetParent = host;
+  // Simulate _commitBoxSubtab inline !important hide on inactive Lab pane
+  labPane.style.setProperty('display', 'none', 'important');
+  host.appendChild(listPane);
+  host.appendChild(labPane);
+  env.body.appendChild(host);
+
+  let current = 'list';
+  env.SubtabPager.attachViewPager({
+    id: 'test-box-inline',
+    gestureHost: host,
+    stageHost: host,
+    fillStageBelowSubnav: true,
+    getTabs: () => ['list', 'lab'],
+    getCurrentTab: () => current,
+    getPanel: (t) => (t === 'lab' ? labPane : listPane),
+    getPeekDisplay: (t) => (t === 'list' ? 'flex' : 'block'),
+    commitTab: (t) => { current = t; }
+  });
+
+  // Short drag (should reveal labPane with display: block !important mid-drag, then restore display: none !important on snap-back)
+  env.setNow(3000);
+  host.dispatchEvent({ type: 'touchstart', target: listPane, touches: [{ clientX: 300, clientY: 300 }] });
+  env.setNow(3060);
+  host.dispatchEvent({ type: 'touchmove', target: listPane, touches: [{ clientX: 250, clientY: 300 }], cancelable: true, preventDefault() {}, stopPropagation() {} });
+  assert.strictEqual(labPane.style.getPropertyValue('display'), 'block', 'Peek pane must override inline display:none!important during drag');
+  assert.strictEqual(labPane.style.getPropertyPriority('display'), 'important', 'Peek pane display override must use important priority');
+  assert.strictEqual(labPane.style.getPropertyValue('visibility'), 'visible', 'Peek pane must force visibility: visible during drag');
+
+  // Release short slow drag -> snaps back and restores original inline display:none!important
+  env.setNow(3400);
+  host.dispatchEvent({ type: 'touchend', target: listPane });
+  assert.strictEqual(current, 'list', 'Short drag must not commit');
+  assert.strictEqual(labPane.style.getPropertyValue('display'), 'none', 'Snap-back must restore original inline display: none');
+  assert.strictEqual(labPane.style.getPropertyPriority('display'), 'important', 'Snap-back must preserve original !important priority');
+});
+
+check('9. Rapid click cancellation & main-tab cancelAll abort without committing stale tab', () => {
+  const env = createMockDom();
+  // Defer setTimeout so animations stay in-flight until cancelled
+  const timers = [];
+  const deferSandbox = {
+    window: env.win,
+    document: env.doc,
+    performance: env.win.performance,
+    requestAnimationFrame: env.win.requestAnimationFrame,
+    cancelAnimationFrame: env.win.cancelAnimationFrame,
+    setTimeout: (fn) => { timers.push(fn); return timers.length; },
+    clearTimeout: (id) => { timers[id - 1] = null; },
+    console
+  };
+  vm.createContext(deferSandbox);
+  vm.runInContext(fs.readFileSync(path.join(ROOT, 'js/components/tabIndicator.js'), 'utf8'), deferSandbox);
+  vm.runInContext(fs.readFileSync(path.join(ROOT, 'js/components/subtabPager.js'), 'utf8'), deferSandbox);
+
+  const host = new env.MockElement('DIV', 'panel-wiki', 'view-panel');
+  const stage = new env.MockElement('DIV', '', 'wiki-main-container');
+  const nav = new env.MockElement('DIV', '', 'wiki-subnav-tabs');
+  const tabs = ['a', 'b', 'c'];
+  const panels = {};
+  const btns = [];
+  tabs.forEach((id, i) => {
+    const b = new env.MockElement('BUTTON', '', i === 0 ? 'wiki-subtab-btn active' : 'wiki-subtab-btn');
+    b.offsetLeft = i * 80; b.offsetWidth = 75; b.offsetHeight = 28;
+    nav.appendChild(b);
+    btns.push(b);
+    const p = new env.MockElement('DIV', `p-${id}`, 'wiki-subpanel');
+    p.style.display = i === 0 ? '' : 'none';
+    p.offsetParent = stage;
+    panels[id] = p;
+    stage.appendChild(p);
+  });
+  stage.appendChild(nav);
+  host.appendChild(stage);
+  env.body.appendChild(host);
+
+  let current = 'a';
+  const commits = [];
+  const ind = deferSandbox.window.SubtabPager.attachTabIndicator({ bar: nav, btnSelector: '.wiki-subtab-btn', mode: 'pill' });
+  const pager = deferSandbox.window.SubtabPager.attachViewPager({
+    id: 'rapid-test',
+    gestureHost: host,
+    stageHost: stage,
+    btnSelector: '.wiki-subtab-btn',
+    getIndicator: () => ind,
+    getTabs: () => tabs,
+    getCurrentTab: () => current,
+    getPanel: (t) => panels[t]
+  });
+
+  // Start click animation a -> b
+  pager.animateTo('a', 'b', (aborted) => { if (!aborted) { current = 'b'; commits.push('b'); } });
+  assert(btns[1].classList.contains('active'), 'Button b should be active during a -> b animation');
+
+  // Rapidly click c BEFORE a -> b finishes!
+  pager.animateTo('a', 'c', (aborted) => { if (!aborted) { current = 'c'; commits.push('c'); } });
+  assert.deepStrictEqual(commits, [], 'Aborted a -> b must NOT commit b');
+  assert(!btns[1].classList.contains('active') && btns[2].classList.contains('active'), 'Active button must cleanly switch to c');
+  assert.strictEqual(panels.b.style.getPropertyValue('display'), 'none', 'Aborted pane b must restore display: none');
+  assert.strictEqual(panels.c.style.getPropertyValue('display'), 'block', 'New target pane c must be visible');
+
+  // Flush final timer -> commits c only
+  timers.forEach((fn) => { if (typeof fn === 'function') fn(); });
+  assert.strictEqual(current, 'c', 'Final committed tab must be c');
+  assert.deepStrictEqual(commits, ['c'], 'Only c should commit');
+
+  // Start c -> a, then simulate main-tab switch via cancelAll() -> must NOT commit a, and must restore button c active!
+  timers.length = 0;
+  pager.animateTo('c', 'a', (aborted) => { if (!aborted) { current = 'a'; commits.push('a'); } });
+  deferSandbox.window.SubtabPager.cancelAll();
+  assert.strictEqual(current, 'c', 'cancelAll must abort pending animation without committing a');
+  assert(btns[2].classList.contains('active') && !btns[0].classList.contains('active'), 'cancelAll must restore active button to c');
+});
+
+check('10. Offset/scrolled peek vertical alignment & mid-gesture direction reversal across dx=0', () => {
+  const env = createMockDom();
+  const scroller = new env.MockElement('DIV', 'panel-news', 'view-panel');
+  scroller.scrollTop = 200;
+  scroller.offsetTop = 52;
+  const stage = new env.MockElement('DIV', '', 'news-content-container');
+  stage.offsetTop = 252; // Below header+calendar; still visible below scroller top (52)
+  const listPane = new env.MockElement('DIV', 'news-list-container', 'news-list-grid');
+  listPane.offsetParent = stage;
+  listPane.offsetTop = 0;
+  listPane.offsetLeft = 12;
+  listPane.offsetWidth = 370;
+  stage.appendChild(listPane);
+  scroller.appendChild(stage);
+  env.body.appendChild(scroller);
+
+  let current = 'event';
+  let peekEl = null;
+  const tabs = ['ALL', 'event', 'update'];
+  env.SubtabPager.attachViewPager({
+    id: 'news-align-test',
+    gestureHost: scroller,
+    stageHost: stage,
+    getTabs: () => tabs,
+    getCurrentTab: () => current,
+    getPanel: () => listPane,
+    getPeekDisplay: () => 'flex',
+    getScrollContainer: () => scroller,
+    stickyHeaderOffset: 0,
+    getPeekPanel: (cat) => {
+      if (!peekEl || !peekEl.isConnected) {
+        peekEl = new env.MockElement('DIV', '', 'vp-news-peek-pane');
+        stage.appendChild(peekEl);
+      }
+      peekEl.innerHTML = cat;
+      return peekEl;
+    },
+    cleanupPeekPane: (el) => {
+      if (el && el.parentNode) el.parentNode.removeChild(el);
+      if (peekEl === el) peekEl = null;
+    },
+    commitTab: (t) => { current = t; }
+  });
+
+  // Drag left (-90px) -> peeks 'update' with top=0px, left=12px, width=370px (ZERO vertical misalignment!)
+  env.setNow(4000);
+  scroller.dispatchEvent({ type: 'touchstart', target: listPane, touches: [{ clientX: 250, clientY: 400 }] });
+  env.setNow(4030);
+  scroller.dispatchEvent({ type: 'touchmove', target: listPane, touches: [{ clientX: 160, clientY: 400 }], cancelable: true, preventDefault() {}, stopPropagation() {} });
+  assert(peekEl && peekEl.innerHTML === 'update', 'Dragging left on event must peek update');
+  assert.strictEqual(peekEl.style.top, '0px', `Peek pane top must be 0px when stage is below scroller top, got ${peekEl.style.top}`);
+  assert.strictEqual(peekEl.style.left, '12px', `Peek pane left must match activePane padding (12px), got ${peekEl.style.left}`);
+  assert.strictEqual(peekEl.style.width, '370px', `Peek pane width must match activePane width (370px), got ${peekEl.style.width}`);
+
+  // Reverse direction mid-gesture across dx=0 to +120px -> seamlessly swaps to 'ALL' with zero orphaned peeks
+  env.setNow(4060);
+  scroller.dispatchEvent({ type: 'touchmove', target: listPane, touches: [{ clientX: 370, clientY: 400 }], cancelable: true, preventDefault() {}, stopPropagation() {} });
+  assert(peekEl && peekEl.innerHTML === 'ALL', 'Reversing across dx=0 must seamlessly swap peek pane to ALL');
+  assert.strictEqual(stage.querySelectorAll('.vp-news-peek-pane').length, 1, 'Must have exactly 1 peek pane during reversal');
+
+  scroller.dispatchEvent({ type: 'touchend', target: listPane });
+  assert.strictEqual(current, 'ALL', 'Releasing reversed swipe must commit to ALL');
+  assert.strictEqual(stage.querySelectorAll('.vp-news-peek-pane').length, 0, 'Must leave zero orphaned peek panes after commit');
 });
 
 console.log(`\nSubtabPager Suite Result: ${passed} Passed, ${failed} Failed (Total ${passed + failed})\n`);

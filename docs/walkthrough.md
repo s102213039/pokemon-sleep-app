@@ -9,18 +9,25 @@
 
 - **架構選型與效能評估（原生零依賴引擎勝出）**：
   - 評估第三方輪播庫（Swiper ~40 KB gz / Embla ~7 KB gz / Keen-Slider）與純 CSS `scroll-snap` 後，皆存在永久性 `transform` 包含塊破壞 `position: fixed`/`sticky`（如島嶼釘選表格、FAB 懸浮球）與被迫同時掛載 8 個百科重型分頁導致破壞按需載入的結構性缺陷。
-  - 改採自研零依賴原生 GPU 合成雙模組 [tabIndicator.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/components/tabIndicator.js)（267 行）與 [subtabPager.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/components/subtabPager.js)（703 行）搭配 [subtab_pager.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/components/subtab_pager.css)（249 行），併入首屏 `boot-core.min.js`（僅增加 4.5 KB gz，零新增 HTTP 請求與零外部 CDN 依賴）；靜止態完全清除 `transform` 與 `will-change`，100% 相容 `position: fixed` 與按需分塊水合。
+  - 改採自研零依賴原生 GPU 合成雙模組 [tabIndicator.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/components/tabIndicator.js)（269 行）與 [subtabPager.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/components/subtabPager.js)（779 行）搭配 [subtab_pager.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/components/subtab_pager.css)（250 行），併入首屏 `boot-core.min.js`（僅增加約 4.6 KB gz，零新增 HTTP 請求與零外部 CDN 依賴）；靜止態完全清除 `transform` 與 `will-change`，100% 相容 `position: fixed` 與按需分塊水合。
 - **核心變更**：
   - **百科子分頁透明無底色融合**：[wiki_intro.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/wiki/wiki_intro.css) 與 [dock_nav.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/dock_nav.css) 移除 `.wiki-subnav-bar` 外框／陰影／底色與未選取 `.wiki-subtab-btn` 膠囊底色（皆改為 `transparent` 與內容背景一致）；手機 H5 捲動後 `.wiki-scrolled .wiki-subnav-bar` 平滑過渡為 `var(--bg-dark)` 避免文字穿透同時保持與內容同色。
   - **僅限多子分頁主分頁啟用 ViewPager2 即時預覽滑動**：
     - 圖鑑與料理單頁結構零掛載，完全不干擾既有操作。
     - **百科（8 子分頁）**：[wiki_nav_ctrl.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/wiki/wiki_nav_ctrl.js)、[wiki_main.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/wiki/wiki_main.js) 支援左右即時並排拖曳預覽鄰頁、懶載入預水合、島嶼釘選釋放與滑動膠囊指示器同步。
-    - **倉庫／盒子（頂部 2 子分頁＋深度研究室 3 內嵌子分頁）**：[box_main.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/box/box_main.js)、[lab_main.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/lab/lab_main.js)、[lab_team_picker.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/lab/lab_team_picker.js) 於頂部 `.box-subnav-bar` 實作 Android Material 3 `ElasticTabIndicatorInterpolator` 彈性拉伸底線動畫與點擊波紋，並支援 `倉庫列表 <-> 深度研究室(組隊 <-> 對比 <-> 培育)` 巢狀 ViewPager2 無縫滑動與拖曳期間 FAB 平滑淡出。
-    - **最新公告（4 分類子分頁）**：[news_render.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/news/news_render.js) 抽出純渲染函式 `buildNewsListHtml`，拖曳時即時建構鄰近分類預覽清單並排滑動，放手切換後乾淨移除臨時節點。
+    - **倉庫／盒子（頂部 2 子分頁＋深度研究室 3 內嵌子分頁）**：[box_main.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/box/box_main.js)、[lab_main.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/lab/lab_main.js)、[lab_team_picker.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/lab/lab_team_picker.js) 與 [box_list.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/box_list.css) 於頂部 `.box-subnav-bar` 實作 Android Material 3 `ElasticTabIndicatorInterpolator` 彈性拉伸底線動畫與點擊波紋，並支援 `倉庫列表 <-> 深度研究室(組隊 <-> 對比 <-> 培育)` 巢狀 ViewPager2 即時可見並排滑動、編輯模式防誤觸阻擋與拖曳期間 FAB 平滑淡出。
+    - **最新公告（4 分類子分頁）**：[news_render.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/news/news_render.js) 抽出純渲染函式 `buildNewsListHtml`，拖曳時即時建構鄰近分類預覽清單並排滑動（精準對齊容器左右內距與捲動視窗頂端），放手切換後乾淨移除臨時節點。
+  - **深度審查修正（6 項實機邊界缺陷根除）**：
+    - 修復倉庫子面板因內聯 `display: none !important` 與 `box_list.css` 高權重規則導致鄰頁預覽在拖曳／點擊期間呈現 `0x0` 不可見的問題（預覽期間動態覆寫並於取消／回彈時精準還原原始內聯 `display` 與權重，且 `box_list.css` 加上 `:not(.vp-pane-visible)` 保護）。
+    - 修復 `mountPeekPane` 先量測 `offsetTop` 才加上 `.vp-stage-active`（`position: relative`）所造成的最新分頁垂直偏移 `516px~800px` 與桌面百科捲動後鄰頁落於視窗上方的錯位，改採先啟用舞台定位再依 `clipTop - stageRect.top` 與 `offsetLeft`/`offsetWidth` 精準對齊（實測 `topDiff: 0`、`widthDiff: 0`）。
+    - 修復連點不同子分頁或動畫中途切換主分頁時 `animateTo` 被取消仍觸發舊 `onCommit` 造成狀態錯亂與按鈕跳回的問題；中止時絕不提交舊分頁並自動還原按鈕選取態。
+    - 修復拖曳後停頓超過 `100ms` 再放手仍套用過期快速滑動速度（stale `vx`）誤觸發切換的問題。
+    - 修復深度研究室 `editMode` 編輯期間右滑被外層倉庫 ViewPager 攔截跳離編輯的問題（新增 `data-edit-mode` 阻擋）。
+    - 修復放手回彈／切換時指示器動畫時長與頁面動畫脫鉤的問題，改以與頁面一致的 `dur` 毫秒數平滑收尾。
   - **防衝突與防退化保護**：[pokedex_nav.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/pokedex/pokedex_nav.js)、[i18n_core.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/core/i18n/i18n_core.js) 與 [h5_pokedex_viewport.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/h5_pokedex_viewport.css) 同步處理主分頁切換取消與指示器重算、三語切換寬度自適應、內部橫向表格捲動讓權、下拉刷新自動取消、彈窗／抽屜／登入遮罩／滑桿阻擋，以及 `prefers-reduced-motion` 降級。
 - **驗證**：
-  - 新增 [test_subtab_pager.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/test_subtab_pager.js)（7/7）並納入 `tests/run_tests.js`，全量 `npm test` **305/305** 全數通過（含 `< 1000` 行模組品質門檻）。
-  - 於 `ego-browser` 實機完成 Mobile H5（`394x806` 真實 CDP 觸控滑動，深／淺主題）與 Desktop（`1440x900`）全流程驗收，確認百科透明底色、並排鄰頁預覽位移、倉庫 Material TabLayout 彈性拉伸指示器、巢狀研究室 6 步連續滑動與最新分類滑動皆零錯誤通過。
+  - 擴充 [test_subtab_pager.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/test_subtab_pager.js) 至 10/10（涵蓋內聯 `!important` 還原、連點中止、`cancelAll`、最新／捲動對齊、中途反轉方向與零表情符號／字形檢查），全量 `npm test` **305/305** 全數通過（含 `< 1000` 行模組品質門檻）。
+  - 於 `ego-browser` 實機完成 Mobile H5（`394x806` 真實 CDP 觸控滑動）與 Desktop（`1440x900`）全流程對照驗收，確認倉庫雙向預覽皆真實可見（`394x650`、`topDiff: 0`）、深度研究室巢狀滑動與編輯阻擋正常、最新分頁捲動預覽與反轉滑動精準對齊（`topDiff: 0`、`widthDiff: 0`、`orphans: 0`）、百科連點切換與捲動預覽零錯位。
 
 ## 交接：2026-12-29 淺色主題搜尋框純白底色回歸首屏核心與最新分頁頂部間距統一
 

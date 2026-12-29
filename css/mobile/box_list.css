@@ -428,13 +428,13 @@ body:not(.mobile-h5-app) .box-subnav-item.active {
   cursor: pointer;
 }
 
-/* 寶可夢倉庫子分頁與深度研究室子分頁切換控制 (防止雙面板同時渲染干擾) */
-.mobile-h5-app #panel-box.box-lab-active #box-subpanel-list,
-.mobile-h5-app body.box-lab-active #box-subpanel-list,
-.mobile-h5-app #panel-box #box-subpanel-list[style*="display: none"],
-.mobile-h5-app #panel-box #box-subpanel-list[style*="display:none"],
-#panel-box.box-lab-active #box-subpanel-list,
-body.box-lab-active #box-subpanel-list {
+/* 寶可夢倉庫子分頁與深度研究室子分頁切換控制 (防止雙面板同時渲染干擾，保留 ViewPager2 滑動預覽可見) */
+.mobile-h5-app #panel-box.box-lab-active #box-subpanel-list:not(.vp-pane-visible),
+.mobile-h5-app body.box-lab-active #box-subpanel-list:not(.vp-pane-visible),
+.mobile-h5-app #panel-box #box-subpanel-list[style*="display: none"]:not(.vp-pane-visible),
+.mobile-h5-app #panel-box #box-subpanel-list[style*="display:none"]:not(.vp-pane-visible),
+#panel-box.box-lab-active #box-subpanel-list:not(.vp-pane-visible),
+body.box-lab-active #box-subpanel-list:not(.vp-pane-visible) {
   display: none !important;
   visibility: hidden !important;
   height: 0 !important;
@@ -467,12 +467,12 @@ body:not(.mobile-h5-app) #box-subpanel-list {
   width: 100% !important;
 }
 
-.mobile-h5-app #panel-box:not(.box-lab-active) #box-subpanel-lab,
-.mobile-h5-app body:not(.box-lab-active) #box-subpanel-lab,
-.mobile-h5-app #box-subpanel-lab[style*="display: none"],
-.mobile-h5-app #box-subpanel-lab[style*="display:none"],
-#panel-box:not(.box-lab-active) #box-subpanel-lab,
-body:not(.box-lab-active) #box-subpanel-lab {
+.mobile-h5-app #panel-box:not(.box-lab-active) #box-subpanel-lab:not(.vp-pane-visible),
+.mobile-h5-app body:not(.box-lab-active) #box-subpanel-lab:not(.vp-pane-visible),
+.mobile-h5-app #box-subpanel-lab[style*="display: none"]:not(.vp-pane-visible),
+.mobile-h5-app #box-subpanel-lab[style*="display:none"]:not(.vp-pane-visible),
+#panel-box:not(.box-lab-active) #box-subpanel-lab:not(.vp-pane-visible),
+body:not(.box-lab-active) #box-subpanel-lab:not(.vp-pane-visible) {
   display: none !important;
   visibility: hidden !important;
   height: 0 !important;

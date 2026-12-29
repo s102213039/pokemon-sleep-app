@@ -94,9 +94,9 @@
       }
     }
 
-    function interpolateElastic(fromR, toR, rawT) {
+    function interpolateElastic(fromR, toR, rawT, smoothSettle) {
       const t = clamp(rawT, 0, 1);
-      if (mode === 'underline') {
+      if (mode === 'underline' && !smoothSettle) {
         const acc = 1 - Math.cos((t * Math.PI) / 2);
         const dec = Math.sin((t * Math.PI) / 2);
         const movingRight = toR.left >= fromR.left;
@@ -161,7 +161,7 @@
       }
     }
 
-    function sync(animate) {
+    function sync(animate, customDuration, smoothSettle) {
       if (!bar.isConnected) { destroy(); return; }
       ensureMounted();
       cancelAnim();
@@ -187,12 +187,14 @@
         return;
       }
 
-      const duration = mode === 'underline' ? 290 : 250;
+      const duration = (typeof customDuration === 'number' && customDuration > 0)
+        ? customDuration
+        : (mode === 'underline' ? 290 : 250);
       const startTime = typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now();
       const step = (now) => {
         const ts = typeof now === 'number' ? now : Date.now();
         const rawT = clamp((ts - startTime) / duration, 0, 1);
-        applyRect(interpolateElastic(startRect, targetRect, rawT));
+        applyRect(interpolateElastic(startRect, targetRect, rawT, !!smoothSettle));
         if (rawT < 1) { animRafId = requestAnimationFrame(step); }
         else { animRafId = null; applyRect(targetRect); }
       };

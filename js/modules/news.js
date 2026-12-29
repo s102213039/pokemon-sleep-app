@@ -902,12 +902,9 @@
     const prevCat = currentCategory;
     const fromPager = !!(options && options.fromPager);
     if (!fromPager && _newsPager && prevCat !== catKey) {
-      if (newsCategoryContainer) {
-        newsCategoryContainer.querySelectorAll('.news-tag-btn').forEach(b => {
-          b.classList.toggle('active', b.getAttribute('data-cat') === catKey);
-        });
-      }
-      _newsPager.animateTo(prevCat, catKey, () => _commitNewsCategory(catKey));
+      _newsPager.animateTo(prevCat, catKey, (aborted) => {
+        if (!aborted) _commitNewsCategory(catKey);
+      });
       return;
     }
     _commitNewsCategory(catKey);
@@ -929,6 +926,7 @@
 
     const contentContainer = panelNews.querySelector ? panelNews.querySelector('.news-content-container') : null;
     if (contentContainer && newsListContainer) {
+      const isMobileH5 = !!(document.body && document.body.classList && document.body.classList.contains('mobile-h5-app'));
       _newsPager = window.SubtabPager.attachViewPager({
         id: 'news',
         gestureHost: panelNews,
@@ -938,8 +936,10 @@
         getTabs: _getNewsOrderedCategories,
         getCurrentTab: () => currentCategory,
         getPanel: () => newsListContainer,
+        getPeekDisplay: () => 'flex',
         getScrollContainer: () => panelNews,
         stickyHeaderOffset: 0,
+        windowStickyOffset: isMobileH5 ? 0 : 64,
         getPeekPanel: (targetCat) => {
           if (!_newsPeekEl || !_newsPeekEl.isConnected || _newsPeekEl.parentNode !== contentContainer) {
             _newsPeekEl = document.createElement('div');

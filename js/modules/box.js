@@ -7818,12 +7818,18 @@
         stageHost: stageHost,
         btnSelector: '.box-subnav-item',
         fillStageBelowSubnav: isMobileH5,
+        windowStickyOffset: isMobileH5 ? 0 : 64,
         getIndicator: () => _boxTabIndicator,
         getTabs: () => VALID_BOX_SUBTABS,
         getCurrentTab: () => (panelBox.classList && panelBox.classList.contains('box-lab-active') ? 'lab' : 'list'),
         getPanel: (tabId) => document.getElementById(tabId === 'lab' ? 'box-subpanel-lab' : 'box-subpanel-list'),
+        getPeekDisplay: (tabId) => (isMobileH5 && tabId === 'list' ? 'flex' : 'block'),
         shouldBlockSwipe: (targetEl, dx, dy, currentTab) => {
           if (currentTab !== 'lab') return false;
+          const labContainer = document.getElementById('appraisal-lab-container');
+          if (labContainer && labContainer.querySelector && labContainer.querySelector('[data-edit-mode="1"], #lab-level-slider, #lab-nickname-input')) {
+            return true;
+          }
           const labBar = panelBox.querySelector ? panelBox.querySelector('.lab-subnav-bar') : null;
           if (!labBar) return false;
           const labBtns = Array.from(labBar.querySelectorAll('.lab-subtab-btn'));
@@ -8052,11 +8058,9 @@
     const fromPager = !!(options && options.fromPager);
 
     if (!fromPager && _boxPager && prevTab !== tab) {
-      const subtabList = document.getElementById('box-subtab-list');
-      const subtabLab = document.getElementById('box-subtab-lab');
-      if (subtabList) subtabList.classList.toggle('active', tab === 'list');
-      if (subtabLab) subtabLab.classList.toggle('active', tab === 'lab');
-      _boxPager.animateTo(prevTab, tab, () => _commitBoxSubtab(tab));
+      _boxPager.animateTo(prevTab, tab, (aborted) => {
+        if (!aborted) _commitBoxSubtab(tab);
+      });
       return;
     }
 

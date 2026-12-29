@@ -4470,15 +4470,8 @@ const TARGET_TOP_RECIPES = [
     const prevTab = labState.currentSubTab;
     const fromPager = !!(options && options.fromPager);
     if (!fromPager && prevTab !== tab && !labState.editMode && typeof window !== 'undefined' && window._labPager) {
-      const container = typeof document !== 'undefined' ? document.getElementById('appraisal-lab-container') : null;
-      if (container) {
-        const tabs = ['team', 'compare', 'growth'];
-        const targetIdx = tabs.indexOf(tab);
-        container.querySelectorAll('.lab-subtab-btn').forEach((b, idx) => {
-          b.classList.toggle('active', idx === targetIdx);
-        });
-      }
-      window._labPager.animateTo(prevTab, tab, () => {
+      window._labPager.animateTo(prevTab, tab, (aborted) => {
+        if (aborted) return;
         labState.currentSubTab = tab;
         labState.editMode = false;
         updateLabUI();
@@ -7344,7 +7337,7 @@ const TARGET_TOP_RECIPES = [
     }
 
     targetElement.innerHTML = `
-      <div class="appraisal-lab-seamless-view">
+      <div class="appraisal-lab-seamless-view" data-edit-mode="${labState.editMode ? '1' : '0'}">
         ${!labState.editMode ? `
         <!-- 深度研究室 頂部子分頁導航 (Subnav Bar) -->
         <div class="lab-subnav-bar">
@@ -7408,6 +7401,9 @@ const TARGET_TOP_RECIPES = [
             getTabs: () => ['team', 'compare', 'growth'],
             getCurrentTab: () => labState.currentSubTab,
             getPanel: (tabId) => document.getElementById(`lab-subpanel-${tabId}`),
+            getScrollContainer: () => document.getElementById('box-subpanel-lab'),
+            stickyHeaderOffset: 0,
+            windowStickyOffset: isMobileH5 ? 0 : 64,
             shouldBlockSwipe: (targetEl, dx, dy, currentTab) => {
               if (labState.editMode) return true;
               // At first inner tab ('team'), swiping right yields to parent Box pager to slide back to Box List

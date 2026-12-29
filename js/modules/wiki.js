@@ -1547,6 +1547,7 @@
       });
     }
     if (stageHost) {
+      const isMobileH5 = !!(document.body && document.body.classList && document.body.classList.contains('mobile-h5-app'));
       _wikiPager = window.SubtabPager.attachViewPager({
         id: 'wiki',
         gestureHost: panelWiki,
@@ -1556,8 +1557,10 @@
         getTabs: _getWikiOrderedSubtabs,
         getCurrentTab: () => currentWikiSubTab,
         getPanel: (tabId) => document.getElementById(`wiki-subpanel-${tabId}`),
+        getPeekDisplay: (tabId) => (isMobileH5 && (tabId === 'ingredients' || tabId === 'skills_ladder' || tabId === 'values') ? 'flex' : 'block'),
         getScrollContainer: () => panelWiki,
         stickyHeaderOffset: 38,
+        windowStickyOffset: isMobileH5 ? 0 : 64,
         preparePanel: (tabId) => _prepareWikiSubpanelForPeek(tabId),
         onDragStart: (fromTab) => {
           if (fromTab === 'islands') {
@@ -1791,20 +1794,9 @@
     }
 
     if (!fromPager && _wikiPager && prevTab && prevTab !== targetTab) {
-      const allSubtabBtns = document.querySelectorAll('.wiki-subtab-btn');
-      allSubtabBtns.forEach(b => {
-        if (b.getAttribute('data-subtab') === targetTab) {
-          b.classList.add('active');
-          try {
-            if (typeof b.scrollIntoView === 'function') {
-              b.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
-            }
-          } catch (e) {}
-        } else {
-          b.classList.remove('active');
-        }
+      _wikiPager.animateTo(prevTab, targetTab, (aborted) => {
+        if (!aborted) _commitWikiSubTabSwitch(targetTab);
       });
-      _wikiPager.animateTo(prevTab, targetTab, () => _commitWikiSubTabSwitch(targetTab));
       return;
     }
 
