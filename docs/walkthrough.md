@@ -5,6 +5,17 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-29 淺色主題搜尋框純白底色回歸首屏核心與最新分頁頂部間距統一
+
+- **問題根因**：
+  - 淺色／反色主題下 `.search-input` 與 `.news-search-input` 的純白底色（`#ffffff`）規則原本寫在延遲載入的 [news_timeline.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/news/news_timeline.css)（`tab-news.min.css`），導致在尚未開啟「最新」分頁前，圖鑑與料理頁的搜尋框吃回 `--bg-card-inner` 淡灰底色。
+  - [news_h5.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/news_h5.css) 的 `.mobile-h5-app #panel-news .controls-container` 上邊距設為 `10px`，比圖鑑／料理的 `8px` 多出 `2px`。
+- **修復**：
+  - 將 `.search-input`／`.news-search-input` 的淺色與反色主題配色規則搬移至首屏核心 [search_controls.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/components/search_controls.css)（納入 `core-desktop.min.css` 與 `core-mobile.min.css`），並移除 `news_h5.css` 會覆寫底色的 `!important`。
+  - 將 `news_h5.css` 的 `#panel-news .controls-container` 上邊距統一為 `8px 12px 6px`。
+- **驗證**：
+  - `tests/run_tests.js --fast`（180/180）通過；於 `ego-browser` 實測淺色主題下圖鑑、料理、最新三分頁首屏搜尋框皆完全一致（`top: 60px`、`gapFromHeader: 8px`、`bg: #ffffff`、`border: #cbd5e1`）。
+
 ## 交接：2026-12-29 全站篩選器遮罩關閉後懸浮按鈕消失修復（`history@5` `#/route` 前導斜線解析統一）
 
 - **問題根因**：
