@@ -5,6 +5,16 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-29 修復手機 H5 系統設定彈窗按鈕跑版（未進入倉庫分頁前缺少 tab-box CSS）
+
+- **問題根因**：
+  - 手機版系統設定彈窗內的 `.app-backup-card`、`.app-backup-btn-row`、`.app-backup-action-btn`（匯出／匯入備份 JSON 與複製診斷報告按鈕）原定義於 `css/mobile/box_fab_themes.css`（歸屬延遲載入的 `css/tab-box.min.css`），而 `.box-btn-cloud-sync` 原定義於 `css/views/box/box_batch_ocr.css`（同樣歸屬 `css/tab-box.min.css`）。
+  - 在用戶尚未進入「盒子」分頁前直接開啟「系統設定」，`tab-box.min.css` 尚未載入，導致按鈕退回瀏覽器預設灰底樣式；同時 [cloudSync_ui.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/core/cloudSync/cloudSync_ui.js) 隱藏 `.box-btn-cloud-sync` 時誤把設定彈窗內的 `.app-cloud-sync-btn` 一併隱藏。
+- **修復與驗證**：
+  - 將 `.app-backup-*`（含 4 款淺色主題覆寫）與 `.settings-modal-container .box-btn-cloud-sync` / `.sync-dot` 完整移入 [settings_modal.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/components/modals/settings_modal.css)（隨 `css/modals-shared.min.css` 於任意分頁開啟設定時立即載入），並從 [box_fab_themes.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/box_fab_themes.css) 移除重複定義。
+  - 更新 [cloudSync_ui.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/core/cloudSync/cloudSync_ui.js) 僅隱藏倉庫工具列按鈕，保留設定彈窗內 `.app-cloud-sync-btn` 並同步顯示登入狀態；更新 [test_r1_r5_theme_pwa_css.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/test_r1_r5_theme_pwa_css.js) 斷言指向新位置。
+  - `tests/run_tests.js --fast`（181/181）通過，並於 `ego-browser` 實測手機 H5（`394x806`，Dawn 淺色主題，未切至盒子分頁直接開設定）所有按鈕樣式與配色皆正確渲染。
+
 ## 交接：2026-12-29 參考網站與開源授權盤點、三語 README 補齊、MIT LICENSE 與系統設定「資料來源與授權說明」按鈕
 
 - **外部網站與開源套件合規盤點**：

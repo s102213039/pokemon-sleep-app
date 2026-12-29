@@ -595,7 +595,7 @@ check('R3+8-Theme WCAG AA CSS Sync: inverted theme isolation, light/dark tooltip
   }
 
   for (const [label, css] of [
-    ['css/mobile/box_fab_themes.css', boxFabThemesCss],
+    ['css/components/modals/settings_modal.css', settingsModalCss],
     ['css/styles.css', stylesCss]
   ]) {
     assert(/\.app-backup-action-btn\.export-btn\s*\{[^}]*--accent-btn-bg/.test(css), `${label} uses --accent-btn-bg on .app-backup-action-btn.export-btn`);

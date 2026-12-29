@@ -1630,10 +1630,29 @@
       }
     }
 
-    // 3. 倉庫區塊依需求全面移除「已同步：帳號」展示（統一由頂部導覽列帳號狀態管理）
-    const boxSyncBtns = document.querySelectorAll('.box-btn-cloud-sync, #box-cloud-sync-btn, #box-mobile-cloud-sync-btn');
+    // 3. 倉庫區塊依需求全面移除「已同步：帳號」展示（統一由頂部導覽列帳號狀態管理），但保留系統設定彈窗內的雲端同步按鈕
+    const boxSyncBtns = document.querySelectorAll('.box-btn-cloud-sync:not(.app-cloud-sync-btn), #box-cloud-sync-btn, #box-mobile-cloud-sync-btn');
     boxSyncBtns.forEach(btn => {
       if (btn) btn.style.display = 'none';
+    });
+
+    const settingsSyncBtns = document.querySelectorAll('.app-cloud-sync-btn');
+    settingsSyncBtns.forEach(btn => {
+      if (!btn) return;
+      btn.style.display = 'inline-flex';
+      const dot = btn.querySelector('.sync-dot');
+      const txt = btn.querySelector('.sync-text');
+      if (currentUser) {
+        btn.classList.remove('is-guest');
+        btn.classList.add('is-logged-in');
+        if (dot) { dot.classList.remove('dot-guest'); dot.classList.add('dot-active'); }
+        if (txt) txt.textContent = userDisplay;
+      } else {
+        btn.classList.add('is-guest');
+        btn.classList.remove('is-logged-in');
+        if (dot) { dot.classList.add('dot-guest'); dot.classList.remove('dot-active'); }
+        if (txt) txt.textContent = (typeof window !== 'undefined' ? window.I18N?.t?.('settings.cloud_sync_btn') : undefined) ?? '登入 / 註冊';
+      }
     });
 
     // 5. 更新彈窗內狀態
