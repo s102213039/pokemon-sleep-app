@@ -1620,6 +1620,10 @@
       } else {
         renderBoxGrid(filtered, container);
       }
+      if (container.dataset) {
+        container.dataset.boxRendered = '1';
+        delete container.dataset.boxDirty;
+      }
     } catch (err) {
       console.error('Error rendering Box:', err);
       if (typeof window.__renderInPlaceError === 'function') {
@@ -7818,6 +7822,8 @@
         stageHost: stageHost,
         btnSelector: '.box-subnav-item',
         fillStageBelowSubnav: isMobileH5,
+        keepOffscreenLaidOut: true,
+        prewarmAll: true,
         windowStickyOffset: isMobileH5 ? 0 : 64,
         getIndicator: () => _boxTabIndicator,
         getTabs: () => VALID_BOX_SUBTABS,
@@ -7924,23 +7930,30 @@
     const desktopLabBtn = document.getElementById('box-appraisal-lab-btn');
     const panelBox = document.getElementById('panel-box');
 
+    const isMobileH5 = !!(typeof document !== 'undefined' && document.body && document.body.classList && document.body.classList.contains('mobile-h5-app'));
+    const hasFragmentPager = !!_boxPager;
+
     if (tab === 'lab') {
       if (document.body) document.body.classList.add('box-lab-active');
       if (panelBox) panelBox.classList.add('box-lab-active');
       if (subtabLab) subtabLab.classList.add('active');
       if (subtabList) subtabList.classList.remove('active');
-      if (subpanelList && subpanelList.style) {
+      if (subpanelList && subpanelList.style && !hasFragmentPager) {
         if (typeof subpanelList.style.setProperty === 'function') {
           subpanelList.style.setProperty('display', 'none', 'important');
         } else {
           subpanelList.style.display = 'none';
         }
       }
-      if (subpanelLab && subpanelLab.style) {
-        if (typeof subpanelLab.style.setProperty === 'function') {
-          subpanelLab.style.setProperty('display', 'block', 'important');
-        } else {
-          subpanelLab.style.display = 'block';
+      if (subpanelLab) {
+        if (subpanelLab.classList) subpanelLab.classList.remove('vp-pane-offscreen');
+        if (typeof subpanelLab.removeAttribute === 'function') subpanelLab.removeAttribute('aria-hidden');
+        if (subpanelLab.style) {
+          if (typeof subpanelLab.style.setProperty === 'function') {
+            subpanelLab.style.setProperty('display', 'block', 'important');
+          } else {
+            subpanelLab.style.display = 'block';
+          }
         }
       }
       if (fabContainer && fabContainer.style) {
@@ -7983,6 +7996,8 @@
         if (window.AppraisalLab && typeof window.AppraisalLab.renderLab === 'function' && (!labContainer.children || labContainer.children.length === 0 || labContainer.dataset.labSig !== sig)) {
           window.AppraisalLab.renderLab(labContainer);
           labContainer.dataset.labSig = sig;
+        } else if (window._labPager) {
+          try { window._labPager.syncFragments(); window._labPager.prewarm(30); } catch (e) {}
         }
       }
     } else {
@@ -7990,17 +8005,23 @@
       if (panelBox) panelBox.classList.remove('box-lab-active');
       if (subtabList) subtabList.classList.add('active');
       if (subtabLab) subtabLab.classList.remove('active');
-      if (subpanelList && subpanelList.style) {
-        if (typeof subpanelList.style.removeProperty === 'function') {
-          subpanelList.style.removeProperty('display');
-        }
-        if (typeof subpanelList.style.setProperty === 'function') {
-          subpanelList.style.setProperty('display', 'block', 'important');
-        } else {
-          subpanelList.style.display = 'block';
+      if (subpanelList) {
+        if (subpanelList.classList) subpanelList.classList.remove('vp-pane-offscreen');
+        if (typeof subpanelList.removeAttribute === 'function') subpanelList.removeAttribute('aria-hidden');
+        if (subpanelList.style) {
+          if (typeof subpanelList.style.removeProperty === 'function') {
+            subpanelList.style.removeProperty('display');
+          }
+          if (!isMobileH5) {
+            if (typeof subpanelList.style.setProperty === 'function') {
+              subpanelList.style.setProperty('display', 'block', 'important');
+            } else {
+              subpanelList.style.display = 'block';
+            }
+          }
         }
       }
-      if (subpanelLab && subpanelLab.style) {
+      if (subpanelLab && subpanelLab.style && !hasFragmentPager) {
         if (typeof subpanelLab.style.setProperty === 'function') {
           subpanelLab.style.setProperty('display', 'none', 'important');
         } else {
@@ -8046,7 +8067,17 @@
       if (labContainer && !subpanelLab) {
         labContainer.style.display = 'none';
       }
-      renderBox();
+      const area = document.getElementById('box-content-area');
+      const alreadyRendered = !!(area && area.children && area.children.length > 0 && area.dataset && area.dataset.boxRendered === '1' && area.dataset.boxDirty !== '1');
+      if (!alreadyRendered) {
+        renderBox();
+      } else {
+        try { syncBoxVisibility(); updateBoxActiveFilterBadge(); } catch (e) {}
+      }
+    }
+    if (_boxPager) {
+      if (typeof _boxPager.syncFragments === 'function') _boxPager.syncFragments();
+      if (typeof _boxPager.prewarm === 'function') _boxPager.prewarm(35);
     }
     if (_boxTabIndicator) {
       _boxTabIndicator.sync(false);

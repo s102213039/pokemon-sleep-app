@@ -504,8 +504,10 @@
 /* 6.  Sub-Tab 4: 食材產量天梯榜 */
 
 .mobile-h5-app #wiki-subpanel-ingredients {
-  padding: 0 !important;
+  padding: 1px 4px 2px 4px !important;
   margin: 0 !important;
+  overflow: hidden !important;
+  background: transparent !important;
 }
 
 /*  食材天梯與  能量速查專屬：全視窗單屏滿版適配（零滑動，整頁全覽，尾巴置於導覽欄上方） */

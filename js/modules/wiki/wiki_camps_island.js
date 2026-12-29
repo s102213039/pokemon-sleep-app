@@ -444,7 +444,7 @@
     return layer;
   }
 
-  function placeIslandSceneLayer() {
+  function placeIslandSceneLayer(prewarmMode) {
     const isH5 = typeof document !== 'undefined' && document.body && document.body.classList.contains('mobile-h5-app');
     const panelWiki = document.getElementById('panel-wiki');
     const islandsPanel = document.getElementById('wiki-subpanel-islands');
@@ -456,12 +456,30 @@
     };
     if (typeof document.querySelectorAll !== 'function' || typeof document.querySelector !== 'function') return;
     if (currentWikiSubTab !== 'islands') {
-      clearHost(panelWiki);
-      clearHost(islandsPanel);
-      document.querySelectorAll('.island-scene-layer').forEach(el => {
-        if (el.classList) el.classList.add('island-scene-hidden');
-      });
-      return;
+      if (isH5 && prewarmMode && islandsPanel) {
+        // Pre-mount scene layer inside #wiki-subpanel-islands Fragment so swiping into Islands has zero pop-in
+      } else {
+        clearHost(panelWiki);
+        if (!isH5) {
+          clearHost(islandsPanel);
+          document.querySelectorAll('.island-scene-layer').forEach(el => {
+            if (el.classList) el.classList.add('island-scene-hidden');
+          });
+          if (prewarmMode && typeof Image === 'function') {
+            try {
+              const isl = ISLANDS_DATA.find(i => i.id === currentIslandId) || ISLANDS_DATA[0];
+              const pSrc = islandSceneSrc(isl);
+              if (pSrc) {
+                const loader = new Image();
+                loader.decoding = 'async';
+                loader.src = pSrc;
+                if (typeof loader.decode === 'function') loader.decode().catch(() => {});
+              }
+            } catch (e) {}
+          }
+        }
+        return;
+      }
     }
     const host = isH5 ? islandsPanel : panelWiki;
     if (!host) return;
@@ -481,7 +499,10 @@
         if (island && island.image) img.dataset.orig = island.image;
         else delete img.dataset.orig;
       }
-      img.src = src;
+      if (img.getAttribute('src') !== src) img.src = src;
+      if (typeof img.decode === 'function' && !img.complete) {
+        try { img.decode().catch(() => {}); } catch (e) {}
+      }
     }
     host.classList.add('has-island-scene');
     if (panelWiki !== host) clearHost(panelWiki);

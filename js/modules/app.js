@@ -3974,6 +3974,9 @@ if (typeof document !== 'undefined') {
               listEl.innerHTML = `<div class="app-loading-view"><div class="app-loading-spinner"></div><div class="app-loading-text">${window.I18N?.t?.('news.loading') ?? '載入最新公告中...'}</div></div>`;
             }
           }
+          if (window.SubtabPager && typeof window.SubtabPager.prewarmVisible === 'function') {
+            try { window.SubtabPager.prewarmVisible(35); } catch (e) {}
+          }
           syncSpaHistoryRoute('#news', options);
         } else if (target === 'box' && panelBox && tabBox) {
           if (isMobileH5 && document.body) document.body.classList.add('box-active');
@@ -4044,9 +4047,12 @@ if (typeof document !== 'undefined') {
             try { window.PokemonBoxApp.ensureInitialized(); } catch (e) {}
           }
           if (typeof window.switchBoxSubtab === 'function') {
-            try { window.switchBoxSubtab(boxSubtab); } catch (e) {}
+            try { window.switchBoxSubtab(boxSubtab, { fromPager: true }); } catch (e) {}
           } else if (window.PokemonBoxApp && typeof window.PokemonBoxApp.renderBox === 'function') {
             try { window.PokemonBoxApp.renderBox(); } catch (e) {}
+          }
+          if (window.SubtabPager && typeof window.SubtabPager.prewarmVisible === 'function') {
+            try { window.SubtabPager.prewarmVisible(35); } catch (e) {}
           }
           // 若已登入但目前本機倉庫仍為空（例如首次載入同步失敗或剛切換裝置），主動觸發一次防抖雲端拉取
           if (window.CloudSync && typeof window.CloudSync.isLoggedIn === 'function' && window.CloudSync.isLoggedIn() && typeof window.CloudSync.syncNow === 'function') {
@@ -4072,7 +4078,10 @@ if (typeof document !== 'undefined') {
             }
           } catch (e) {}
           if (window.WikiDB && typeof window.WikiDB.switchSubTab === 'function') {
-            try { window.WikiDB.switchSubTab(wikiSubTab); } catch (e) {}
+            try { window.WikiDB.switchSubTab(wikiSubTab, { fromPager: true }); } catch (e) {}
+          }
+          if (window.SubtabPager && typeof window.SubtabPager.prewarmVisible === 'function') {
+            try { window.SubtabPager.prewarmVisible(35); } catch (e) {}
           }
           const isIng = wikiSubTab === 'ingredients';
           const isSkillLadder = wikiSubTab === 'skills_ladder';
@@ -5875,7 +5884,7 @@ if (typeof document !== 'undefined') {
         }
 
         const labEl = typeof document !== 'undefined' && document.getElementById ? document.getElementById('box-subpanel-lab') : null;
-        if (labEl && labEl.scrollTop && labEl.scrollTop > 0 && (!labEl.style || labEl.style.display !== 'none')) {
+        if (labEl && labEl.scrollTop && labEl.scrollTop > 0 && (!labEl.style || labEl.style.display !== 'none') && (!labEl.classList || !labEl.classList.contains('vp-pane-offscreen'))) {
           return labEl.scrollTop;
         }
 

@@ -9731,7 +9731,6 @@ body:not(.mobile-h5-app) .box-subskill-slots-row .box-subskill-slot-btn.slot-unr
 
 .wiki-subpanel.active {
   display: block !important;
-  animation: fadeIn 0.25s ease forwards;
 }
 
 /* 篩選按鈕列 */
@@ -12892,6 +12891,11 @@ body.skill-ranking-modal-open .ladder-node-tooltip {
   margin: 0 !important;
   border: none !important;
   background: transparent !important;
+}
+
+#wiki-subpanel-skills_ladder.active {
+  display: flex !important;
+  flex-direction: column !important;
 }
 
 #wiki-skill-ladder-coordinate {
@@ -22092,8 +22096,8 @@ body.mobile-h5-app *::-webkit-scrollbar {
 .mobile-h5-app #panel-wiki,
 .mobile-h5-app #panel-box,
 .mobile-h5-app #panel-news,
-.mobile-h5-app .box-subpanel-view:not(.vp-active-pane):not(.vp-pane-visible),
-.mobile-h5-app #box-subpanel-list:not(.vp-active-pane):not(.vp-pane-visible) {
+.mobile-h5-app .box-subpanel-view:not(.vp-active-pane):not(.vp-pane-visible):not(.vp-pane-offscreen),
+.mobile-h5-app #box-subpanel-list:not(.vp-active-pane):not(.vp-pane-visible):not(.vp-pane-offscreen) {
   max-width: 100% !important;
   box-sizing: border-box !important;
   overflow-x: hidden !important;
@@ -24001,32 +24005,38 @@ html.overlay-open,
    ═══════════════════════════════════════════════════════════════════════════════ */
 
 /* 1. 頂部 5 大 Sub-Tabs：平分寬度、單行展示、貼齊頂部無邊距、全主題自適應 */
-.mobile-h5-app #panel-wiki {
+.mobile-h5-app #panel-wiki:not([style*="display: none"]):not([style*="display:none"]) {
   padding: 0 !important;
   width: 100% !important;
   max-width: 100% !important;
   box-sizing: border-box !important;
   height: 100% !important;
   max-height: 100% !important;
-  overflow-y: auto !important;
-  overflow-x: hidden !important;
-  -webkit-overflow-scrolling: touch !important;
-  overscroll-behavior-y: contain !important;
+  min-height: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
 }
 
 .mobile-h5-app .wiki-main-container {
-  padding: 0 0 24px 0 !important;
+  padding: 0 !important;
   margin: 0 !important;
   width: 100% !important;
   max-width: 100% !important;
-  height: auto !important;
-  max-height: none !important;
+  flex: 1 1 0% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  height: 100% !important;
+  max-height: 100% !important;
   min-height: 0 !important;
+  overflow: hidden !important;
+  position: relative !important;
 }
 
 .mobile-h5-app .wiki-subnav-bar {
-  position: sticky !important;
+  position: relative !important;
   top: 0 !important;
+  flex-shrink: 0 !important;
   z-index: 90 !important;
   margin: 0 !important;
   padding: 2px 0 !important;
@@ -24100,8 +24110,14 @@ html.overlay-open,
   display: none !important;
 }
 
-/* 2. 通用卡片與子面板邊距 (4 主題自適應) */
+/* 2. 通用卡片與子面板邊距 (獨立 Fragment 垂直滾動容器，零滑動跳動) */
 .mobile-h5-app .wiki-subpanel {
+  flex: 1 1 0% !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch !important;
+  overscroll-behavior-y: contain !important;
   padding: 12px 12px 28px !important;
   box-sizing: border-box !important;
   width: 100% !important;
@@ -25494,8 +25510,10 @@ html.overlay-open,
 /* 6.  Sub-Tab 4: 食材產量天梯榜 */
 
 .mobile-h5-app #wiki-subpanel-ingredients {
-  padding: 0 !important;
+  padding: 1px 4px 2px 4px !important;
   margin: 0 !important;
+  overflow: hidden !important;
+  background: transparent !important;
 }
 
 /*  食材天梯與  能量速查專屬：全視窗單屏滿版適配（零滑動，整頁全覽，尾巴置於導覽欄上方） */
@@ -25734,20 +25752,25 @@ body.mobile-h5-app.values-active,
 }
 
 /* 7.  Sub-Tab 4: 樹果與食材能量 */
+.mobile-h5-app #wiki-subpanel-values,
+.mobile-h5-app #wiki-subpanel-values.active {
+  padding: 6px 10px 10px 10px !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  overscroll-behavior: contain !important;
+}
+
 .mobile-h5-app #wiki-subpanel-values.active {
   display: flex !important;
   flex-direction: column !important;
   flex: 1 1 auto !important;
   height: 0 !important;
   min-height: 0 !important;
-  box-sizing: border-box !important;
-  overflow-y: auto !important;
-  -webkit-overflow-scrolling: touch !important;
-  overscroll-behavior: contain !important;
-  padding: 6px 10px 10px 10px !important;
-  margin: 0 !important;
 }
 
+.mobile-h5-app #wiki-subpanel-values .values-horizontal-container,
 .mobile-h5-app.values-active .values-horizontal-container {
   display: flex !important;
   flex-direction: column !important;
@@ -25914,6 +25937,19 @@ body.mobile-h5-app.values-active,
 }
 
 /* 8. Sub-Tab 6: 7大研究營地與EX專家模式 (Research Camps & EX Mode Mobile App Layout) */
+.mobile-h5-app #wiki-subpanel-islands {
+  padding: 0 10px 32px 10px !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  min-height: 0 !important;
+  background: transparent !important;
+  background-image: none !important;
+}
+
+.mobile-h5-app #wiki-subpanel-islands:not(.vp-pane-offscreen):not(.vp-pane-visible) {
+  position: relative !important;
+}
+
 .mobile-h5-app #wiki-subpanel-islands.active {
   display: block !important;
   padding: 0 10px 32px 10px !important;
@@ -25922,9 +25958,9 @@ body.mobile-h5-app.values-active,
   min-height: 0 !important;
   background: transparent !important;
   background-image: none !important;
-  position: relative !important;
 }
 
+.mobile-h5-app #wiki-subpanel-islands > .island-scene-layer,
 .mobile-h5-app #wiki-subpanel-islands.has-island-scene > .island-scene-layer,
 .mobile-h5-app #wiki-subpanel-islands.active > .island-scene-layer {
   position: absolute !important;
@@ -28145,7 +28181,8 @@ html[data-theme="emerald"][data-theme-inverted="true"] .mobile-h5-app .island-sc
   box-sizing: border-box !important;
 }
 
-/* H5 App 倉庫列表視圖填滿視窗高度至底部導覽列上方完全貼合 */
+/* H5 App 倉庫視圖始終維持固定視窗高度 (零切換跳動 Fragment 容器) */
+.mobile-h5-app.box-active #panel-box,
 .mobile-h5-app.box-active:not(.box-lab-active) #panel-box {
   display: flex !important;
   flex-direction: column !important;
@@ -28155,6 +28192,8 @@ html[data-theme="emerald"][data-theme-inverted="true"] .mobile-h5-app .island-sc
   overflow: hidden !important;
 }
 
+.mobile-h5-app.box-active #box-subpanel-list.vp-pane-visible,
+.mobile-h5-app.box-active #box-subpanel-list.vp-pane-offscreen,
 .mobile-h5-app.box-active:not(.box-lab-active) #box-subpanel-list {
   flex: 1 1 0% !important;
   min-height: 0 !important;
@@ -28565,13 +28604,13 @@ body:not(.mobile-h5-app) .box-subnav-item.active {
   cursor: pointer;
 }
 
-/* 寶可夢倉庫子分頁與深度研究室子分頁切換控制 (防止雙面板同時渲染干擾，保留 ViewPager2 滑動預覽可見) */
-.mobile-h5-app #panel-box.box-lab-active #box-subpanel-list:not(.vp-pane-visible),
-.mobile-h5-app body.box-lab-active #box-subpanel-list:not(.vp-pane-visible),
-.mobile-h5-app #panel-box #box-subpanel-list[style*="display: none"]:not(.vp-pane-visible),
-.mobile-h5-app #panel-box #box-subpanel-list[style*="display:none"]:not(.vp-pane-visible),
-#panel-box.box-lab-active #box-subpanel-list:not(.vp-pane-visible),
-body.box-lab-active #box-subpanel-list:not(.vp-pane-visible) {
+/* 寶可夢倉庫子分頁與深度研究室子分頁切換控制 (保留 ViewPager2 滑動預覽與離屏 Fragment 佈局可見) */
+.mobile-h5-app #panel-box.box-lab-active #box-subpanel-list:not(.vp-pane-visible):not(.vp-pane-offscreen),
+.mobile-h5-app body.box-lab-active #box-subpanel-list:not(.vp-pane-visible):not(.vp-pane-offscreen),
+.mobile-h5-app #panel-box #box-subpanel-list[style*="display: none"]:not(.vp-pane-visible):not(.vp-pane-offscreen),
+.mobile-h5-app #panel-box #box-subpanel-list[style*="display:none"]:not(.vp-pane-visible):not(.vp-pane-offscreen),
+#panel-box.box-lab-active #box-subpanel-list:not(.vp-pane-visible):not(.vp-pane-offscreen),
+body.box-lab-active #box-subpanel-list:not(.vp-pane-visible):not(.vp-pane-offscreen) {
   display: none !important;
   visibility: hidden !important;
   height: 0 !important;
@@ -28604,12 +28643,12 @@ body:not(.mobile-h5-app) #box-subpanel-list {
   width: 100% !important;
 }
 
-.mobile-h5-app #panel-box:not(.box-lab-active) #box-subpanel-lab:not(.vp-pane-visible),
-.mobile-h5-app body:not(.box-lab-active) #box-subpanel-lab:not(.vp-pane-visible),
-.mobile-h5-app #box-subpanel-lab[style*="display: none"]:not(.vp-pane-visible),
-.mobile-h5-app #box-subpanel-lab[style*="display:none"]:not(.vp-pane-visible),
-#panel-box:not(.box-lab-active) #box-subpanel-lab:not(.vp-pane-visible),
-body:not(.box-lab-active) #box-subpanel-lab:not(.vp-pane-visible) {
+.mobile-h5-app #panel-box:not(.box-lab-active) #box-subpanel-lab:not(.vp-pane-visible):not(.vp-pane-offscreen),
+.mobile-h5-app body:not(.box-lab-active) #box-subpanel-lab:not(.vp-pane-visible):not(.vp-pane-offscreen),
+.mobile-h5-app #box-subpanel-lab[style*="display: none"]:not(.vp-pane-visible):not(.vp-pane-offscreen),
+.mobile-h5-app #box-subpanel-lab[style*="display:none"]:not(.vp-pane-visible):not(.vp-pane-offscreen),
+#panel-box:not(.box-lab-active) #box-subpanel-lab:not(.vp-pane-visible):not(.vp-pane-offscreen),
+body:not(.box-lab-active) #box-subpanel-lab:not(.vp-pane-visible):not(.vp-pane-offscreen) {
   display: none !important;
   visibility: hidden !important;
   height: 0 !important;
@@ -28620,12 +28659,13 @@ body:not(.box-lab-active) #box-subpanel-lab:not(.vp-pane-visible) {
   margin: 0 !important;
 }
 
+.mobile-h5-app #panel-box #box-subpanel-lab.vp-pane-visible,
+.mobile-h5-app #panel-box #box-subpanel-lab.vp-pane-offscreen,
 .mobile-h5-app #panel-box.box-lab-active #box-subpanel-lab,
 .mobile-h5-app body.box-lab-active #box-subpanel-lab,
 #panel-box.box-lab-active #box-subpanel-lab,
 body.box-lab-active #box-subpanel-lab {
   display: block !important;
-  visibility: visible !important;
   flex: 1 1 0%;
   min-height: 0 !important;
   height: 100% !important;
@@ -28633,6 +28673,13 @@ body.box-lab-active #box-subpanel-lab {
   -webkit-overflow-scrolling: touch;
   padding-bottom: 84px;
   box-sizing: border-box;
+}
+
+.mobile-h5-app #panel-box.box-lab-active #box-subpanel-lab,
+.mobile-h5-app body.box-lab-active #box-subpanel-lab,
+#panel-box.box-lab-active #box-subpanel-lab,
+body.box-lab-active #box-subpanel-lab {
+  visibility: visible !important;
 }
 
 .mobile-h5-app #panel-box .box-cards-grid:not(:has(.table-container)),
@@ -38595,7 +38642,6 @@ body:not(.mobile-h5-app) #pokedex-detail-modal .pokedex-calc-unified-box {
 
 #wiki-subpanel-items.active {
   display: block !important;
-  animation: fadeIn 0.25s ease forwards;
 }
 
 /* 2. Control Bar (Search Input & Filter Pills) */
@@ -42272,7 +42318,44 @@ body:not(.mobile-h5-app) .box-subnav-bar.has-tablayout-indicator .tablayout-ink-
   box-shadow: 0 2px 10px rgba(56, 189, 248, 0.3);
 }
 
-/* ─── 3. ViewPager2 Live-Peek Stage Rules (Active ONLY during drag / slide) ─── */
+/* ─── 3. ViewPager2 Live-Peek & Persistent Offscreen Fragment Stage Rules ─── */
+.vp-fragment-stage {
+  position: relative !important;
+}
+
+/* Pre-laid-out offscreen Fragment: keeps exact final CSS geometry & decoded images
+   without display:none teardown, invisible & non-interactive at rest */
+.vp-fragment-stage .vp-pane-offscreen,
+#panel-wiki .wiki-subpanel.vp-pane-offscreen,
+#panel-box .box-subpanel-view.vp-pane-offscreen,
+#appraisal-lab-container .lab-subpanel.vp-pane-offscreen,
+#panel-news .news-list-grid.vp-pane-offscreen {
+  position: absolute !important;
+  top: var(--vp-stage-top, 0px) !important;
+  left: var(--vp-stage-left, 0px) !important;
+  width: var(--vp-stage-w, 100%) !important;
+  flex: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  overflow: hidden !important;
+  z-index: -1 !important;
+  contain: layout style paint !important;
+  animation: none !important;
+}
+
+.vp-fragment-stage.vp-stage-fixed-viewport .vp-pane-offscreen,
+.mobile-h5-app #panel-wiki .vp-stage-fixed-viewport .wiki-subpanel.vp-pane-offscreen,
+.mobile-h5-app #panel-box.vp-stage-fixed-viewport .box-subpanel-view.vp-pane-offscreen {
+  height: var(--vp-stage-h, 100%) !important;
+  max-height: var(--vp-stage-h, 100%) !important;
+}
+
+.vp-fragment-stage:not(.vp-stage-fixed-viewport) .vp-pane-offscreen {
+  height: auto !important;
+  bottom: 0 !important;
+  max-height: 100% !important;
+}
+
 .vp-stage-active {
   position: relative !important;
   overflow-x: hidden !important;
@@ -42286,7 +42369,28 @@ body:not(.mobile-h5-app) .box-subnav-bar.has-tablayout-indicator .tablayout-ink-
   contain: layout style;
 }
 
-/* Ensure Box subpanels can render side-by-side ONLY while ViewPager drag/slide is active */
+/* Ensure Box subpanels can render side-by-side during ViewPager drag/slide OR stay pre-laid-out offscreen */
+body.mobile-h5-app #panel-box.vp-stage-active #box-subpanel-list.vp-pane-visible,
+body.mobile-h5-app #panel-box.vp-stage-active #box-subpanel-lab.vp-pane-visible,
+body.mobile-h5-app #panel-box.vp-fragment-stage #box-subpanel-list.vp-pane-offscreen,
+body.mobile-h5-app #panel-box.vp-fragment-stage #box-subpanel-lab.vp-pane-offscreen,
+body:not(.mobile-h5-app) #panel-box .vp-stage-active #box-subpanel-list.vp-pane-visible,
+body:not(.mobile-h5-app) #panel-box .vp-stage-active #box-subpanel-lab.vp-pane-visible,
+body:not(.mobile-h5-app) #panel-box .vp-fragment-stage #box-subpanel-list.vp-pane-offscreen,
+body:not(.mobile-h5-app) #panel-box .vp-fragment-stage #box-subpanel-lab.vp-pane-offscreen,
+body:not(.mobile-h5-app) #panel-box.vp-stage-active #box-subpanel-list.vp-pane-visible,
+body:not(.mobile-h5-app) #panel-box.vp-stage-active #box-subpanel-lab.vp-pane-visible,
+#panel-box.vp-stage-active #box-subpanel-list.vp-pane-visible,
+#panel-box.vp-stage-active #box-subpanel-lab.vp-pane-visible,
+.box-main-content.vp-stage-active #box-subpanel-list.vp-pane-visible,
+.box-main-content.vp-stage-active #box-subpanel-lab.vp-pane-visible,
+.box-main-content.vp-fragment-stage #box-subpanel-list.vp-pane-offscreen,
+.box-main-content.vp-fragment-stage #box-subpanel-lab.vp-pane-offscreen {
+  display: flex !important;
+  flex-direction: column !important;
+  opacity: 1 !important;
+}
+
 body.mobile-h5-app #panel-box.vp-stage-active #box-subpanel-list.vp-pane-visible,
 body.mobile-h5-app #panel-box.vp-stage-active #box-subpanel-lab.vp-pane-visible,
 body:not(.mobile-h5-app) #panel-box .vp-stage-active #box-subpanel-list.vp-pane-visible,
@@ -42297,20 +42401,20 @@ body:not(.mobile-h5-app) #panel-box.vp-stage-active #box-subpanel-lab.vp-pane-vi
 #panel-box.vp-stage-active #box-subpanel-lab.vp-pane-visible,
 .box-main-content.vp-stage-active #box-subpanel-list.vp-pane-visible,
 .box-main-content.vp-stage-active #box-subpanel-lab.vp-pane-visible {
-  display: flex !important;
-  flex-direction: column !important;
   visibility: visible !important;
-  opacity: 1 !important;
 }
 
 body.mobile-h5-app #panel-box.vp-stage-active #box-subpanel-lab.vp-pane-visible,
+body.mobile-h5-app #panel-box.vp-fragment-stage #box-subpanel-lab.vp-pane-offscreen,
 body:not(.mobile-h5-app) #panel-box .vp-stage-active #box-subpanel-lab.vp-pane-visible,
+body:not(.mobile-h5-app) #panel-box .vp-fragment-stage #box-subpanel-lab.vp-pane-offscreen,
 body:not(.mobile-h5-app) #panel-box.vp-stage-active #box-subpanel-lab.vp-pane-visible,
-.box-main-content.vp-stage-active #box-subpanel-lab.vp-pane-visible {
+.box-main-content.vp-stage-active #box-subpanel-lab.vp-pane-visible,
+.box-main-content.vp-fragment-stage #box-subpanel-lab.vp-pane-offscreen {
   display: block !important;
 }
 
-/* Ensure Wiki & Lab subpanels can render side-by-side ONLY while ViewPager drag/slide is active */
+/* Ensure Wiki & Lab subpanels can render side-by-side during drag/slide OR stay pre-laid-out offscreen */
 .wiki-main-container.vp-stage-active .wiki-subpanel.vp-pane-visible,
 .appraisal-lab-seamless-view.vp-stage-active .lab-subpanel.vp-pane-visible {
   display: block !important;
@@ -42318,21 +42422,40 @@ body:not(.mobile-h5-app) #panel-box.vp-stage-active #box-subpanel-lab.vp-pane-vi
   opacity: 1 !important;
 }
 
+.wiki-main-container.vp-fragment-stage .wiki-subpanel.vp-pane-offscreen,
+.appraisal-lab-seamless-view.vp-fragment-stage .lab-subpanel.vp-pane-offscreen {
+  display: block !important;
+  opacity: 1 !important;
+}
+
 .mobile-h5-app .wiki-main-container.vp-stage-active #wiki-subpanel-ingredients.vp-pane-visible,
 .mobile-h5-app .wiki-main-container.vp-stage-active #wiki-subpanel-skills_ladder.vp-pane-visible,
-.mobile-h5-app .wiki-main-container.vp-stage-active #wiki-subpanel-values.vp-pane-visible {
+.mobile-h5-app .wiki-main-container.vp-stage-active #wiki-subpanel-values.vp-pane-visible,
+.mobile-h5-app .wiki-main-container.vp-fragment-stage #wiki-subpanel-ingredients.vp-pane-offscreen,
+.mobile-h5-app .wiki-main-container.vp-fragment-stage #wiki-subpanel-skills_ladder.vp-pane-offscreen,
+.mobile-h5-app .wiki-main-container.vp-fragment-stage #wiki-subpanel-values.vp-pane-offscreen {
   display: flex !important;
   flex-direction: column !important;
 }
 
-/* News live-peek sibling list container */
+/* News persistent category fragments */
 .news-content-container.vp-stage-active {
   position: relative !important;
   overflow-x: hidden !important;
 }
 
+.news-content-container.vp-fragment-stage .news-list-grid.vp-pane-offscreen {
+  display: flex !important;
+  flex-direction: column !important;
+}
+
 .vp-news-peek-pane {
   box-sizing: border-box;
+}
+
+.news-list-grid > .news-card,
+.news-list-grid > .news-accordion-card {
+  flex-shrink: 0 !important;
 }
 
 /* Light theme TabLayout ink bar tuning */

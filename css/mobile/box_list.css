@@ -8,7 +8,8 @@
   box-sizing: border-box !important;
 }
 
-/* H5 App 倉庫列表視圖填滿視窗高度至底部導覽列上方完全貼合 */
+/* H5 App 倉庫視圖始終維持固定視窗高度 (零切換跳動 Fragment 容器) */
+.mobile-h5-app.box-active #panel-box,
 .mobile-h5-app.box-active:not(.box-lab-active) #panel-box {
   display: flex !important;
   flex-direction: column !important;
@@ -18,6 +19,8 @@
   overflow: hidden !important;
 }
 
+.mobile-h5-app.box-active #box-subpanel-list.vp-pane-visible,
+.mobile-h5-app.box-active #box-subpanel-list.vp-pane-offscreen,
 .mobile-h5-app.box-active:not(.box-lab-active) #box-subpanel-list {
   flex: 1 1 0% !important;
   min-height: 0 !important;
@@ -428,13 +431,13 @@ body:not(.mobile-h5-app) .box-subnav-item.active {
   cursor: pointer;
 }
 
-/* 寶可夢倉庫子分頁與深度研究室子分頁切換控制 (防止雙面板同時渲染干擾，保留 ViewPager2 滑動預覽可見) */
-.mobile-h5-app #panel-box.box-lab-active #box-subpanel-list:not(.vp-pane-visible),
-.mobile-h5-app body.box-lab-active #box-subpanel-list:not(.vp-pane-visible),
-.mobile-h5-app #panel-box #box-subpanel-list[style*="display: none"]:not(.vp-pane-visible),
-.mobile-h5-app #panel-box #box-subpanel-list[style*="display:none"]:not(.vp-pane-visible),
-#panel-box.box-lab-active #box-subpanel-list:not(.vp-pane-visible),
-body.box-lab-active #box-subpanel-list:not(.vp-pane-visible) {
+/* 寶可夢倉庫子分頁與深度研究室子分頁切換控制 (保留 ViewPager2 滑動預覽與離屏 Fragment 佈局可見) */
+.mobile-h5-app #panel-box.box-lab-active #box-subpanel-list:not(.vp-pane-visible):not(.vp-pane-offscreen),
+.mobile-h5-app body.box-lab-active #box-subpanel-list:not(.vp-pane-visible):not(.vp-pane-offscreen),
+.mobile-h5-app #panel-box #box-subpanel-list[style*="display: none"]:not(.vp-pane-visible):not(.vp-pane-offscreen),
+.mobile-h5-app #panel-box #box-subpanel-list[style*="display:none"]:not(.vp-pane-visible):not(.vp-pane-offscreen),
+#panel-box.box-lab-active #box-subpanel-list:not(.vp-pane-visible):not(.vp-pane-offscreen),
+body.box-lab-active #box-subpanel-list:not(.vp-pane-visible):not(.vp-pane-offscreen) {
   display: none !important;
   visibility: hidden !important;
   height: 0 !important;
@@ -467,12 +470,12 @@ body:not(.mobile-h5-app) #box-subpanel-list {
   width: 100% !important;
 }
 
-.mobile-h5-app #panel-box:not(.box-lab-active) #box-subpanel-lab:not(.vp-pane-visible),
-.mobile-h5-app body:not(.box-lab-active) #box-subpanel-lab:not(.vp-pane-visible),
-.mobile-h5-app #box-subpanel-lab[style*="display: none"]:not(.vp-pane-visible),
-.mobile-h5-app #box-subpanel-lab[style*="display:none"]:not(.vp-pane-visible),
-#panel-box:not(.box-lab-active) #box-subpanel-lab:not(.vp-pane-visible),
-body:not(.box-lab-active) #box-subpanel-lab:not(.vp-pane-visible) {
+.mobile-h5-app #panel-box:not(.box-lab-active) #box-subpanel-lab:not(.vp-pane-visible):not(.vp-pane-offscreen),
+.mobile-h5-app body:not(.box-lab-active) #box-subpanel-lab:not(.vp-pane-visible):not(.vp-pane-offscreen),
+.mobile-h5-app #box-subpanel-lab[style*="display: none"]:not(.vp-pane-visible):not(.vp-pane-offscreen),
+.mobile-h5-app #box-subpanel-lab[style*="display:none"]:not(.vp-pane-visible):not(.vp-pane-offscreen),
+#panel-box:not(.box-lab-active) #box-subpanel-lab:not(.vp-pane-visible):not(.vp-pane-offscreen),
+body:not(.box-lab-active) #box-subpanel-lab:not(.vp-pane-visible):not(.vp-pane-offscreen) {
   display: none !important;
   visibility: hidden !important;
   height: 0 !important;
@@ -483,12 +486,13 @@ body:not(.box-lab-active) #box-subpanel-lab:not(.vp-pane-visible) {
   margin: 0 !important;
 }
 
+.mobile-h5-app #panel-box #box-subpanel-lab.vp-pane-visible,
+.mobile-h5-app #panel-box #box-subpanel-lab.vp-pane-offscreen,
 .mobile-h5-app #panel-box.box-lab-active #box-subpanel-lab,
 .mobile-h5-app body.box-lab-active #box-subpanel-lab,
 #panel-box.box-lab-active #box-subpanel-lab,
 body.box-lab-active #box-subpanel-lab {
   display: block !important;
-  visibility: visible !important;
   flex: 1 1 0%;
   min-height: 0 !important;
   height: 100% !important;
@@ -496,6 +500,13 @@ body.box-lab-active #box-subpanel-lab {
   -webkit-overflow-scrolling: touch;
   padding-bottom: 84px;
   box-sizing: border-box;
+}
+
+.mobile-h5-app #panel-box.box-lab-active #box-subpanel-lab,
+.mobile-h5-app body.box-lab-active #box-subpanel-lab,
+#panel-box.box-lab-active #box-subpanel-lab,
+body.box-lab-active #box-subpanel-lab {
+  visibility: visible !important;
 }
 
 .mobile-h5-app #panel-box .box-cards-grid:not(:has(.table-container)),

@@ -5,12 +5,14 @@
     if (!fromPager && prevTab !== tab && !labState.editMode && typeof window !== 'undefined' && window._labPager) {
       window._labPager.animateTo(prevTab, tab, (aborted) => {
         if (aborted) return;
+        if (typeof _commitLabSubTabFragment === 'function' && _commitLabSubTabFragment(tab)) return;
         labState.currentSubTab = tab;
         labState.editMode = false;
         updateLabUI();
       });
       return;
     }
+    if (typeof _commitLabSubTabFragment === 'function' && _commitLabSubTabFragment(tab)) return;
     labState.currentSubTab = tab;
     labState.editMode = false;
     updateLabUI();

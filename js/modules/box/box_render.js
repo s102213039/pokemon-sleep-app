@@ -54,6 +54,10 @@
       } else {
         renderBoxGrid(filtered, container);
       }
+      if (container.dataset) {
+        container.dataset.boxRendered = '1';
+        delete container.dataset.boxDirty;
+      }
     } catch (err) {
       console.error('Error rendering Box:', err);
       if (typeof window.__renderInPlaceError === 'function') {

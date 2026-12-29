@@ -38,20 +38,25 @@
 }
 
 /* 7.  Sub-Tab 4: 樹果與食材能量 */
+.mobile-h5-app #wiki-subpanel-values,
+.mobile-h5-app #wiki-subpanel-values.active {
+  padding: 6px 10px 10px 10px !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  overscroll-behavior: contain !important;
+}
+
 .mobile-h5-app #wiki-subpanel-values.active {
   display: flex !important;
   flex-direction: column !important;
   flex: 1 1 auto !important;
   height: 0 !important;
   min-height: 0 !important;
-  box-sizing: border-box !important;
-  overflow-y: auto !important;
-  -webkit-overflow-scrolling: touch !important;
-  overscroll-behavior: contain !important;
-  padding: 6px 10px 10px 10px !important;
-  margin: 0 !important;
 }
 
+.mobile-h5-app #wiki-subpanel-values .values-horizontal-container,
 .mobile-h5-app.values-active .values-horizontal-container {
   display: flex !important;
   flex-direction: column !important;
@@ -218,6 +223,19 @@
 }
 
 /* 8. Sub-Tab 6: 7大研究營地與EX專家模式 (Research Camps & EX Mode Mobile App Layout) */
+.mobile-h5-app #wiki-subpanel-islands {
+  padding: 0 10px 32px 10px !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  min-height: 0 !important;
+  background: transparent !important;
+  background-image: none !important;
+}
+
+.mobile-h5-app #wiki-subpanel-islands:not(.vp-pane-offscreen):not(.vp-pane-visible) {
+  position: relative !important;
+}
+
 .mobile-h5-app #wiki-subpanel-islands.active {
   display: block !important;
   padding: 0 10px 32px 10px !important;
@@ -226,9 +244,9 @@
   min-height: 0 !important;
   background: transparent !important;
   background-image: none !important;
-  position: relative !important;
 }
 
+.mobile-h5-app #wiki-subpanel-islands > .island-scene-layer,
 .mobile-h5-app #wiki-subpanel-islands.has-island-scene > .island-scene-layer,
 .mobile-h5-app #wiki-subpanel-islands.active > .island-scene-layer {
   position: absolute !important;

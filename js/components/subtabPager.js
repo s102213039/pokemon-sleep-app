@@ -9,51 +9,13 @@
   'use strict';
 
   const _pagers = new Map();
-
-  const EXCLUDED_TARGET_SELECTOR = [
-    'input',
-    'textarea',
-    'select',
-    'option',
-    '[contenteditable="true"]',
-    '.custom-select-dropdown',
-    '.custom-select-options',
-    '.sidebar-bookmark-handle',
-    '.sidebar-fab-btn',
-    '.box-fab-container',
-    '.box-fab-btn',
-    '.ladder-recipe-highlight-fab',
-    '.back-to-top-btn',
-    '.wiki-subnav-bar',
-    '.box-subnav-bar',
-    '.lab-subnav-bar',
-    '.news-category-tags',
-    '.news-timeline-container',
-    '.island-nav-strip',
-    '.wiki-filter-pills',
-    '.bottom-dock',
-    '.mobile-app-header',
-    '.app-header',
-    '.box-auth-overlay',
-    '.berry-slider',
-    '.rf-slider'
-  ].join(', ');
-
-  const BLOCKING_MODAL_IDS = [
-    'pokedex-detail-modal',
-    'settings-modal',
-    'box-edit-modal',
-    'box-conflict-modal',
-    'box-batch-summary-modal',
-    'box-delete-confirm-modal',
-    'box-guide-lightbox-modal',
-    'ladder-recipe-modal',
-    'wiki-item-detail-modal',
-    'wiki-ingredient-ranking-modal',
-    'wiki-skill-ranking-modal',
-    'lab-picker-modal',
-    'lab-recipe-picker-modal'
-  ];
+  const _H = (typeof window !== 'undefined' && window.TabIndicator && window.TabIndicator._helpers) || {};
+  const EXCLUDED_TARGET_SELECTOR = _H.EXCLUDED_TARGET_SELECTOR || 'input, textarea, select, option, [contenteditable="true"]';
+  const prewarmPaneImages = _H.prewarmPaneImages || function () {};
+  const isElementDisplayed = _H.isElementDisplayed || function (el) { return !!(el && el.style && el.style.display !== 'none'); };
+  const isNotDisplayNone = _H.isNotDisplayNone || isElementDisplayed;
+  const isOverlayBlocking = _H.isOverlayBlocking || function () { return false; };
+  const canInnerHorizontalScroll = _H.canInnerHorizontalScroll || function () { return false; };
 
   function isBrowserEnv() {
     return typeof window !== 'undefined' && typeof document !== 'undefined';
@@ -66,112 +28,6 @@
 
   function clamp(v, min, max) {
     return v < min ? min : (v > max ? max : v);
-  }
-
-  const _decodedImageUrls = new Set();
-
-  function prewarmPaneImages(pane, maxCount) {
-    if (!pane || typeof pane.querySelectorAll !== 'function') return;
-    try {
-      if (typeof navigator !== 'undefined' && navigator.connection && navigator.connection.saveData) return;
-    } catch (e) {}
-    const limit = typeof maxCount === 'number' ? maxCount : 24;
-    const imgs = pane.querySelectorAll('img');
-    if (!imgs || !imgs.length) return;
-    let count = 0;
-    for (let i = 0; i < imgs.length && count < limit; i++) {
-      const img = imgs[i];
-      if (!img) continue;
-      if (img.loading === 'lazy') {
-        try { img.loading = 'eager'; } catch (e) {}
-      }
-      if (typeof img.removeAttribute === 'function' && img.getAttribute && img.getAttribute('loading') === 'lazy') {
-        try { img.removeAttribute('loading'); } catch (e) {}
-      }
-      const src = img.currentSrc || (typeof img.getAttribute === 'function' ? img.getAttribute('src') : img.src) || '';
-      if (src && !src.startsWith('data:') && !_decodedImageUrls.has(src)) {
-        _decodedImageUrls.add(src);
-        if (_decodedImageUrls.size > 400) _decodedImageUrls.clear();
-        try {
-          if (typeof Image === 'function') {
-            const loader = new Image();
-            loader.decoding = 'async';
-            loader.src = src;
-            if (typeof loader.decode === 'function') {
-              loader.decode().catch(() => {});
-            }
-          }
-        } catch (e) {}
-      }
-      count++;
-    }
-  }
-
-  function isElementDisplayed(el) {
-    if (!el || !el.style) return false;
-    if (el.style.display === 'none') return false;
-    if (typeof window !== 'undefined' && typeof window.getComputedStyle === 'function') {
-      try {
-        const s = window.getComputedStyle(el);
-        return !!(s && s.display !== 'none' && s.visibility !== 'hidden');
-      } catch (e) {}
-    }
-    return true;
-  }
-
-  function isOverlayBlocking() {
-    if (!isBrowserEnv()) return false;
-    if (document.body && document.body.classList) {
-      const cl = document.body.classList;
-      if (
-        cl.contains('overlay-open') ||
-        cl.contains('modal-open') ||
-        cl.contains('pokedex-modal-open') ||
-        cl.contains('ing-rank-modal-open') ||
-        cl.contains('skill-ranking-modal-open')
-      ) {
-        return true;
-      }
-    }
-    if (typeof window.isAnyOverlayOpen === 'function') {
-      try { if (window.isAnyOverlayOpen()) return true; } catch (e) {}
-    }
-    for (let i = 0; i < BLOCKING_MODAL_IDS.length; i++) {
-      const m = document.getElementById(BLOCKING_MODAL_IDS[i]);
-      if (m && isElementDisplayed(m)) return true;
-    }
-    const authOverlay = document.getElementById('box-auth-overlay');
-    if (authOverlay && authOverlay.children && authOverlay.children.length > 0 && isElementDisplayed(authOverlay)) {
-      return true;
-    }
-    if (typeof document.querySelector === 'function') {
-      if (document.querySelector('.sidebar-backdrop.active, .pokemon-filter-sidebar:not(.collapsed)')) {
-        return true;
-      }
-    }
-    return false;
-  }
-
-  function canInnerHorizontalScroll(startEl, hostEl, dx) {
-    if (!startEl || !isBrowserEnv()) return false;
-    let curr = startEl.nodeType === 3 ? startEl.parentElement : startEl;
-    while (curr && curr !== hostEl && curr !== document.body && curr !== document.documentElement) {
-      const sw = curr.scrollWidth || 0;
-      const cw = curr.clientWidth || 0;
-      if (sw > cw + 3) {
-        let ox = '';
-        if (typeof window.getComputedStyle === 'function') {
-          try { ox = window.getComputedStyle(curr).overflowX || ''; } catch (e) {}
-        }
-        if (ox === 'auto' || ox === 'scroll') {
-          const sl = curr.scrollLeft || 0;
-          if (dx < 0 && sl < sw - cw - 2) return true;
-          if (dx > 0 && sl > 2) return true;
-        }
-      }
-      curr = curr.parentElement;
-    }
-    return false;
   }
 
   function attachViewPager(opts) {
@@ -204,12 +60,14 @@
       activePane: null,
       peekPane: null,
       peekSavedDisplay: null,
+      peekWasOffscreen: false,
       moveAttached: false,
       animating: false,
       cleanupTimer: null,
       pendingCleanup: null,
       prewarmTimer: null,
-      prewarmIdleId: null
+      prewarmIdleId: null,
+      prewarmQueueTimer: null
     };
 
     function cancelPrewarm() {
@@ -217,52 +75,150 @@
         clearTimeout(state.prewarmTimer);
         state.prewarmTimer = null;
       }
+      if (state.prewarmQueueTimer !== null) {
+        clearTimeout(state.prewarmQueueTimer);
+        state.prewarmQueueTimer = null;
+      }
       if (state.prewarmIdleId !== null && typeof cancelIdleCallback === 'function') {
         try { cancelIdleCallback(state.prewarmIdleId); } catch (e) {}
         state.prewarmIdleId = null;
       }
     }
 
+    function isPaneHydrated(pane) {
+      if (!pane) return false;
+      if (pane.getAttribute && pane.getAttribute('data-wiki-pending') === '1') return false;
+      return !!(pane.innerHTML && pane.innerHTML.trim());
+    }
+
+    function syncFragments() {
+      if (!opts.keepOffscreenLaidOut || state.active || state.animating) return;
+      if (!isNotDisplayNone(gestureHost)) return;
+      const tabs = typeof opts.getTabs === 'function' ? opts.getTabs() : [];
+      if (!Array.isArray(tabs) || tabs.length < 2) return;
+      const currentTab = typeof opts.getCurrentTab === 'function' ? opts.getCurrentTab() : tabs[0];
+      const activePane = typeof opts.getPanel === 'function' ? opts.getPanel(currentTab) : null;
+
+      stageHost.classList.add('vp-fragment-stage');
+      if (opts.fillStageBelowSubnav) stageHost.classList.add('vp-stage-fixed-viewport');
+
+      const geo = computePeekGeometry(activePane);
+      if (stageHost.style && typeof stageHost.style.setProperty === 'function') {
+        stageHost.style.setProperty('--vp-stage-top', `${geo.top}px`);
+        stageHost.style.setProperty('--vp-stage-left', `${geo.left}px`);
+        stageHost.style.setProperty('--vp-stage-w', `${geo.width}px`);
+        stageHost.style.setProperty('--vp-stage-h', `${geo.height}px`);
+      }
+
+      for (let i = 0; i < tabs.length; i++) {
+        const tab = tabs[i];
+        const pane = typeof opts.getPanel === 'function' ? opts.getPanel(tab) : null;
+        if (!pane || !pane.style) continue;
+        if (tab === currentTab) {
+          pane.classList.remove('vp-pane-offscreen', 'vp-pane-visible', 'vp-pane-animating');
+          if (typeof pane.removeAttribute === 'function') pane.removeAttribute('aria-hidden');
+          if (pane.style.display === 'none') pane.style.removeProperty('display');
+        } else if (isPaneHydrated(pane)) {
+          const disp = typeof opts.getPeekDisplay === 'function' ? (opts.getPeekDisplay(tab) || 'block') : 'block';
+          pane.classList.remove('vp-pane-visible', 'vp-pane-animating', 'vp-active-pane');
+          pane.classList.add('vp-pane-offscreen');
+          if (typeof pane.setAttribute === 'function') pane.setAttribute('aria-hidden', 'true');
+          [
+            'transform', 'transition', 'will-change', 'position', 'top', 'left', 'right',
+            'bottom', 'width', 'height', 'max-height', 'min-height', 'z-index', 'overflow',
+            'pointer-events', 'background', 'visibility'
+          ].forEach((prop) => pane.style.removeProperty(prop));
+          if (typeof pane.style.setProperty === 'function') {
+            pane.style.setProperty('display', disp, 'important');
+          } else {
+            pane.style.display = disp;
+          }
+        }
+      }
+    }
+
+    function hydrateSingleTab(tabId, imgLimit) {
+      const prepFn = typeof opts.prewarmPanel === 'function'
+        ? opts.prewarmPanel
+        : (typeof opts.preparePanel === 'function' ? opts.preparePanel : null);
+      if (prepFn) {
+        try { prepFn(tabId); } catch (e) {}
+      }
+      if (typeof opts.getPanel === 'function') {
+        try {
+          const panel = opts.getPanel(tabId);
+          if (panel) prewarmPaneImages(panel, imgLimit);
+        } catch (e) {}
+      }
+    }
+
     function runPrewarmNow() {
       state.prewarmTimer = null;
       state.prewarmIdleId = null;
-      if (state.active || state.animating || !isElementDisplayed(gestureHost)) return;
+      if (state.active || state.animating || !isNotDisplayNone(gestureHost)) return;
       const tabs = typeof opts.getTabs === 'function' ? opts.getTabs() : [];
       if (!Array.isArray(tabs) || tabs.length < 2) return;
       const currentTab = typeof opts.getCurrentTab === 'function' ? opts.getCurrentTab() : tabs[0];
       const curIdx = tabs.indexOf(currentTab);
       if (curIdx === -1) return;
 
-      const neighbors = [];
-      if (curIdx + 1 < tabs.length) neighbors.push(tabs[curIdx + 1]);
-      if (curIdx - 1 >= 0) neighbors.push(tabs[curIdx - 1]);
-
-      const prepFn = typeof opts.prewarmPanel === 'function'
-        ? opts.prewarmPanel
-        : (typeof opts.preparePanel === 'function' ? opts.preparePanel : null);
-
-      for (let i = 0; i < neighbors.length; i++) {
-        const nb = neighbors[i];
-        if (prepFn) {
-          try { prepFn(nb); } catch (e) {}
-        }
-        if (typeof opts.getPanel === 'function') {
-          try {
-            const panel = opts.getPanel(nb);
-            if (panel) prewarmPaneImages(panel, 24);
-          } catch (e) {}
-        }
+      const ordered = [];
+      for (let dist = 1; dist < tabs.length; dist++) {
+        if (curIdx + dist < tabs.length) ordered.push(tabs[curIdx + dist]);
+        if (curIdx - dist >= 0) ordered.push(tabs[curIdx - dist]);
       }
+
+      const immediateCount = Math.min(2, ordered.length);
+      for (let i = 0; i < immediateCount; i++) {
+        hydrateSingleTab(ordered[i], 48);
+      }
+      if (opts.keepOffscreenLaidOut) syncFragments();
+
+      if (!opts.prewarmAll || ordered.length <= immediateCount) return;
+
+      let nextIdx = immediateCount;
+      const drainNext = () => {
+        state.prewarmQueueTimer = null;
+        state.prewarmIdleId = null;
+        if (nextIdx >= ordered.length || !isNotDisplayNone(gestureHost)) return;
+        if (state.active || state.animating) {
+          state.prewarmQueueTimer = setTimeout(drainNext, 160);
+          return;
+        }
+        hydrateSingleTab(ordered[nextIdx++], 36);
+        if (opts.keepOffscreenLaidOut) syncFragments();
+        if (nextIdx < ordered.length) {
+          state.prewarmQueueTimer = setTimeout(() => {
+            state.prewarmQueueTimer = null;
+            if (typeof requestIdleCallback === 'function') {
+              state.prewarmIdleId = requestIdleCallback(drainNext, { timeout: 220 });
+            } else {
+              drainNext();
+            }
+          }, 40);
+        }
+      };
+
+      state.prewarmQueueTimer = setTimeout(() => {
+        state.prewarmQueueTimer = null;
+        if (typeof requestIdleCallback === 'function') {
+          state.prewarmIdleId = requestIdleCallback(drainNext, { timeout: 220 });
+        } else {
+          drainNext();
+        }
+      }, 45);
     }
 
     function schedulePrewarm(delayMs) {
       if (opts.disableAutoPrewarm) return;
       cancelPrewarm();
-      const wait = typeof delayMs === 'number' ? delayMs : 120;
+      const wait = typeof delayMs === 'number' ? delayMs : (opts.prewarmAll ? 40 : 120);
       state.prewarmTimer = setTimeout(() => {
         state.prewarmTimer = null;
-        if (typeof requestIdleCallback === 'function') {
-          state.prewarmIdleId = requestIdleCallback(() => runPrewarmNow(), { timeout: 450 });
+        if (opts.prewarmAll && wait <= 60) {
+          runPrewarmNow();
+        } else if (typeof requestIdleCallback === 'function') {
+          state.prewarmIdleId = requestIdleCallback(() => runPrewarmNow(), { timeout: 260 });
         } else {
           runPrewarmNow();
         }
@@ -312,7 +268,12 @@
       stageHost.classList.remove('vp-stage-active');
       if (state.activePane) resetPaneStyles(state.activePane, null);
       if (state.peekPane) {
-        resetPaneStyles(state.peekPane, preservePeekDisplay ? null : state.peekSavedDisplay);
+        const restoreOffscreen = !preservePeekDisplay && opts.keepOffscreenLaidOut && state.peekWasOffscreen;
+        resetPaneStyles(state.peekPane, (preservePeekDisplay || restoreOffscreen) ? null : state.peekSavedDisplay);
+        if (restoreOffscreen) {
+          state.peekPane.classList.add('vp-pane-offscreen');
+          if (typeof state.peekPane.setAttribute === 'function') state.peekPane.setAttribute('aria-hidden', 'true');
+        }
         if (typeof opts.cleanupPeekPane === 'function') {
           try { opts.cleanupPeekPane(state.peekPane, state.peekTab); } catch (e) {}
         }
@@ -323,11 +284,13 @@
       state.activePane = null;
       state.peekPane = null;
       state.peekSavedDisplay = null;
+      state.peekWasOffscreen = false;
       state.peekDir = 0;
       state.peekIdx = -1;
       state.peekTab = null;
       state.animating = false;
       state.pendingCleanup = null;
+      if (opts.keepOffscreenLaidOut) syncFragments();
     }
 
     function cancel() {
@@ -384,12 +347,18 @@
       if (!targetTab) return null;
 
       if (state.peekPane && state.peekTab !== targetTab) {
-        resetPaneStyles(state.peekPane, state.peekSavedDisplay);
+        const restorePrevOffscreen = opts.keepOffscreenLaidOut && state.peekWasOffscreen;
+        resetPaneStyles(state.peekPane, restorePrevOffscreen ? null : state.peekSavedDisplay);
+        if (restorePrevOffscreen) {
+          state.peekPane.classList.add('vp-pane-offscreen');
+          if (typeof state.peekPane.setAttribute === 'function') state.peekPane.setAttribute('aria-hidden', 'true');
+        }
         if (typeof opts.cleanupPeekPane === 'function') {
           try { opts.cleanupPeekPane(state.peekPane, state.peekTab); } catch (e) {}
         }
         state.peekPane = null;
         state.peekSavedDisplay = null;
+        state.peekWasOffscreen = false;
       }
 
       if (typeof opts.preparePanel === 'function') {
@@ -412,6 +381,13 @@
       const geo = computePeekGeometry(state.activePane);
       state.stageWidth = geo.stageW;
 
+      const wasOffscreen = !!(peekPane.classList && peekPane.classList.contains('vp-pane-offscreen'));
+      state.peekWasOffscreen = wasOffscreen;
+      if (wasOffscreen) {
+        peekPane.classList.remove('vp-pane-offscreen');
+        if (typeof peekPane.removeAttribute === 'function') peekPane.removeAttribute('aria-hidden');
+      }
+
       const savedVal = typeof peekPane.style.getPropertyValue === 'function'
         ? peekPane.style.getPropertyValue('display')
         : (peekPane.style.display || '');
@@ -428,11 +404,12 @@
       if (typeof peekPane.style.setProperty === 'function') {
         peekPane.style.setProperty('display', peekDisplay, 'important');
         peekPane.style.setProperty('visibility', 'visible', 'important');
+        peekPane.style.setProperty('position', 'absolute', 'important');
       } else {
         peekPane.style.display = peekDisplay;
         peekPane.style.visibility = 'visible';
+        peekPane.style.position = 'absolute';
       }
-      peekPane.style.position = 'absolute';
       peekPane.style.top = `${geo.top}px`;
       peekPane.style.left = `${geo.left}px`;
       peekPane.style.width = `${geo.width}px`;
@@ -476,12 +453,18 @@
       const targetIdx = state.currentIdx + dir;
       if (targetIdx < 0 || targetIdx >= state.tabs.length) {
         if (state.peekPane) {
-          resetPaneStyles(state.peekPane, state.peekSavedDisplay);
+          const restoreOff = opts.keepOffscreenLaidOut && state.peekWasOffscreen;
+          resetPaneStyles(state.peekPane, restoreOff ? null : state.peekSavedDisplay);
+          if (restoreOff) {
+            state.peekPane.classList.add('vp-pane-offscreen');
+            if (typeof state.peekPane.setAttribute === 'function') state.peekPane.setAttribute('aria-hidden', 'true');
+          }
           if (typeof opts.cleanupPeekPane === 'function') {
             try { opts.cleanupPeekPane(state.peekPane, state.peekTab); } catch (e) {}
           }
           state.peekPane = null;
           state.peekSavedDisplay = null;
+          state.peekWasOffscreen = false;
           state.peekTab = null;
           state.peekIdx = -1;
           state.peekDir = 0;
@@ -847,13 +830,29 @@
       cancel,
       destroy,
       prewarm: (delayMs) => schedulePrewarm(delayMs),
+      syncFragments,
       isAnimating: () => !!state.animating,
       syncIndicator: (animate) => { const ind = getIndicator(); if (ind) ind.sync(!!animate); }
     };
 
     _pagers.set(id, ctrl);
-    schedulePrewarm(180);
+    if (opts.keepOffscreenLaidOut) syncFragments();
+    schedulePrewarm(opts.prewarmAll ? 50 : 180);
     return ctrl;
+  }
+
+  let _vpResizeBound = false;
+  if (isBrowserEnv() && typeof window.addEventListener === 'function' && !_vpResizeBound) {
+    _vpResizeBound = true;
+    let _vpResizeRaf = null;
+    window.addEventListener('resize', () => {
+      if (_vpResizeRaf !== null) return;
+      const run = () => {
+        _vpResizeRaf = null;
+        _pagers.forEach((p) => { try { if (typeof p.syncFragments === 'function') p.syncFragments(); } catch (e) {} });
+      };
+      _vpResizeRaf = typeof requestAnimationFrame === 'function' ? requestAnimationFrame(run) : setTimeout(run, 32);
+    }, { passive: true });
   }
 
   function attachTabIndicator(opts) {
@@ -866,6 +865,19 @@
     if (typeof window !== 'undefined' && window.TabIndicator && typeof window.TabIndicator.syncAll === 'function') {
       window.TabIndicator.syncAll(!!animate);
     }
+  }
+
+  function syncAllFragments() {
+    _pagers.forEach((p) => { try { if (typeof p.syncFragments === 'function') p.syncFragments(); } catch (e) {} });
+  }
+
+  function prewarmVisible(delayMs) {
+    _pagers.forEach((p) => {
+      try {
+        if (typeof p.syncFragments === 'function') p.syncFragments();
+        if (typeof p.prewarm === 'function') p.prewarm(delayMs);
+      } catch (e) {}
+    });
   }
 
   function cancelAll() {
@@ -881,6 +893,8 @@
     attachViewPager,
     prewarmPaneImages,
     syncAll,
+    syncAllFragments,
+    prewarmVisible,
     cancelAll,
     getPager,
     _canInnerHorizontalScroll: canInnerHorizontalScroll

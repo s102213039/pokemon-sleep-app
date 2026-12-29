@@ -1,5 +1,7 @@
   function getIslandSpawnsCoordinatorEls() {
-    const scroller = document.getElementById('panel-wiki');
+    const isH5 = !!(typeof document !== 'undefined' && document.body && document.body.classList && document.body.classList.contains('mobile-h5-app'));
+    const islandsPane = document.getElementById('wiki-subpanel-islands');
+    const scroller = (isH5 && islandsPane) ? islandsPane : document.getElementById('panel-wiki');
     const host = document.querySelector('#wiki-subpanel-islands .island-spawns-coordinator');
     const card = host && host.querySelector('.island-spawns-card');
     const wrap = card && card.querySelector('.wiki-table-wrapper');
@@ -10,7 +12,7 @@
   function islandSpawnsTabActive() {
     if (currentWikiSubTab !== 'islands') return false;
     const panel = document.getElementById('wiki-subpanel-islands');
-    return !!(panel && panel.classList.contains('active') && panel.style.display !== 'none');
+    return !!(panel && panel.classList.contains('active') && !panel.classList.contains('vp-pane-offscreen') && panel.style.display !== 'none');
   }
 
   function releaseIslandSpawnsPin() {

@@ -1,7 +1,5 @@
   let _newsTabIndicator = null;
   let _newsPager = null;
-  let _newsPeekEl = null;
-  let _newsPeekCat = null;
   const _newsHtmlCache = new Map();
 
   function _getNewsHtmlCacheKey(catKey) {
@@ -22,6 +20,74 @@
     return CATEGORY_MAP.map(c => c.key);
   }
 
+  function _getNewsContentContainer() {
+    if (typeof document === 'undefined') return null;
+    const panelNews = document.getElementById('panel-news');
+    if (panelNews && typeof panelNews.querySelector === 'function') {
+      const cc = panelNews.querySelector('.news-content-container');
+      if (cc) return cc;
+    }
+    return newsListContainer ? newsListContainer.parentNode : null;
+  }
+
+  function _getNewsCategoryPane(catKey) {
+    ensureNewsDomRefs();
+    if (catKey === 'ALL') return newsListContainer;
+    if (typeof document === 'undefined') return newsListContainer;
+    const paneId = `news-list-pane-${catKey}`;
+    let pane = document.getElementById(paneId);
+    const host = _getNewsContentContainer();
+    if (!pane && host && typeof document.createElement === 'function' && typeof host.appendChild === 'function') {
+      pane = document.createElement('div');
+      pane.id = paneId;
+      pane.className = 'news-list-grid news-cat-fragment';
+      pane.setAttribute('data-news-cat', catKey);
+      pane.style.display = 'none';
+      host.appendChild(pane);
+    }
+    return pane || newsListContainer;
+  }
+
+  function _ensureNewsCategoryPane(catKey) {
+    const pane = _getNewsCategoryPane(catKey);
+    if (!pane) return null;
+    const key = _getNewsHtmlCacheKey(catKey);
+    if (pane.dataset && pane.dataset.newsSig === key && pane.children && pane.children.length > 0) {
+      return pane;
+    }
+    pane.innerHTML = _getCachedNewsListHtml(catKey);
+    if (pane.dataset) pane.dataset.newsSig = key;
+    return pane;
+  }
+
+  function _bindNewsAccordionDelegate() {
+    const host = _getNewsContentContainer() || newsListContainer;
+    if (!host || host._hasAccordionListener || typeof host.addEventListener !== 'function') return;
+    host._hasAccordionListener = true;
+    host.addEventListener('click', e => {
+      if (e.target && typeof e.target.closest === 'function' && (e.target.closest('a') || e.target.closest('button'))) {
+        return;
+      }
+      const card = e.target && typeof e.target.closest === 'function' ? e.target.closest('.news-accordion-card') : null;
+      if (!card) return;
+      const id = card.getAttribute('data-id');
+      const nowExpanded = !expandedMap.has(id);
+      if (nowExpanded) expandedMap.add(id);
+      else expandedMap.delete(id);
+      // Keep card expansion synchronized across ALL category fragments (e.g. ALL and event)
+      if (typeof host.querySelectorAll === 'function') {
+        host.querySelectorAll(`.news-accordion-card[data-id="${id}"]`).forEach(c => {
+          if (!c || !c.classList) return;
+          if (nowExpanded) c.classList.add('expanded');
+          else c.classList.remove('expanded');
+        });
+      } else if (card.classList) {
+        if (nowExpanded) card.classList.add('expanded');
+        else card.classList.remove('expanded');
+      }
+    });
+  }
+
   function _commitNewsCategory(catKey) {
     currentCategory = catKey;
     if (newsCategoryContainer) {
@@ -29,15 +95,30 @@
         b.classList.toggle('active', b.getAttribute('data-cat') === catKey);
       });
     }
-    if (_newsPeekEl && _newsPeekCat === catKey && newsListContainer && typeof newsListContainer.replaceChildren === 'function') {
-      newsListContainer.replaceChildren(...Array.from(_newsPeekEl.childNodes));
-      _newsPeekCat = null;
-    } else {
-      renderNews();
+    const cats = _getNewsOrderedCategories();
+    const targetPane = _ensureNewsCategoryPane(catKey);
+    _bindNewsAccordionDelegate();
+    const hasPager = !!_newsPager;
+    for (let i = 0; i < cats.length; i++) {
+      const c = cats[i];
+      const p = c === 'ALL' ? newsListContainer : (typeof document !== 'undefined' ? document.getElementById(`news-list-pane-${c}`) : null);
+      if (!p) continue;
+      if (c === catKey) {
+        if (p.classList) p.classList.remove('vp-pane-offscreen');
+        if (typeof p.removeAttribute === 'function') p.removeAttribute('aria-hidden');
+        if (p.style) p.style.display = '';
+      } else if (!hasPager) {
+        if (p.style) p.style.display = 'none';
+      }
+    }
+    if (_newsPager) {
+      if (typeof _newsPager.syncFragments === 'function') _newsPager.syncFragments();
+      if (typeof _newsPager.prewarm === 'function') _newsPager.prewarm(30);
     }
     if (_newsTabIndicator) {
       _newsTabIndicator.sync(false);
     }
+    return targetPane;
   }
 
   function switchNewsCategory(catKey, options) {
@@ -76,35 +157,18 @@
         gestureHost: panelNews,
         stageHost: contentContainer,
         btnSelector: '.news-tag-btn',
+        keepOffscreenLaidOut: true,
+        prewarmAll: true,
         getIndicator: () => _newsTabIndicator,
         getTabs: _getNewsOrderedCategories,
         getCurrentTab: () => currentCategory,
-        getPanel: () => newsListContainer,
+        getPanel: (catKey) => _getNewsCategoryPane(catKey),
         getPeekDisplay: () => 'flex',
         getScrollContainer: () => panelNews,
         stickyHeaderOffset: 0,
         windowStickyOffset: isMobileH5 ? 0 : 64,
-        prewarmPanel: (targetCat) => {
-          _getCachedNewsListHtml(targetCat);
-        },
-        getPeekPanel: (targetCat) => {
-          if (!_newsPeekEl || !_newsPeekEl.isConnected || _newsPeekEl.parentNode !== contentContainer) {
-            _newsPeekEl = document.createElement('div');
-            _newsPeekEl.className = 'vp-news-peek-pane news-list-grid';
-            contentContainer.appendChild(_newsPeekEl);
-          }
-          _newsPeekEl.innerHTML = _getCachedNewsListHtml(targetCat);
-          _newsPeekCat = targetCat;
-          return _newsPeekEl;
-        },
-        cleanupPeekPane: (peekEl) => {
-          if (peekEl && peekEl.parentNode) {
-            try { peekEl.parentNode.removeChild(peekEl); } catch (e) {}
-          }
-          if (_newsPeekEl === peekEl) {
-            _newsPeekEl = null;
-            _newsPeekCat = null;
-          }
+        preparePanel: (targetCat) => {
+          _ensureNewsCategoryPane(targetCat);
         },
         commitTab: (targetCat) => switchNewsCategory(targetCat, { fromPager: true })
       });
@@ -395,26 +459,17 @@
       newsCountBadge.style.display = 'none';
     }
 
-    newsListContainer.innerHTML = buildNewsListHtml(currentCategory);
-
-    // 點選整個卡片直接展開與隱藏 (單一委派監聽)
-    if (!newsListContainer._hasAccordionListener) {
-      newsListContainer._hasAccordionListener = true;
-      newsListContainer.addEventListener('click', e => {
-        if (e.target.closest('a') || e.target.closest('button')) {
-          return;
-        }
-        const card = e.target.closest('.news-accordion-card');
-        if (!card) return;
-        const id = card.getAttribute('data-id');
-        if (expandedMap.has(id)) {
-          expandedMap.delete(id);
-          card.classList.remove('expanded');
-        } else {
-          expandedMap.add(id);
-          card.classList.add('expanded');
-        }
-      });
+    const activePane = _getNewsCategoryPane(currentCategory);
+    if (activePane) {
+      activePane.innerHTML = _getCachedNewsListHtml(currentCategory);
+      if (activePane.dataset) activePane.dataset.newsSig = _getNewsHtmlCacheKey(currentCategory);
+      if (activePane.classList) activePane.classList.remove('vp-pane-offscreen');
+      if (activePane.style) activePane.style.display = '';
+    }
+    _bindNewsAccordionDelegate();
+    if (_newsPager) {
+      if (typeof _newsPager.syncFragments === 'function') _newsPager.syncFragments();
+      if (typeof _newsPager.prewarm === 'function') _newsPager.prewarm(35);
     }
   }
 

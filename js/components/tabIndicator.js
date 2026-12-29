@@ -263,7 +263,172 @@
     _indicators.forEach((ind) => { try { ind.sync(!!animate); } catch (e) {} });
   }
 
-  const TabIndicator = { attachTabIndicator, syncAll };
+  /* ─── Shared ViewPager2 DOM, Overlay & Image Prewarm Helpers ─── */
+  const EXCLUDED_TARGET_SELECTOR = [
+    'input', 'textarea', 'select', 'option', '[contenteditable="true"]',
+    '.custom-select-dropdown', '.custom-select-options',
+    '.sidebar-bookmark-handle', '.sidebar-fab-btn',
+    '.box-fab-container', '.box-fab-btn',
+    '.ladder-recipe-highlight-fab', '.back-to-top-btn',
+    '.wiki-subnav-bar', '.box-subnav-bar', '.lab-subnav-bar',
+    '.news-category-tags', '.news-timeline-container',
+    '.island-nav-strip', '.wiki-filter-pills',
+    '.bottom-dock', '.mobile-app-header', '.app-header',
+    '.box-auth-overlay', '.berry-slider', '.rf-slider'
+  ].join(', ');
+
+  const BLOCKING_MODAL_IDS = [
+    'pokedex-detail-modal', 'settings-modal', 'box-edit-modal', 'box-conflict-modal',
+    'box-batch-summary-modal', 'box-delete-confirm-modal', 'box-guide-lightbox-modal',
+    'ladder-recipe-modal', 'wiki-item-detail-modal', 'wiki-ingredient-ranking-modal',
+    'wiki-skill-ranking-modal', 'lab-picker-modal', 'lab-recipe-picker-modal'
+  ];
+
+  const _decodedImageUrls = new Set();
+
+  function prewarmPaneImages(pane, maxCount) {
+    if (!pane || typeof pane.querySelectorAll !== 'function') return;
+    try {
+      if (typeof navigator !== 'undefined' && navigator.connection && navigator.connection.saveData) return;
+    } catch (e) {}
+    const limit = typeof maxCount === 'number' ? maxCount : 48;
+    const imgs = pane.querySelectorAll('img');
+    if (!imgs || !imgs.length) return;
+    let count = 0;
+    for (let i = 0; i < imgs.length && count < limit; i++) {
+      const img = imgs[i];
+      if (!img) continue;
+      if (img.loading === 'lazy') {
+        try { img.loading = 'eager'; } catch (e) {}
+      }
+      if (typeof img.removeAttribute === 'function' && img.getAttribute && img.getAttribute('loading') === 'lazy') {
+        try { img.removeAttribute('loading'); } catch (e) {}
+      }
+      if (typeof img.decode === 'function' && !img.complete) {
+        try { img.decode().catch(() => {}); } catch (e) {}
+      }
+      const src = img.currentSrc || (typeof img.getAttribute === 'function' ? img.getAttribute('src') : img.src) || '';
+      if (src && !src.startsWith('data:') && !_decodedImageUrls.has(src)) {
+        _decodedImageUrls.add(src);
+        if (_decodedImageUrls.size > 600) _decodedImageUrls.clear();
+        try {
+          if (typeof Image === 'function') {
+            const loader = new Image();
+            loader.decoding = 'async';
+            loader.src = src;
+            if (typeof loader.decode === 'function') loader.decode().catch(() => {});
+          }
+        } catch (e) {}
+      }
+      count++;
+    }
+  }
+
+  function isElementDisplayed(el) {
+    if (!el || !el.style) return false;
+    if (el.style.display === 'none') return false;
+    const hasCS = typeof window !== 'undefined' && typeof window.getComputedStyle === 'function';
+    if (hasCS) {
+      try {
+        const s = window.getComputedStyle(el);
+        if (!s || s.display === 'none' || s.visibility === 'hidden') return false;
+      } catch (e) {}
+    }
+    let parent = el.parentElement;
+    while (parent && parent !== document.body && parent !== document.documentElement) {
+      if (parent.style && parent.style.display === 'none') return false;
+      if (hasCS) {
+        try {
+          const ps = window.getComputedStyle(parent);
+          if (ps && (ps.display === 'none' || ps.visibility === 'hidden')) return false;
+        } catch (e) {}
+      }
+      parent = parent.parentElement;
+    }
+    return true;
+  }
+
+  function isNotDisplayNone(el) {
+    if (!el || !el.style) return false;
+    if (el.style.display === 'none') return false;
+    const hasCS = typeof window !== 'undefined' && typeof window.getComputedStyle === 'function';
+    let curr = el;
+    while (curr && curr !== document.body && curr !== document.documentElement) {
+      if (curr.style && curr.style.display === 'none') return false;
+      if (hasCS) {
+        try {
+          const cs = window.getComputedStyle(curr);
+          if (cs && cs.display === 'none') return false;
+        } catch (e) {}
+      }
+      curr = curr.parentElement;
+    }
+    return true;
+  }
+
+  function isOverlayBlocking() {
+    if (!isBrowserEnv()) return false;
+    if (document.body && document.body.classList) {
+      const cl = document.body.classList;
+      if (
+        cl.contains('overlay-open') || cl.contains('modal-open') ||
+        cl.contains('pokedex-modal-open') || cl.contains('ing-rank-modal-open') ||
+        cl.contains('skill-ranking-modal-open')
+      ) return true;
+    }
+    if (typeof window.isAnyOverlayOpen === 'function') {
+      try { if (window.isAnyOverlayOpen()) return true; } catch (e) {}
+    }
+    for (let i = 0; i < BLOCKING_MODAL_IDS.length; i++) {
+      const m = document.getElementById(BLOCKING_MODAL_IDS[i]);
+      if (m && isElementDisplayed(m)) return true;
+    }
+    const authOverlay = document.getElementById('box-auth-overlay');
+    if (authOverlay && authOverlay.children && authOverlay.children.length > 0 && isElementDisplayed(authOverlay)) {
+      return true;
+    }
+    if (typeof document.querySelector === 'function') {
+      if (document.querySelector('.sidebar-backdrop.active, .pokemon-filter-sidebar:not(.collapsed)')) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function canInnerHorizontalScroll(startEl, hostEl, dx) {
+    if (!startEl || !isBrowserEnv()) return false;
+    let curr = startEl.nodeType === 3 ? startEl.parentElement : startEl;
+    while (curr && curr !== hostEl && curr !== document.body && curr !== document.documentElement) {
+      const sw = curr.scrollWidth || 0;
+      const cw = curr.clientWidth || 0;
+      if (sw > cw + 3) {
+        let ox = '';
+        if (typeof window.getComputedStyle === 'function') {
+          try { ox = window.getComputedStyle(curr).overflowX || ''; } catch (e) {}
+        }
+        if (ox === 'auto' || ox === 'scroll') {
+          const sl = curr.scrollLeft || 0;
+          if (dx < 0 && sl < sw - cw - 2) return true;
+          if (dx > 0 && sl > 2) return true;
+        }
+      }
+      curr = curr.parentElement;
+    }
+    return false;
+  }
+
+  const TabIndicator = {
+    attachTabIndicator,
+    syncAll,
+    _helpers: {
+      EXCLUDED_TARGET_SELECTOR,
+      prewarmPaneImages,
+      isElementDisplayed,
+      isNotDisplayNone,
+      isOverlayBlocking,
+      canInnerHorizontalScroll
+    }
+  };
   if (typeof window !== 'undefined') window.TabIndicator = TabIndicator;
   if (typeof module !== 'undefined' && module.exports) module.exports = TabIndicator;
 })();

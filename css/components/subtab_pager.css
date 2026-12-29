@@ -174,7 +174,44 @@ body:not(.mobile-h5-app) .box-subnav-bar.has-tablayout-indicator .tablayout-ink-
   box-shadow: 0 2px 10px rgba(56, 189, 248, 0.3);
 }
 
-/* ─── 3. ViewPager2 Live-Peek Stage Rules (Active ONLY during drag / slide) ─── */
+/* ─── 3. ViewPager2 Live-Peek & Persistent Offscreen Fragment Stage Rules ─── */
+.vp-fragment-stage {
+  position: relative !important;
+}
+
+/* Pre-laid-out offscreen Fragment: keeps exact final CSS geometry & decoded images
+   without display:none teardown, invisible & non-interactive at rest */
+.vp-fragment-stage .vp-pane-offscreen,
+#panel-wiki .wiki-subpanel.vp-pane-offscreen,
+#panel-box .box-subpanel-view.vp-pane-offscreen,
+#appraisal-lab-container .lab-subpanel.vp-pane-offscreen,
+#panel-news .news-list-grid.vp-pane-offscreen {
+  position: absolute !important;
+  top: var(--vp-stage-top, 0px) !important;
+  left: var(--vp-stage-left, 0px) !important;
+  width: var(--vp-stage-w, 100%) !important;
+  flex: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  overflow: hidden !important;
+  z-index: -1 !important;
+  contain: layout style paint !important;
+  animation: none !important;
+}
+
+.vp-fragment-stage.vp-stage-fixed-viewport .vp-pane-offscreen,
+.mobile-h5-app #panel-wiki .vp-stage-fixed-viewport .wiki-subpanel.vp-pane-offscreen,
+.mobile-h5-app #panel-box.vp-stage-fixed-viewport .box-subpanel-view.vp-pane-offscreen {
+  height: var(--vp-stage-h, 100%) !important;
+  max-height: var(--vp-stage-h, 100%) !important;
+}
+
+.vp-fragment-stage:not(.vp-stage-fixed-viewport) .vp-pane-offscreen {
+  height: auto !important;
+  bottom: 0 !important;
+  max-height: 100% !important;
+}
+
 .vp-stage-active {
   position: relative !important;
   overflow-x: hidden !important;
@@ -188,7 +225,28 @@ body:not(.mobile-h5-app) .box-subnav-bar.has-tablayout-indicator .tablayout-ink-
   contain: layout style;
 }
 
-/* Ensure Box subpanels can render side-by-side ONLY while ViewPager drag/slide is active */
+/* Ensure Box subpanels can render side-by-side during ViewPager drag/slide OR stay pre-laid-out offscreen */
+body.mobile-h5-app #panel-box.vp-stage-active #box-subpanel-list.vp-pane-visible,
+body.mobile-h5-app #panel-box.vp-stage-active #box-subpanel-lab.vp-pane-visible,
+body.mobile-h5-app #panel-box.vp-fragment-stage #box-subpanel-list.vp-pane-offscreen,
+body.mobile-h5-app #panel-box.vp-fragment-stage #box-subpanel-lab.vp-pane-offscreen,
+body:not(.mobile-h5-app) #panel-box .vp-stage-active #box-subpanel-list.vp-pane-visible,
+body:not(.mobile-h5-app) #panel-box .vp-stage-active #box-subpanel-lab.vp-pane-visible,
+body:not(.mobile-h5-app) #panel-box .vp-fragment-stage #box-subpanel-list.vp-pane-offscreen,
+body:not(.mobile-h5-app) #panel-box .vp-fragment-stage #box-subpanel-lab.vp-pane-offscreen,
+body:not(.mobile-h5-app) #panel-box.vp-stage-active #box-subpanel-list.vp-pane-visible,
+body:not(.mobile-h5-app) #panel-box.vp-stage-active #box-subpanel-lab.vp-pane-visible,
+#panel-box.vp-stage-active #box-subpanel-list.vp-pane-visible,
+#panel-box.vp-stage-active #box-subpanel-lab.vp-pane-visible,
+.box-main-content.vp-stage-active #box-subpanel-list.vp-pane-visible,
+.box-main-content.vp-stage-active #box-subpanel-lab.vp-pane-visible,
+.box-main-content.vp-fragment-stage #box-subpanel-list.vp-pane-offscreen,
+.box-main-content.vp-fragment-stage #box-subpanel-lab.vp-pane-offscreen {
+  display: flex !important;
+  flex-direction: column !important;
+  opacity: 1 !important;
+}
+
 body.mobile-h5-app #panel-box.vp-stage-active #box-subpanel-list.vp-pane-visible,
 body.mobile-h5-app #panel-box.vp-stage-active #box-subpanel-lab.vp-pane-visible,
 body:not(.mobile-h5-app) #panel-box .vp-stage-active #box-subpanel-list.vp-pane-visible,
@@ -199,20 +257,20 @@ body:not(.mobile-h5-app) #panel-box.vp-stage-active #box-subpanel-lab.vp-pane-vi
 #panel-box.vp-stage-active #box-subpanel-lab.vp-pane-visible,
 .box-main-content.vp-stage-active #box-subpanel-list.vp-pane-visible,
 .box-main-content.vp-stage-active #box-subpanel-lab.vp-pane-visible {
-  display: flex !important;
-  flex-direction: column !important;
   visibility: visible !important;
-  opacity: 1 !important;
 }
 
 body.mobile-h5-app #panel-box.vp-stage-active #box-subpanel-lab.vp-pane-visible,
+body.mobile-h5-app #panel-box.vp-fragment-stage #box-subpanel-lab.vp-pane-offscreen,
 body:not(.mobile-h5-app) #panel-box .vp-stage-active #box-subpanel-lab.vp-pane-visible,
+body:not(.mobile-h5-app) #panel-box .vp-fragment-stage #box-subpanel-lab.vp-pane-offscreen,
 body:not(.mobile-h5-app) #panel-box.vp-stage-active #box-subpanel-lab.vp-pane-visible,
-.box-main-content.vp-stage-active #box-subpanel-lab.vp-pane-visible {
+.box-main-content.vp-stage-active #box-subpanel-lab.vp-pane-visible,
+.box-main-content.vp-fragment-stage #box-subpanel-lab.vp-pane-offscreen {
   display: block !important;
 }
 
-/* Ensure Wiki & Lab subpanels can render side-by-side ONLY while ViewPager drag/slide is active */
+/* Ensure Wiki & Lab subpanels can render side-by-side during drag/slide OR stay pre-laid-out offscreen */
 .wiki-main-container.vp-stage-active .wiki-subpanel.vp-pane-visible,
 .appraisal-lab-seamless-view.vp-stage-active .lab-subpanel.vp-pane-visible {
   display: block !important;
@@ -220,21 +278,40 @@ body:not(.mobile-h5-app) #panel-box.vp-stage-active #box-subpanel-lab.vp-pane-vi
   opacity: 1 !important;
 }
 
+.wiki-main-container.vp-fragment-stage .wiki-subpanel.vp-pane-offscreen,
+.appraisal-lab-seamless-view.vp-fragment-stage .lab-subpanel.vp-pane-offscreen {
+  display: block !important;
+  opacity: 1 !important;
+}
+
 .mobile-h5-app .wiki-main-container.vp-stage-active #wiki-subpanel-ingredients.vp-pane-visible,
 .mobile-h5-app .wiki-main-container.vp-stage-active #wiki-subpanel-skills_ladder.vp-pane-visible,
-.mobile-h5-app .wiki-main-container.vp-stage-active #wiki-subpanel-values.vp-pane-visible {
+.mobile-h5-app .wiki-main-container.vp-stage-active #wiki-subpanel-values.vp-pane-visible,
+.mobile-h5-app .wiki-main-container.vp-fragment-stage #wiki-subpanel-ingredients.vp-pane-offscreen,
+.mobile-h5-app .wiki-main-container.vp-fragment-stage #wiki-subpanel-skills_ladder.vp-pane-offscreen,
+.mobile-h5-app .wiki-main-container.vp-fragment-stage #wiki-subpanel-values.vp-pane-offscreen {
   display: flex !important;
   flex-direction: column !important;
 }
 
-/* News live-peek sibling list container */
+/* News persistent category fragments */
 .news-content-container.vp-stage-active {
   position: relative !important;
   overflow-x: hidden !important;
 }
 
+.news-content-container.vp-fragment-stage .news-list-grid.vp-pane-offscreen {
+  display: flex !important;
+  flex-direction: column !important;
+}
+
 .vp-news-peek-pane {
   box-sizing: border-box;
+}
+
+.news-list-grid > .news-card,
+.news-list-grid > .news-accordion-card {
+  flex-shrink: 0 !important;
 }
 
 /* Light theme TabLayout ink bar tuning */

@@ -11,6 +11,11 @@
   background: transparent !important;
 }
 
+#wiki-subpanel-skills_ladder.active {
+  display: flex !important;
+  flex-direction: column !important;
+}
+
 #wiki-skill-ladder-coordinate {
   flex: 1;
   display: flex;

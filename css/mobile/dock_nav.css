@@ -258,32 +258,38 @@
    ═══════════════════════════════════════════════════════════════════════════════ */
 
 /* 1. 頂部 5 大 Sub-Tabs：平分寬度、單行展示、貼齊頂部無邊距、全主題自適應 */
-.mobile-h5-app #panel-wiki {
+.mobile-h5-app #panel-wiki:not([style*="display: none"]):not([style*="display:none"]) {
   padding: 0 !important;
   width: 100% !important;
   max-width: 100% !important;
   box-sizing: border-box !important;
   height: 100% !important;
   max-height: 100% !important;
-  overflow-y: auto !important;
-  overflow-x: hidden !important;
-  -webkit-overflow-scrolling: touch !important;
-  overscroll-behavior-y: contain !important;
+  min-height: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
 }
 
 .mobile-h5-app .wiki-main-container {
-  padding: 0 0 24px 0 !important;
+  padding: 0 !important;
   margin: 0 !important;
   width: 100% !important;
   max-width: 100% !important;
-  height: auto !important;
-  max-height: none !important;
+  flex: 1 1 0% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  height: 100% !important;
+  max-height: 100% !important;
   min-height: 0 !important;
+  overflow: hidden !important;
+  position: relative !important;
 }
 
 .mobile-h5-app .wiki-subnav-bar {
-  position: sticky !important;
+  position: relative !important;
   top: 0 !important;
+  flex-shrink: 0 !important;
   z-index: 90 !important;
   margin: 0 !important;
   padding: 2px 0 !important;
@@ -357,8 +363,14 @@
   display: none !important;
 }
 
-/* 2. 通用卡片與子面板邊距 (4 主題自適應) */
+/* 2. 通用卡片與子面板邊距 (獨立 Fragment 垂直滾動容器，零滑動跳動) */
 .mobile-h5-app .wiki-subpanel {
+  flex: 1 1 0% !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch !important;
+  overscroll-behavior-y: contain !important;
   padding: 12px 12px 28px !important;
   box-sizing: border-box !important;
   width: 100% !important;

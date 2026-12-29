@@ -239,7 +239,7 @@
         }
 
         const labEl = typeof document !== 'undefined' && document.getElementById ? document.getElementById('box-subpanel-lab') : null;
-        if (labEl && labEl.scrollTop && labEl.scrollTop > 0 && (!labEl.style || labEl.style.display !== 'none')) {
+        if (labEl && labEl.scrollTop && labEl.scrollTop > 0 && (!labEl.style || labEl.style.display !== 'none') && (!labEl.classList || !labEl.classList.contains('vp-pane-offscreen'))) {
           return labEl.scrollTop;
         }
 

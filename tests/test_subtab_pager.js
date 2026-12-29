@@ -685,5 +685,133 @@ check('10. Offset/scrolled peek vertical alignment & mid-gesture direction rever
   assert.strictEqual(stage.querySelectorAll('.vp-news-peek-pane').length, 0, 'Must leave zero orphaned peek panes after commit');
 });
 
+check('11. Persistent Fragment mode (keepOffscreenLaidOut + prewarmAll) hydrates all siblings & preserves offscreen panes on snap-back/commit', () => {
+  const env = createMockDom();
+  const host = new env.MockElement('DIV', 'panel-wiki', 'view-panel');
+  const stage = new env.MockElement('DIV', '', 'wiki-main-container');
+  const tabs = ['t0', 't1', 't2', 't3'];
+  const panels = {};
+  const prepared = [];
+  tabs.forEach((id, i) => {
+    const p = new env.MockElement('DIV', `frag-${id}`, 'wiki-subpanel');
+    if (i === 0) p.innerHTML = '<div>t0-body</div>';
+    else p.style.display = 'none';
+    p.offsetParent = stage;
+    p.offsetTop = 36;
+    panels[id] = p;
+    stage.appendChild(p);
+  });
+  host.appendChild(stage);
+  env.body.appendChild(host);
+
+  let current = 't0';
+  const pager = env.SubtabPager.attachViewPager({
+    id: 'frag-test',
+    gestureHost: host,
+    stageHost: stage,
+    fillStageBelowSubnav: true,
+    keepOffscreenLaidOut: true,
+    prewarmAll: true,
+    getTabs: () => tabs,
+    getCurrentTab: () => current,
+    getPanel: (t) => panels[t],
+    preparePanel: (t) => {
+      prepared.push(t);
+      if (!panels[t].innerHTML) panels[t].innerHTML = `<div>${t}-body</div>`;
+    },
+    commitTab: (t) => { current = t; }
+  });
+
+  // Because mock setTimeout runs synchronously, prewarmAll should have hydrated t1, t2, t3 in distance order
+  assert.deepStrictEqual(prepared, ['t1', 't2', 't3'], `prewarmAll must hydrate all non-active siblings in distance order, got ${JSON.stringify(prepared)}`);
+  assert(stage.classList.contains('vp-fragment-stage'), 'Stage must gain vp-fragment-stage');
+  assert(stage.classList.contains('vp-stage-fixed-viewport'), 'Fixed-viewport stage must gain vp-stage-fixed-viewport');
+  assert(!panels.t0.classList.contains('vp-pane-offscreen'), 'Active pane t0 must not be offscreen');
+  ['t1', 't2', 't3'].forEach((id) => {
+    assert(panels[id].classList.contains('vp-pane-offscreen'), `Hydrated inactive pane ${id} must stay parked in vp-pane-offscreen`);
+    assert.strictEqual(panels[id].getAttribute('aria-hidden'), 'true', `Offscreen pane ${id} must set aria-hidden="true"`);
+    assert.notStrictEqual(panels[id].style.getPropertyValue('display'), 'none', `Offscreen pane ${id} must not revert to display:none`);
+  });
+
+  // Short drag towards t1 -> snap-back must restore t1 to vp-pane-offscreen (NOT display:none)
+  env.setNow(5000);
+  host.dispatchEvent({ type: 'touchstart', target: panels.t0, touches: [{ clientX: 300, clientY: 200 }] });
+  env.setNow(5060);
+  host.dispatchEvent({ type: 'touchmove', target: panels.t0, touches: [{ clientX: 260, clientY: 200 }], cancelable: true, preventDefault() {}, stopPropagation() {} });
+  assert(!panels.t1.classList.contains('vp-pane-offscreen'), 'Peeking pane t1 must leave vp-pane-offscreen during drag');
+  assert(panels.t1.classList.contains('vp-pane-visible'), 'Peeking pane t1 must gain vp-pane-visible during drag');
+  env.setNow(5300);
+  host.dispatchEvent({ type: 'touchend', target: panels.t0 });
+  assert.strictEqual(current, 't0', 'Short drag must stay on t0');
+  assert(panels.t1.classList.contains('vp-pane-offscreen'), 'Snap-back must return t1 to vp-pane-offscreen');
+
+  // Full swipe to t1 -> t1 becomes active, t0 parks in vp-pane-offscreen
+  env.setNow(6000);
+  host.dispatchEvent({ type: 'touchstart', target: panels.t0, touches: [{ clientX: 320, clientY: 200 }] });
+  env.setNow(6040);
+  host.dispatchEvent({ type: 'touchmove', target: panels.t0, touches: [{ clientX: 120, clientY: 200 }], cancelable: true, preventDefault() {}, stopPropagation() {} });
+  host.dispatchEvent({ type: 'touchend', target: panels.t0 });
+  assert.strictEqual(current, 't1', 'Full swipe must commit to t1');
+  assert(!panels.t1.classList.contains('vp-pane-offscreen'), 'Newly active t1 must not be offscreen');
+  assert(panels.t0.classList.contains('vp-pane-offscreen'), 'Outgoing t0 must park in vp-pane-offscreen');
+  assert.strictEqual(typeof pager.syncFragments, 'function', 'Controller must expose syncFragments()');
+});
+
+check('12. Hidden ancestor #panel-box containing #box-auth-overlay must NOT block Wiki or News swipes', () => {
+  const env = createMockDom();
+  const panelBox = new env.MockElement('DIV', 'panel-box', 'view-panel');
+  panelBox.style.display = 'none';
+  const authOverlay = new env.MockElement('DIV', 'box-auth-overlay', 'box-auth-overlay');
+  authOverlay.style.display = 'flex';
+  authOverlay.appendChild(new env.MockElement('DIV', '', 'auth-card'));
+  panelBox.appendChild(authOverlay);
+  env.body.appendChild(panelBox);
+
+  const panelWiki = new env.MockElement('DIV', 'panel-wiki', 'view-panel');
+  const stage = new env.MockElement('DIV', '', 'wiki-main-container');
+  const p0 = new env.MockElement('DIV', 'wiki-subpanel-a', 'wiki-subpanel active');
+  const p1 = new env.MockElement('DIV', 'wiki-subpanel-b', 'wiki-subpanel');
+  p0.innerHTML = '<div>A</div>';
+  p1.innerHTML = '<div>B</div>';
+  stage.appendChild(p0);
+  stage.appendChild(p1);
+  panelWiki.appendChild(stage);
+  env.body.appendChild(panelWiki);
+
+  let current = 'a';
+  env.SubtabPager.attachViewPager({
+    id: 'auth-immunity-test',
+    gestureHost: panelWiki,
+    stageHost: stage,
+    getTabs: () => ['a', 'b'],
+    getCurrentTab: () => current,
+    getPanel: (t) => (t === 'a' ? p0 : p1),
+    commitTab: (t) => { current = t; }
+  });
+
+  env.setNow(7000);
+  panelWiki.dispatchEvent({ type: 'touchstart', target: p0, touches: [{ clientX: 320, clientY: 200 }] });
+  env.setNow(7030);
+  panelWiki.dispatchEvent({ type: 'touchmove', target: p0, touches: [{ clientX: 140, clientY: 200 }], cancelable: true, preventDefault() {}, stopPropagation() {} });
+  panelWiki.dispatchEvent({ type: 'touchend', target: p0 });
+  assert.strictEqual(current, 'b', 'Hidden #panel-box > #box-auth-overlay must never block swiping on Wiki');
+});
+
+check('13. Fragment CSS & JS architectural guards across Wiki, Box, Lab, and News bundles', () => {
+  const wikiJs = fs.readFileSync(path.join(ROOT, 'js/modules/wiki.js'), 'utf8');
+  const boxJs = fs.readFileSync(path.join(ROOT, 'js/modules/box.js'), 'utf8');
+  const labJs = fs.readFileSync(path.join(ROOT, 'js/modules/appraisal.js'), 'utf8');
+  const newsJs = fs.readFileSync(path.join(ROOT, 'js/modules/news.js'), 'utf8');
+  const stylesCss = fs.readFileSync(path.join(ROOT, 'css/styles.css'), 'utf8');
+
+  assert(wikiJs.includes('keepOffscreenLaidOut: true') && wikiJs.includes('prewarmAll: true'), 'Wiki pager must enable persistent offscreen fragments & full prewarm');
+  assert(boxJs.includes('keepOffscreenLaidOut: true') && boxJs.includes('prewarmAll: true'), 'Box pager must enable persistent offscreen fragments & full prewarm');
+  assert(labJs.includes('_commitLabSubTabFragment') && labJs.includes('keepOffscreenLaidOut: true'), 'Lab pager must switch fragments in-place without container teardown');
+  assert(newsJs.includes('_getNewsCategoryPane') && newsJs.includes('keepOffscreenLaidOut: true'), 'News pager must maintain persistent category fragments');
+  assert(stylesCss.includes('.vp-pane-offscreen') && stylesCss.includes('flex-shrink: 0 !important'), 'CSS must include offscreen fragment hosting and flex-shrink: 0 news card protection');
+  assert(stylesCss.includes('#wiki-subpanel-skills_ladder.active'), 'CSS must enforce flex parity on #wiki-subpanel-skills_ladder.active');
+  assert(stylesCss.includes('#wiki-subpanel-islands:not(.vp-pane-offscreen):not(.vp-pane-visible)'), 'CSS must scope #wiki-subpanel-islands position:relative away from offscreen/peek panes');
+});
+
 console.log(`\nSubtabPager Suite Result: ${passed} Passed, ${failed} Failed (Total ${passed + failed})\n`);
 if (failed > 0) process.exit(1);

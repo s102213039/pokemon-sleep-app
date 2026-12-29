@@ -16,7 +16,6 @@
 
 #wiki-subpanel-items.active {
   display: block !important;
-  animation: fadeIn 0.25s ease forwards;
 }
 
 /* 2. Control Bar (Search Input & Filter Pills) */

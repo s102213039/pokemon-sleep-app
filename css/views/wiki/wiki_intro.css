@@ -97,7 +97,6 @@
 
 .wiki-subpanel.active {
   display: block !important;
-  animation: fadeIn 0.25s ease forwards;
 }
 
 /* 篩選按鈕列 */

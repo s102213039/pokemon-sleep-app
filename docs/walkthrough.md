@@ -5,6 +5,30 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-29 Android Fragment 持久化視圖架構升級（徹底根除水平滑動落位跳動與重複重載）
+
+- **七大根因診斷（為何先前版本仍在滑到定位才完整渲染並出現跳動）**：
+  1. **非作用中分頁使用 `display: none`**：Chromium／WebKit 會徹底銷毀 `display: none` 節點的 Layout Tree 與圖片解碼狀態，導致拖曳瞬間才觸發同步重排、圖片解碼延遲（實測 `skills 0/26`、`values 0/38`、`items 0/66`）。
+  2. **預覽態與啟用態 CSS 規則不一致（落位必跳）**：百科的 `ingredients`／`skills_ladder`／`values`／`islands` 與倉庫的 `list`／`lab` 將內距、Flex 模式、背景場景層（`placeIslandSceneLayer`）及視窗容器 `overflow` 綁死在 `.active`、`body.ladder-active`、`body.values-active`、`body.box-lab-active` 上；拖曳中套用舊分頁樣式，落位瞬間才切換導致內距與高度劇烈跳動（如 `Box list -> lab` 內距由 `0px` 跳為 `0px 0px 84px`、`skills_ladder` 高度跳動 `-180px`）。
+  3. **深度研究室（Lab）落位整頁重建**：`switchSubTab()` 落位呼叫 `updateLabUI()` 清空整個 `#appraisal-lab-container` 並銷毀重建 `_labPager` 與三個子面板（實測每次滑動 `sameNode: false`），造成來回滑動不斷重載。
+  4. **倉庫切回列表無條件重繪**：`_commitBoxSubtab('list')` 每次切回都呼叫 `renderBox()` 重建表格與篩選列。
+  5. **最新公告單容器替換與 Flex 壓扁**：僅單一 `#news-list-container` 搭配臨時預覽節點，每次切換重解析並以 `replaceChildren` 搬移；且預覽層 `max-height` 在缺乏 `flex-shrink: 0` 下將新聞卡片壓扁 `34px`，落位瞬間彈回。
+  6. **僅預熱相鄰 1 頁且未觸發巢狀預熱**：`offscreenPageLimit = 1` 導致連續滑過多頁時尚未水合，且主分頁切換進入後未觸發預熱、巢狀 Lab 分頁因父層 `visibility: hidden` 跳過預熱。
+  7. **未登入遮罩誤擋百科／最新滑動**：`isOverlayBlocking()` 未檢查祖先節點 `display: none`，導致隱藏在 `#panel-box` 內的 `#box-auth-overlay` 在未登入狀態誤擋百科與最新分頁滑動。
+- **Android ViewPager2 + 持久化 Fragment 生命週期架構重構**：
+  - [subtabPager.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/components/subtabPager.js)、[tabIndicator.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/components/tabIndicator.js)、[subtab_pager.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/components/subtab_pager.css)：
+    - 新增持久化離屏 Fragment 託管模式（`keepOffscreenLaidOut: true`、`syncFragments()`、`.vp-pane-offscreen`）：已水合的非作用中 Fragment 改以 `position: absolute; visibility: hidden; pointer-events: none; contain: layout style paint` 停駐於與啟用態完全一致的幾何尺寸（非 `display: none`），保留完整佈局樹、獨立捲動位置與已解碼 DOM `<img>`；靜止作用中 Fragment 維持零 `transform`（100% 保護 `position: fixed`）；非固定視窗模式（桌面版／最新）補上 `bottom: 0` 杜絕幽靈捲軸。
+    - 升級兩階段全量漸進預熱（`prewarmAll: true`）：立即水合距離 1 相鄰頁，接續於閒置時間窗逐頁完成全部兄弟 Fragment 水合與圖片 `eager` + `img.decode()`，並透過 `isNotDisplayNone()` 讓巢狀 Lab Fragment 在使用者仍停留在倉庫列表時即預先完成。
+    - 修正 `isElementDisplayed()` 檢查完整祖先鏈，徹底解決隱藏 `#panel-box` 內 `#box-auth-overlay` 誤擋百科與最新滑動的缺陷；主分頁切換（[pokedex_nav.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/pokedex/pokedex_nav.js)）進入百科／倉庫／最新時主動呼叫 `SubtabPager.prewarmVisible(35)`。
+  - **百科 8 大獨立捲動 Fragment**：[dock_nav.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/dock_nav.css)、[wiki_ladder_h5.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/wiki_ladder_h5.css)、[wiki_values_camps_h5.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/wiki_values_camps_h5.css)、[wiki_skill_ladder.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/wiki/wiki_skill_ladder.css)、[wiki_intro.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/wiki/wiki_intro.css)、[wiki_items.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/wiki/wiki_items.css)、[wiki_nav_ctrl.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/wiki/wiki_nav_ctrl.js)、[wiki_camps_island.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/wiki/wiki_camps_island.js)、[wiki_camps_render.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/wiki/wiki_camps_render.js)：
+    - 手機 H5 `#panel-wiki` 改為固定視窗 Flex 容器，`.wiki-subnav-bar` 恆定置頂、8 個 `.wiki-subpanel` 各為獨立垂直捲動 Fragment（各自保留 `scrollTop`，切換絕不強制歸零）；消除所有 `.active`／`body.*-active` 樣式落差與 `#wiki-subpanel-islands` `position: relative !important` 搶佔高度衝突；島嶼場景層於預熱即預掛載於 `#wiki-subpanel-islands` 內部。
+  - **倉庫＋深度研究室持久化 Fragment**：[box_list.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/box_list.css)、[h5_pokedex_viewport.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/h5_pokedex_viewport.css)、[box_main.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/box/box_main.js)、[box_render.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/box/box_render.js)、[lab_main.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/lab/lab_main.js)、[lab_team_picker.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/lab/lab_team_picker.js)、[pokedex_gestures.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/pokedex/pokedex_gestures.js)：
+    - 倉庫列表切回跳過重複 `renderBox()`；深度研究室新增 `_commitLabSubTabFragment()` 原地切換 `team`/`compare`/`growth` 持久化 Fragment 而不重繪外殼與分頁器；PTR 忽略 `.vp-pane-offscreen` 隱藏捲動高度。
+  - **最新公告 4 分類持久化 Fragment**：[news_render.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/news/news_render.js) 建立 4 個常駐分類 Fragment（`#news-list-container` 與 `#news-list-pane-{event,update,maintenance}`），單一事件委派同步折疊狀態並為卡片加上 `flex-shrink: 0 !important` 消除預覽壓扁跳動。
+- **驗證**：
+  - [test_subtab_pager.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/test_subtab_pager.js) 擴充至 **13/13** 通過，全量 `tests/run_tests.js` **305/305** 全數通過（含 `< 1000` 行品質門檻與零表情符號／裝飾字形守衛）。
+  - 於 `ego-browser` 實機完成 Mobile H5（`394x806`）與 Desktop（`1440x900`）全量驗證：進入百科尚未觸控前 8 個 Fragment 全數預水合完畢且幾何一致（`394x657, top: 87`，圖片 `skills 26/26`、`values 38/38`、`items 66/66`、`skills_ladder 85/85`、`islands hasIslandScene: true`），進入倉庫列表前深度研究室 3 個內嵌 Fragment 全數就緒；全部 23 條滑動轉換（百科 11 條、倉庫＋研究室 6 條、最新 6 條）皆達成 **`sameNode: true`、`padChange: same`、`rectTopJump: 0`、`firstTopJump: 0`、`firstWJump: 0`、`firstHJump: 0`**，獨立捲動保留（`skills scrollTop = 300` 切走再切回精準還原 `300`），桌面版最新切換 `maintenance` 頁面高度由 `8285 -> 900` 零幽靈捲軸，雙端零 JS 錯誤。
+
 ## 交接：2026-12-29 ViewPager2 切換加速、相鄰子分頁離屏預熱與零閃爍提交優化
 
 - **問題診斷**：

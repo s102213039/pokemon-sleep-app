@@ -84,6 +84,22 @@
       </div>
     `;
 
+    function hydrateLabFragment(tabId) {
+      const p = document.getElementById(`lab-subpanel-${tabId}`);
+      if (!p || (p.innerHTML && p.innerHTML.trim())) return p;
+      const curPokemons = window.allPokemons || (window.PokemonApp && (window.PokemonApp.allPokemons || (typeof window.PokemonApp.getPokemons === 'function' && window.PokemonApp.getPokemons()))) || pokemons;
+      const curUserBox = (window.UserBox && typeof window.UserBox.getUserBox === 'function') ? window.UserBox.getUserBox() : userBox;
+      if (tabId === 'team') p.innerHTML = renderTeamBuilderView(curUserBox, curPokemons, undefined, isMobileH5);
+      else if (tabId === 'compare') p.innerHTML = renderComparisonView(curUserBox, curPokemons, undefined, isMobileH5);
+      else if (tabId === 'growth') p.innerHTML = renderGrowthView(curUserBox, curPokemons, undefined, isMobileH5);
+      if (window.SubtabPager && typeof window.SubtabPager.prewarmPaneImages === 'function') {
+        try { window.SubtabPager.prewarmPaneImages(p, 48); } catch (e) {}
+      }
+      return p;
+    }
+
+    targetElement._hydrateLabFragment = hydrateLabFragment;
+
     if (labState.editMode) {
       if (typeof window !== 'undefined' && typeof window.setupCustomSelect === 'function') {
         ['lab-nature-select', 'lab-ribbon-select', 'lab-mainskill-select'].forEach(id => {
@@ -111,6 +127,8 @@
             gestureHost: targetElement,
             stageHost: seamlessView,
             btnSelector: '.lab-subtab-btn',
+            keepOffscreenLaidOut: true,
+            prewarmAll: true,
             getIndicator: () => window._labTabIndicator || null,
             getTabs: () => ['team', 'compare', 'growth'],
             getCurrentTab: () => labState.currentSubTab,
@@ -124,18 +142,57 @@
               if (currentTab === 'team' && dx > 0) return true;
               return false;
             },
-            preparePanel: (tabId) => {
-              const p = document.getElementById(`lab-subpanel-${tabId}`);
-              if (!p || (p.innerHTML && p.innerHTML.trim())) return;
-              if (tabId === 'team') p.innerHTML = renderTeamBuilderView(userBox, pokemons, undefined, isMobileH5);
-              else if (tabId === 'compare') p.innerHTML = renderComparisonView(userBox, pokemons, undefined, isMobileH5);
-              else if (tabId === 'growth') p.innerHTML = renderGrowthView(userBox, pokemons, undefined, isMobileH5);
-            },
+            preparePanel: (tabId) => hydrateLabFragment(tabId),
             commitTab: (targetTab) => switchSubTab(targetTab, { fromPager: true })
           });
         }
       } catch (e) {}
     }
+  }
+
+  function _commitLabSubTabFragment(tab) {
+    if (typeof document === 'undefined' || labState.editMode) return false;
+    const container = document.getElementById('appraisal-lab-container');
+    const targetPanel = document.getElementById(`lab-subpanel-${tab}`);
+    if (!container || !targetPanel) return false;
+    const tabs = ['team', 'compare', 'growth'];
+    labState.currentSubTab = tab;
+    labState.editMode = false;
+
+    if (typeof container._hydrateLabFragment === 'function') {
+      try { container._hydrateLabFragment(tab); } catch (e) {}
+    }
+
+    const btns = container.querySelectorAll ? container.querySelectorAll('.lab-subtab-btn') : [];
+    const targetIdx = tabs.indexOf(tab);
+    for (let i = 0; i < btns.length; i++) {
+      if (btns[i] && btns[i].classList) btns[i].classList.toggle('active', i === targetIdx);
+    }
+
+    const hasPager = !!(typeof window !== 'undefined' && window._labPager);
+    for (let i = 0; i < tabs.length; i++) {
+      const t = tabs[i];
+      const p = document.getElementById(`lab-subpanel-${t}`);
+      if (!p) continue;
+      if (t === tab) {
+        if (p.classList) p.classList.remove('vp-pane-offscreen');
+        if (typeof p.removeAttribute === 'function') p.removeAttribute('aria-hidden');
+        if (p.style) p.style.display = '';
+      } else if (!hasPager) {
+        if (p.style) p.style.display = 'none';
+      }
+    }
+
+    if (typeof window !== 'undefined' && window._labPager) {
+      try {
+        if (typeof window._labPager.syncFragments === 'function') window._labPager.syncFragments();
+        if (typeof window._labPager.prewarm === 'function') window._labPager.prewarm(30);
+      } catch (e) {}
+    }
+    if (typeof window !== 'undefined' && window._labTabIndicator && typeof window._labTabIndicator.sync === 'function') {
+      try { window._labTabIndicator.sync(false); } catch (e) {}
+    }
+    return true;
   }
 
   function onPkmChange(pkmId) {
