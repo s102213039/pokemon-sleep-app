@@ -20,6 +20,10 @@
   const syncSlidingFabs = _H.syncSlidingFabs || function () {};
   const clearSlidingFabs = _H.clearSlidingFabs || function () {};
   const resetFabScrollVisibility = _H.resetFabScrollVisibility || function () {};
+  const computeSwipeVelocity = _H.computeSwipeVelocity || function () { return 0; };
+  const computeSettleAnimation = _H.computeSettleAnimation || function (rem) {
+    return { duration: rem < 1 ? 0 : 220, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', curvePower: 3 };
+  };
 
   const PANE_STYLE_PROPS = [
     'transform', 'transition', 'will-change', 'position', 'top', 'left', 'right',
@@ -42,7 +46,7 @@
 
     const state = {
       active: false, touchId: null, axis: 'undecided',
-      startX: 0, startY: 0, lastX: 0, lastTime: 0, dx: 0, vx: 0, stageWidth: 0,
+      startX: 0, startY: 0, lastX: 0, lastTime: 0, dx: 0, vx: 0, samples: [], stageWidth: 0,
       tabs: [], currentIdx: -1, currentTab: null,
       peekDir: 0, peekIdx: -1, peekTab: null, activePane: null, peekPane: null,
       peekSavedDisplay: null, peekWasOffscreen: false, peekScrollOffset: 0, peekScroller: null,
@@ -558,6 +562,7 @@
       state.lastTime = now;
       state.dx = 0;
       state.vx = 0;
+      state.samples = [{ x: touch.clientX, t: now }];
       state.tabs = tabs;
       state.currentTab = currentTab;
       state.currentIdx = currentIdx;
@@ -592,20 +597,27 @@
         state.lastX = touch.clientX;
         state.lastTime = now;
       }
+      const prevSample = state.samples.length ? state.samples[state.samples.length - 1] : null;
+      if (!prevSample || now !== prevSample.t || Math.abs(touch.clientX - prevSample.x) >= 0.5) {
+        state.samples.push({ x: touch.clientX, t: now });
+        while (state.samples.length > 12 || (state.samples.length > 2 && (now - state.samples[0].t) > 120)) {
+          state.samples.shift();
+        }
+      }
       state.dx = dx;
 
       if (state.axis === 'undecided') {
         const absX = Math.abs(dx);
         const absY = Math.abs(dy);
-        if (absX < 6 && absY < 6) return;
+        if (absX < 5 && absY < 5) return;
 
-        if (absY >= absX * 0.92) {
+        if (absY >= 8 && absY >= absX * 1.0) {
           state.axis = 'vertical';
           detachTouchMove();
           return;
         }
 
-        if (absX >= 7 && absX > absY * 1.15) {
+        if (absX >= 5 && absX > absY * 1.12) {
           if (canInnerHorizontalScroll(state.targetEl, gestureHost, dx)) {
             state.axis = 'vertical';
             detachTouchMove();
@@ -690,21 +702,25 @@
       const W = state.stageWidth || stageHost.clientWidth || window.innerWidth || 375;
       const dx = state.dx;
       const now = typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now();
-      const vx = (now - (state.lastTime || 0)) > 100 ? 0 : state.vx;
+      const vx = state.samples.length >= 2
+        ? computeSwipeVelocity(state.samples, now)
+        : ((now - (state.lastTime || 0)) > 100 ? 0 : state.vx);
+      state.samples = [];
       const dir = state.peekDir;
       const hasValidPeek = !!(state.peekPane && state.peekTab && dir !== 0);
 
       const passedDist = Math.abs(dx) >= W * 0.18 && Math.sign(dx) === -dir;
-      const passedFlick = Math.abs(vx) >= 0.28 && Math.abs(dx) >= 18 && Math.sign(vx) === -dir;
-      const shouldCommit = !isCancel && hasValidPeek && (passedDist || passedFlick);
+      const passedFlick = Math.abs(vx) >= 0.25 && Math.abs(dx) >= 14 && Math.sign(vx) === -dir;
+      const reversedFlick = Math.abs(vx) >= 0.35 && Math.sign(vx) === dir;
+      const shouldCommit = !isCancel && hasValidPeek && !reversedFlick && (passedDist || passedFlick);
 
       const remainingPx = shouldCommit ? Math.max(0, W - Math.abs(dx)) : Math.abs(dx);
-      const releaseSpeed = Math.max(0.65, Math.abs(vx) * 1.1);
-      const rawDur = shouldCommit
-        ? clamp(Math.round(remainingPx / releaseSpeed), 180, 300)
-        : clamp(Math.round(remainingPx / 0.9), 160, 260);
-      const dur = prefersReducedMotion() ? 0 : rawDur;
-      const easing = 'cubic-bezier(0.22, 1, 0.36, 1)';
+      const vToward = shouldCommit
+        ? (-dir * vx)
+        : (dx !== 0 ? (-Math.sign(dx) * vx) : 0);
+      const settle = computeSettleAnimation(remainingPx, W, vToward, shouldCommit);
+      const dur = prefersReducedMotion() ? 0 : settle.duration;
+      const easing = settle.easing;
       const transitionVal = dur > 0 ? `transform ${dur}ms ${easing}` : 'none';
       const fabTransVal = dur > 0 ? `translate ${dur}ms ${easing}` : 'none';
 
@@ -745,13 +761,13 @@
         if (activePane) { activePane.style.transition = transitionVal; activePane.style.transform = `translate3d(${(-dir * W).toFixed(1)}px, 0, 0)`; }
         if (peekPane) { peekPane.style.transition = transitionVal; peekPane.style.transform = 'translate3d(0px, 0, 0)'; }
         syncSlidingFabs(resolveTabFabs(opts, state.currentTab), resolveTabFabs(opts, targetTab), -dir * W, 0, fabTransVal, state.touchedFabs);
-        if (ind) { setActiveButtonIndex(state.peekIdx, false); ind.sync(dur > 0, dur, true); }
+        if (ind) { setActiveButtonIndex(state.peekIdx, false); ind.sync(dur > 0, dur, true, settle.curvePower); }
         if (typeof opts.onDragProgress === 'function') { try { opts.onDragProgress(1, state.currentTab, targetTab, false); } catch (err) {} }
       } else {
         if (activePane) { activePane.style.transition = transitionVal; activePane.style.transform = 'translate3d(0px, 0, 0)'; }
         if (peekPane) { peekPane.style.transition = transitionVal; peekPane.style.transform = `translate3d(${(dir * W).toFixed(1)}px, 0, 0)`; }
         syncSlidingFabs(resolveTabFabs(opts, state.currentTab), resolveTabFabs(opts, targetTab), 0, dir * W, fabTransVal, state.touchedFabs);
-        if (ind) ind.sync(dur > 0, dur, true);
+        if (ind) ind.sync(dur > 0, dur, true, settle.curvePower);
         if (typeof opts.onDragProgress === 'function') { try { opts.onDragProgress(0, state.currentTab, targetTab, false); } catch (err) {} }
       }
 

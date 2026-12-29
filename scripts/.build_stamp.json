@@ -1,6 +1,6 @@
 {
-  "hash": "71790268b51feb4df0a0ac06497aa0b07798f02c31e59fa956bc470e4c453e84",
-  "version": "20261229_1440",
+  "hash": "969d5da28857d91a3ae28ac25358ebd62a42aaceb7f0ccac5e1d7960413ee6a7",
+  "version": "20261229_1539",
   "fileHashes": {
     "css/core-desktop.min.css": "65ba0991",
     "css/core-mobile.min.css": "53b4d5e6",
@@ -12,7 +12,7 @@
     "css/tab-wiki.min.css": "c38d93eb",
     "js/components/customSelect.min.js": "e3a92140",
     "js/components/popoverCoordinator.min.js": "6a20fc76",
-    "js/core/boot-core.min.js": "b8dbfb57",
+    "js/core/boot-core.min.js": "48ae2bd3",
     "js/core/cloudSync.min.js": "7997affb",
     "js/core/domUtils.min.js": "f91b5b2c",
     "js/core/gameConfig.min.js": "c5bcf586",

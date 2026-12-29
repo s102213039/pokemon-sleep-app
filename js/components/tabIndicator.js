@@ -94,7 +94,7 @@
       }
     }
 
-    function interpolateElastic(fromR, toR, rawT, smoothSettle) {
+    function interpolateElastic(fromR, toR, rawT, smoothSettle, curvePower) {
       const t = clamp(rawT, 0, 1);
       if (mode === 'underline' && !smoothSettle) {
         const acc = 1 - Math.cos((t * Math.PI) / 2);
@@ -106,7 +106,8 @@
         const right = fromRight + (toRight - fromRight) * (movingRight ? dec : acc);
         return { left, top: toR.top, width: Math.max(8, right - left), height: toR.height };
       }
-      const eased = 1 - Math.pow(1 - t, 3);
+      const p = (typeof curvePower === 'number' && curvePower >= 1.1 && curvePower <= 4) ? curvePower : 3;
+      const eased = 1 - Math.pow(1 - t, p);
       return {
         left: fromR.left + (toR.left - fromR.left) * eased,
         top: fromR.top + (toR.top - fromR.top) * eased,
@@ -161,7 +162,7 @@
       }
     }
 
-    function sync(animate, customDuration, smoothSettle) {
+    function sync(animate, customDuration, smoothSettle, customPower) {
       if (!bar.isConnected) { destroy(); return; }
       ensureMounted();
       cancelAnim();
@@ -194,7 +195,7 @@
       const step = (now) => {
         const ts = typeof now === 'number' ? now : Date.now();
         const rawT = clamp((ts - startTime) / duration, 0, 1);
-        applyRect(interpolateElastic(startRect, targetRect, rawT, !!smoothSettle));
+        applyRect(interpolateElastic(startRect, targetRect, rawT, !!smoothSettle, customPower));
         if (rawT < 1) { animRafId = requestAnimationFrame(step); }
         else { animRafId = null; applyRect(targetRect); }
       };
@@ -653,6 +654,95 @@
     }
   }
 
+  /* ─── Android ViewPager2-style Velocity Tracker & C1 Settle Physics ─── */
+  function computeSwipeVelocity(samples, now) {
+    if (!Array.isArray(samples) || samples.length < 2) return 0;
+    let lastIdx = samples.length - 1;
+    let last = samples[lastIdx];
+    if (typeof now === 'number' && (now - last.t) > 100) return 0;
+
+    // Stationary hold before release (>=45ms with <2px motion) means zero residual momentum
+    if ((last.t - samples[lastIdx - 1].t) >= 45 && Math.abs(last.x - samples[lastIdx - 1].x) < 2) {
+      return 0;
+    }
+
+    // Ignore final micro lift-jitter frame (<1.5px within <=12ms right before touchend)
+    if (lastIdx >= 2) {
+      const prev = samples[lastIdx - 1];
+      const prev2 = samples[lastIdx - 2];
+      if ((last.t - prev.t) <= 12 && Math.abs(last.x - prev.x) < 1.5 && (prev.t - prev2.t) <= 45) {
+        lastIdx--;
+        last = prev;
+      }
+    }
+
+    let tailSign = 0;
+    for (let i = lastIdx - 1; i >= 0; i--) {
+      const diff = last.x - samples[i].x;
+      if (Math.abs(diff) >= 1.5) {
+        tailSign = Math.sign(diff);
+        break;
+      }
+    }
+    if (!tailSign) tailSign = Math.sign(last.x - samples[lastIdx - 1].x);
+
+    let startIdx = lastIdx - 1;
+    for (let i = lastIdx - 1; i >= 0; i--) {
+      if ((last.t - samples[i].t) > 85) break;
+      if (i < lastIdx - 1) {
+        const segDx = samples[i + 1].x - samples[i].x;
+        if (tailSign !== 0 && Math.abs(segDx) >= 4 && Math.sign(segDx) !== tailSign) break;
+      }
+      startIdx = i;
+    }
+
+    const totalDx = last.x - samples[startIdx].x;
+    const totalDt = last.t - samples[startIdx].t;
+    const vWindow = totalDt >= 1
+      ? totalDx / totalDt
+      : (Math.abs(totalDx) < 1 ? 0 : totalDx / 16);
+
+    let velocity = vWindow;
+    const recentIdx = Math.max(startIdx, lastIdx - 2);
+    const recentDt = last.t - samples[recentIdx].t;
+    if (recentIdx > startIdx && recentDt >= 4) {
+      const vRecent = (last.x - samples[recentIdx].x) / recentDt;
+      if (vWindow === 0 || Math.sign(vRecent) === Math.sign(vWindow)) {
+        velocity = vRecent * 0.65 + vWindow * 0.35;
+      }
+    }
+    return clamp(velocity, -6, 6);
+  }
+
+  function computeSettleAnimation(remainingPx, stageWidth, vToward, isCommit) {
+    const R = Math.max(0, remainingPx || 0);
+    if (R < 1) return { duration: 0, easing: 'linear', curvePower: 1 };
+    const W = Math.max(100, stageWidth || 375);
+    const vPos = Math.max(0, vToward || 0);
+    const widthScale = clamp(W / 390, 0.85, 1.5);
+    const vBase = (isCommit ? 1.05 : 1.15) * widthScale;
+    const vEff = Math.max(vBase, vPos);
+    const decelFactor = 1.55;
+    const minDur = isCommit ? 75 : 70;
+    const maxDur = isCommit ? 360 : 300;
+    const duration = clamp(Math.round((R * decelFactor) / vEff), minDur, maxDur);
+
+    const rawK = vPos > 0.15
+      ? (vPos * duration) / R
+      : (1.2 + (vPos / 0.15) * 0.3);
+    const k = clamp(rawK, 1.2, 3.5);
+    let x1 = clamp(0.42 - (k - 1.2) * 0.095, 0.18, 0.42);
+    const y1 = clamp(x1 * k, 0.38, 0.98);
+    x1 = clamp(y1 / k, 0.16, 0.44);
+    const x2 = clamp(0.46 - (k - 1.2) * 0.08, 0.28, 0.48);
+
+    return {
+      duration,
+      easing: `cubic-bezier(${x1.toFixed(3)}, ${y1.toFixed(3)}, ${x2.toFixed(3)}, 1)`,
+      curvePower: Number(clamp(k, 1.4, 3.5).toFixed(2))
+    };
+  }
+
   _bindFabScrollAutoHide();
 
   const TabIndicator = {
@@ -669,7 +759,9 @@
       resolveTabFabs: _resolveTabFabs,
       syncSlidingFabs,
       clearSlidingFabs,
-      resetFabScrollVisibility
+      resetFabScrollVisibility,
+      computeSwipeVelocity,
+      computeSettleAnimation
     }
   };
   if (typeof window !== 'undefined') window.TabIndicator = TabIndicator;

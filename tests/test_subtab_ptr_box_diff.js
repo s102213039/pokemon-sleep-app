@@ -668,6 +668,121 @@ function createKeyedDomMock() {
     assert(wikiInitSrc.includes('if (alreadyRendered) {\n      bindWikiFloatingFabs();\n      return;'), 'WikiDB.init must short-circuit cleanly when already rendered');
   });
 
+  /* ─── 5. Android ViewPager2 Velocity-Matched Swipe Settling ─── */
+  check('8. SubtabPager velocity-matched settling adapts duration & C1 easing to fast/slow gestures and honors reverse-flick cancel', () => {
+    const pagerSrc = fs.readFileSync(path.join(ROOT, 'js/components/subtabPager.js'), 'utf8');
+    const indSrc = fs.readFileSync(path.join(ROOT, 'js/components/tabIndicator.js'), 'utf8');
+    const timers = [];
+    let nowMs = 5000;
+    function makeEl(id) {
+      const listeners = {};
+      return {
+        id, clientWidth: 390, clientHeight: 700, offsetWidth: 390, offsetHeight: 700, offsetTop: 0, offsetLeft: 0,
+        isConnected: true, style: { display: '', transform: '', transition: '', removeProperty(k) { delete this[k]; }, setProperty(k, v) { this[k] = v; }, getPropertyValue(k) { return this[k] || ''; } },
+        classList: { _s: new Set(), add(...a) { a.forEach(x => this._s.add(x)); }, remove(...a) { a.forEach(x => this._s.delete(x)); }, contains(x) { return this._s.has(x); }, toggle(x, f) { f ? this._s.add(x) : this._s.delete(x); } },
+        getBoundingClientRect() { return { top: 0, left: 0, width: 390, height: 700 }; },
+        querySelectorAll() { return []; }, querySelector() { return null; }, closest() { return null; },
+        setAttribute() {}, removeAttribute() {},
+        addEventListener(ev, fn) { (listeners[ev] = listeners[ev] || []).push(fn); },
+        removeEventListener(ev, fn) { listeners[ev] = (listeners[ev] || []).filter(f => f !== fn); },
+        dispatch(ev) { (listeners[ev.type] || []).slice().forEach(fn => fn(ev)); }
+      };
+    }
+    const sandbox = {
+      window: { innerWidth: 390, innerHeight: 700, matchMedia: () => ({ matches: false }), addEventListener() {}, scrollY: 0 },
+      document: { body: { classList: { contains: () => false, add() {}, remove() {} } }, addEventListener() {}, querySelector: () => null, getElementById: () => null },
+      performance: { now: () => nowMs },
+      setTimeout: (fn) => { timers.push(fn); return timers.length; },
+      clearTimeout: () => {},
+      requestAnimationFrame: (fn) => { fn(nowMs); return 1; },
+      cancelAnimationFrame: () => {},
+      console
+    };
+    sandbox.window.window = sandbox.window;
+    sandbox.window.document = sandbox.document;
+    sandbox.window.performance = sandbox.performance;
+    sandbox.globalThis = sandbox;
+    const ctx = vm.createContext(sandbox);
+    vm.runInContext(indSrc, ctx);
+    vm.runInContext(pagerSrc, ctx);
+
+    const helpers = sandbox.window.TabIndicator._helpers;
+    assert(typeof helpers.computeSwipeVelocity === 'function', 'computeSwipeVelocity helper must be exposed');
+    assert(typeof helpers.computeSettleAnimation === 'function', 'computeSettleAnimation helper must be exposed');
+
+    // A. Lift-jitter immunity: fast flick followed by 2ms 0px thumb-lift noise preserves fast velocity
+    const vFastWithJitter = helpers.computeSwipeVelocity([
+      { x: 320, t: 100 }, { x: 270, t: 116 }, { x: 215, t: 132 }, { x: 160, t: 148 }, { x: 160, t: 150 }
+    ], 150);
+    assert(vFastWithJitter < -2.5, `Fast flick with lift jitter must stay fast, got ${vFastWithJitter.toFixed(2)}`);
+
+    // B. Stationary pause >= 45ms before release zeroes out residual velocity
+    const vHeldStill = helpers.computeSwipeVelocity([
+      { x: 320, t: 100 }, { x: 200, t: 130 }, { x: 200, t: 190 }
+    ], 190);
+    assert.strictEqual(vHeldStill, 0, 'Holding finger still before lifting must zero out fling momentum');
+
+    // C. Settle duration scales inversely with finger speed and shrinks cleanly on short remaining distance
+    const settleFast = helpers.computeSettleAnimation(260, 390, 3.2, true);
+    const settleMedium = helpers.computeSettleAnimation(260, 390, 1.4, true);
+    const settleSlow = helpers.computeSettleAnimation(260, 390, 0.25, true);
+    const settleAlmostDone = helpers.computeSettleAnimation(45, 390, 0.4, true);
+    assert(settleFast.duration < settleMedium.duration && settleMedium.duration < settleSlow.duration,
+      `Duration must scale smoothly with finger speed (fast=${settleFast.duration}, med=${settleMedium.duration}, slow=${settleSlow.duration})`);
+    assert(settleFast.duration <= 150, `Fast flick settle must be crisp (<=150ms), got ${settleFast.duration}`);
+    assert(settleAlmostDone.duration <= 110, `Short remaining drag must finish quickly (<=110ms), got ${settleAlmostDone.duration}`);
+    assert(/^cubic-bezier\(0\.\d{3}, 0\.\d{3}, 0\.\d{3}, 1\)$/.test(settleFast.easing), `Expected valid ease-out bezier, got ${settleFast.easing}`);
+
+    // D. Live pager gesture test: fast flick vs slow drag produce distinct transition durations, and reverse-flick cancels commit
+    const host = makeEl('panel-vel');
+    const stage = makeEl('stage-vel');
+    const tabs = ['a', 'b', 'c'];
+    const panels = { a: makeEl('pa'), b: makeEl('pb'), c: makeEl('pc') };
+    panels.b.style.display = 'none';
+    panels.c.style.display = 'none';
+    let current = 'a';
+    sandbox.window.SubtabPager.attachViewPager({
+      id: 'vel-pager', gestureHost: host, stageHost: stage,
+      getTabs: () => tabs, getCurrentTab: () => current, getPanel: (t) => panels[t],
+      commitTab: (t) => { current = t; tabs.forEach(k => { panels[k].style.display = k === t ? '' : 'none'; }); }
+    });
+
+    // D1. Fast flick a -> b
+    host.dispatch({ type: 'touchstart', target: panels.a, touches: [{ identifier: 1, clientX: 330, clientY: 200 }] });
+    nowMs += 16;
+    host.dispatch({ type: 'touchmove', target: panels.a, touches: [{ identifier: 1, clientX: 270, clientY: 200 }], cancelable: true, preventDefault() {}, stopPropagation() {} });
+    nowMs += 16;
+    host.dispatch({ type: 'touchmove', target: panels.a, touches: [{ identifier: 1, clientX: 210, clientY: 200 }], cancelable: true, preventDefault() {}, stopPropagation() {} });
+    host.dispatch({ type: 'touchend', target: panels.a, touches: [], changedTouches: [{ identifier: 1, clientX: 210, clientY: 200 }] });
+    const fastMatch = String(panels.b.style.transition || '').match(/(\d+)ms/);
+    const fastMs = fastMatch ? parseInt(fastMatch[1], 10) : 999;
+    timers.splice(0).forEach(fn => fn());
+    assert.strictEqual(current, 'b', 'Fast flick must commit a -> b');
+
+    // D2. Slow deliberate drag b -> c (past 30% width, slow speed)
+    host.dispatch({ type: 'touchstart', target: panels.b, touches: [{ identifier: 2, clientX: 330, clientY: 200 }] });
+    nowMs += 120;
+    host.dispatch({ type: 'touchmove', target: panels.b, touches: [{ identifier: 2, clientX: 260, clientY: 200 }], cancelable: true, preventDefault() {}, stopPropagation() {} });
+    nowMs += 120;
+    host.dispatch({ type: 'touchmove', target: panels.b, touches: [{ identifier: 2, clientX: 210, clientY: 200 }], cancelable: true, preventDefault() {}, stopPropagation() {} });
+    host.dispatch({ type: 'touchend', target: panels.b, touches: [], changedTouches: [{ identifier: 2, clientX: 210, clientY: 200 }] });
+    const slowMatch = String(panels.c.style.transition || '').match(/(\d+)ms/);
+    const slowMs = slowMatch ? parseInt(slowMatch[1], 10) : 0;
+    timers.splice(0).forEach(fn => fn());
+    assert.strictEqual(current, 'c', 'Slow drag past threshold must commit b -> c');
+    assert(fastMs < slowMs - 80, `Fast flick (${fastMs}ms) must settle significantly faster than slow drag (${slowMs}ms) for same remaining distance`);
+
+    // D3. Reverse-flick cancel: drag right >25% toward b, then whip back left -> must snap back to c!
+    host.dispatch({ type: 'touchstart', target: panels.c, touches: [{ identifier: 3, clientX: 60, clientY: 200 }] });
+    nowMs += 60;
+    host.dispatch({ type: 'touchmove', target: panels.c, touches: [{ identifier: 3, clientX: 210, clientY: 200 }], cancelable: true, preventDefault() {}, stopPropagation() {} });
+    nowMs += 20;
+    host.dispatch({ type: 'touchmove', target: panels.c, touches: [{ identifier: 3, clientX: 165, clientY: 200 }], cancelable: true, preventDefault() {}, stopPropagation() {} });
+    host.dispatch({ type: 'touchend', target: panels.c, touches: [], changedTouches: [{ identifier: 3, clientX: 165, clientY: 200 }] });
+    timers.splice(0).forEach(fn => fn());
+    assert.strictEqual(current, 'c', 'Reverse flick back toward origin must cancel commit and snap back to c');
+  });
+
   console.log(`\nSubtab/PTR/BoxDiff Suite Result: ${passed} Passed, ${failed} Failed (Total ${passed + failed})\n`);
   if (failed > 0) process.exit(1);
 })();

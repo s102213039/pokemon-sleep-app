@@ -5,6 +5,17 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-29 子分頁手勢滑動速度自適應（Android ViewPager2 級滑動慣性與 C1 速度銜接）
+
+- **背景與原本問題**：原本 [subtabPager.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/components/subtabPager.js) 僅用單點指數平滑估速（容易被離手前 1~2ms 微抖動砍半），鬆手收尾時長又被鎖死在 `180~300ms` 並搭配固定高初速曲線 `cubic-bezier(0.22, 1, 0.36, 1)`（初斜率高達 `4.55x`），導致快滑或只剩小距離時仍有延遲感，慢拖放手時反而突兀前衝。
+- **實作內容**：
+  - [tabIndicator.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/components/tabIndicator.js)：於 `TabIndicator._helpers` 新增 `computeSwipeVelocity(samples, now)`（模擬 Android `VelocityTracker` 85ms 滑動時間窗、離手微抖動濾除與靜止停頓歸零）與 `computeSettleAnimation(remainingPx, stageWidth, vToward, isCommit)`（依剩餘距離與真實朝目標手速動態計算 `75~360ms` 落位時長，並反推 `C1` 速度連續之單調減速 `cubic-bezier(x1, y1, x2, 1)` 與同步指示條減速指數 `curvePower`）。
+  - [subtabPager.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/components/subtabPager.js)：
+    - 觸控全程採樣 `state.samples`（最多 12 點 / 120ms 視窗），放手時以真實手速驅動頁面對齊與頂部指示條同步減速。
+    - 橫向啟動死區微調為 `5px`、快滑門檻微調為 `|vx| >= 0.25 && |dx| >= 14`，提升跟手靈敏度。
+    - 新增反手甩回取消機制（`reversedFlick`）：即使已拖過 18% 寬度，只要放手前反向往回甩（`|vx| >= 0.35`）即跟隨手指方向快速彈回原頁，且回彈速度同樣隨回甩手速自適應。
+- **驗證**：新增 [test_subtab_ptr_box_diff.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/test_subtab_ptr_box_diff.js) Test 8（涵蓋離手抖動抗干擾、靜止停頓歸零、快滑 vs 慢拖時長梯度、剩餘短距離零拖泥帶水與反手甩回取消）；`test_subtab_ptr_box_diff.js`（8/8）、`test_subtab_pager.js`（16/16）、`tests/run_tests.js --fast --no-build`（182/182）全數通過並重建生產 bundle。
+
 ## 交接：2026-12-29 子分頁快速切換防抽動、下拉刷新距離倒退與到底才觸發、靜態頁零重抓與個人倉庫 Diff 增量更新
 
 - **1. 子分頁快速切換防抽動與連續跨頁（SubtabPager）**：
