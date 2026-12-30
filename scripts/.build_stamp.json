@@ -1,11 +1,11 @@
 {
-  "hash": "98f730d7ba88fd935fa43061adbd032ba392d4a948807bb0c2499caa3679819c",
-  "version": "20261230_1507",
+  "hash": "424444d3dba99471cc2b17aad69f774c5a6292b3d267af5626deed8c9be913af",
+  "version": "20261230_1545",
   "fileHashes": {
-    "css/core-desktop.min.css": "0f85a341",
-    "css/core-mobile.min.css": "ae367f6d",
+    "css/core-desktop.min.css": "cddac63f",
+    "css/core-mobile.min.css": "bfa15fc0",
     "css/modals-shared.min.css": "baf66cad",
-    "css/styles.min.css": "7d3bb5af",
+    "css/styles.min.css": "372e13f0",
     "css/tab-box.min.css": "36aa5c73",
     "css/tab-news.min.css": "da0fd221",
     "css/tab-recipes.min.css": "5cb02877",

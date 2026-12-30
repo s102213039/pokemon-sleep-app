@@ -5,6 +5,12 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-30 修復島嶼營地神獸寶可夢 Switch 頂部遭 `.island-spawns-card` 負邊距裁切
+
+- **根因**：[modal_overrides.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/modal_overrides.css) 中 `.mobile-h5-app #wiki-subpanel-islands .island-spawns-card` 設有 `overflow: hidden !important`，但其首個子元素 `.island-spawns-card > .wiki-card-header` 卻設有 `margin-top: -4px !important; padding-top: 3px !important;`（淨值 `-1px`），導致標題列與「神獸寶可夢」Switch 頂端被外層 `overflow: hidden` 直接切平。
+- **修改**：[modal_overrides.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/modal_overrides.css) 將 `.island-spawns-card > .wiki-card-header` 改為 `margin-top: 0 !important; padding-top: 4px !important;`。
+- **驗證**：`ego-browser` 實機量測 `clearanceInsideCardPx` 由 `-1px` 修正為 `+4px`，截圖確認 Switch 頂圓弧完整無裁切；重建生產檔案並執行 `tests/run_tests.js --fast --no-build`（182 / 182 通過）。
+
 ## 交接：2026-12-30 還原通用開關卡片容器、神獸寶可夢 Switch 對齊食材天梯篩選器樣式，並於 H5 移除開關 hover／選中光暈效果
 
 - **1. 還原非目標開關之原本卡片樣式**：還原 `.sidebar-switch-compact`、`.calc-switch-label`、`.final-evo-switch-label` 之原本卡片容器設定（不破壞側邊欄與培育計算機既有排版）。

@@ -38800,9 +38800,9 @@ body:not(.mobile-h5-app) #pokedex-detail-modal .pokedex-calc-unified-box {
   flex-shrink: 0 !important;
   z-index: 2 !important;
   background: transparent !important;
-  padding-top: 3px !important;
+  padding-top: 4px !important;
   padding-bottom: 6px !important;
-  margin-top: -4px !important;
+  margin-top: 0 !important;
 }
 
 .mobile-h5-app #wiki-subpanel-islands .island-spawns-card > .wiki-table-wrapper {
