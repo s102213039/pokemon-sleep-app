@@ -5,10 +5,9 @@
 .wiki-main-container {
   max-width: 1200px;
   width: 92%;
-  margin: 14px auto 24px;
+  margin: 14px auto 16px;
   padding: 0 16px;
   box-sizing: border-box;
-  min-height: calc(100vh - 90px);
   display: flex;
   flex-direction: column;
 }

@@ -5467,7 +5467,60 @@ if (typeof document !== 'undefined') {
         }
       }, { passive: false });
 
+      function syncDesktopSidebarMetrics() {
+        if (typeof document === 'undefined' || !document.documentElement) return;
+        const root = document.documentElement;
+        const isMobileH5 = !!(document.body && document.body.classList.contains('mobile-h5-app'));
+        const vw = root.clientWidth || (typeof window !== 'undefined' ? window.innerWidth : 0);
+        if (isMobileH5 || vw < 1025) {
+          root.style.removeProperty('--desktop-sidebar-w');
+          root.style.removeProperty('--sidebar-font-scale');
+          root.style.removeProperty('--sidebar-icon-size');
+          root.style.removeProperty('--sidebar-pad-x');
+          root.style.removeProperty('--sidebar-gap');
+          root.removeAttribute('data-sidebar-density');
+          return;
+        }
+        const mainWidth = Math.min(1200, vw * 0.92);
+        let leftVisualEdge = (vw - mainWidth) / 2 + 16;
+        const selectors = [
+          '#panel-pokemon .pokemon-main-content .controls-container',
+          '#panel-recipes .recipe-main-content .controls-container',
+          '#panel-box .box-main-content .controls-container',
+          '#panel-wiki .wiki-main-container'
+        ];
+        for (let i = 0; i < selectors.length; i++) {
+          const el = document.querySelector(selectors[i]);
+          if (!el) continue;
+          const rect = el.getBoundingClientRect();
+          if (rect.width > 0 && rect.left >= 0) {
+            const padL = parseFloat(window.getComputedStyle(el).paddingLeft) || 0;
+            leftVisualEdge = rect.left + padL;
+            break;
+          }
+        }
+        const MIN_W = 156;
+        const MAX_W = 240;
+        const availableLeft = Math.floor(leftVisualEdge - 8);
+        const sidebarW = Math.max(MIN_W, Math.min(MAX_W, availableLeft));
+        const ratio = (sidebarW - MIN_W) / (MAX_W - MIN_W);
+        const fontScale = Number((0.80 + 0.20 * ratio).toFixed(3));
+        const iconSize = Math.round(15 + 7 * ratio);
+        const padX = Math.round(6 + 4 * ratio);
+        const gap = Math.round(2 + 2 * ratio);
+        const density = sidebarW >= 232 ? 'normal' : (sidebarW >= 188 ? 'compact' : 'tight');
+        root.style.setProperty('--desktop-sidebar-w', `${sidebarW}px`);
+        root.style.setProperty('--sidebar-font-scale', String(fontScale));
+        root.style.setProperty('--sidebar-icon-size', `${iconSize}px`);
+        root.style.setProperty('--sidebar-pad-x', `${padX}px`);
+        root.style.setProperty('--sidebar-gap', `${gap}px`);
+        root.setAttribute('data-sidebar-density', density);
+      }
+      window.syncDesktopSidebarMetrics = syncDesktopSidebarMetrics;
+      syncDesktopSidebarMetrics();
+
       window.addEventListener('resize', () => {
+        syncDesktopSidebarMetrics();
         const isMobileH5 = typeof document !== 'undefined' && document.body && document.body.classList.contains('mobile-h5-app');
         if (!isMobileH5 && window.innerWidth > 980) return;
         const f3 = document.getElementById('ladder-sidebar-bookmark-handle');

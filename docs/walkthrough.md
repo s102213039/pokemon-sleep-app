@@ -5,6 +5,17 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-30 修復百科子分頁多餘垂直捲動（樹果能量／食材天梯／技能天梯一屏完整顯示）與桌面版側邊篩選器零擠壓自適應縮放
+
+- **1. 消除百科子分頁多餘垂直捲動（不再將子 Tab 切換列滑出視口）**：
+  - [wiki_intro.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/wiki/wiki_intro.css)：移除 `.wiki-main-container` 的 `min-height: calc(100vh - 90px)` 與收斂底部邊距，消除「樹果與食材能量」等內容未滿一屏卻出現多餘捲動條的問題。
+  - [wiki_ladder.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/wiki/wiki_ladder.css) 與 [wiki_skill_ladder.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/wiki/wiki_skill_ladder.css)：移除 `.wiki-coordinate-ladder-wrapper` 寫死的 `min-height: calc(100vh - 170px)`，並將 `.ladder-track-row` 由 `flex: 1 1 0` 改為 `flex: 0 0 auto` 搭配 `height: clamp(...)`，讓食材天梯（19 軌）與技能天梯（9 軌）在 `1728x1000` 至 `1280x720` 全視口高度內皆以 `overflowY = 0` 一屏完整顯示且軌道高度不塌陷。
+- **2. 桌面版側邊篩選器不擠壓主內容＋依左方空白自動縮放字體與圖示**：
+  - [pokedex_sidebar.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/pokedex_sidebar.css) 與 [recipes_cards.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/recipes_cards.css)：移除開啟側邊欄時對 `#panel-pokemon`、`#panel-recipes`、`#panel-box`、`#panel-wiki` 施加的 `padding-left` / `margin-left` 推移規則，確保開關篩選器時主內容 100% 靜止不動；全面導入 `--desktop-sidebar-w`、`--sidebar-font-scale`、`--sidebar-icon-size`、`--sidebar-pad-x`、`--sidebar-gap` 控制字體、圖示、滑桿（`min-width: 0; flex: 1 1 0`）與英文長按鈕防溢位（`minmax(0, 1fr)`）。
+  - [pokedex_filters.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/pokedex/pokedex_filters.js)：新增 `syncDesktopSidebarMetrics()`，即時偵測主內容區左方可用空白寬度，於寬度不足 `240px` 時自動將側邊欄收斂至 `156px ~ 240px` 並按比例縮放字體（`0.80x ~ 1.00x`）、圖示（`15px ~ 22px`）與內距／間距（`data-sidebar-density="normal|compact|tight"`）。
+  - [test_e2e_r1_r5_pwa_ui.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/test_e2e_r1_r5_pwa_ui.js)：更新桌面側邊欄寬度斷言以對齊 `155..241px` 自適應範圍（`>= 1680px` 仍為 `>= 239px`）。
+- **驗證**：重新打包全專案生產檔案；`tests/run_tests.js --fast --no-build` 182 / 182 通過；`ego-browser` 實測百科 3 子頁 × 6 解析度（18 / 18 全數 `overflowY = 0`）與 5 個桌面側邊欄 × 3 解析度 × 雙語（30 / 30 全數 `shiftLeft = 0` 且 `sidebarOverflowX = 0`）。
+
 ## 交接：2026-12-30 精簡 README 與網頁設定彈窗之資料來源與開源授權清單（僅保留須標註來源／隨專案分發項目）
 
 - **調整內容**：

@@ -376,8 +376,8 @@ body:not(.mobile-h5-app) .recipe-main-content #recipe-content-area .pokemon-tabl
 .sidebar-icon-grid .ing-picker-btn .ing-picker-icon {
   width: 100% !important;
   height: 100% !important;
-  max-width: 22px !important;
-  max-height: 22px !important;
+  max-width: var(--sidebar-icon-size, 22px) !important;
+  max-height: var(--sidebar-icon-size, 22px) !important;
   object-fit: contain !important;
   pointer-events: none !important;
   filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.4)) !important;
@@ -425,16 +425,20 @@ body:not(.mobile-h5-app) .recipe-main-content #recipe-content-area .pokemon-tabl
 .sidebar-slider-item .slider-row {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--sidebar-gap, 4px);
+  min-width: 0;
 }
 
 .sidebar-slider-item .slider-row span {
-  font-size: 10px;
+  font-size: calc(10px * var(--sidebar-font-scale, 1));
   color: var(--text-muted);
+  flex-shrink: 0;
 }
 
 .sidebar-slider-item .rf-slider {
-  flex: 1;
+  flex: 1 1 0;
+  min-width: 0;
+  width: 100%;
 }
 
 .recipe-filter-sidebar .rf-select-wrap .custom-select-container {

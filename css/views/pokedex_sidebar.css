@@ -141,33 +141,113 @@
   box-shadow: none;
 }
 
-/* 桌面端自適應側邊欄寬度與主內容避讓 (防止中寬度螢幕側邊欄蓋住主內容) */
+/* 桌面端自適應側邊欄寬度與內部字體/圖示縮放 (偵測左方空白處自動縮放，主內容完全不動) */
 @media (min-width: 1025px) {
   :root {
-    --desktop-sidebar-w: clamp(204px, 16vw, 240px);
+    --desktop-sidebar-w: clamp(156px, calc((100vw - 1200px) / 2 + 8px), 240px);
+    --sidebar-font-scale: 1;
+    --sidebar-icon-size: 22px;
+    --sidebar-pad-x: 10px;
+    --sidebar-gap: 4px;
   }
 
-  body:not(.mobile-h5-app) .pokemon-main-content,
-  body:not(.mobile-h5-app) .recipe-main-content,
-  body:not(.mobile-h5-app) .box-main-content {
-    transition: padding-left 0.25s ease;
-    box-sizing: border-box;
+  body:not(.mobile-h5-app) :is(.pokemon-filter-sidebar, .recipe-filter-sidebar, .box-filter-sidebar, .ladder-fixed-sidebar) .sidebar-header {
+    padding: 0 var(--sidebar-pad-x, 10px);
+    gap: var(--sidebar-gap, 4px);
   }
-
-  body:not(.mobile-h5-app) #panel-pokemon:has(#pokemon-filter-sidebar:not(.collapsed)) .pokemon-main-content,
-  body:not(.mobile-h5-app) #panel-recipes:has(#recipe-filter-sidebar:not(.collapsed)) .recipe-main-content,
-  body:not(.mobile-h5-app) #panel-box:has(#box-filter-sidebar:not(.collapsed)) .box-main-content {
-    padding-left: var(--desktop-sidebar-w);
+  body:not(.mobile-h5-app) :is(.pokemon-filter-sidebar, .recipe-filter-sidebar, .box-filter-sidebar, .ladder-fixed-sidebar) .sidebar-close-btn {
+    width: calc(28px * var(--sidebar-font-scale, 1));
+    height: calc(28px * var(--sidebar-font-scale, 1));
+    font-size: calc(12px * var(--sidebar-font-scale, 1));
   }
-
-  body:not(.mobile-h5-app) #panel-wiki .wiki-main-container {
-    transition: margin-left 0.25s ease, width 0.25s ease;
+  body:not(.mobile-h5-app) :is(.pokemon-filter-sidebar, .recipe-filter-sidebar, .box-filter-sidebar, .ladder-fixed-sidebar) .sidebar-title {
+    font-size: calc(13.5px * var(--sidebar-font-scale, 1));
   }
-
-  body:not(.mobile-h5-app) #panel-wiki:has(#ladder-filter-sidebar:not(.collapsed):not([style*="display: none"]):not([style*="display:none"])) .wiki-main-container,
-  body:not(.mobile-h5-app) #panel-wiki:has(#skill-ladder-filter-sidebar:not(.collapsed):not([style*="display: none"]):not([style*="display:none"])) .wiki-main-container {
-    margin-left: max(var(--desktop-sidebar-w), calc((100vw - 1200px) / 2));
-    width: min(1200px, calc(100vw - var(--desktop-sidebar-w) - 24px));
+  body:not(.mobile-h5-app) :is(.pokemon-filter-sidebar, .recipe-filter-sidebar, .box-filter-sidebar, .ladder-fixed-sidebar) .sidebar-reset-btn {
+    font-size: calc(12px * var(--sidebar-font-scale, 1));
+    padding: calc(4px * var(--sidebar-font-scale, 1)) calc(8px * var(--sidebar-font-scale, 1));
+  }
+  body:not(.mobile-h5-app) :is(.pokemon-filter-sidebar, .recipe-filter-sidebar, .box-filter-sidebar) .sidebar-scrollable-content {
+    padding-left: var(--sidebar-pad-x, 10px);
+    padding-right: var(--sidebar-pad-x, 10px);
+  }
+  body:not(.mobile-h5-app) .ladder-fixed-sidebar .sidebar-scrollable-content {
+    padding-left: var(--sidebar-pad-x, 10px) !important;
+    padding-right: var(--sidebar-pad-x, 10px) !important;
+  }
+  body:not(.mobile-h5-app) :is(.pokemon-filter-sidebar, .recipe-filter-sidebar, .box-filter-sidebar, .ladder-fixed-sidebar) .sidebar-section-title {
+    font-size: calc(13px * var(--sidebar-font-scale, 1));
+  }
+  body:not(.mobile-h5-app) :is(.pokemon-filter-sidebar, .recipe-filter-sidebar, .box-filter-sidebar, .ladder-fixed-sidebar) .sidebar-section-clear-btn {
+    font-size: calc(12px * var(--sidebar-font-scale, 1));
+  }
+  body:not(.mobile-h5-app) :is(.pokemon-filter-sidebar, .recipe-filter-sidebar, .box-filter-sidebar) .sidebar-final-evo-text {
+    font-size: calc(12px * var(--sidebar-font-scale, 1));
+  }
+  body:not(.mobile-h5-app) :is(.pokemon-filter-sidebar, .recipe-filter-sidebar, .box-filter-sidebar) .sidebar-switch-compact .sidebar-final-evo-text {
+    font-size: calc(11.5px * var(--sidebar-font-scale, 1));
+  }
+  body:not(.mobile-h5-app) :is(.pokemon-filter-sidebar, .recipe-filter-sidebar, .box-filter-sidebar) .sidebar-switch-compact .sidebar-switch-wrapper {
+    transform: scale(calc(0.68 * var(--sidebar-font-scale, 1)));
+  }
+  body:not(.mobile-h5-app) :is(.pokemon-filter-sidebar, .recipe-filter-sidebar, .box-filter-sidebar, .ladder-fixed-sidebar) :is(.sidebar-switches-grid, .sidebar-specialty-tags, .sidebar-skills-list, .sidebar-2col-tags) {
+    gap: var(--sidebar-gap, 4px);
+  }
+  body:not(.mobile-h5-app) :is(.pokemon-filter-sidebar, .recipe-filter-sidebar, .box-filter-sidebar) :is(.sidebar-specialty-tags, .sidebar-skills-list, .sidebar-2col-tags) .tag-btn {
+    font-size: calc(13px * var(--sidebar-font-scale, 1));
+    min-height: calc(28px * var(--sidebar-font-scale, 1));
+  }
+  body:not(.mobile-h5-app) :is(.pokemon-filter-sidebar, .box-filter-sidebar) .subfilter-skill-btn {
+    font-size: calc(13px * var(--sidebar-font-scale, 1));
+    min-height: calc(28px * var(--sidebar-font-scale, 1));
+    padding: calc(4.5px * var(--sidebar-font-scale, 1)) 2px;
+  }
+  html[data-lang="en"] body:not(.mobile-h5-app) :is(.pokemon-filter-sidebar, .box-filter-sidebar) .subfilter-skill-btn {
+    font-size: calc(11.5px * var(--sidebar-font-scale, 1));
+    letter-spacing: -0.2px;
+  }
+  body:not(.mobile-h5-app) :is(.pokemon-filter-sidebar, .recipe-filter-sidebar, .box-filter-sidebar, .ladder-fixed-sidebar) .sidebar-icon-grid {
+    gap: max(2px, calc(var(--sidebar-gap, 4px) - 1px));
+  }
+  body:not(.mobile-h5-app) :is(.pokemon-filter-sidebar, .box-filter-sidebar, .ladder-fixed-sidebar) .subfilter-icon-img {
+    max-width: var(--sidebar-icon-size, 22px);
+    max-height: var(--sidebar-icon-size, 22px);
+  }
+  body:not(.mobile-h5-app) .recipe-filter-sidebar .sidebar-slider-item .slider-label-row {
+    font-size: calc(11.5px * var(--sidebar-font-scale, 1));
+  }
+  body:not(.mobile-h5-app) .recipe-filter-sidebar .sidebar-slider-item .slider-value-badge {
+    font-size: calc(11px * var(--sidebar-font-scale, 1));
+  }
+  body:not(.mobile-h5-app) .recipe-filter-sidebar .rf-select-wrap .custom-select-trigger {
+    font-size: calc(12px * var(--sidebar-font-scale, 1));
+  }
+  body:not(.mobile-h5-app) .ladder-fixed-sidebar .tag-btn {
+    font-size: calc(11.5px * var(--sidebar-font-scale, 1)) !important;
+    min-height: calc(27px * var(--sidebar-font-scale, 1)) !important;
+  }
+  body:not(.mobile-h5-app) .ladder-fixed-sidebar .sidebar-final-evo-text {
+    font-size: calc(11.5px * var(--sidebar-font-scale, 1)) !important;
+  }
+  body:not(.mobile-h5-app) .ladder-fixed-sidebar .sidebar-section-header {
+    flex-wrap: wrap;
+    row-gap: 3px;
+    column-gap: var(--sidebar-gap, 4px);
+  }
+  body:not(.mobile-h5-app) .ladder-fixed-sidebar .ladder-switch-text {
+    font-size: calc(11px * var(--sidebar-font-scale, 1));
+  }
+  body:not(.mobile-h5-app) .ladder-fixed-sidebar .ladder-switch-slider {
+    transform: scale(var(--sidebar-font-scale, 1));
+    transform-origin: left center;
+  }
+  html[data-sidebar-density="tight"] body:not(.mobile-h5-app) .sidebar-switch-compact {
+    padding: 3px 2px 3px 4px;
+    min-height: 24px;
+  }
+  html[data-sidebar-density="tight"] body:not(.mobile-h5-app) :is(.subfilter-icon-btn, .sidebar-icon-grid .ing-picker-btn) {
+    padding: 1px !important;
+    border-radius: 4px !important;
   }
 }
 
@@ -414,7 +494,7 @@ html:not(.mobile-h5-html) #detail-subfilters-container {
 /* 類型標籤（一行 3 等分鋪滿整行） */
 .sidebar-specialty-tags {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 4px;
   width: 100%;
 }
@@ -426,6 +506,9 @@ html:not(.mobile-h5-html) #detail-subfilters-container {
   align-items: center;
   justify-content: center;
   width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   padding: 4.5px 0;
   font-size: 13px;
   font-weight: 600;
@@ -622,7 +705,7 @@ html:not(.mobile-h5-html) #detail-subfilters-container {
 /*  主技能清單（雙列等寬，與類型按鈕完全一致的配置） */
 .sidebar-skills-list {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 4px;
   width: 100%;
 }
@@ -632,6 +715,8 @@ html:not(.mobile-h5-html) #detail-subfilters-container {
   align-items: center;
   justify-content: center;
   width: 100%;
+  min-width: 0;
+  overflow: hidden;
   padding: 4.5px 4px;
   background: var(--bg-sidebar-btn);
   border: 1px solid var(--border-color);

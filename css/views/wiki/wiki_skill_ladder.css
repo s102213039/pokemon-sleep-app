@@ -103,6 +103,7 @@
 
 /* Expanded Track Height for 9 Tracks (Desktop) */
 .wiki-skill-coordinate-ladder .ladder-track-row {
+  flex: 0 0 auto !important;
   height: clamp(52px, calc((100vh - 280px) / 9), 68px) !important;
   min-height: 50px !important;
   max-height: 72px !important;

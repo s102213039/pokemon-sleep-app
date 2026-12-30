@@ -714,7 +714,8 @@ addTest('E2E-R2-R3-01', 'Desktop & Mobile H5 Ingredient Ladder keeps all nodes c
         })()`);
         for (const [key, res] of [['ingredients', parityCheck.ing], ['skills_ladder', parityCheck.skill]]) {
           assert(!res.error, `Desktop ${vp.width}x${vp.height} ${key}: ${res.error}`);
-          assert(res.openSbWidth >= 239, `Desktop ${vp.width}x${vp.height} ${key} open sidebar width expected >=239, got ${res.openSbWidth}`);
+          const minExpectedSbW = vp.width >= 1680 ? 239 : 155;
+          assert(res.openSbWidth >= minExpectedSbW && res.openSbWidth <= 241, `Desktop ${vp.width}x${vp.height} ${key} open sidebar width expected ${minExpectedSbW}..241, got ${res.openSbWidth}`);
           assert.strictEqual(res.openPanelPaddingLeft, 0, `Desktop ${vp.width}x${vp.height} ${key} #panel-wiki padding-left must stay 0 when sidebar opens`);
           assert.strictEqual(res.closedPanelPaddingLeft, 0, `Desktop ${vp.width}x${vp.height} ${key} #panel-wiki padding-left must stay 0 when sidebar closes`);
           assert(res.shiftLeft <= 0.5 && res.shiftWidth <= 0.5 && res.reopenShiftLeft <= 0.5 && res.reopenShiftWidth <= 0.5,
