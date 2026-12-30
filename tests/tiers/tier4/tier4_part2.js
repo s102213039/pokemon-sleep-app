@@ -444,7 +444,24 @@ test('Tier 4 - Real-World Application Scenarios', 'Mobile H5 Viewport Address Ba
   assert(css.includes('.ladder-track-row.ladder-track-dimmed'), 'styles.css must define dimmed ladder track row');
   assert(css.includes('.ladder-recipe-cat-bar'), 'styles.css must style recipe category switcher bar');
   assert(css.includes('.ladder-recipe-banner-ings'), 'styles.css must style banner ingredient chips container');
-  assert(css.includes('bottom: calc(138px + env(safe-area-inset-bottom, 0px)) !important;'), 'styles.css must position mobile ladder FAB above filter FAB');
+  const ladderFilterFabRule = css.match(/\.mobile-h5-app #wiki-subpanel-ingredients > #ladder-sidebar-bookmark-handle[^\{]*\{([^}]*)\}/);
+  const ladderRecipeFabRule = css.match(/\.mobile-h5-app #wiki-subpanel-ingredients > #ladder-recipe-highlight-fab[^\{]*\{([^}]*)\}/);
+  assert(ladderFilterFabRule && ladderRecipeFabRule, 'styles.css must bind mobile ladder filter and recipe FABs directly inside #wiki-subpanel-ingredients');
+  assert(
+    ladderFilterFabRule[1].includes('position: absolute !important;') &&
+    ladderRecipeFabRule[1].includes('position: absolute !important;'),
+    'styles.css must pin fragment-bound mobile ladder FABs with position: absolute'
+  );
+  const filterBottomMatch = ladderFilterFabRule[1].match(/bottom:\s*(\d+)px/);
+  const recipeBottomMatch = ladderRecipeFabRule[1].match(/bottom:\s*(\d+)px/);
+  assert(
+    filterBottomMatch && recipeBottomMatch && Number(recipeBottomMatch[1]) >= Number(filterBottomMatch[1]) + 50,
+    'styles.css must position mobile ladder FAB above filter FAB inside #wiki-subpanel-ingredients'
+  );
+  assert(
+    /\.mobile-h5-app #wiki-subpanel-ingredients\s*\{[^}]*overflow:\s*hidden !important;/.test(css),
+    'styles.css must keep #wiki-subpanel-ingredients non-scrolling so fragment-bound ladder FABs stay pinned'
+  );
   assert(css.includes('padding-bottom: calc(62px + env(safe-area-inset-bottom, 0px)) !important;'), 'styles.css body must reserve dock clearance via padding-bottom for all panels');
 
   // 2. Top Recipes by Category and Logic in wiki.js

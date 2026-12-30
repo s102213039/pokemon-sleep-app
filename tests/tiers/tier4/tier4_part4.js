@@ -55,19 +55,39 @@ function registerTier4Part4() {
       '#panel-box and other tab panels must not be listed in the GPU translateZ transform selector'
     );
 
-    // 2. Verify app/index.html DOM hierarchy: box-fab-container must be outside <main>
-    const mainEndIdx = appIndexHtml.indexOf('</main>');
+    // 2. Verify app/index.html DOM hierarchy: box-fab-container is bound inside non-scrolling #box-subpanel-list outside the scrollable box-content-container
+    const listSubpanelIdx = appIndexHtml.indexOf('id="box-subpanel-list"');
+    const contentSectionIdx = appIndexHtml.indexOf('class="box-content-container"');
+    const contentSectionEndIdx = contentSectionIdx !== -1 ? appIndexHtml.indexOf('</section>', contentSectionIdx) : -1;
     const fabIdx = appIndexHtml.indexOf('id="box-fab-container"');
+    const labSubpanelIdx = appIndexHtml.indexOf('id="box-subpanel-lab"');
+    const mainEndIdx = appIndexHtml.indexOf('</main>');
     const dockIdx = appIndexHtml.indexOf('id="bottom-dock"');
-    assert(mainEndIdx !== -1 && fabIdx !== -1 && dockIdx !== -1, 'main, box-fab-container, and bottom-dock must exist in app/index.html');
-    assert(fabIdx > mainEndIdx, 'box-fab-container must be placed outside <main> to prevent scrolling with page contents');
-    assert(fabIdx < dockIdx, 'box-fab-container must precede bottom-dock in top-level hierarchy');
-
-    // 3. Verify box-fab-container fixed styling
     assert(
-      stylesCss.includes('.mobile-h5-app .box-fab-container') &&
-      stylesCss.includes('position: fixed !important;'),
-      'box-fab-container must have position: fixed'
+      listSubpanelIdx !== -1 && contentSectionEndIdx !== -1 && fabIdx !== -1 && labSubpanelIdx !== -1 && mainEndIdx !== -1 && dockIdx !== -1,
+      'box-subpanel-list, box-content-container, box-fab-container, box-subpanel-lab, main, and bottom-dock must exist in app/index.html'
+    );
+    assert(
+      fabIdx > contentSectionEndIdx && fabIdx < labSubpanelIdx,
+      'box-fab-container must be placed directly inside #box-subpanel-list after scrollable box-content-container so it slides with the fragment without scrolling with page contents'
+    );
+    assert(mainEndIdx < dockIdx, 'main must precede bottom-dock in top-level hierarchy');
+
+    // 3. Verify non-scrolling #box-subpanel-list containing block and fragment-pinned box-fab-container styling
+    const subpanelRelRule = stylesCss.match(/\.mobile-h5-app #box-subpanel-list:not\(\.vp-pane-offscreen\):not\(\.vp-pane-visible\)[^\{]*\{([^}]*)\}/);
+    const subpanelOverflowRule = stylesCss.match(/\.mobile-h5-app\.box-active:not\(\.box-lab-active\) #box-subpanel-list[^\{]*\{([^}]*)\}/);
+    const boxFabRule = stylesCss.match(/\.mobile-h5-app #box-subpanel-list > #box-fab-container[^\{]*\{([^}]*)\}/);
+    assert(
+      subpanelRelRule && subpanelRelRule[1].includes('position: relative !important;') &&
+      subpanelOverflowRule && subpanelOverflowRule[1].includes('overflow: hidden !important;'),
+      '#box-subpanel-list must act as a positioned non-scrolling fragment container for pinned FABs'
+    );
+    assert(
+      boxFabRule &&
+      boxFabRule[1].includes('position: absolute !important;') &&
+      boxFabRule[1].includes('bottom: 14px !important;') &&
+      boxFabRule[1].includes('right: 16px !important;'),
+      'box-fab-container must be pinned via position: absolute inside non-scrolling #box-subpanel-list'
     );
 
     // 4. Verify appraisal.js passes cleanseMint to calculatePokedexIngredientFormulas
