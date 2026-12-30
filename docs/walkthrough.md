@@ -5,6 +5,18 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-30 全站多子分頁統一改造為 Android Fragment 獨立固定視口頁面架構（零高度切換跳動）
+
+- **核心架構（Desktop Web + Mobile H5 全站統一）**：
+  - 將全站四個含子 Tab 區域——**數據百科（`#panel-wiki`）**、**寶可夢倉庫（`#panel-box`）**、**深度研究室巢狀子頁（`.lab-subpanel`）**、**最新公告分類（`#panel-news`）**——統一升級為固定視口高度的獨立 Fragment 容器（`fillStageBelowSubnav: true` + `.vp-stage-fixed-viewport`），上方導覽／子分頁列固定（`flex-shrink: 0`），各子頁 Fragment 各自承載獨立垂直捲動與捲動位置，徹底消除如食材天梯切技能天梯等跨子頁因內容高度不同造成的整體畫面跳動。
+- **關鍵修改檔案**：
+  - [subtab_pager.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/components/subtab_pager.css) 與 [subtabPager.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/components/subtabPager.js)：離屏 Fragment 先移出 flex 流再量測 `--vp-stage-*` 幾何、加上 `ResizeObserver` 監控舞台與子導覽列換行高度變化、強制離屏 `.vp-pane-offscreen` 維持 `overflow-y: hidden !important`、修正次像素 1px 誤差與短視口最小高度。
+  - [wiki_ladder_overrides.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/wiki/wiki_ladder_overrides.css)、[wiki_skill_ladder.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/wiki/wiki_skill_ladder.css)、[wiki_camps.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/wiki/wiki_camps.css)、[wiki_ladder_h5.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/wiki_ladder_h5.css)、[wiki_values_camps_h5.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/wiki_values_camps_h5.css) 與 [wiki_nav_ctrl.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/wiki/wiki_nav_ctrl.js)：桌面與 H5 百科全子頁統一為獨立 Fragment 舞台，移除切頁時全域 `window.scrollTo(0, 0)`。
+  - [box_quick_filters.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/box/box_quick_filters.css)、[box_list.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/box_list.css)、[box_main.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/box/box_main.js) 與 [lab_main.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/lab/lab_main.js)：桌面與 H5 倉庫及巢狀研究室子頁全面升級固定視口 Fragment，移除 `_commitBoxSubtab('lab')` 行內 `display: block !important` 覆蓋問題（修復高螢幕下 53px 跳動）。
+  - [news_cards.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/news/news_cards.css)、[news_h5.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/news_h5.css) 與 [news_render.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/news/news_render.js)：最新公告各分類清單 Fragment 化並加入 `@media (max-height: 700px)` 短視口行事曆精簡高度，保留充足閱讀空間。
+  - [pokedex_nav.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/pokedex/pokedex_nav.js) 與 [pokedex_gestures.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/pokedex/pokedex_gestures.js)：切換主分頁時同步 `SubtabPager.syncAllFragments()`（修復隱藏分頁視窗縮放後殘留舊幾何），並升級 `getActiveFragmentScroller()` 讓返回頂部按鈕支援所有獨立 Fragment 捲動容器。
+- **驗證**：新增 [test_subtab_pager.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/test_subtab_pager.js) Check 18（18 / 18 通過）；`tests/run_tests.js --fast --no-build` 182 / 182 通過；`ego-browser` 實測桌面 `1440x1050` / `1280x800` / `1280x620` / `900x680` 與手機 H5 `390x844` / `375x667` 全數 0px 高度跳動，已重建全部生產 bundle。
+
 ## 交接：2026-12-30 修復百科子分頁多餘垂直捲動（樹果能量／食材天梯／技能天梯一屏完整顯示）與桌面版側邊篩選器零擠壓自適應縮放
 
 - **1. 消除百科子分頁多餘垂直捲動（不再將子 Tab 切換列滑出視口）**：

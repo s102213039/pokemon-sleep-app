@@ -6317,6 +6317,71 @@ input[type=range].rf-slider.pot-slider {
   padding: 0 16px;
 }
 
+/* Desktop News Fixed-Viewport Android Fragment Stage (Zero Height Jump) */
+body:not(.mobile-h5-app) #panel-news:not([style*="display: none"]):not([style*="display:none"]) {
+  height: calc(100vh - 70px);
+  height: calc(100dvh - 70px);
+  max-height: calc(100dvh - 70px);
+  min-height: 0;
+  overflow: hidden;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+body:not(.mobile-h5-app) #panel-news > .controls-container {
+  flex-shrink: 0;
+  margin: 12px auto 10px;
+  gap: 10px;
+}
+
+body:not(.mobile-h5-app) #panel-news > .news-content-container {
+  flex: 1 1 0%;
+  min-height: 0;
+  max-height: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+  box-sizing: border-box;
+}
+
+body:not(.mobile-h5-app) #panel-news .news-list-grid:not(.vp-pane-offscreen) {
+  flex: 1 1 0%;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior-y: contain;
+  padding: 2px 0 16px;
+  box-sizing: border-box;
+}
+
+body:not(.mobile-h5-app) #panel-news .news-minimal-footer {
+  flex-shrink: 0;
+  margin: 0 auto;
+  padding: 8px 16px;
+}
+
+@media (max-height: 700px) {
+  body:not(.mobile-h5-app) #panel-news > .controls-container {
+    margin: 6px auto 6px;
+    gap: 6px;
+  }
+  body:not(.mobile-h5-app) #panel-news #news-event-timeline {
+    max-height: 196px;
+    overflow-y: auto;
+  }
+  body:not(.mobile-h5-app) #panel-news .news-cal-day-cell {
+    height: 24px !important;
+  }
+  body:not(.mobile-h5-app) #panel-news .news-cal-events-scroll-list {
+    max-height: 132px !important;
+  }
+  body:not(.mobile-h5-app) #panel-news .news-filter-card {
+    padding: 8px 14px;
+  }
+}
+
 .news-list-grid {
   display: flex;
   flex-direction: column;
@@ -13010,15 +13075,27 @@ body.skill-ranking-modal-open .ladder-node-tooltip {
   background: transparent !important;
 }
 
+#wiki-subpanel-ingredients.active,
 #wiki-subpanel-skills_ladder.active {
   display: flex !important;
   flex-direction: column !important;
 }
 
 .mobile-h5-app #wiki-subpanel-skills_ladder {
+  flex: 1 1 0% !important;
   overflow: hidden !important;
-  height: 100% !important;
   min-height: 0 !important;
+}
+
+.mobile-h5-app #wiki-subpanel-skills_ladder:not(.vp-pane-offscreen):not(.vp-pane-visible) {
+  height: 100% !important;
+}
+
+body:not(.mobile-h5-app) #wiki-ingredient-ladder-coordinate,
+body:not(.mobile-h5-app) #wiki-skill-ladder-coordinate {
+  flex: 0 0 auto;
+  padding-bottom: 14px;
+  box-sizing: border-box;
 }
 
 .mobile-h5-app #wiki-skill-ladder-coordinate {
@@ -26105,19 +26182,24 @@ body.mobile-h5-app.values-active,
   flex-shrink: 0;
 }
 
-.mobile-h5-app #wiki-subpanel-ingredients.active {
+.mobile-h5-app #wiki-subpanel-ingredients.active,
+.mobile-h5-app #wiki-subpanel-ingredients.vp-pane-visible,
+.mobile-h5-app #wiki-subpanel-ingredients.vp-pane-offscreen {
   display: flex !important;
   flex-direction: column !important;
-  flex: 1 1 auto !important;
-  height: 0 !important;
-  min-height: 0 !important;
-  max-height: 100% !important;
   box-sizing: border-box !important;
   padding: 1px 4px 2px 4px !important;
   margin: 0 !important;
   width: 100% !important;
   overflow: hidden !important;
   background: transparent !important;
+}
+
+.mobile-h5-app #wiki-subpanel-ingredients.active:not(.vp-pane-offscreen):not(.vp-pane-visible) {
+  flex: 1 1 0% !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  max-height: 100% !important;
 }
 
 .mobile-h5-app #wiki-ingredient-ladder-coordinate {
@@ -26316,10 +26398,15 @@ body.mobile-h5-app.values-active,
   overscroll-behavior: contain !important;
 }
 
-.mobile-h5-app #wiki-subpanel-values.active {
+.mobile-h5-app #wiki-subpanel-values.active,
+.mobile-h5-app #wiki-subpanel-values.vp-pane-visible,
+.mobile-h5-app #wiki-subpanel-values.vp-pane-offscreen {
   display: flex !important;
   flex-direction: column !important;
-  flex: 1 1 auto !important;
+}
+
+.mobile-h5-app #wiki-subpanel-values.active:not(.vp-pane-offscreen):not(.vp-pane-visible) {
+  flex: 1 1 0% !important;
   height: 0 !important;
   min-height: 0 !important;
 }
@@ -26867,22 +26954,23 @@ html[data-theme="emerald"][data-theme-inverted="true"] .mobile-h5-app .island-sc
   padding: 8px 8px !important;
 }
 
-/* H5 App 最新公告專屬原生排版 (Mobile News & Updates Layout) */
-.mobile-h5-app #panel-news {
+/* H5 App 最新公告專屬原生排版 (Mobile News Independent Fragment Stage) */
+.mobile-h5-app #panel-news:not([style*="display: none"]):not([style*="display:none"]) {
   width: 100% !important;
   height: 100% !important;
   max-height: 100% !important;
-  overflow-y: auto !important;
-  overflow-x: hidden !important;
-  -webkit-overflow-scrolling: touch !important;
-  overscroll-behavior-y: contain !important;
-  padding: 0 0 28px 0 !important;
+  min-height: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  padding: 0 !important;
   box-sizing: border-box !important;
 }
 
 .mobile-h5-app #panel-news .controls-container {
   position: relative !important;
   top: auto !important;
+  flex-shrink: 0 !important;
   z-index: 10 !important;
   margin: 8px 12px 6px !important;
   padding: 0 !important;
@@ -26893,6 +26981,60 @@ html[data-theme="emerald"][data-theme-inverted="true"] .mobile-h5-app .island-sc
   display: flex !important;
   flex-direction: column !important;
   gap: 8px !important;
+}
+
+.mobile-h5-app #panel-news > .news-content-container {
+  flex: 1 1 0% !important;
+  min-height: 0 !important;
+  max-height: 100% !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 0 12px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  position: relative !important;
+  box-sizing: border-box !important;
+}
+
+.mobile-h5-app #panel-news .news-list-grid:not(.vp-pane-offscreen) {
+  flex: 1 1 0% !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch !important;
+  overscroll-behavior-y: contain !important;
+  padding: 2px 0 20px !important;
+  box-sizing: border-box !important;
+}
+
+.mobile-h5-app #panel-news .news-minimal-footer {
+  flex-shrink: 0 !important;
+  margin: 0 !important;
+  padding: 6px 8px !important;
+}
+
+@media (max-height: 700px) {
+  .mobile-h5-app #panel-news .controls-container {
+    margin: 4px 12px 4px !important;
+    gap: 4px !important;
+  }
+  .mobile-h5-app #panel-news .news-search-box {
+    margin-bottom: 2px !important;
+  }
+  .mobile-h5-app #panel-news #news-event-timeline {
+    max-height: 196px !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+  .mobile-h5-app #panel-news .news-cal-day-cell {
+    height: 22px !important;
+  }
+  .mobile-h5-app #panel-news .news-cal-events-scroll-list {
+    max-height: 58px !important;
+    overflow-y: auto !important;
+  }
 }
 
 /*  1. 頂部搜尋列 App 風格 (與所有 Tab 保持 100% 統一元件規範) */
@@ -29238,6 +29380,8 @@ body.box-lab-active #box-subpanel-lab {
 
 /* Mobile H5 深度研究室獨立 Fragment 滾動架構 (零滑動跳動 + 保留各分頁獨立滾動位置) */
 .mobile-h5-app #panel-box #box-subpanel-lab:has(.appraisal-lab-seamless-view[data-edit-mode="0"]) {
+  display: flex !important;
+  flex-direction: column !important;
   overflow: hidden !important;
   padding-bottom: 0 !important;
 }
@@ -29263,7 +29407,7 @@ body.box-lab-active #box-subpanel-lab {
   margin-bottom: 0 !important;
 }
 
-.mobile-h5-app #panel-box .appraisal-lab-seamless-view[data-edit-mode="0"] > .lab-subpanel {
+.mobile-h5-app #panel-box .appraisal-lab-seamless-view[data-edit-mode="0"] > .lab-subpanel:not(.vp-pane-offscreen) {
   flex: 1 1 0% !important;
   min-height: 0 !important;
   overflow-y: auto !important;
@@ -31059,11 +31203,13 @@ body.box-lab-active #box-subpanel-lab {
   background-image: none;
 }
 
-#panel-wiki.has-island-scene,
-#wiki-subpanel-islands.has-island-scene,
-#wiki-subpanel-islands.active {
+#panel-wiki.has-island-scene {
   position: relative;
-  overflow: visible;
+}
+
+#wiki-subpanel-islands.has-island-scene:not(.vp-pane-offscreen):not(.vp-pane-visible),
+#wiki-subpanel-islands.active:not(.vp-pane-offscreen):not(.vp-pane-visible) {
+  position: relative;
 }
 
 .island-scene-layer {
@@ -41870,6 +42016,95 @@ body:not(.mobile-h5-app) #pokedex-detail-modal .pokedex-calc-unified-box {
   border: 1px solid rgba(244, 63, 94, 0.35);
   color: #f43f5e;
 }
+
+/* ==========================================================================
+   Desktop Box & Nested Lab Fixed-Viewport Android Fragment Stage
+   ========================================================================== */
+body:not(.mobile-h5-app) #panel-box:not([style*="display: none"]):not([style*="display:none"]) {
+  height: calc(100vh - 70px);
+  height: calc(100dvh - 70px);
+  max-height: calc(100dvh - 70px);
+  min-height: 0;
+  overflow: hidden;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+body:not(.mobile-h5-app) #panel-box > .box-main-content {
+  flex: 1 1 0%;
+  min-height: 0;
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+  box-sizing: border-box;
+}
+
+body:not(.mobile-h5-app) #panel-box .box-subnav-bar {
+  flex-shrink: 0;
+}
+
+body:not(.mobile-h5-app) #panel-box .box-subpanel-view {
+  flex: 1 1 0%;
+  min-height: 0;
+  max-height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior-y: contain;
+  box-sizing: border-box;
+}
+
+body:not(.mobile-h5-app) #panel-box #box-subpanel-lab {
+  padding-bottom: 24px;
+}
+
+body:not(.mobile-h5-app) #panel-box #box-subpanel-lab:has(.appraisal-lab-seamless-view[data-edit-mode="0"]) {
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  padding-bottom: 0 !important;
+}
+
+body:not(.mobile-h5-app) #panel-box #box-subpanel-lab:has(.appraisal-lab-seamless-view[data-edit-mode="0"]) > .box-lab-content-container {
+  flex: 1 1 0% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  max-height: 100% !important;
+  margin: 0 auto !important;
+  padding: 14px 16px 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+}
+
+body:not(.mobile-h5-app) #panel-box #box-subpanel-lab:has(.appraisal-lab-seamless-view[data-edit-mode="0"]) #appraisal-lab-container,
+body:not(.mobile-h5-app) #panel-box .appraisal-lab-seamless-view[data-edit-mode="0"] {
+  flex: 1 1 0% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  max-height: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+}
+
+body:not(.mobile-h5-app) #panel-box .appraisal-lab-seamless-view[data-edit-mode="0"] > .lab-subnav-bar {
+  flex-shrink: 0 !important;
+  margin-bottom: 10px !important;
+}
+
+body:not(.mobile-h5-app) #panel-box .appraisal-lab-seamless-view[data-edit-mode="0"] > .lab-subpanel:not(.vp-pane-offscreen) {
+  flex: 1 1 0% !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  overscroll-behavior-y: contain !important;
+  padding-bottom: 28px !important;
+  box-sizing: border-box !important;
+}
 /* ==========================================================================
    recipes_pantry.css — Pantry Reverse-Search & Pot Filler Optimization UI
    Single Frame Rule Compliant: Containers wrapping cards/tables have border: none.
@@ -42676,6 +42911,57 @@ body:not(.mobile-h5-app) .values-compact-grid.values-ing-grid::-webkit-scrollbar
   border-color: var(--accent-color);
   color: var(--accent-btn-text, #ffffff);
 }
+
+/* ==========================================================================
+   Desktop Wiki Fixed-Viewport Android Fragment Stage (Zero Height Jump)
+   ========================================================================== */
+body:not(.mobile-h5-app) #panel-wiki:not([style*="display: none"]):not([style*="display:none"]) {
+  height: calc(100vh - 70px);
+  height: calc(100dvh - 70px);
+  max-height: calc(100dvh - 70px);
+  min-height: 0;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+body:not(.mobile-h5-app) #panel-wiki > .wiki-main-container {
+  margin: 0 auto;
+  padding: 14px 16px 0;
+  flex: 1 1 0%;
+  min-height: 0;
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+  box-sizing: border-box;
+}
+
+body:not(.mobile-h5-app) #panel-wiki .wiki-subnav-bar {
+  flex-shrink: 0;
+}
+
+body:not(.mobile-h5-app) #panel-wiki .wiki-subpanel {
+  flex: 1 1 0%;
+  min-height: 0;
+  max-height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior-y: contain;
+  box-sizing: border-box;
+}
+
+body:not(.mobile-h5-app) #panel-wiki .wiki-subpanel:not(#wiki-subpanel-ingredients):not(#wiki-subpanel-skills_ladder):not(#wiki-subpanel-items) {
+  padding-bottom: 24px;
+}
+
+body:not(.mobile-h5-app) #wiki-subpanel-items::after {
+  content: '';
+  display: block;
+  height: 24px;
+  flex-shrink: 0;
+}
 /* ==========================================================================
    components/subtab_pager.css — Android Material TabLayout & ViewPager2 UI
    ==========================================================================
@@ -42874,15 +43160,22 @@ body:not(.mobile-h5-app) .box-subnav-bar.has-tablayout-indicator .tablayout-ink-
   visibility: hidden !important;
   pointer-events: none !important;
   overflow: hidden !important;
+  overflow-y: hidden !important;
   z-index: -1 !important;
   contain: layout style paint !important;
   animation: none !important;
 }
 
 .vp-fragment-stage.vp-stage-fixed-viewport .vp-pane-offscreen,
+#panel-wiki .vp-stage-fixed-viewport .wiki-subpanel.vp-pane-offscreen,
+#panel-box .vp-stage-fixed-viewport .box-subpanel-view.vp-pane-offscreen,
+#panel-box.vp-stage-fixed-viewport .box-subpanel-view.vp-pane-offscreen,
+#appraisal-lab-container .vp-stage-fixed-viewport .lab-subpanel.vp-pane-offscreen,
+#panel-news .vp-stage-fixed-viewport .news-list-grid.vp-pane-offscreen,
 .mobile-h5-app #panel-wiki .vp-stage-fixed-viewport .wiki-subpanel.vp-pane-offscreen,
 .mobile-h5-app #panel-box.vp-stage-fixed-viewport .box-subpanel-view.vp-pane-offscreen,
-.mobile-h5-app #appraisal-lab-container .vp-stage-fixed-viewport .lab-subpanel.vp-pane-offscreen {
+.mobile-h5-app #appraisal-lab-container .vp-stage-fixed-viewport .lab-subpanel.vp-pane-offscreen,
+.mobile-h5-app #panel-news .vp-stage-fixed-viewport .news-list-grid.vp-pane-offscreen {
   height: var(--vp-stage-h, 100%) !important;
   max-height: var(--vp-stage-h, 100%) !important;
 }
@@ -42951,6 +43244,16 @@ body:not(.mobile-h5-app) #panel-box.vp-stage-active #box-subpanel-lab.vp-pane-vi
   display: block !important;
 }
 
+body.mobile-h5-app #panel-box.vp-stage-active #box-subpanel-lab.vp-pane-visible:has(.appraisal-lab-seamless-view[data-edit-mode="0"]),
+body.mobile-h5-app #panel-box.vp-fragment-stage #box-subpanel-lab.vp-pane-offscreen:has(.appraisal-lab-seamless-view[data-edit-mode="0"]),
+body:not(.mobile-h5-app) #panel-box .vp-stage-active #box-subpanel-lab.vp-pane-visible:has(.appraisal-lab-seamless-view[data-edit-mode="0"]),
+body:not(.mobile-h5-app) #panel-box .vp-fragment-stage #box-subpanel-lab.vp-pane-offscreen:has(.appraisal-lab-seamless-view[data-edit-mode="0"]),
+.box-main-content.vp-stage-active #box-subpanel-lab.vp-pane-visible:has(.appraisal-lab-seamless-view[data-edit-mode="0"]),
+.box-main-content.vp-fragment-stage #box-subpanel-lab.vp-pane-offscreen:has(.appraisal-lab-seamless-view[data-edit-mode="0"]) {
+  display: flex !important;
+  flex-direction: column !important;
+}
+
 /* Ensure Wiki & Lab subpanels can render side-by-side during drag/slide OR stay pre-laid-out offscreen */
 .wiki-main-container.vp-stage-active .wiki-subpanel.vp-pane-visible,
 .appraisal-lab-seamless-view.vp-stage-active .lab-subpanel.vp-pane-visible {
@@ -42965,13 +43268,11 @@ body:not(.mobile-h5-app) #panel-box.vp-stage-active #box-subpanel-lab.vp-pane-vi
   opacity: 1 !important;
 }
 
+.wiki-main-container.vp-stage-active #wiki-subpanel-ingredients.vp-pane-visible,
+.wiki-main-container.vp-fragment-stage #wiki-subpanel-ingredients.vp-pane-offscreen,
 .wiki-main-container.vp-stage-active #wiki-subpanel-skills_ladder.vp-pane-visible,
 .wiki-main-container.vp-fragment-stage #wiki-subpanel-skills_ladder.vp-pane-offscreen,
-.mobile-h5-app .wiki-main-container.vp-stage-active #wiki-subpanel-ingredients.vp-pane-visible,
-.mobile-h5-app .wiki-main-container.vp-stage-active #wiki-subpanel-skills_ladder.vp-pane-visible,
 .mobile-h5-app .wiki-main-container.vp-stage-active #wiki-subpanel-values.vp-pane-visible,
-.mobile-h5-app .wiki-main-container.vp-fragment-stage #wiki-subpanel-ingredients.vp-pane-offscreen,
-.mobile-h5-app .wiki-main-container.vp-fragment-stage #wiki-subpanel-skills_ladder.vp-pane-offscreen,
 .mobile-h5-app .wiki-main-container.vp-fragment-stage #wiki-subpanel-values.vp-pane-offscreen {
   display: flex !important;
   flex-direction: column !important;
@@ -42983,6 +43284,7 @@ body:not(.mobile-h5-app) #panel-box.vp-stage-active #box-subpanel-lab.vp-pane-vi
   overflow-x: hidden !important;
 }
 
+.news-content-container.vp-stage-active .news-list-grid.vp-pane-visible,
 .news-content-container.vp-fragment-stage .news-list-grid.vp-pane-offscreen {
   display: flex !important;
   flex-direction: column !important;
@@ -43008,4 +43310,39 @@ body:not(.mobile-h5-app) #panel-box.vp-stage-active #box-subpanel-lab.vp-pane-vi
     animation: none !important;
     display: none !important;
   }
+}
+
+/* ─── 4. Universal Fixed-Viewport Android Fragment Hosts (Desktop Web) ─── */
+body:not(.mobile-h5-app) #pull-to-refresh-indicator {
+  display: none !important;
+}
+
+body:not(.mobile-h5-app) #panel-wiki:not([style*="display: none"]):not([style*="display:none"]),
+body:not(.mobile-h5-app) #panel-box:not([style*="display: none"]):not([style*="display:none"]),
+body:not(.mobile-h5-app) #panel-news:not([style*="display: none"]):not([style*="display:none"]) {
+  height: calc(100vh - 70px);
+  height: calc(100dvh - 70px);
+  max-height: calc(100dvh - 70px);
+  min-height: 0;
+  overflow: hidden;
+  display: flex !important;
+  flex-direction: column !important;
+  box-sizing: border-box;
+}
+
+body:not(.mobile-h5-app) #panel-wiki .wiki-subpanel,
+body:not(.mobile-h5-app) #panel-box .box-subpanel-view,
+body:not(.mobile-h5-app) #panel-box .lab-subpanel,
+body:not(.mobile-h5-app) #panel-news .news-list-grid {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+body:not(.mobile-h5-app) #panel-wiki .wiki-subpanel::-webkit-scrollbar,
+body:not(.mobile-h5-app) #panel-box .box-subpanel-view::-webkit-scrollbar,
+body:not(.mobile-h5-app) #panel-box .lab-subpanel::-webkit-scrollbar,
+body:not(.mobile-h5-app) #panel-news .news-list-grid::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
 }

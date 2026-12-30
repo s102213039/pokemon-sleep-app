@@ -48,10 +48,15 @@
   overscroll-behavior: contain !important;
 }
 
-.mobile-h5-app #wiki-subpanel-values.active {
+.mobile-h5-app #wiki-subpanel-values.active,
+.mobile-h5-app #wiki-subpanel-values.vp-pane-visible,
+.mobile-h5-app #wiki-subpanel-values.vp-pane-offscreen {
   display: flex !important;
   flex-direction: column !important;
-  flex: 1 1 auto !important;
+}
+
+.mobile-h5-app #wiki-subpanel-values.active:not(.vp-pane-offscreen):not(.vp-pane-visible) {
+  flex: 1 1 0% !important;
   height: 0 !important;
   min-height: 0 !important;
 }

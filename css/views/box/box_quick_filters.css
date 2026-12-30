@@ -236,3 +236,92 @@
   border: 1px solid rgba(244, 63, 94, 0.35);
   color: #f43f5e;
 }
+
+/* ==========================================================================
+   Desktop Box & Nested Lab Fixed-Viewport Android Fragment Stage
+   ========================================================================== */
+body:not(.mobile-h5-app) #panel-box:not([style*="display: none"]):not([style*="display:none"]) {
+  height: calc(100vh - 70px);
+  height: calc(100dvh - 70px);
+  max-height: calc(100dvh - 70px);
+  min-height: 0;
+  overflow: hidden;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+body:not(.mobile-h5-app) #panel-box > .box-main-content {
+  flex: 1 1 0%;
+  min-height: 0;
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+  box-sizing: border-box;
+}
+
+body:not(.mobile-h5-app) #panel-box .box-subnav-bar {
+  flex-shrink: 0;
+}
+
+body:not(.mobile-h5-app) #panel-box .box-subpanel-view {
+  flex: 1 1 0%;
+  min-height: 0;
+  max-height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior-y: contain;
+  box-sizing: border-box;
+}
+
+body:not(.mobile-h5-app) #panel-box #box-subpanel-lab {
+  padding-bottom: 24px;
+}
+
+body:not(.mobile-h5-app) #panel-box #box-subpanel-lab:has(.appraisal-lab-seamless-view[data-edit-mode="0"]) {
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  padding-bottom: 0 !important;
+}
+
+body:not(.mobile-h5-app) #panel-box #box-subpanel-lab:has(.appraisal-lab-seamless-view[data-edit-mode="0"]) > .box-lab-content-container {
+  flex: 1 1 0% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  max-height: 100% !important;
+  margin: 0 auto !important;
+  padding: 14px 16px 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+}
+
+body:not(.mobile-h5-app) #panel-box #box-subpanel-lab:has(.appraisal-lab-seamless-view[data-edit-mode="0"]) #appraisal-lab-container,
+body:not(.mobile-h5-app) #panel-box .appraisal-lab-seamless-view[data-edit-mode="0"] {
+  flex: 1 1 0% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  max-height: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+}
+
+body:not(.mobile-h5-app) #panel-box .appraisal-lab-seamless-view[data-edit-mode="0"] > .lab-subnav-bar {
+  flex-shrink: 0 !important;
+  margin-bottom: 10px !important;
+}
+
+body:not(.mobile-h5-app) #panel-box .appraisal-lab-seamless-view[data-edit-mode="0"] > .lab-subpanel:not(.vp-pane-offscreen) {
+  flex: 1 1 0% !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  overscroll-behavior-y: contain !important;
+  padding-bottom: 28px !important;
+  box-sizing: border-box !important;
+}

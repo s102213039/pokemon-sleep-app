@@ -18,9 +18,73 @@
         document.body.appendChild(btn);
       }
 
+      function isElVisible(el) {
+        if (!el || !el.style) return false;
+        if (el.style.display === 'none') return false;
+        if (el.classList && el.classList.contains('vp-pane-offscreen')) return false;
+        return true;
+      }
+
+      function canScrollVert(el) {
+        if (!el || el.scrollHeight <= el.clientHeight + 4) return false;
+        if (typeof window !== 'undefined' && typeof window.getComputedStyle === 'function') {
+          try {
+            const ov = window.getComputedStyle(el).overflowY;
+            if (ov === 'hidden' || ov === 'clip') return false;
+          } catch (e) {}
+        }
+        return true;
+      }
+
+      function getActiveFragmentScroller() {
+        const panelWiki = document.getElementById('panel-wiki');
+        if (isElVisible(panelWiki)) {
+          const sub = panelWiki.querySelector ? panelWiki.querySelector('.wiki-subpanel.active:not(.vp-pane-offscreen)') : null;
+          if (sub) {
+            if (canScrollVert(sub)) return sub;
+            const inner = sub.querySelector ? sub.querySelector('#wiki-ingredient-ladder-coordinate, #wiki-skill-ladder-coordinate, .wiki-coordinate-ladder-wrapper') : null;
+            if (inner && canScrollVert(inner)) return inner;
+          }
+          return null;
+        }
+        const panelBox = document.getElementById('panel-box');
+        if (isElVisible(panelBox)) {
+          if (panelBox.classList && panelBox.classList.contains('box-lab-active')) {
+            const labSubs = panelBox.querySelectorAll ? panelBox.querySelectorAll('.appraisal-lab-seamless-view[data-edit-mode="0"] > .lab-subpanel') : [];
+            for (let i = 0; i < labSubs.length; i++) {
+              if (isElVisible(labSubs[i]) && canScrollVert(labSubs[i])) return labSubs[i];
+            }
+            const labHost = document.getElementById('box-subpanel-lab');
+            if (labHost && canScrollVert(labHost)) return labHost;
+            return null;
+          }
+          const listHost = document.getElementById('box-subpanel-list');
+          if (listHost) {
+            if (canScrollVert(listHost)) return listHost;
+            const innerLists = listHost.querySelectorAll ? listHost.querySelectorAll('.table-container, .box-cards-grid, .box-grid') : [];
+            for (let i = 0; i < innerLists.length; i++) {
+              if (canScrollVert(innerLists[i])) return innerLists[i];
+            }
+          }
+          return null;
+        }
+        const panelNews = document.getElementById('panel-news');
+        if (isElVisible(panelNews)) {
+          const panes = panelNews.querySelectorAll ? panelNews.querySelectorAll('.news-list-grid') : [];
+          for (let i = 0; i < panes.length; i++) {
+            const p = panes[i];
+            if (isElVisible(p) && canScrollVert(p)) return p;
+          }
+          return null;
+        }
+        return null;
+      }
+
       function updateBackToTopVisibility() {
         if (!btn) return;
-        const scrollY = window.pageYOffset || (document.documentElement ? document.documentElement.scrollTop : 0) || (document.body ? document.body.scrollTop : 0) || 0;
+        const fragScroller = getActiveFragmentScroller();
+        const winScrollY = window.pageYOffset || (document.documentElement ? document.documentElement.scrollTop : 0) || (document.body ? document.body.scrollTop : 0) || 0;
+        const scrollY = fragScroller ? (fragScroller.scrollTop || 0) : winScrollY;
         if (scrollY <= 280) {
           if (btn.classList.contains('visible')) {
             btn.classList.remove('visible');
@@ -29,13 +93,17 @@
         }
 
         // 所有佈局讀取先集中執行，避免讀寫交錯觸發 Forced Reflow
-        const docHeight = Math.max(
-          document.body ? document.body.scrollHeight : 0,
-          document.documentElement ? document.documentElement.scrollHeight : 0,
-          document.body ? document.body.offsetHeight : 0,
-          document.documentElement ? document.documentElement.offsetHeight : 0
-        );
-        const winHeight = window.innerHeight || (document.documentElement ? document.documentElement.clientHeight : 0) || 0;
+        const docHeight = fragScroller
+          ? (fragScroller.scrollHeight || 0)
+          : Math.max(
+              document.body ? document.body.scrollHeight : 0,
+              document.documentElement ? document.documentElement.scrollHeight : 0,
+              document.body ? document.body.offsetHeight : 0,
+              document.documentElement ? document.documentElement.offsetHeight : 0
+            );
+        const winHeight = fragScroller
+          ? (fragScroller.clientHeight || 0)
+          : (window.innerHeight || (document.documentElement ? document.documentElement.clientHeight : 0) || 0);
         const isLongContent = docHeight > winHeight + 150;
 
         let hasFilterFab = false;
@@ -81,6 +149,15 @@
 
       btn.addEventListener('click', (e) => {
         e.preventDefault();
+        const fragScroller = getActiveFragmentScroller();
+        if (fragScroller) {
+          try {
+            if (typeof fragScroller.scrollTo === 'function') fragScroller.scrollTo({ top: 0, behavior: 'smooth' });
+            else fragScroller.scrollTop = 0;
+          } catch (err) {
+            fragScroller.scrollTop = 0;
+          }
+        }
         try {
           window.scrollTo({ top: 0, behavior: 'smooth' });
         } catch (err) {
@@ -109,6 +186,7 @@
       }
 
       window.addEventListener('scroll', requestUpdateBackToTopVisibility, { passive: true });
+      document.addEventListener('scroll', requestUpdateBackToTopVisibility, { passive: true, capture: true });
       window.addEventListener('resize', requestUpdateBackToTopVisibility, { passive: true });
 
       window.updateBackToTopVisibility = updateBackToTopVisibility;

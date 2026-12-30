@@ -159,11 +159,13 @@
   background-image: none;
 }
 
-#panel-wiki.has-island-scene,
-#wiki-subpanel-islands.has-island-scene,
-#wiki-subpanel-islands.active {
+#panel-wiki.has-island-scene {
   position: relative;
-  overflow: visible;
+}
+
+#wiki-subpanel-islands.has-island-scene:not(.vp-pane-offscreen):not(.vp-pane-visible),
+#wiki-subpanel-islands.active:not(.vp-pane-offscreen):not(.vp-pane-visible) {
+  position: relative;
 }
 
 .island-scene-layer {

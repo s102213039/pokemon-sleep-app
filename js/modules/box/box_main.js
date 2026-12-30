@@ -334,15 +334,19 @@
         gestureHost: panelBox,
         stageHost: stageHost,
         btnSelector: '.box-subnav-item',
-        fillStageBelowSubnav: isMobileH5,
+        fillStageBelowSubnav: true,
         keepOffscreenLaidOut: true,
         prewarmAll: true,
-        windowStickyOffset: isMobileH5 ? 0 : 64,
+        windowStickyOffset: 0,
         getIndicator: () => _boxTabIndicator,
         getTabs: () => VALID_BOX_SUBTABS,
         getCurrentTab: () => (panelBox.classList && panelBox.classList.contains('box-lab-active') ? 'lab' : 'list'),
         getPanel: (tabId) => document.getElementById(tabId === 'lab' ? 'box-subpanel-lab' : 'box-subpanel-list'),
-        getPeekDisplay: (tabId) => (isMobileH5 && tabId === 'list' ? 'flex' : 'block'),
+        getPeekDisplay: (tabId) => {
+          if (tabId === 'list') return isMobileH5 ? 'flex' : 'block';
+          const labSeamless = document.querySelector && document.querySelector('#box-subpanel-lab .appraisal-lab-seamless-view[data-edit-mode="0"]');
+          return labSeamless ? 'flex' : 'block';
+        },
         shouldBlockSwipe: (targetEl, dx, dy, currentTab) => {
           if (currentTab !== 'lab') return false;
           const labContainer = document.getElementById('appraisal-lab-container');
@@ -386,9 +390,6 @@
   }
 
   function _commitBoxSubtab(tab) {
-    if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
-      window.scrollTo(0, 0);
-    }
     try {
       const storage = (typeof window !== 'undefined' && window.localStorage) ? window.localStorage : (typeof localStorage !== 'undefined' ? localStorage : null);
       if (storage) {
@@ -438,10 +439,10 @@
         if (subpanelLab.classList) subpanelLab.classList.remove('vp-pane-offscreen');
         if (typeof subpanelLab.removeAttribute === 'function') subpanelLab.removeAttribute('aria-hidden');
         if (subpanelLab.style) {
-          if (typeof subpanelLab.style.setProperty === 'function') {
-            subpanelLab.style.setProperty('display', 'block', 'important');
+          if (typeof subpanelLab.style.removeProperty === 'function') {
+            subpanelLab.style.removeProperty('display');
           } else {
-            subpanelLab.style.display = 'block';
+            subpanelLab.style.display = '';
           }
         }
       }
@@ -574,6 +575,9 @@
     }
     if (_boxTabIndicator) {
       _boxTabIndicator.sync(false);
+    }
+    if (typeof window !== 'undefined' && typeof window.updateBackToTopVisibility === 'function') {
+      try { window.updateBackToTopVisibility(); } catch (e) {}
     }
   }
 

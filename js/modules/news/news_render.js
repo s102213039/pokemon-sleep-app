@@ -43,7 +43,12 @@
       pane.className = 'news-list-grid news-cat-fragment';
       pane.setAttribute('data-news-cat', catKey);
       pane.style.display = 'none';
-      host.appendChild(pane);
+      const footer = host.querySelector ? host.querySelector('.news-minimal-footer') : null;
+      if (footer && typeof host.insertBefore === 'function') {
+        host.insertBefore(pane, footer);
+      } else {
+        host.appendChild(pane);
+      }
     }
     return pane || newsListContainer;
   }
@@ -118,6 +123,9 @@
     if (_newsTabIndicator) {
       _newsTabIndicator.sync(false);
     }
+    if (typeof window !== 'undefined' && typeof window.updateBackToTopVisibility === 'function') {
+      try { window.updateBackToTopVisibility(); } catch (e) {}
+    }
     return targetPane;
   }
 
@@ -154,12 +162,12 @@
 
     const contentContainer = panelNews.querySelector ? panelNews.querySelector('.news-content-container') : null;
     if (contentContainer && newsListContainer) {
-      const isMobileH5 = !!(document.body && document.body.classList && document.body.classList.contains('mobile-h5-app'));
       _newsPager = window.SubtabPager.attachViewPager({
         id: 'news',
         gestureHost: panelNews,
         stageHost: contentContainer,
         btnSelector: '.news-tag-btn',
+        fillStageBelowSubnav: true,
         keepOffscreenLaidOut: true,
         prewarmAll: true,
         getIndicator: () => _newsTabIndicator,
@@ -167,17 +175,10 @@
         getCurrentTab: () => currentCategory,
         getPanel: (catKey) => _getNewsCategoryPane(catKey),
         getPeekDisplay: () => 'flex',
-        getScrollContainer: () => panelNews,
-        getClipTop: isMobileH5 ? null : () => {
-          const hdr = document.querySelector ? document.querySelector('.app-header, header') : null;
-          if (hdr && typeof hdr.getBoundingClientRect === 'function') {
-            const b = hdr.getBoundingClientRect().bottom;
-            if (b > 0) return Math.round(b);
-          }
-          return 72;
-        },
+        getScrollContainer: () => (_getNewsCategoryPane(currentCategory) || panelNews),
+        getClipTop: null,
         stickyHeaderOffset: 0,
-        windowStickyOffset: isMobileH5 ? 0 : 72,
+        windowStickyOffset: 0,
         preparePanel: (targetCat) => {
           _ensureNewsCategoryPane(targetCat);
         },

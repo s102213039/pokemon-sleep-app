@@ -885,7 +885,10 @@ check('15. Regression guards: Box FAB :has() offscreen exclusion, labSig complet
   assert(stylesCss.includes('.is-spawns-drag-frozen'), 'modal_overrides.css must include .is-spawns-drag-frozen for zero-jump Islands drag');
   assert(stylesCss.includes('.wiki-main-container.vp-stage-active #wiki-subpanel-skills_ladder.vp-pane-visible'), 'subtab_pager.css must enforce flex display on Desktop skills_ladder peek/offscreen');
   assert(boxJs.includes('_computeBoxLabSig') && boxJs.includes('p.nickname') && boxJs.includes('boxDirty'), 'box.js must hash all Pokemon fields in _computeBoxLabSig and mark boxDirty on saveUserBox');
-  assert(labJs.includes('prevSubTab') && labJs.includes('fillStageBelowSubnav: isMobileH5'), 'appraisal.js must restore prevSubTab after editMode and enable fixed-viewport fragments on Mobile H5');
+  assert(labJs.includes('prevSubTab') && labJs.includes('fillStageBelowSubnav: true'), 'appraisal.js must restore prevSubTab after editMode and enable fixed-viewport fragments across Desktop & Mobile H5');
+  assert(wikiJs.includes('fillStageBelowSubnav: true'), 'wiki.js must enable fixed-viewport fragments across Desktop & Mobile H5');
+  assert(boxJs.includes('fillStageBelowSubnav: true'), 'box.js must enable fixed-viewport fragments across Desktop & Mobile H5');
+  assert(newsJs.includes('fillStageBelowSubnav: true'), 'news.js must enable fixed-viewport fragments across Desktop & Mobile H5');
   assert(wikiJs.includes('freezeIslandSpawnsPinForDrag'), 'wiki.js must freeze/restore Islands spawns pin across drags without jumping');
   assert(newsJs.includes('Keep already-mounted sibling News category fragments synchronized'), 'news.js renderNews must keep sibling fragments synced across hidden language switches');
 });
@@ -990,6 +993,124 @@ check('16. Rapid consecutive swipes settle in-flight commits (no infinite bounce
   timers.forEach((fn) => { if (typeof fn === 'function') fn(); });
   assert.strictEqual(current, 't1', 'Click animation must settle cleanly to t1');
   assert.strictEqual(commitCount, 1, 'Duplicate animateTo must commit exactly once');
+});
+
+check('17. Universal Android Fragment fixed-viewport height parity (exact activePane height match with footer/padding & zero height jump)', () => {
+  const env = createMockDom();
+  env.body.className = ''; // Desktop mode (not mobile-h5-app)
+  const host = new env.MockElement('DIV', 'panel-news', 'view-panel');
+  const stage = new env.MockElement('SECTION', '', 'news-content-container');
+  stage.clientHeight = 520;
+  stage.offsetHeight = 520;
+  const pAll = new env.MockElement('DIV', 'news-list-container', 'news-list-grid');
+  pAll.offsetParent = stage;
+  pAll.offsetTop = 0;
+  pAll.offsetHeight = 486; // 520 - 34px footer
+  pAll.scrollTop = 320;
+  pAll.innerHTML = '<article>All</article>';
+  const pEvt = new env.MockElement('DIV', 'news-list-pane-event', 'news-list-grid');
+  pEvt.offsetParent = stage;
+  pEvt.offsetTop = 0;
+  pEvt.offsetHeight = 486;
+  pEvt.innerHTML = '<article>Event</article>';
+  const footer = new env.MockElement('FOOTER', '', 'news-minimal-footer');
+  stage.appendChild(pAll);
+  stage.appendChild(pEvt);
+  stage.appendChild(footer);
+  host.appendChild(stage);
+  env.body.appendChild(host);
+
+  let current = 'ALL';
+  const pager = env.SubtabPager.attachViewPager({
+    id: 'desktop-frag-height-test',
+    gestureHost: host,
+    stageHost: stage,
+    fillStageBelowSubnav: true,
+    keepOffscreenLaidOut: true,
+    prewarmAll: true,
+    getTabs: () => ['ALL', 'event'],
+    getCurrentTab: () => current,
+    getPanel: (t) => (t === 'ALL' ? pAll : pEvt),
+    commitTab: (t) => { current = t; }
+  });
+
+  // Offscreen fragment stage CSS variable must match activePane.offsetHeight (486px), NOT full stage height (520px) including footer
+  assert.strictEqual(stage.style.getPropertyValue('--vp-stage-h'), '486px', `Stage height var must equal exact activePane height (486px), got ${stage.style.getPropertyValue('--vp-stage-h')}`);
+  assert(stage.classList.contains('vp-stage-fixed-viewport'), 'Desktop Fragment stage must gain vp-stage-fixed-viewport');
+  assert(pEvt.classList.contains('vp-pane-offscreen'), 'Sibling fragment must stay parked offscreen');
+
+  // Click transition ALL -> event must mount peek pane at exact 486px height & preserve pAll.scrollTop independently
+  pager.animateTo('ALL', 'event', (aborted) => { if (!aborted) current = 'event'; });
+  assert.strictEqual(current, 'event', 'Transition must commit to event');
+  assert.strictEqual(pAll.scrollTop, 320, 'Outgoing fragment scrollTop must remain independently preserved');
+  assert(pAll.classList.contains('vp-pane-offscreen'), 'Outgoing fragment must park offscreen after commit');
+
+  const stylesCss = fs.readFileSync(path.join(ROOT, 'css/styles.css'), 'utf8');
+  assert(stylesCss.includes('body:not(.mobile-h5-app) #panel-wiki:not([style*="display: none"])'), 'Desktop Wiki must use fixed-viewport Fragment host');
+  assert(stylesCss.includes('body:not(.mobile-h5-app) #panel-box:not([style*="display: none"])'), 'Desktop Box must use fixed-viewport Fragment host');
+  assert(stylesCss.includes('body:not(.mobile-h5-app) #panel-news:not([style*="display: none"])'), 'Desktop News must use fixed-viewport Fragment host');
+  assert(stylesCss.includes('.mobile-h5-app #panel-news > .news-content-container'), 'Mobile H5 News must use fixed-viewport Fragment stage');
+});
+
+check('18. Regression guards: Lab flex height on tall viewports, hidden-tab resize resync, offscreen overflow isolation, and short-viewport News', () => {
+  // 1) Subpixel 1px parity (activePane=671 vs stageHost-paneTop=670) and short-viewport (<240px) clamping
+  const env = createMockDom();
+  const host = new env.MockElement('DIV', 'panel-box', 'view-panel');
+  const stage = new env.MockElement('DIV', '', 'box-main-content');
+  stage.clientHeight = 730;
+  const pList = new env.MockElement('DIV', 'box-subpanel-list', 'box-subpanel-view');
+  pList.offsetParent = stage;
+  pList.offsetTop = 60;
+  pList.offsetHeight = 671; // +1px subpixel rounding vs 730-60=670
+  pList.innerHTML = '<div>List</div>';
+  const pLab = new env.MockElement('DIV', 'box-subpanel-lab', 'box-subpanel-view');
+  pLab.offsetParent = stage;
+  pLab.offsetTop = 60;
+  pLab.offsetHeight = 671;
+  pLab.innerHTML = '<div>Lab</div>';
+  stage.appendChild(pList);
+  stage.appendChild(pLab);
+  host.appendChild(stage);
+  env.body.appendChild(host);
+
+  let cur = 'list';
+  const pager = env.SubtabPager.attachViewPager({
+    id: 'subpixel-and-short-vp-test',
+    gestureHost: host,
+    stageHost: stage,
+    fillStageBelowSubnav: true,
+    keepOffscreenLaidOut: true,
+    prewarmAll: true,
+    getTabs: () => ['list', 'lab'],
+    getCurrentTab: () => cur,
+    getPanel: (t) => (t === 'list' ? pList : pLab),
+    commitTab: (t) => { cur = t; }
+  });
+  assert.strictEqual(stage.style.getPropertyValue('--vp-stage-h'), '671px', 'Subpixel +1px activePane height must be preserved cleanly without 1px jitter');
+
+  // Simulate hidden-tab resize to short viewport (stage=160px) and re-entry syncAllFragments()
+  host.style.display = 'none';
+  stage.clientHeight = 160;
+  pList.offsetTop = 0;
+  pList.offsetHeight = 160;
+  env.SubtabPager.syncAllFragments(); // skipped while hidden
+  assert.strictEqual(stage.style.getPropertyValue('--vp-stage-h'), '671px', 'Hidden host should skip sync while display:none');
+  host.style.display = 'block';
+  env.SubtabPager.syncAllFragments();
+  assert.strictEqual(stage.style.getPropertyValue('--vp-stage-h'), '160px', 'Re-shown host must immediately resync to 160px without clamping up to 240px');
+  pager.destroy();
+
+  // 2) Source & bundle contract guards
+  const boxMainJs = fs.readFileSync(path.join(ROOT, 'js/modules/box/box_main.js'), 'utf8');
+  assert(!boxMainJs.includes("subpanelLab.style.setProperty('display', 'block', 'important')"), 'box_main.js must not clobber #box-subpanel-lab CSS flex layout with inline display:block !important');
+  const pokedexNavJs = fs.readFileSync(path.join(ROOT, 'js/modules/pokedex/pokedex_nav.js'), 'utf8');
+  assert(pokedexNavJs.includes('SubtabPager.syncAllFragments'), 'pokedex_nav.js switchMainTab must resync fragments on main tab re-entry');
+  const gesturesJs = fs.readFileSync(path.join(ROOT, 'js/modules/pokedex/pokedex_gestures.js'), 'utf8');
+  assert(gesturesJs.includes('canScrollVert') && gesturesJs.includes('#wiki-ingredient-ladder-coordinate'), 'pokedex_gestures.js must support inner ladder/box scrollers and iterate visible lab subpanels');
+  const stylesCss = fs.readFileSync(path.join(ROOT, 'css/styles.css'), 'utf8');
+  assert(stylesCss.includes('.appraisal-lab-seamless-view[data-edit-mode="0"] > .lab-subpanel:not(.vp-pane-offscreen)'), 'Lab subpanel overflow-y:auto must exclude .vp-pane-offscreen');
+  assert(stylesCss.includes('.mobile-h5-app #panel-news .news-list-grid:not(.vp-pane-offscreen)'), 'Mobile News list overflow-y:auto must exclude .vp-pane-offscreen');
+  assert(stylesCss.includes('@media (max-height: 700px)'), 'Short-viewport News compact calendar media query must be bundled in styles.css');
 });
 
 console.log(`\nSubtabPager Suite Result: ${passed} Passed, ${failed} Failed (Total ${passed + failed})\n`);

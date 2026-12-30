@@ -82,14 +82,8 @@
       stageHost.classList.add('vp-fragment-stage');
       if (opts.fillStageBelowSubnav) stageHost.classList.add('vp-stage-fixed-viewport');
 
-      const geo = computePeekGeometry(activePane);
-      if (stageHost.style && typeof stageHost.style.setProperty === 'function') {
-        stageHost.style.setProperty('--vp-stage-top', `${geo.top}px`);
-        stageHost.style.setProperty('--vp-stage-left', `${geo.left}px`);
-        stageHost.style.setProperty('--vp-stage-w', `${geo.width}px`);
-        stageHost.style.setProperty('--vp-stage-h', `${geo.height}px`);
-      }
-
+      // Park non-active hydrated fragments out of flex flow FIRST so activePane is the sole
+      // in-flow flex child when measuring exact Fragment viewport geometry below.
       for (let i = 0; i < tabs.length; i++) {
         const tab = tabs[i];
         const pane = typeof opts.getPanel === 'function' ? opts.getPanel(tab) : null;
@@ -110,6 +104,14 @@
             pane.style.display = disp;
           }
         }
+      }
+
+      const geo = computePeekGeometry(activePane);
+      if (stageHost.style && typeof stageHost.style.setProperty === 'function') {
+        stageHost.style.setProperty('--vp-stage-top', `${geo.top}px`);
+        stageHost.style.setProperty('--vp-stage-left', `${geo.left}px`);
+        stageHost.style.setProperty('--vp-stage-w', `${geo.width}px`);
+        stageHost.style.setProperty('--vp-stage-h', `${geo.height}px`);
       }
     }
 
@@ -341,7 +343,10 @@
       const viewportH = window.innerHeight || 720;
 
       if (opts.fillStageBelowSubnav) {
-        const availH = Math.max(240, (stageHost.clientHeight || viewportH) - paneTop);
+        const hostH = stageHost.clientHeight || 0;
+        const rawAvailH = hostH > 0 ? Math.max(80, hostH - paneTop) : Math.max(240, viewportH - paneTop);
+        const activeH = (activePane && activePane.offsetHeight > 40) ? activePane.offsetHeight : 0;
+        const availH = activeH > 0 ? (activeH <= rawAvailH + 2 ? activeH : rawAvailH) : rawAvailH;
         return { stageW, left: paneLeft, width: paneWidth, top: paneTop, paneTop, height: availH, useFixedHeight: true, scroller: null };
       }
 
@@ -399,6 +404,12 @@
       }
 
       const geo = computePeekGeometry(state.activePane);
+      if (stageHost.style && typeof stageHost.style.setProperty === 'function') {
+        stageHost.style.setProperty('--vp-stage-top', `${geo.top}px`);
+        stageHost.style.setProperty('--vp-stage-left', `${geo.left}px`);
+        stageHost.style.setProperty('--vp-stage-w', `${geo.width}px`);
+        stageHost.style.setProperty('--vp-stage-h', `${geo.height}px`);
+      }
       state.stageWidth = geo.stageW;
       state.peekScrollOffset = (!geo.useFixedHeight && geo.top > geo.paneTop) ? (geo.top - geo.paneTop) : 0;
       state.peekScroller = geo.scroller || null;
@@ -674,6 +685,9 @@
           else if (typeof scrollTarget.scrollTop === 'number') scrollTarget.scrollTop = nextPos;
         } catch (e) {}
       }
+      if (typeof window !== 'undefined' && typeof window.updateBackToTopVisibility === 'function') {
+        try { window.updateBackToTopVisibility(); } catch (e) {}
+      }
     }
 
     function bindTransitionEnd(listenEl, dur, extraMs, onFinish) {
@@ -894,9 +908,27 @@
       bindTransitionEnd(peekPane, dur, 80, () => finalize(false));
     }
 
+    let _ro = null;
+    if (opts.keepOffscreenLaidOut && typeof ResizeObserver === 'function') {
+      let _roRaf = null;
+      _ro = new ResizeObserver(() => {
+        if (_roRaf !== null || state.active || state.animating) return;
+        const run = () => { _roRaf = null; syncFragments(); };
+        _roRaf = typeof requestAnimationFrame === 'function' ? requestAnimationFrame(run) : setTimeout(run, 32);
+      });
+      try {
+        _ro.observe(stageHost);
+        const firstBar = stageHost.firstElementChild;
+        if (firstBar && firstBar !== (typeof opts.getPanel === 'function' ? opts.getPanel(opts.getTabs ? opts.getTabs()[0] : '') : null)) {
+          _ro.observe(firstBar);
+        }
+      } catch (e) {}
+    }
+
     function destroy() {
       cancelPrewarm();
       cancel();
+      if (_ro) { try { _ro.disconnect(); } catch (e) {} _ro = null; }
       gestureHost.removeEventListener('touchstart', onTouchStart);
       gestureHost.removeEventListener('touchend', onTouchEnd);
       gestureHost.removeEventListener('touchcancel', onTouchCancel);

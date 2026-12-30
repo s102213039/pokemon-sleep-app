@@ -754,11 +754,19 @@
           syncSpaHistoryRoute('#pokemon', options);
         }
 
+        if (typeof window !== 'undefined' && window.SubtabPager && typeof window.SubtabPager.syncAllFragments === 'function') {
+          try { window.SubtabPager.syncAllFragments(); } catch (e) {}
+        }
         if (typeof requestAnimationFrame === 'function') {
           requestAnimationFrame(() => {
             scrollActiveSubnavIntoView();
-            if (window.SubtabPager && typeof window.SubtabPager.syncAll === 'function') {
-              try { window.SubtabPager.syncAll(false); } catch (e) {}
+            if (window.SubtabPager) {
+              if (typeof window.SubtabPager.syncAllFragments === 'function') {
+                try { window.SubtabPager.syncAllFragments(); } catch (e) {}
+              }
+              if (typeof window.SubtabPager.syncAll === 'function') {
+                try { window.SubtabPager.syncAll(false); } catch (e) {}
+              }
             }
           });
         } else {

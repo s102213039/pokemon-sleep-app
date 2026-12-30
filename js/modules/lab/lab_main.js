@@ -131,18 +131,16 @@
             gestureHost: targetElement,
             stageHost: seamlessView,
             btnSelector: '.lab-subtab-btn',
-            fillStageBelowSubnav: isMobileH5,
+            fillStageBelowSubnav: true,
             keepOffscreenLaidOut: true,
             prewarmAll: true,
             getIndicator: () => window._labTabIndicator || null,
             getTabs: () => ['team', 'compare', 'growth'],
             getCurrentTab: () => labState.currentSubTab,
             getPanel: (tabId) => document.getElementById(`lab-subpanel-${tabId}`),
-            getScrollContainer: () => (isMobileH5
-              ? (document.getElementById(`lab-subpanel-${labState.currentSubTab}`) || document.getElementById('box-subpanel-lab'))
-              : document.getElementById('box-subpanel-lab')),
+            getScrollContainer: () => (document.getElementById(`lab-subpanel-${labState.currentSubTab}`) || document.getElementById('box-subpanel-lab')),
             stickyHeaderOffset: 0,
-            windowStickyOffset: isMobileH5 ? 0 : 64,
+            windowStickyOffset: 0,
             shouldBlockSwipe: (targetEl, dx, dy, currentTab) => {
               if (labState.editMode) return true;
               // At first inner tab ('team'), swiping right yields to parent Box pager to slide back to Box List
@@ -202,6 +200,9 @@
     }
     if (typeof window !== 'undefined' && window._labTabIndicator && typeof window._labTabIndicator.sync === 'function') {
       try { window._labTabIndicator.sync(false); } catch (e) {}
+    }
+    if (typeof window !== 'undefined' && typeof window.updateBackToTopVisibility === 'function') {
+      try { window.updateBackToTopVisibility(); } catch (e) {}
     }
     return true;
   }

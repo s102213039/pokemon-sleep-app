@@ -1558,9 +1558,8 @@
       panelWiki._wikiScrollBound = true;
       const syncScrolled = () => {
         if (!panelWiki.classList) return;
-        const isH5 = !!(document.body && document.body.classList && document.body.classList.contains('mobile-h5-app'));
-        const activeSub = isH5 ? document.getElementById(`wiki-subpanel-${currentWikiSubTab}`) : null;
-        const st = isH5 ? (activeSub ? (activeSub.scrollTop || 0) : 0) : (panelWiki.scrollTop || 0);
+        const activeSub = document.getElementById(`wiki-subpanel-${currentWikiSubTab}`);
+        const st = activeSub ? (activeSub.scrollTop || 0) : (panelWiki.scrollTop || 0);
         panelWiki.classList.toggle('wiki-scrolled', st > 8);
       };
       panelWiki.addEventListener('scroll', syncScrolled, { passive: true, capture: true });
@@ -1583,25 +1582,18 @@
         gestureHost: panelWiki,
         stageHost: stageHost,
         btnSelector: '.wiki-subtab-btn',
-        fillStageBelowSubnav: isMobileH5,
+        fillStageBelowSubnav: true,
         keepOffscreenLaidOut: true,
         prewarmAll: false,
         getIndicator: () => _wikiTabIndicator,
         getTabs: _getWikiOrderedSubtabs,
         getCurrentTab: () => currentWikiSubTab,
         getPanel: (tabId) => document.getElementById(`wiki-subpanel-${tabId}`),
-        getPeekDisplay: (tabId) => (tabId === 'skills_ladder' || (isMobileH5 && (tabId === 'ingredients' || tabId === 'values')) ? 'flex' : 'block'),
-        getScrollContainer: () => (isMobileH5 ? (document.getElementById(`wiki-subpanel-${currentWikiSubTab}`) || panelWiki) : panelWiki),
-        getClipTop: isMobileH5 ? null : () => {
-          const bar = panelWiki.querySelector ? panelWiki.querySelector('.wiki-subnav-bar') : null;
-          if (bar && typeof bar.getBoundingClientRect === 'function') {
-            const b = bar.getBoundingClientRect().bottom;
-            if (b > 0) return Math.round(b);
-          }
-          return 128;
-        },
+        getPeekDisplay: (tabId) => (tabId === 'ingredients' || tabId === 'skills_ladder' || (isMobileH5 && tabId === 'values') ? 'flex' : 'block'),
+        getScrollContainer: () => (document.getElementById(`wiki-subpanel-${currentWikiSubTab}`) || panelWiki),
+        getClipTop: null,
         stickyHeaderOffset: 38,
-        windowStickyOffset: isMobileH5 ? 0 : 128,
+        windowStickyOffset: 0,
         preparePanel: (tabId) => _prepareWikiSubpanelForPeek(tabId),
         onDragStart: (fromTab) => {
           if (fromTab === 'islands' && isMobileH5) {
@@ -1739,9 +1731,8 @@
     const isMobileH5 = typeof document !== 'undefined' && document.body && document.body.classList && document.body.classList.contains('mobile-h5-app');
     const panelWikiEl = document.getElementById('panel-wiki');
     if (panelWikiEl) {
-      if (!isMobileH5 && panelWikiEl.scrollTop) panelWikiEl.scrollTop = 0;
       if (panelWikiEl.classList) {
-        const isScrolled = !!(isMobileH5 && activePanel && (activePanel.scrollTop || 0) > 8);
+        const isScrolled = !!(activePanel && (activePanel.scrollTop || 0) > 8);
         if (isScrolled && typeof panelWikiEl.classList.add === 'function') panelWikiEl.classList.add('wiki-scrolled');
         else if (typeof panelWikiEl.classList.remove === 'function') panelWikiEl.classList.remove('wiki-scrolled');
       }
@@ -1773,8 +1764,8 @@
       }
     }
 
-    if (!isMobileH5 && !preserveScroll && typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
-      window.scrollTo(0, 0);
+    if (typeof window !== 'undefined' && typeof window.updateBackToTopVisibility === 'function') {
+      try { window.updateBackToTopVisibility(); } catch (e) {}
     }
     const ladderSidebar = document.getElementById('ladder-filter-sidebar');
     const ladderHandle = document.getElementById('ladder-sidebar-bookmark-handle');

@@ -33,22 +33,23 @@
   padding: 8px 8px !important;
 }
 
-/* H5 App 最新公告專屬原生排版 (Mobile News & Updates Layout) */
-.mobile-h5-app #panel-news {
+/* H5 App 最新公告專屬原生排版 (Mobile News Independent Fragment Stage) */
+.mobile-h5-app #panel-news:not([style*="display: none"]):not([style*="display:none"]) {
   width: 100% !important;
   height: 100% !important;
   max-height: 100% !important;
-  overflow-y: auto !important;
-  overflow-x: hidden !important;
-  -webkit-overflow-scrolling: touch !important;
-  overscroll-behavior-y: contain !important;
-  padding: 0 0 28px 0 !important;
+  min-height: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  padding: 0 !important;
   box-sizing: border-box !important;
 }
 
 .mobile-h5-app #panel-news .controls-container {
   position: relative !important;
   top: auto !important;
+  flex-shrink: 0 !important;
   z-index: 10 !important;
   margin: 8px 12px 6px !important;
   padding: 0 !important;
@@ -59,6 +60,60 @@
   display: flex !important;
   flex-direction: column !important;
   gap: 8px !important;
+}
+
+.mobile-h5-app #panel-news > .news-content-container {
+  flex: 1 1 0% !important;
+  min-height: 0 !important;
+  max-height: 100% !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 0 12px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  position: relative !important;
+  box-sizing: border-box !important;
+}
+
+.mobile-h5-app #panel-news .news-list-grid:not(.vp-pane-offscreen) {
+  flex: 1 1 0% !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch !important;
+  overscroll-behavior-y: contain !important;
+  padding: 2px 0 20px !important;
+  box-sizing: border-box !important;
+}
+
+.mobile-h5-app #panel-news .news-minimal-footer {
+  flex-shrink: 0 !important;
+  margin: 0 !important;
+  padding: 6px 8px !important;
+}
+
+@media (max-height: 700px) {
+  .mobile-h5-app #panel-news .controls-container {
+    margin: 4px 12px 4px !important;
+    gap: 4px !important;
+  }
+  .mobile-h5-app #panel-news .news-search-box {
+    margin-bottom: 2px !important;
+  }
+  .mobile-h5-app #panel-news #news-event-timeline {
+    max-height: 196px !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+  .mobile-h5-app #panel-news .news-cal-day-cell {
+    height: 22px !important;
+  }
+  .mobile-h5-app #panel-news .news-cal-events-scroll-list {
+    max-height: 58px !important;
+    overflow-y: auto !important;
+  }
 }
 
 /*  1. 頂部搜尋列 App 風格 (與所有 Tab 保持 100% 統一元件規範) */

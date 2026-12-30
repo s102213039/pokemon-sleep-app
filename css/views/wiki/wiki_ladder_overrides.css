@@ -181,3 +181,54 @@ body:not(.mobile-h5-app) .values-compact-grid.values-ing-grid::-webkit-scrollbar
   border-color: var(--accent-color);
   color: var(--accent-btn-text, #ffffff);
 }
+
+/* ==========================================================================
+   Desktop Wiki Fixed-Viewport Android Fragment Stage (Zero Height Jump)
+   ========================================================================== */
+body:not(.mobile-h5-app) #panel-wiki:not([style*="display: none"]):not([style*="display:none"]) {
+  height: calc(100vh - 70px);
+  height: calc(100dvh - 70px);
+  max-height: calc(100dvh - 70px);
+  min-height: 0;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+body:not(.mobile-h5-app) #panel-wiki > .wiki-main-container {
+  margin: 0 auto;
+  padding: 14px 16px 0;
+  flex: 1 1 0%;
+  min-height: 0;
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+  box-sizing: border-box;
+}
+
+body:not(.mobile-h5-app) #panel-wiki .wiki-subnav-bar {
+  flex-shrink: 0;
+}
+
+body:not(.mobile-h5-app) #panel-wiki .wiki-subpanel {
+  flex: 1 1 0%;
+  min-height: 0;
+  max-height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior-y: contain;
+  box-sizing: border-box;
+}
+
+body:not(.mobile-h5-app) #panel-wiki .wiki-subpanel:not(#wiki-subpanel-ingredients):not(#wiki-subpanel-skills_ladder):not(#wiki-subpanel-items) {
+  padding-bottom: 24px;
+}
+
+body:not(.mobile-h5-app) #wiki-subpanel-items::after {
+  content: '';
+  display: block;
+  height: 24px;
+  flex-shrink: 0;
+}

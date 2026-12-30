@@ -511,6 +511,8 @@ body.box-lab-active #box-subpanel-lab {
 
 /* Mobile H5 深度研究室獨立 Fragment 滾動架構 (零滑動跳動 + 保留各分頁獨立滾動位置) */
 .mobile-h5-app #panel-box #box-subpanel-lab:has(.appraisal-lab-seamless-view[data-edit-mode="0"]) {
+  display: flex !important;
+  flex-direction: column !important;
   overflow: hidden !important;
   padding-bottom: 0 !important;
 }
@@ -536,7 +538,7 @@ body.box-lab-active #box-subpanel-lab {
   margin-bottom: 0 !important;
 }
 
-.mobile-h5-app #panel-box .appraisal-lab-seamless-view[data-edit-mode="0"] > .lab-subpanel {
+.mobile-h5-app #panel-box .appraisal-lab-seamless-view[data-edit-mode="0"] > .lab-subpanel:not(.vp-pane-offscreen) {
   flex: 1 1 0% !important;
   min-height: 0 !important;
   overflow-y: auto !important;

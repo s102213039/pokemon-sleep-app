@@ -11,15 +11,27 @@
   background: transparent !important;
 }
 
+#wiki-subpanel-ingredients.active,
 #wiki-subpanel-skills_ladder.active {
   display: flex !important;
   flex-direction: column !important;
 }
 
 .mobile-h5-app #wiki-subpanel-skills_ladder {
+  flex: 1 1 0% !important;
   overflow: hidden !important;
-  height: 100% !important;
   min-height: 0 !important;
+}
+
+.mobile-h5-app #wiki-subpanel-skills_ladder:not(.vp-pane-offscreen):not(.vp-pane-visible) {
+  height: 100% !important;
+}
+
+body:not(.mobile-h5-app) #wiki-ingredient-ladder-coordinate,
+body:not(.mobile-h5-app) #wiki-skill-ladder-coordinate {
+  flex: 0 0 auto;
+  padding-bottom: 14px;
+  box-sizing: border-box;
 }
 
 .mobile-h5-app #wiki-skill-ladder-coordinate {
