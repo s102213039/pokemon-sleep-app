@@ -5,6 +5,16 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-30 修復圖鑑詳情彈窗副技能盤與清空按鈕於未載入倉庫 CSS 前呈現原生未樣式按鈕之缺陷
+
+- **根因**：`#pokedex-detail-modal` 內的副技能盤（`.box-subskill-clear-btn`、`.subskill-chips-row`、`.box-subskill-chip`、`.subskill-tier-label`、`.subskill-gold`/`.subskill-blue`/`.subskill-white`、`.box-subskill-slots-row`）與食材點選條（`.box-ing-strip`）共用倉庫分頁之 class，但這批核心樣式僅收錄於延遲載入的 `tab-box.min.css`（`box_subskills.css`、`box_editor.css`）。因此使用者在**尚未切換至倉庫分頁**前直接從圖鑑開啟寶可夢詳情彈窗時，副技能標籤與「清空全部」按鈕會退化成瀏覽器預設黑框灰底按鈕與流式排版。
+- **修改**：
+  - [pokedex_modal_themes.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/components/modals/pokedex_modal_themes.css)：補齊自包含的 `#pokedex-detail-modal` 副技能盤、`清空全部` 按鈕、5 階插槽列、金／藍／白階層標題與標籤全 8 主題（淺／深色）完整樣式（679 行）。
+  - [pokedex_modal_slots.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/components/modals/pokedex_modal_slots.css)：補齊自包含的 `#pokedex-detail-modal` 食材點選條（`.box-ing-strip`、`.box-ing-opt-btn`）基礎樣式（769 行）。
+  - [modal_pokedex_sheet.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/modal_pokedex_sheet.css)：為 `.mobile-h5-app #pokedex-detail-modal .subskill-chips-row` 補上 `display: grid !important;` 鎖定行動端 3 欄網格（700 行）。
+  - [test_r1_r5_theme_pwa_css.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/test_r1_r5_theme_pwa_css.js)：新增回歸防線，驗證 `core-desktop.min.css` 與 `core-mobile.min.css` 均自包含上述圖鑑彈窗副技能與食材條樣式。
+- **驗證**：`ego-browser` 實測行動版 H5（Emerald 淺色）與桌面版（Midnight 深色）在 `tab-box.min.css` 未載入（`boxCssLoaded: false`）下直接開啟雷丘詳情彈窗並展開副技能盤，3 欄／5 欄網格、金／藍／白標籤與「清空全部」按鈕皆於首幀完整呈現；重建全專案生產檔案並通過 `tests/run_tests.js --fast --no-build`（182 / 182 通過）。
+
 ## 交接：2026-12-30 修復島嶼營地神獸寶可夢 Switch 頂部遭 `.island-spawns-card` 負邊距裁切
 
 - **根因**：[modal_overrides.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/modal_overrides.css) 中 `.mobile-h5-app #wiki-subpanel-islands .island-spawns-card` 設有 `overflow: hidden !important`，但其首個子元素 `.island-spawns-card > .wiki-card-header` 卻設有 `margin-top: -4px !important; padding-top: 3px !important;`（淨值 `-1px`），導致標題列與「神獸寶可夢」Switch 頂端被外層 `overflow: hidden` 直接切平。

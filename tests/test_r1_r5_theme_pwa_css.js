@@ -104,6 +104,9 @@ check('B4-1: Split CSS bundles cover 100% of CSS_MODULES, keep @layer tokens fre
   for (const mod of ['views/box/box_editor.css', 'views/box/box_subskills.css']) {
     assert(CSS_SPLIT_BUNDLES['tab-box'].includes(mod), `tab-box must include ${mod}`);
   }
+  for (const sel of ['#pokedex-detail-modal .box-ing-strip', '#pokedex-detail-modal .box-subskill-clear-btn', '#pokedex-detail-modal .subskill-chips-row', '#pokedex-detail-modal .subskill-gold', '#pokedex-detail-modal .subskill-blue', '#pokedex-detail-modal .subskill-white']) {
+    assert(split['core-desktop'].includes(sel) && split['core-mobile'].includes(sel), `core-desktop and core-mobile must self-contain ${sel} before tab-box lazy-loads`);
+  }
   assert(split['core-desktop'].includes('.pokedex-strategy-mobile-wrap'), 'core-desktop must include .pokedex-strategy-mobile-wrap hide rule');
   assert(split['core-mobile'].includes('.mobile-h5-app #panel-box[style*="display: none"]'), 'core-mobile must include #panel-box[style*="display: none"] hide rule');
   const h5FabDrawer = readMod('mobile/h5_fab_drawer.css');

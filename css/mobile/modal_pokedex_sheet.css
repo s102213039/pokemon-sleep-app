@@ -602,6 +602,7 @@
 }
 
 .mobile-h5-app #pokedex-detail-modal .subskill-chips-row {
+  display: grid !important;
   grid-template-columns: repeat(3, 1fr) !important;
   gap: 4px !important;
 }
