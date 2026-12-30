@@ -2142,7 +2142,7 @@ test('Tier 1 - Feature Coverage', '7 Research Camps & EX Mode Data Coverage & i1
     // 1. Filter FAB bound inside #box-subpanel-list and elevated safely above box-fab-container
     assert(
       stylesCss.includes('.mobile-h5-app #box-subpanel-list > #box-sidebar-bookmark-handle') &&
-      stylesCss.includes('bottom: 118px;'),
+      stylesCss.includes('bottom: 143px;'),
       'Box sidebar bookmark handle must be elevated above box-fab-container'
     );
 

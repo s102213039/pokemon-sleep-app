@@ -251,7 +251,7 @@ html[lang="en"] .mobile-h5-app .pokemon-table .th-ing {
   pointer-events: auto !important;
   position: fixed !important;
   right: 16px;
-  bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(101px + env(safe-area-inset-bottom, 0px));
   left: auto;
   top: auto;
   transform: none;
@@ -352,7 +352,7 @@ body:not(.fab-scroll-hidden).mobile-h5-app.ladder-active #panel-wiki:has(#wiki-s
 .mobile-h5-app #box-subpanel-list > #box-sidebar-bookmark-handle {
   position: absolute !important;
   right: 16px;
-  bottom: 118px;
+  bottom: 143px;
   left: auto;
   top: auto;
   z-index: 61 !important;
@@ -361,7 +361,7 @@ body:not(.fab-scroll-hidden).mobile-h5-app.ladder-active #panel-wiki:has(#wiki-s
 .mobile-h5-app #box-subpanel-list > #box-fab-container {
   position: absolute !important;
   right: 16px !important;
-  bottom: 14px !important;
+  bottom: 39px !important;
   left: auto !important;
   top: auto !important;
   z-index: 60 !important;
@@ -372,7 +372,7 @@ body:not(.fab-scroll-hidden).mobile-h5-app.ladder-active #panel-wiki:has(#wiki-s
 .mobile-h5-app #wiki-subpanel-skills_ladder > #skill-ladder-sidebar-bookmark-handle {
   position: absolute !important;
   right: 16px;
-  bottom: 14px;
+  bottom: 39px;
   left: auto;
   top: auto;
   z-index: 60 !important;
@@ -381,7 +381,7 @@ body:not(.fab-scroll-hidden).mobile-h5-app.ladder-active #panel-wiki:has(#wiki-s
 .mobile-h5-app #wiki-subpanel-ingredients > #ladder-recipe-highlight-fab {
   position: absolute !important;
   right: 16px;
-  bottom: 76px;
+  bottom: 101px;
   left: auto;
   top: auto;
   z-index: 60 !important;
@@ -433,7 +433,7 @@ body:not(.mobile-h5-app) #panel-box.box-lab-active .box-fab-container {
 
 /* 盒子頁面篩選按鈕：置於新增寶可夢 FAB (box-fab-container) 的上方，避免初始重疊覆蓋（不加 !important 以利拖曳定位） */
 .mobile-h5-app #box-sidebar-bookmark-handle {
-  bottom: 118px;
+  bottom: 143px;
 }
 
 .mobile-h5-app .sidebar-bookmark-handle .bookmark-text,

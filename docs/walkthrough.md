@@ -5,6 +5,15 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-30 修復島嶼營地神獸寶可夢 Switch 選中樣式被淺色主題覆寫與 H5 懸浮按鈕預設上移半個按鈕高度
+
+- **1. 修復「神獸寶可夢」Switch 選中視覺效果（全 8 主題對齊站內標準 Switch）**：
+  - **根因**：[wiki_values_grid.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/wiki/wiki_values_grid.css) 的 `:root[data-surface="light"] .ladder-switch-slider` 與勾選規則同權重且順位較後，在淺色主題下把已勾選軌道背景覆寫回灰色。
+  - **修改**：[wiki_values_grid.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/wiki/wiki_values_grid.css) 限定僅對未勾選（`:not(:checked) +`）套用淺色未選底色；[wiki_camps_spawns.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/wiki/wiki_camps_spawns.css) 參照站內 [search_controls.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/components/search_controls.css) `.switch-checkbox:checked + .switch-slider` 規則，為 `.island-legendary-switch-label` 全 8 種深淺／反色主題補上主題漸層選中軌道、文字強調色與膠囊邊框／底色高亮。
+- **2. H5 初始懸浮按鈕位置統一上移半個按鈕高度（+25px）**：
+  - [h5_fab_drawer.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/h5_fab_drawer.css)、[box_fab_themes.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/box_fab_themes.css) 與 [wiki_ladder_meals.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/wiki/wiki_ladder_meals.css)：全面將 Mobile H5 預設懸浮按鈕往上提 `25px`（固定層級 `76px -> 101px`、百科與倉庫頁面內建按鈕 `14px -> 39px`、食材天梯料理高亮鈕 `76px -> 101px`、倉庫篩選鈕 `118px -> 143px`），拉開與底部導覽列的呼吸間距；同步更新 [tier1_coverage.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/tiers/tier1_coverage.js) 與 [tier4_part4.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/tiers/tier4/tier4_part4.js) 斷言。
+- **驗證**：重建全專案生產檔案並執行 `tests/run_tests.js --fast --no-build`（182 / 182 通過）。
+
 ## 交接：2026-12-30 深度研究室挑選隊員防重複與成員標記、挑選料理食材改兩行平鋪無外框、H5 隱藏回頂部按鈕
 
 - **1. 挑選隊員禁止重複並標記已選成員**：

@@ -92,10 +92,11 @@
   color: var(--text-primary);
 }
 
-:root[data-surface="light"] .ladder-switch-slider,
-:root[data-surface="light"] .berry-switch-slider {
-  background: var(--bg-card-inner);
-  border-color: var(--border-color);
+:root[data-surface="light"] .ladder-switch-input:not(:checked) + .ladder-switch-slider,
+:root[data-surface="light"] input:not(:checked) + .ladder-switch-slider,
+:root[data-surface="light"] input:not(:checked) + .berry-switch-slider {
+  background: #cbd5e1;
+  border-color: #94a3b8;
 }
 
 :root[data-surface="light"] .berry-control-label {

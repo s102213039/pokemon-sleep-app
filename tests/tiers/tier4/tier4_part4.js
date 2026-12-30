@@ -85,7 +85,7 @@ function registerTier4Part4() {
     assert(
       boxFabRule &&
       boxFabRule[1].includes('position: absolute !important;') &&
-      boxFabRule[1].includes('bottom: 14px !important;') &&
+      boxFabRule[1].includes('bottom: 39px !important;') &&
       boxFabRule[1].includes('right: 16px !important;'),
       'box-fab-container must be pinned via position: absolute inside non-scrolling #box-subpanel-list'
     );

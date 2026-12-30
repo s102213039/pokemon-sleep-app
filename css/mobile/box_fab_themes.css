@@ -107,7 +107,7 @@
 /* 7. 原生 App 浮動操作按鈕 (直接綁定於 #box-subpanel-list 頁面容器內) */
 .mobile-h5-app .box-fab-container {
   position: absolute !important;
-  bottom: 14px !important;
+  bottom: 39px !important;
   right: 16px !important;
   z-index: 60 !important;
   display: flex !important;

@@ -14129,10 +14129,11 @@ body.ing-rank-modal-open .wiki-skill-coordinate-ladder .ladder-node-tooltip {
   color: var(--text-primary);
 }
 
-:root[data-surface="light"] .ladder-switch-slider,
-:root[data-surface="light"] .berry-switch-slider {
-  background: var(--bg-card-inner);
-  border-color: var(--border-color);
+:root[data-surface="light"] .ladder-switch-input:not(:checked) + .ladder-switch-slider,
+:root[data-surface="light"] input:not(:checked) + .ladder-switch-slider,
+:root[data-surface="light"] input:not(:checked) + .berry-switch-slider {
+  background: #cbd5e1;
+  border-color: #94a3b8;
 }
 
 :root[data-surface="light"] .berry-control-label {
@@ -23207,7 +23208,7 @@ html[lang="en"] .mobile-h5-app .pokemon-table .th-ing {
   pointer-events: auto !important;
   position: fixed !important;
   right: 16px;
-  bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(101px + env(safe-area-inset-bottom, 0px));
   left: auto;
   top: auto;
   transform: none;
@@ -23308,7 +23309,7 @@ body:not(.fab-scroll-hidden).mobile-h5-app.ladder-active #panel-wiki:has(#wiki-s
 .mobile-h5-app #box-subpanel-list > #box-sidebar-bookmark-handle {
   position: absolute !important;
   right: 16px;
-  bottom: 118px;
+  bottom: 143px;
   left: auto;
   top: auto;
   z-index: 61 !important;
@@ -23317,7 +23318,7 @@ body:not(.fab-scroll-hidden).mobile-h5-app.ladder-active #panel-wiki:has(#wiki-s
 .mobile-h5-app #box-subpanel-list > #box-fab-container {
   position: absolute !important;
   right: 16px !important;
-  bottom: 14px !important;
+  bottom: 39px !important;
   left: auto !important;
   top: auto !important;
   z-index: 60 !important;
@@ -23328,7 +23329,7 @@ body:not(.fab-scroll-hidden).mobile-h5-app.ladder-active #panel-wiki:has(#wiki-s
 .mobile-h5-app #wiki-subpanel-skills_ladder > #skill-ladder-sidebar-bookmark-handle {
   position: absolute !important;
   right: 16px;
-  bottom: 14px;
+  bottom: 39px;
   left: auto;
   top: auto;
   z-index: 60 !important;
@@ -23337,7 +23338,7 @@ body:not(.fab-scroll-hidden).mobile-h5-app.ladder-active #panel-wiki:has(#wiki-s
 .mobile-h5-app #wiki-subpanel-ingredients > #ladder-recipe-highlight-fab {
   position: absolute !important;
   right: 16px;
-  bottom: 76px;
+  bottom: 101px;
   left: auto;
   top: auto;
   z-index: 60 !important;
@@ -23389,7 +23390,7 @@ body:not(.mobile-h5-app) #panel-box.box-lab-active .box-fab-container {
 
 /* 盒子頁面篩選按鈕：置於新增寶可夢 FAB (box-fab-container) 的上方，避免初始重疊覆蓋（不加 !important 以利拖曳定位） */
 .mobile-h5-app #box-sidebar-bookmark-handle {
-  bottom: 118px;
+  bottom: 143px;
 }
 
 .mobile-h5-app .sidebar-bookmark-handle .bookmark-text,
@@ -29778,7 +29779,7 @@ body.box-lab-active #box-subpanel-lab {
 /* 7. 原生 App 浮動操作按鈕 (直接綁定於 #box-subpanel-list 頁面容器內) */
 .mobile-h5-app .box-fab-container {
   position: absolute !important;
-  bottom: 14px !important;
+  bottom: 39px !important;
   right: 16px !important;
   z-index: 60 !important;
   display: flex !important;
@@ -31871,6 +31872,49 @@ body:not(.mobile-h5-app) #wiki-subpanel-islands .island-sleep-filters {
   border-color: var(--accent-blue, rgba(56, 189, 248, 0.4));
 }
 
+.island-legendary-switch-label:has(input:checked) {
+  border-color: var(--accent-color, #38bdf8);
+  background: var(--accent-soft-bg, rgba(56, 189, 248, 0.12));
+}
+
+.island-legendary-switch-label .ladder-switch-input:checked + .ladder-switch-slider,
+[data-theme="midnight"]:not([data-theme-inverted="true"]) .island-legendary-switch-label .ladder-switch-input:checked + .ladder-switch-slider {
+  background: var(--accent-gradient, linear-gradient(135deg, #0284c7, #38bdf8));
+  border-color: transparent;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.4);
+}
+
+[data-theme="onyx"]:not([data-theme-inverted="true"]) .island-legendary-switch-label .ladder-switch-input:checked + .ladder-switch-slider,
+[data-theme="emerald"][data-theme-inverted="true"] .island-legendary-switch-label .ladder-switch-input:checked + .ladder-switch-slider {
+  background: linear-gradient(135deg, #475569, #94a3b8);
+  border-color: transparent;
+  box-shadow: 0 0 8px rgba(148, 163, 184, 0.4);
+}
+
+[data-theme="dawn"][data-theme-inverted="true"] .island-legendary-switch-label .ladder-switch-input:checked + .ladder-switch-slider {
+  background: linear-gradient(135deg, #f59e0b, #fbbf24);
+  border-color: transparent;
+  box-shadow: 0 0 8px rgba(251, 191, 36, 0.4);
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .island-legendary-switch-label .ladder-switch-input:checked + .ladder-switch-slider,
+[data-theme="midnight"][data-theme-inverted="true"] .island-legendary-switch-label .ladder-switch-input:checked + .ladder-switch-slider {
+  background: linear-gradient(135deg, #0284c7, #38bdf8);
+  border-color: transparent;
+  box-shadow: 0 0 8px rgba(2, 132, 199, 0.35);
+}
+
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .island-legendary-switch-label .ladder-switch-input:checked + .ladder-switch-slider,
+[data-theme="onyx"][data-theme-inverted="true"] .island-legendary-switch-label .ladder-switch-input:checked + .ladder-switch-slider {
+  background: linear-gradient(135deg, #334155, #475569);
+  border-color: transparent;
+  box-shadow: 0 0 8px rgba(71, 85, 105, 0.35);
+}
+
+.island-legendary-switch-label .ladder-switch-input:checked ~ .ladder-switch-text {
+  color: var(--accent-color, #38bdf8);
+}
+
 /* Sleep Filters Segmented Bar */
 .island-sleep-filters {
   display: flex;
@@ -32505,7 +32549,7 @@ body:not(.mobile-h5-app) .island-sleep-cell-wrap:hover {
   position: absolute !important;
   right: 16px;
   left: auto;
-  bottom: 76px;
+  bottom: 101px;
   width: 50px !important;
   height: 50px !important;
 }
