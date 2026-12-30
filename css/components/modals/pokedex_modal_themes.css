@@ -391,9 +391,13 @@
   font-weight: 700 !important;
   color: var(--text-secondary);
 }
-#pokedex-detail-modal .pokedex-modal-title { font-size: 16px; }
-#pokedex-detail-modal .pokedex-controls-container { display: flex; flex-direction: column; }
-#pokedex-detail-modal .box-mainskill-name-badge { display: inline-flex; align-items: center; border-radius: 6px; }
+#pokedex-detail-modal .pokedex-modal-title { font-size: 16px !important; font-weight: 400 !important; gap: 12px !important; }
+#pokedex-detail-modal .pokedex-controls-container { display: flex !important; flex-direction: column !important; grid-template-columns: none !important; }
+#pokedex-detail-modal .pokedex-controls-container .box-form-group { position: relative; display: flex; flex-direction: column; gap: 2px; }
+#pokedex-detail-modal .pokedex-strategy-card .strategy-item { background: transparent; border: none; border-radius: 0; padding: 6px 0; }
+#pokedex-detail-modal .box-mainskill-name-badge { display: inline-flex; align-items: center; border-radius: 6px; max-width: 100%; overflow: hidden; }
+#pokedex-detail-modal .box-subskill-palette { border-radius: 8px; }
+body:not(.mobile-h5-app) #pokedex-detail-modal .box-subskill-slots-row .box-subskill-slot-btn { border: none !important; }
 #pokedex-detail-modal .pokedex-subskill-header-row .box-form-label { width: auto !important; flex: 1 1 auto; min-width: 0 !important; }
 
 /* 圖鑑詳情彈窗專屬：主技能無外框、選單貼近標題、睡飽飽獎章與主技能並列行 */

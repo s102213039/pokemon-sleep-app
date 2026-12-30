@@ -5,6 +5,21 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-30 深度覆核補齊圖鑑詳情／道具彈窗與側邊欄 2 欄網格 3 項殘留跨分包 CSS 覆寫（Desktop + H5 雙端 0 Diff）
+
+- **覆核發現與根因**：針對前次 `14eccc11` 修復進行逐元素 `getComputedStyle` 全量冷啟動 diff 覆核，在桌面版（`1366x900`）與行動版 H5（`390x844`）實測仍抓出 3 項殘留跨分包覆寫缺陷：
+  1. **圖鑑詳情彈窗（`#pokedex-detail-modal`）載入 `tab-box.min.css` 與 `tab-wiki.min.css` 後仍產生 51 項桌面端 / 128 項 H5 端樣式偏移**：
+     - `pokedex_modal.js` 誤掛僅屬於倉庫分頁的 `.mobile-box-sheet` class，導致 H5 載入 `tab-box.min.css`（`mobile/box_edit.css`）後 `.box-form-label { width: 100% !important }` 把等級標題撐寬（`111.97px -> 197.47px`）並使 `.pokedex-level-header-row` 換行翻倍（`26.5px -> 50.75px`），同時覆寫主技能列寬高與食材條內距。
+     - 桌面端 `.pokedex-strategy-card .strategy-item` 依賴 `tab-wiki.min.css` 的 padding（`0px -> 6px`，H5 為 `4px`）；`.box-subskill-slot-btn` 桌面無框規則遺留於 `tab-box.min.css`（邊框 `1.5px -> 0px`）；`.box-modal-title`／`.box-modal-header`／`.box-form-group` 亦於載入後覆寫圖鑑彈窗間距與字重。
+     - **修復**：自 [pokedex_modal.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/pokedex/pokedex_modal.js) 移除誤掛的 `.mobile-box-sheet`，並於 [pokedex_modal_hero.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/components/modals/pokedex_modal_hero.css)、[pokedex_modal_themes.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/components/modals/pokedex_modal_themes.css)、[modal_pokedex_sheet.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/modal_pokedex_sheet.css) 完整自包含並隔離上述規則。
+  2. **百科道具詳情彈窗（`#wiki-item-detail-modal`）載入 `tab-box.min.css` 後仍產生 9 項桌面端 / 53 項 H5 端樣式偏移**：
+     - `.wiki-item-modal-body` 未以 `#wiki-item-detail-modal` 提升權重，桌面端 `gap` 遭 `.box-modal-body` 覆寫（`14px -> 20px`）；H5 端更因 `.mobile-box-sheet .box-modal-body` 導致內距與間距塌縮（`padding: 16px 18px -> 6px 14px`、`gap: 14px -> 8px`），且對話框 `border-top`、`box-shadow` 與 `z-index` 被覆寫。
+     - **修復**：於 [wiki_item_modal.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/components/modals/wiki_item_modal.css) 完整鎖定 `#wiki-item-detail-modal` 內 `.wiki-item-modal-header`、`.wiki-item-modal-body`、`.wiki-item-modal-close-btn` 與 H5 `.wiki-item-modal-dialog.mobile-modal-sheet` 權重與屬性。
+  3. **側邊欄 `.sidebar-2col-tags` 基礎網格規則遺落於 `tab-recipes.min.css`（`recipes_cards.css`）**：
+     - 導致未切換食譜分頁前其他分頁缺少 `.sidebar-2col-tags` 基礎 Grid 規則，且載入 `tab-recipes.min.css` 後會反蓋百科技能側邊欄 `.sidebar-skills-list.sidebar-2col-tags`（`repeat(2, minmax(0, 1fr)) -> repeat(2, 1fr)`）。
+     - **修復**：將 `.sidebar-2col-tags`（採用 `repeat(2, minmax(0, 1fr))`）自 [recipes_cards.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/recipes_cards.css) 歸位至核心 [pokedex_sidebar.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/pokedex_sidebar.css)。
+- **回歸測試與驗證**：於 [test_r1_r5_theme_pwa_css.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/test_r1_r5_theme_pwa_css.js) 補齊上述 3 項回歸防線；重建全量生產資產並通過 `tests/run_tests.js --fast --no-build`（182 / 182 通過）；`ego-browser` 實測桌面版（Midnight 深色 / Dawn 淺色）與行動版 H5（Midnight 深色 / Emerald 淺色）下 `#pokedex-detail-modal`、`#wiki-item-detail-modal` 與 `.sidebar-2col-tags` 載入延遲 CSS 前後全數歸零（0 diff）。
+
 ## 交接：2026-12-30 全專案延遲載入分包與近期改動地毯式體檢暨 7 項跨分頁 CSS/JS 退化全面修復
 
 - **背景與檢查方式**：針對分包 CSS／JS（`core-desktop`、`core-mobile`、`modals-shared`、`tab-recipes`、`tab-wiki`、`tab-box`、`tab-news`）及近期重大改動，先以靜態跨分包依賴掃描比對所有模組引用之 class 與歸屬分包，再以 `ego-browser` 在桌面版（`index.html`）與行動版 H5（`app/index.html`）冷啟動下實測「延遲 CSS 載入前 vs 載入後」之逐元素 `getComputedStyle` 差異。

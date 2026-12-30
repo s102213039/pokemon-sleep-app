@@ -1463,6 +1463,15 @@ check('Perf-5: Consolidated boot-core, lazy wiki/i18n/modal chunks, @2x.webp sib
   assert(!tabNewsCss.includes('.wiki-two-col-grid'), 'tab-news.min.css must not contain stray .wiki-two-col-grid rules');
   assert(tabWikiCss.includes('#wiki-item-detail-modal .wiki-item-modal-dialog'), 'tab-wiki.min.css must scope #wiki-item-detail-modal .wiki-item-modal-dialog against tab-box override');
   assert(tabWikiCss.includes('#wiki-item-detail-modal .wiki-item-modal-header'), 'tab-wiki.min.css must scope #wiki-item-detail-modal .wiki-item-modal-header against tab-box override');
+  assert(tabWikiCss.includes('#wiki-item-detail-modal .wiki-item-modal-body'), 'tab-wiki.min.css must scope #wiki-item-detail-modal .wiki-item-modal-body against tab-box override');
+  assert(coreDeskCss.includes('.sidebar-2col-tags{') && coreMobCss.includes('.sidebar-2col-tags{'), 'core CSS bundles must own .sidebar-2col-tags base grid rule');
+  assert(!tabRecipesCss.includes('.sidebar-2col-tags{'), 'tab-recipes.min.css must not duplicate/override .sidebar-2col-tags');
+  assert(coreDeskCss.includes('#pokedex-detail-modal .pokedex-strategy-card .strategy-item'), 'core CSS must self-contain #pokedex-detail-modal .pokedex-strategy-card .strategy-item');
+  assert(coreDeskCss.includes('#pokedex-detail-modal .pokedex-modal-title'), 'core CSS must scope #pokedex-detail-modal .pokedex-modal-title against tab-box override');
+  assert(coreDeskCss.includes('body:not(.mobile-h5-app) #pokedex-detail-modal .box-subskill-slots-row .box-subskill-slot-btn'), 'core CSS must self-contain desktop borderless subskill slots for #pokedex-detail-modal');
+  assert(coreMobCss.includes('.mobile-h5-app #pokedex-detail-modal .pokedex-level-header-left .box-form-label.pokedex-level-label'), 'core-mobile.min.css must isolate #pokedex-detail-modal H5 level label width');
+  const pokedexModalJs = fs.readFileSync(path.join(ROOT_DIR, 'js/modules/pokedex/pokedex_modal.js'), 'utf8');
+  assert(!pokedexModalJs.includes('mobile-box-sheet'), 'pokedex_modal.js must not attach tab-box-owned .mobile-box-sheet class to #pokedex-detail-modal');
   const pokedexCalcJs = fs.readFileSync(path.join(ROOT_DIR, 'js/modules/pokedex/pokedex_calc.js'), 'utf8');
   assert(pokedexCalcJs.includes('function openPokedexEvoItemModal') && pokedexCalcJs.includes("window.ensureTabModules('wiki')") && pokedexCalcJs.includes("window.loadLazyCssForTab('wiki')"), 'pokedex_calc.js must lazy-load wiki JS+CSS before opening evolution item detail modal');
 });

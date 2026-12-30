@@ -502,6 +502,14 @@ html:not(.mobile-h5-html) #detail-subfilters-container {
   width: 100%;
 }
 
+/* 側邊欄 2 欄網格（料理種類 / 技能 / 盒子篩選共用，歸屬 core 避免受 tab-recipes 延遲載入影響） */
+.sidebar-2col-tags {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  width: 100%;
+}
+
 .sidebar-specialty-tags .tag-btn,
 .sidebar-skills-list .tag-btn,
 .sidebar-2col-tags .tag-btn {

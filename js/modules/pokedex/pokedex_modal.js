@@ -99,7 +99,7 @@ function renderPokedexDetailModalContent() {
 
   modalEl.innerHTML = `
     <div class="pokedex-modal-backdrop-dismiss" onclick="window.PokemonApp.closePokemonDetailModal()"></div>
-    <div class="box-modal-dialog pokedex-modal-dialog mobile-box-sheet bottom-sheet mobile-modal-sheet" role="dialog" aria-modal="true">
+    <div class="box-modal-dialog pokedex-modal-dialog bottom-sheet mobile-modal-sheet" role="dialog" aria-modal="true">
       <!-- 頂部標題列 (編號與進化石/樹果/專長並列於首行、名稱獨佔次行防重疊、單行水平基礎數值) -->
       <div class="box-modal-header pokedex-modal-header">
         <div class="pokedex-modal-header-main">

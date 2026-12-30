@@ -397,6 +397,7 @@
 .mobile-h5-app #pokedex-detail-modal .pokedex-controls-container {
   display: flex !important;
   flex-direction: column !important;
+  grid-template-columns: none !important;
   justify-content: flex-start !important;
   align-items: stretch !important;
   gap: 8px !important;
@@ -409,6 +410,7 @@
 }
 
 .mobile-h5-app #pokedex-detail-modal .box-form-group {
+  position: relative !important;
   display: flex !important;
   flex-direction: column !important;
   flex: 0 0 auto !important;
@@ -417,6 +419,23 @@
   margin: 0 !important;
   margin-bottom: 0 !important;
   gap: 4px !important;
+}
+
+.mobile-h5-app #pokedex-detail-modal .box-form-label {
+  text-align: left !important;
+}
+
+.mobile-h5-app #pokedex-detail-modal .pokedex-level-header-left .box-form-label.pokedex-level-label {
+  width: auto !important;
+  flex: 0 0 auto !important;
+}
+
+.mobile-h5-app #pokedex-detail-modal .pokedex-modal-close-btn {
+  font-size: 13px !important;
+}
+
+.mobile-h5-app #pokedex-detail-modal .pokedex-strategy-card .strategy-item {
+  padding: 4px 0 !important;
 }
 
 .mobile-h5-app #pokedex-detail-modal .box-form-row-inline {

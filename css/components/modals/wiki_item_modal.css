@@ -57,6 +57,8 @@
 
 #wiki-item-detail-modal .wiki-item-modal-header,
 .wiki-item-modal-header {
+  position: relative;
+  z-index: 2;
   padding: 14px 18px;
   border-bottom: 1px solid var(--border-color);
   display: flex;
@@ -137,6 +139,7 @@
   background: transparent !important;
   border: 1.5px solid #ffffff !important;
   color: #ffffff !important;
+  font-size: 16px !important;
   box-shadow: none !important;
   padding: 0 !important;
   margin: 0 !important;
@@ -168,6 +171,7 @@
 }
 
 /* Single Frame Rule: Modal Body and Sections have no outer duplicate borders */
+#wiki-item-detail-modal .wiki-item-modal-body,
 .wiki-item-modal-body {
   border: none !important;
   background: transparent !important;
@@ -178,7 +182,7 @@
   overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 14px !important;
   flex: 1 1 auto;
 }
 
@@ -607,12 +611,15 @@
 
 .mobile-h5-app #wiki-item-detail-modal .wiki-item-modal-dialog.mobile-modal-sheet {
   position: relative !important;
+  z-index: 2 !important;
   bottom: auto !important;
   left: auto !important;
   right: auto !important;
   width: 100% !important;
   max-width: 100% !important;
   background: var(--bg-card-solid, #131d31) !important;
+  border-top: 1px solid var(--border-color, rgba(255, 255, 255, 0.14)) !important;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5) !important;
   border-top-left-radius: 20px !important;
   border-top-right-radius: 20px !important;
   border-bottom-left-radius: 0 !important;
@@ -632,7 +639,8 @@
 
 .mobile-h5-app #wiki-item-detail-modal .wiki-item-modal-dialog.mobile-modal-sheet .wiki-item-modal-body {
   border-radius: 0;
-  padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important;
+  padding: 16px 18px calc(16px + env(safe-area-inset-bottom, 0px)) !important;
+  gap: 14px !important;
 }
 
 /* Overlay Exit Animations */

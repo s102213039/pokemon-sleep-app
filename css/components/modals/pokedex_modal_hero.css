@@ -91,6 +91,8 @@
 /* 頂部標題列 */
 #pokedex-detail-modal .pokedex-modal-header,
 .pokedex-modal-header {
+  position: relative;
+  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -122,6 +124,7 @@
   flex-shrink: 0;
 }
 
+#pokedex-detail-modal .pokedex-modal-title,
 .pokedex-modal-title {
   display: flex;
   align-items: center;

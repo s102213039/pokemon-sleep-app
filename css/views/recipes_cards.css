@@ -330,14 +330,6 @@ body:not(.mobile-h5-app) .recipe-main-content #recipe-content-area .pokemon-tabl
   object-fit: contain !important;
 }
 
-/* 料理種類 2 欄網格 */
-.sidebar-2col-tags {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 4px;
-  width: 100%;
-}
-
 /* 食譜側邊欄食材圖標按鈕（7 列自適應網格，對齊圖鑑樣式） */
 .sidebar-icon-grid .ing-picker-btn {
   display: flex !important;
