@@ -391,25 +391,19 @@ html[data-theme="emerald"][data-theme-inverted="true"] .search-filtering-badge {
   transform: translateY(-50%) scale(1.1) !important;
 }
 
-/*  最終進化切換開關 (Final Evolution Switch Button) */
+/* 最終進化切換開關 (無外框透明容器，僅開關滑塊呈現色差與動畫) */
 .final-evo-switch-label {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
-  background: var(--bg-card-inner);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  padding: 7px 14px;
+  gap: 8px;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0;
   cursor: pointer;
   user-select: none;
-  transition: background-color 0.2s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   height: 40px;
   box-sizing: border-box;
-}
-
-.final-evo-switch-label:hover {
-  background: var(--bg-card-hover);
-  border-color: rgba(56, 189, 248, 0.4);
 }
 
 .switch-checkbox {
@@ -447,30 +441,30 @@ html[data-theme="emerald"][data-theme-inverted="true"] .search-filtering-badge {
 .switch-checkbox:checked + .switch-slider,
 [data-theme="midnight"]:not([data-theme-inverted="true"]) .switch-checkbox:checked + .switch-slider {
   background: var(--accent-gradient, linear-gradient(135deg, #0284c7, #38bdf8));
-  box-shadow: 0 0 8px rgba(56, 189, 248, 0.4);
+  box-shadow: none;
 }
 
 [data-theme="onyx"]:not([data-theme-inverted="true"]) .switch-checkbox:checked + .switch-slider,
 [data-theme="emerald"][data-theme-inverted="true"] .switch-checkbox:checked + .switch-slider {
   background: linear-gradient(135deg, #475569, #94a3b8);
-  box-shadow: 0 0 8px rgba(148, 163, 184, 0.4);
+  box-shadow: none;
 }
 
 [data-theme="dawn"][data-theme-inverted="true"] .switch-checkbox:checked + .switch-slider {
   background: linear-gradient(135deg, #f59e0b, #fbbf24);
-  box-shadow: 0 0 8px rgba(251, 191, 36, 0.4);
+  box-shadow: none;
 }
 
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .switch-checkbox:checked + .switch-slider,
 [data-theme="midnight"][data-theme-inverted="true"] .switch-checkbox:checked + .switch-slider {
   background: linear-gradient(135deg, #0284c7, #38bdf8);
-  box-shadow: 0 0 8px rgba(2, 132, 199, 0.35);
+  box-shadow: none;
 }
 
 [data-theme="emerald"]:not([data-theme-inverted="true"]) .switch-checkbox:checked + .switch-slider,
 [data-theme="onyx"][data-theme-inverted="true"] .switch-checkbox:checked + .switch-slider {
   background: linear-gradient(135deg, #334155, #475569);
-  box-shadow: 0 0 8px rgba(71, 85, 105, 0.35);
+  box-shadow: none;
 }
 
 .switch-checkbox:checked + .switch-slider::before {
@@ -498,14 +492,8 @@ html[data-theme="emerald"][data-theme-inverted="true"] .search-filtering-badge {
 .switch-text {
   font-size: 13px;
   font-weight: 600;
-  color: var(--text-secondary);
-  transition: color 0.2s ease;
-  white-space: nowrap;
-}
-
-.switch-checkbox:checked ~ .switch-text {
   color: var(--text-primary);
-  font-weight: 700;
+  white-space: nowrap;
 }
 
 .sort-box {

@@ -2083,25 +2083,19 @@ html[data-theme="emerald"][data-theme-inverted="true"] .search-filtering-badge {
   transform: translateY(-50%) scale(1.1) !important;
 }
 
-/*  最終進化切換開關 (Final Evolution Switch Button) */
+/* 最終進化切換開關 (無外框透明容器，僅開關滑塊呈現色差與動畫) */
 .final-evo-switch-label {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
-  background: var(--bg-card-inner);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  padding: 7px 14px;
+  gap: 8px;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0;
   cursor: pointer;
   user-select: none;
-  transition: background-color 0.2s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   height: 40px;
   box-sizing: border-box;
-}
-
-.final-evo-switch-label:hover {
-  background: var(--bg-card-hover);
-  border-color: rgba(56, 189, 248, 0.4);
 }
 
 .switch-checkbox {
@@ -2139,30 +2133,30 @@ html[data-theme="emerald"][data-theme-inverted="true"] .search-filtering-badge {
 .switch-checkbox:checked + .switch-slider,
 [data-theme="midnight"]:not([data-theme-inverted="true"]) .switch-checkbox:checked + .switch-slider {
   background: var(--accent-gradient, linear-gradient(135deg, #0284c7, #38bdf8));
-  box-shadow: 0 0 8px rgba(56, 189, 248, 0.4);
+  box-shadow: none;
 }
 
 [data-theme="onyx"]:not([data-theme-inverted="true"]) .switch-checkbox:checked + .switch-slider,
 [data-theme="emerald"][data-theme-inverted="true"] .switch-checkbox:checked + .switch-slider {
   background: linear-gradient(135deg, #475569, #94a3b8);
-  box-shadow: 0 0 8px rgba(148, 163, 184, 0.4);
+  box-shadow: none;
 }
 
 [data-theme="dawn"][data-theme-inverted="true"] .switch-checkbox:checked + .switch-slider {
   background: linear-gradient(135deg, #f59e0b, #fbbf24);
-  box-shadow: 0 0 8px rgba(251, 191, 36, 0.4);
+  box-shadow: none;
 }
 
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .switch-checkbox:checked + .switch-slider,
 [data-theme="midnight"][data-theme-inverted="true"] .switch-checkbox:checked + .switch-slider {
   background: linear-gradient(135deg, #0284c7, #38bdf8);
-  box-shadow: 0 0 8px rgba(2, 132, 199, 0.35);
+  box-shadow: none;
 }
 
 [data-theme="emerald"]:not([data-theme-inverted="true"]) .switch-checkbox:checked + .switch-slider,
 [data-theme="onyx"][data-theme-inverted="true"] .switch-checkbox:checked + .switch-slider {
   background: linear-gradient(135deg, #334155, #475569);
-  box-shadow: 0 0 8px rgba(71, 85, 105, 0.35);
+  box-shadow: none;
 }
 
 .switch-checkbox:checked + .switch-slider::before {
@@ -2190,14 +2184,8 @@ html[data-theme="emerald"][data-theme-inverted="true"] .search-filtering-badge {
 .switch-text {
   font-size: 13px;
   font-weight: 600;
-  color: var(--text-secondary);
-  transition: color 0.2s ease;
-  white-space: nowrap;
-}
-
-.switch-checkbox:checked ~ .switch-text {
   color: var(--text-primary);
-  font-weight: 700;
+  white-space: nowrap;
 }
 
 .sort-box {
@@ -2541,8 +2529,8 @@ html[data-theme="emerald"][data-theme-inverted="true"] .search-filtering-badge {
     transform-origin: left center;
   }
   html[data-sidebar-density="tight"] body:not(.mobile-h5-app) .sidebar-switch-compact {
-    padding: 3px 2px 3px 4px;
-    min-height: 24px;
+    padding: 1px 0;
+    min-height: 22px;
   }
   html[data-sidebar-density="tight"] body:not(.mobile-h5-app) :is(.subfilter-icon-btn, .sidebar-icon-grid .ing-picker-btn) {
     padding: 1px !important;
@@ -2686,23 +2674,17 @@ html[data-theme="emerald"][data-theme-inverted="true"] .search-filtering-badge {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 4px 4px 4px 6px;
-  background: var(--bg-card-inner, rgba(255, 255, 255, 0.03));
-  border: 1px solid var(--border-color);
-  border-radius: 8px;
+  padding: 2px 0;
+  background: transparent;
+  border: none;
+  border-radius: 0;
   cursor: pointer;
   margin: 0;
   box-sizing: border-box;
-  min-height: 28px;
+  min-height: 26px;
   width: 100%;
   min-width: 0;
-  gap: 2px;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
-}
-
-.sidebar-switch-compact:hover {
-  background: var(--bg-sidebar-btn-hover);
-  border-color: var(--accent-blue, rgba(56, 189, 248, 0.4));
+  gap: 4px;
 }
 
 .sidebar-switch-compact .sidebar-final-evo-text {
@@ -11042,20 +11024,14 @@ body:not(.mobile-h5-app) .box-subskill-slots-row .box-subskill-slot-btn.slot-unr
   gap: 8px;
   cursor: pointer;
   user-select: none;
-  background: var(--bg-input, var(--bg-card-inner));
-  border: 1px solid var(--border-color);
-  border-radius: 8px;
-  padding: 8px 12px;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0;
   box-sizing: border-box;
   min-height: 40px;
   height: 40px;
   width: 100%;
-  transition: border-color 0.2s ease, background-color 0.2s ease;
-}
-
-.calc-switch-label:hover {
-  border-color: var(--accent-blue, #38bdf8);
-  background: var(--bg-card-hover, rgba(255, 255, 255, 0.05));
 }
 
 .calc-nature-select-wrap {
@@ -13609,8 +13585,8 @@ body.ing-rank-modal-open .wiki-skill-coordinate-ladder .ladder-node-tooltip {
 .ladder-top15-switch-label input:checked + .ladder-switch-slider,
 .ladder-switch-input:checked + .ladder-switch-slider {
   background: var(--color-accent-gold, #f59e0b);
-  border-color: var(--color-accent-gold, #f59e0b);
-  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.22);
+  border-color: transparent;
+  box-shadow: none;
 }
 
 .ladder-switch-label input#ladder-speed-m-toggle:checked + .ladder-switch-slider,
@@ -13619,36 +13595,27 @@ body.ing-rank-modal-open .wiki-skill-coordinate-ladder .ladder-node-tooltip {
 .ladder-top15-switch-label input#ladder-final-only-switch:checked + .ladder-switch-slider,
 .ladder-top15-switch-label input#skill-ladder-final-only-switch:checked + .ladder-switch-slider {
   background: #0284c7;
-  border-color: #0284c7;
-  box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.24);
+  border-color: transparent;
+  box-shadow: none;
 }
 
 .ladder-switch-label input#ladder-nature-ing-toggle:checked + .ladder-switch-slider {
   background: #10b981;
-  border-color: #10b981;
-  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.24);
+  border-color: transparent;
+  box-shadow: none;
 }
 
 .ladder-switch-label input#ladder-nature-speed-toggle:checked + .ladder-switch-slider {
   background: #8b5cf6;
-  border-color: #8b5cf6;
-  box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.24);
+  border-color: transparent;
+  box-shadow: none;
 }
 
 .ladder-switch-label input#ladder-skill-draw-toggle:checked + .ladder-switch-slider,
 .ladder-top15-switch-label input#ladder-skill-draw-toggle:checked + .ladder-switch-slider {
   background: #a855f7;
-  border-color: #a855f7;
-  box-shadow: 0 0 0 2px rgba(168, 85, 247, 0.25);
-}
-
-.ladder-switch-label input#ladder-skill-draw-toggle:checked ~ .ladder-switch-text,
-.ladder-top15-switch-label input#ladder-skill-draw-toggle:checked ~ .ladder-switch-text {
-  color: #c084fc;
-}
-
-.ladder-switch-input:checked ~ .ladder-switch-text {
-  color: var(--accent-blue, #0284c7);
+  border-color: transparent;
+  box-shadow: none;
 }
 
 .ladder-switch-label input:checked + .ladder-switch-slider::before,
@@ -13991,8 +13958,8 @@ body.ing-rank-modal-open .wiki-skill-coordinate-ladder .ladder-node-tooltip {
 
 .berry-switch-label input:checked + .berry-switch-slider {
   background: #f59e0b;
-  border-color: #f59e0b;
-  box-shadow: 0 0 8px rgba(245, 158, 11, 0.5);
+  border-color: transparent;
+  box-shadow: none;
 }
 
 .berry-switch-label input:checked + .berry-switch-slider::before {
@@ -14252,13 +14219,8 @@ body.ing-rank-modal-open .wiki-skill-coordinate-ladder .ladder-node-tooltip {
 :root[data-surface="light"] .ladder-top15-switch-label input#ladder-skill-draw-toggle:checked + .ladder-switch-slider,
 :root[data-surface="light"] .ladder-switch-label input#ladder-skill-draw-toggle:checked + .ladder-switch-slider {
   background: #7e22ce;
-  border-color: #7e22ce;
-  box-shadow: 0 0 6px rgba(126, 34, 206, 0.3);
-}
-
-:root[data-surface="light"] .ladder-top15-switch-label input#ladder-skill-draw-toggle:checked ~ .ladder-switch-text,
-:root[data-surface="light"] .ladder-switch-label input#ladder-skill-draw-toggle:checked ~ .ladder-switch-text {
-  color: #7e22ce;
+  border-color: transparent;
+  box-shadow: none;
 }
 
 [data-theme="onyx"]:not([data-theme-inverted="true"]) .tooltip-yield-breakdown  {
@@ -14362,19 +14324,10 @@ body.ing-rank-modal-open .wiki-skill-coordinate-ladder .ladder-node-tooltip {
 [data-theme="dawn"][data-theme-inverted="true"] .ladder-top15-switch-label input#ladder-skill-draw-toggle:checked + .ladder-switch-slider,
 [data-theme="dawn"][data-theme-inverted="true"] .ladder-switch-label input#ladder-skill-draw-toggle:checked + .ladder-switch-slider,
 [data-theme="emerald"][data-theme-inverted="true"] .ladder-top15-switch-label input#ladder-skill-draw-toggle:checked + .ladder-switch-slider,
-[data-theme="emerald"][data-theme-inverted="true"] .ladder-switch-label input#ladder-skill-draw-toggle:checked + .ladder-switch-slider  {
+[data-theme="emerald"][data-theme-inverted="true"] .ladder-switch-label input#ladder-skill-draw-toggle:checked + .ladder-switch-slider {
   background: #9333ea;
-  border-color: #c084fc;
-  box-shadow: 0 0 6px rgba(168, 85, 247, 0.5);
-}
-
-[data-theme="onyx"]:not([data-theme-inverted="true"]) .ladder-top15-switch-label input#ladder-skill-draw-toggle:checked ~ .ladder-switch-text,
-[data-theme="onyx"]:not([data-theme-inverted="true"]) .ladder-switch-label input#ladder-skill-draw-toggle:checked ~ .ladder-switch-text,
-[data-theme="dawn"][data-theme-inverted="true"] .ladder-top15-switch-label input#ladder-skill-draw-toggle:checked ~ .ladder-switch-text,
-[data-theme="dawn"][data-theme-inverted="true"] .ladder-switch-label input#ladder-skill-draw-toggle:checked ~ .ladder-switch-text,
-[data-theme="emerald"][data-theme-inverted="true"] .ladder-top15-switch-label input#ladder-skill-draw-toggle:checked ~ .ladder-switch-text,
-[data-theme="emerald"][data-theme-inverted="true"] .ladder-switch-label input#ladder-skill-draw-toggle:checked ~ .ladder-switch-text  {
-  color: #d8b4fe;
+  border-color: transparent;
+  box-shadow: none;
 }
 
 @media (max-width: 900px) {
@@ -23907,17 +23860,17 @@ html.overlay-open,
   box-sizing: border-box !important;
 }
 
-/* 3. 漂亮成功開關與滑桿 */
+/* 3. 漂亮成功開關與滑桿 (開關容器維持透明無外框) */
 .mobile-h5-app .recipe-filter-sidebar .sidebar-switch-compact {
   width: 100% !important;
   box-sizing: border-box !important;
   display: flex !important;
   justify-content: space-between !important;
   align-items: center !important;
-  padding: 4px 8px !important;
-  background: var(--bg-sidebar-btn, rgba(30, 41, 59, 0.65)) !important;
-  border: 1px solid var(--border-color) !important;
-  border-radius: 6px !important;
+  padding: 2px 0 !important;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
   margin-bottom: 6px !important;
 }
 
@@ -26002,10 +25955,12 @@ html.overlay-open,
 .mobile-h5-app .calc-switch-label {
   width: 100% !important;
   box-sizing: border-box !important;
-  padding: 6px 8px !important;
+  padding: 0 !important;
   height: 36px !important;
   min-height: 36px !important;
-  border-radius: 8px !important;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
   gap: 6px !important;
   justify-content: flex-start;
 }
@@ -31860,59 +31815,43 @@ body:not(.mobile-h5-app) #wiki-subpanel-islands .island-sleep-filters {
   -webkit-user-select: none;
   margin: 0;
   flex-shrink: 0;
-  padding: 3px 8px 3px 6px;
-  border-radius: 14px;
-  background: var(--bg-card-inner, rgba(255, 255, 255, 0.05));
-  border: 1px solid var(--border-color-subtle, rgba(255, 255, 255, 0.12));
-  transition: background-color 0.2s ease, border-color 0.2s ease;
-}
-
-.island-legendary-switch-label:hover {
-  background: var(--bg-card-hover, rgba(255, 255, 255, 0.08));
-  border-color: var(--accent-blue, rgba(56, 189, 248, 0.4));
-}
-
-.island-legendary-switch-label:has(input:checked) {
-  border-color: var(--accent-color, #38bdf8);
-  background: var(--accent-soft-bg, rgba(56, 189, 248, 0.12));
+  padding: 0;
+  background: transparent;
+  border: none;
 }
 
 .island-legendary-switch-label .ladder-switch-input:checked + .ladder-switch-slider,
 [data-theme="midnight"]:not([data-theme-inverted="true"]) .island-legendary-switch-label .ladder-switch-input:checked + .ladder-switch-slider {
   background: var(--accent-gradient, linear-gradient(135deg, #0284c7, #38bdf8));
   border-color: transparent;
-  box-shadow: 0 0 8px rgba(56, 189, 248, 0.4);
+  box-shadow: none;
 }
 
 [data-theme="onyx"]:not([data-theme-inverted="true"]) .island-legendary-switch-label .ladder-switch-input:checked + .ladder-switch-slider,
 [data-theme="emerald"][data-theme-inverted="true"] .island-legendary-switch-label .ladder-switch-input:checked + .ladder-switch-slider {
   background: linear-gradient(135deg, #475569, #94a3b8);
   border-color: transparent;
-  box-shadow: 0 0 8px rgba(148, 163, 184, 0.4);
+  box-shadow: none;
 }
 
 [data-theme="dawn"][data-theme-inverted="true"] .island-legendary-switch-label .ladder-switch-input:checked + .ladder-switch-slider {
   background: linear-gradient(135deg, #f59e0b, #fbbf24);
   border-color: transparent;
-  box-shadow: 0 0 8px rgba(251, 191, 36, 0.4);
+  box-shadow: none;
 }
 
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .island-legendary-switch-label .ladder-switch-input:checked + .ladder-switch-slider,
 [data-theme="midnight"][data-theme-inverted="true"] .island-legendary-switch-label .ladder-switch-input:checked + .ladder-switch-slider {
   background: linear-gradient(135deg, #0284c7, #38bdf8);
   border-color: transparent;
-  box-shadow: 0 0 8px rgba(2, 132, 199, 0.35);
+  box-shadow: none;
 }
 
 [data-theme="emerald"]:not([data-theme-inverted="true"]) .island-legendary-switch-label .ladder-switch-input:checked + .ladder-switch-slider,
 [data-theme="onyx"][data-theme-inverted="true"] .island-legendary-switch-label .ladder-switch-input:checked + .ladder-switch-slider {
   background: linear-gradient(135deg, #334155, #475569);
   border-color: transparent;
-  box-shadow: 0 0 8px rgba(71, 85, 105, 0.35);
-}
-
-.island-legendary-switch-label .ladder-switch-input:checked ~ .ladder-switch-text {
-  color: var(--accent-color, #38bdf8);
+  box-shadow: none;
 }
 
 /* Sleep Filters Segmented Bar */

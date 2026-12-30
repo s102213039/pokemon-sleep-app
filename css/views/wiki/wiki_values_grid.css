@@ -215,13 +215,8 @@
 :root[data-surface="light"] .ladder-top15-switch-label input#ladder-skill-draw-toggle:checked + .ladder-switch-slider,
 :root[data-surface="light"] .ladder-switch-label input#ladder-skill-draw-toggle:checked + .ladder-switch-slider {
   background: #7e22ce;
-  border-color: #7e22ce;
-  box-shadow: 0 0 6px rgba(126, 34, 206, 0.3);
-}
-
-:root[data-surface="light"] .ladder-top15-switch-label input#ladder-skill-draw-toggle:checked ~ .ladder-switch-text,
-:root[data-surface="light"] .ladder-switch-label input#ladder-skill-draw-toggle:checked ~ .ladder-switch-text {
-  color: #7e22ce;
+  border-color: transparent;
+  box-shadow: none;
 }
 
 [data-theme="onyx"]:not([data-theme-inverted="true"]) .tooltip-yield-breakdown  {
@@ -325,19 +320,10 @@
 [data-theme="dawn"][data-theme-inverted="true"] .ladder-top15-switch-label input#ladder-skill-draw-toggle:checked + .ladder-switch-slider,
 [data-theme="dawn"][data-theme-inverted="true"] .ladder-switch-label input#ladder-skill-draw-toggle:checked + .ladder-switch-slider,
 [data-theme="emerald"][data-theme-inverted="true"] .ladder-top15-switch-label input#ladder-skill-draw-toggle:checked + .ladder-switch-slider,
-[data-theme="emerald"][data-theme-inverted="true"] .ladder-switch-label input#ladder-skill-draw-toggle:checked + .ladder-switch-slider  {
+[data-theme="emerald"][data-theme-inverted="true"] .ladder-switch-label input#ladder-skill-draw-toggle:checked + .ladder-switch-slider {
   background: #9333ea;
-  border-color: #c084fc;
-  box-shadow: 0 0 6px rgba(168, 85, 247, 0.5);
-}
-
-[data-theme="onyx"]:not([data-theme-inverted="true"]) .ladder-top15-switch-label input#ladder-skill-draw-toggle:checked ~ .ladder-switch-text,
-[data-theme="onyx"]:not([data-theme-inverted="true"]) .ladder-switch-label input#ladder-skill-draw-toggle:checked ~ .ladder-switch-text,
-[data-theme="dawn"][data-theme-inverted="true"] .ladder-top15-switch-label input#ladder-skill-draw-toggle:checked ~ .ladder-switch-text,
-[data-theme="dawn"][data-theme-inverted="true"] .ladder-switch-label input#ladder-skill-draw-toggle:checked ~ .ladder-switch-text,
-[data-theme="emerald"][data-theme-inverted="true"] .ladder-top15-switch-label input#ladder-skill-draw-toggle:checked ~ .ladder-switch-text,
-[data-theme="emerald"][data-theme-inverted="true"] .ladder-switch-label input#ladder-skill-draw-toggle:checked ~ .ladder-switch-text  {
-  color: #d8b4fe;
+  border-color: transparent;
+  box-shadow: none;
 }
 
 @media (max-width: 900px) {

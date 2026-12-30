@@ -114,59 +114,43 @@
   -webkit-user-select: none;
   margin: 0;
   flex-shrink: 0;
-  padding: 3px 8px 3px 6px;
-  border-radius: 14px;
-  background: var(--bg-card-inner, rgba(255, 255, 255, 0.05));
-  border: 1px solid var(--border-color-subtle, rgba(255, 255, 255, 0.12));
-  transition: background-color 0.2s ease, border-color 0.2s ease;
-}
-
-.island-legendary-switch-label:hover {
-  background: var(--bg-card-hover, rgba(255, 255, 255, 0.08));
-  border-color: var(--accent-blue, rgba(56, 189, 248, 0.4));
-}
-
-.island-legendary-switch-label:has(input:checked) {
-  border-color: var(--accent-color, #38bdf8);
-  background: var(--accent-soft-bg, rgba(56, 189, 248, 0.12));
+  padding: 0;
+  background: transparent;
+  border: none;
 }
 
 .island-legendary-switch-label .ladder-switch-input:checked + .ladder-switch-slider,
 [data-theme="midnight"]:not([data-theme-inverted="true"]) .island-legendary-switch-label .ladder-switch-input:checked + .ladder-switch-slider {
   background: var(--accent-gradient, linear-gradient(135deg, #0284c7, #38bdf8));
   border-color: transparent;
-  box-shadow: 0 0 8px rgba(56, 189, 248, 0.4);
+  box-shadow: none;
 }
 
 [data-theme="onyx"]:not([data-theme-inverted="true"]) .island-legendary-switch-label .ladder-switch-input:checked + .ladder-switch-slider,
 [data-theme="emerald"][data-theme-inverted="true"] .island-legendary-switch-label .ladder-switch-input:checked + .ladder-switch-slider {
   background: linear-gradient(135deg, #475569, #94a3b8);
   border-color: transparent;
-  box-shadow: 0 0 8px rgba(148, 163, 184, 0.4);
+  box-shadow: none;
 }
 
 [data-theme="dawn"][data-theme-inverted="true"] .island-legendary-switch-label .ladder-switch-input:checked + .ladder-switch-slider {
   background: linear-gradient(135deg, #f59e0b, #fbbf24);
   border-color: transparent;
-  box-shadow: 0 0 8px rgba(251, 191, 36, 0.4);
+  box-shadow: none;
 }
 
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .island-legendary-switch-label .ladder-switch-input:checked + .ladder-switch-slider,
 [data-theme="midnight"][data-theme-inverted="true"] .island-legendary-switch-label .ladder-switch-input:checked + .ladder-switch-slider {
   background: linear-gradient(135deg, #0284c7, #38bdf8);
   border-color: transparent;
-  box-shadow: 0 0 8px rgba(2, 132, 199, 0.35);
+  box-shadow: none;
 }
 
 [data-theme="emerald"]:not([data-theme-inverted="true"]) .island-legendary-switch-label .ladder-switch-input:checked + .ladder-switch-slider,
 [data-theme="onyx"][data-theme-inverted="true"] .island-legendary-switch-label .ladder-switch-input:checked + .ladder-switch-slider {
   background: linear-gradient(135deg, #334155, #475569);
   border-color: transparent;
-  box-shadow: 0 0 8px rgba(71, 85, 105, 0.35);
-}
-
-.island-legendary-switch-label .ladder-switch-input:checked ~ .ladder-switch-text {
-  color: var(--accent-color, #38bdf8);
+  box-shadow: none;
 }
 
 /* Sleep Filters Segmented Bar */

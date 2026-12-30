@@ -351,10 +351,12 @@
 .mobile-h5-app .calc-switch-label {
   width: 100% !important;
   box-sizing: border-box !important;
-  padding: 6px 8px !important;
+  padding: 0 !important;
   height: 36px !important;
   min-height: 36px !important;
-  border-radius: 8px !important;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
   gap: 6px !important;
   justify-content: flex-start;
 }

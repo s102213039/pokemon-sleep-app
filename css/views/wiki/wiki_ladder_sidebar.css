@@ -125,8 +125,8 @@
 .ladder-top15-switch-label input:checked + .ladder-switch-slider,
 .ladder-switch-input:checked + .ladder-switch-slider {
   background: var(--color-accent-gold, #f59e0b);
-  border-color: var(--color-accent-gold, #f59e0b);
-  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.22);
+  border-color: transparent;
+  box-shadow: none;
 }
 
 .ladder-switch-label input#ladder-speed-m-toggle:checked + .ladder-switch-slider,
@@ -135,36 +135,27 @@
 .ladder-top15-switch-label input#ladder-final-only-switch:checked + .ladder-switch-slider,
 .ladder-top15-switch-label input#skill-ladder-final-only-switch:checked + .ladder-switch-slider {
   background: #0284c7;
-  border-color: #0284c7;
-  box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.24);
+  border-color: transparent;
+  box-shadow: none;
 }
 
 .ladder-switch-label input#ladder-nature-ing-toggle:checked + .ladder-switch-slider {
   background: #10b981;
-  border-color: #10b981;
-  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.24);
+  border-color: transparent;
+  box-shadow: none;
 }
 
 .ladder-switch-label input#ladder-nature-speed-toggle:checked + .ladder-switch-slider {
   background: #8b5cf6;
-  border-color: #8b5cf6;
-  box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.24);
+  border-color: transparent;
+  box-shadow: none;
 }
 
 .ladder-switch-label input#ladder-skill-draw-toggle:checked + .ladder-switch-slider,
 .ladder-top15-switch-label input#ladder-skill-draw-toggle:checked + .ladder-switch-slider {
   background: #a855f7;
-  border-color: #a855f7;
-  box-shadow: 0 0 0 2px rgba(168, 85, 247, 0.25);
-}
-
-.ladder-switch-label input#ladder-skill-draw-toggle:checked ~ .ladder-switch-text,
-.ladder-top15-switch-label input#ladder-skill-draw-toggle:checked ~ .ladder-switch-text {
-  color: #c084fc;
-}
-
-.ladder-switch-input:checked ~ .ladder-switch-text {
-  color: var(--accent-blue, #0284c7);
+  border-color: transparent;
+  box-shadow: none;
 }
 
 .ladder-switch-label input:checked + .ladder-switch-slider::before,
@@ -507,8 +498,8 @@
 
 .berry-switch-label input:checked + .berry-switch-slider {
   background: #f59e0b;
-  border-color: #f59e0b;
-  box-shadow: 0 0 8px rgba(245, 158, 11, 0.5);
+  border-color: transparent;
+  box-shadow: none;
 }
 
 .berry-switch-label input:checked + .berry-switch-slider::before {
