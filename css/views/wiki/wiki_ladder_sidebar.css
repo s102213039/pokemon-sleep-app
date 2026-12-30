@@ -72,6 +72,7 @@
   cursor: pointer;
   user-select: none;
   -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
   margin: 0;
   flex-shrink: 0;
   font-size: 11px;
@@ -125,7 +126,7 @@
 .ladder-top15-switch-label input:checked + .ladder-switch-slider,
 .ladder-switch-input:checked + .ladder-switch-slider {
   background: var(--color-accent-gold, #f59e0b);
-  border-color: transparent;
+  border-color: var(--color-accent-gold, #f59e0b);
   box-shadow: none;
 }
 
@@ -135,26 +136,26 @@
 .ladder-top15-switch-label input#ladder-final-only-switch:checked + .ladder-switch-slider,
 .ladder-top15-switch-label input#skill-ladder-final-only-switch:checked + .ladder-switch-slider {
   background: #0284c7;
-  border-color: transparent;
+  border-color: #0284c7;
   box-shadow: none;
 }
 
 .ladder-switch-label input#ladder-nature-ing-toggle:checked + .ladder-switch-slider {
   background: #10b981;
-  border-color: transparent;
+  border-color: #10b981;
   box-shadow: none;
 }
 
 .ladder-switch-label input#ladder-nature-speed-toggle:checked + .ladder-switch-slider {
   background: #8b5cf6;
-  border-color: transparent;
+  border-color: #8b5cf6;
   box-shadow: none;
 }
 
 .ladder-switch-label input#ladder-skill-draw-toggle:checked + .ladder-switch-slider,
 .ladder-top15-switch-label input#ladder-skill-draw-toggle:checked + .ladder-switch-slider {
   background: #a855f7;
-  border-color: transparent;
+  border-color: #a855f7;
   box-shadow: none;
 }
 
@@ -461,6 +462,7 @@
   gap: 7px;
   cursor: pointer;
   user-select: none;
+  -webkit-tap-highlight-color: transparent;
   font-size: 12px;
   font-weight: 700;
   color: #e2e8f0;
@@ -498,7 +500,7 @@
 
 .berry-switch-label input:checked + .berry-switch-slider {
   background: #f59e0b;
-  border-color: transparent;
+  border-color: #f59e0b;
   box-shadow: none;
 }
 

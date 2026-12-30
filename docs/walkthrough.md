@@ -5,6 +5,15 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-30 還原通用開關卡片容器、神獸寶可夢 Switch 對齊食材天梯篩選器樣式，並於 H5 移除開關 hover／選中光暈效果
+
+- **1. 還原非目標開關之原本卡片樣式**：還原 `.sidebar-switch-compact`、`.calc-switch-label`、`.final-evo-switch-label` 之原本卡片容器設定（不破壞側邊欄與培育計算機既有排版）。
+- **2. 僅修改「神獸寶可夢」Switch 對齊食材天梯篩選器**：[wiki_camps_spawns.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/wiki/wiki_camps_spawns.css) 將 `.island-legendary-switch-label` 改為與食材天梯篩選器內「前15名／最終進化」完全一致之無外框透明排版＋ `#0284c7` 選中軌道＋純色文字（無外層膠囊框）。
+- **3. 行動端 H5 全面去除開關選中／懸停效果（桌面版保留）**：
+  - [search_controls.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/components/search_controls.css)、[pokedex_sidebar.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/pokedex_sidebar.css)、[wiki_tables.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/wiki/wiki_tables.css)：將開關容器的 `:hover` 限定於 `@media (hover: hover)` 且 `body:not(.mobile-h5-app)`，並補齊 `-webkit-tap-highlight-color: transparent`。
+  - [wiki_ladder_sidebar.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/wiki/wiki_ladder_sidebar.css) 與 [wiki_values_grid.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/wiki/wiki_values_grid.css)：移除所有 Switch 勾選外圈 `box-shadow` 光暈與標籤文字跳色。
+- **驗證**：重建全專案生產檔案並執行 `tests/run_tests.js --fast --no-build`（182 / 182 通過）。
+
 ## 交接：2026-12-30 全站 Switch 元件統一極簡無外框規範（僅保留開關軌道色差與滑動動畫）
 
 - **統一規範**：全站所有 Switch 開關外層容器一律改為透明無底色、無外框、無 hover 框、無選中膠囊背景／邊框、無外圈光暈與無標籤文字跳色，僅由 Switch 開關軌道本體填色與圓球滑動動畫傳達開關狀態，徹底消除外框貼邊破圖與視覺雜訊。

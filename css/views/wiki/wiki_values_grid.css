@@ -215,7 +215,7 @@
 :root[data-surface="light"] .ladder-top15-switch-label input#ladder-skill-draw-toggle:checked + .ladder-switch-slider,
 :root[data-surface="light"] .ladder-switch-label input#ladder-skill-draw-toggle:checked + .ladder-switch-slider {
   background: #7e22ce;
-  border-color: transparent;
+  border-color: #7e22ce;
   box-shadow: none;
 }
 
@@ -322,7 +322,7 @@
 [data-theme="emerald"][data-theme-inverted="true"] .ladder-top15-switch-label input#ladder-skill-draw-toggle:checked + .ladder-switch-slider,
 [data-theme="emerald"][data-theme-inverted="true"] .ladder-switch-label input#ladder-skill-draw-toggle:checked + .ladder-switch-slider {
   background: #9333ea;
-  border-color: transparent;
+  border-color: #9333ea;
   box-shadow: none;
 }
 

@@ -180,17 +180,17 @@
   box-sizing: border-box !important;
 }
 
-/* 3. 漂亮成功開關與滑桿 (開關容器維持透明無外框) */
+/* 3. 漂亮成功開關與滑桿 */
 .mobile-h5-app .recipe-filter-sidebar .sidebar-switch-compact {
   width: 100% !important;
   box-sizing: border-box !important;
   display: flex !important;
   justify-content: space-between !important;
   align-items: center !important;
-  padding: 2px 0 !important;
-  background: transparent !important;
-  border: none !important;
-  border-radius: 0 !important;
+  padding: 4px 8px !important;
+  background: var(--bg-sidebar-btn, rgba(30, 41, 59, 0.65)) !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: 6px !important;
   margin-bottom: 6px !important;
 }
 

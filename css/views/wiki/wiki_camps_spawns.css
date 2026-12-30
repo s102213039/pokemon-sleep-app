@@ -112,6 +112,7 @@
   cursor: pointer;
   user-select: none;
   -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
   margin: 0;
   flex-shrink: 0;
   padding: 0;
@@ -119,38 +120,14 @@
   border: none;
 }
 
-.island-legendary-switch-label .ladder-switch-input:checked + .ladder-switch-slider,
-[data-theme="midnight"]:not([data-theme-inverted="true"]) .island-legendary-switch-label .ladder-switch-input:checked + .ladder-switch-slider {
-  background: var(--accent-gradient, linear-gradient(135deg, #0284c7, #38bdf8));
-  border-color: transparent;
+.island-legendary-switch-label .ladder-switch-input:checked + .ladder-switch-slider {
+  background: #0284c7;
+  border-color: #0284c7;
   box-shadow: none;
 }
 
-[data-theme="onyx"]:not([data-theme-inverted="true"]) .island-legendary-switch-label .ladder-switch-input:checked + .ladder-switch-slider,
-[data-theme="emerald"][data-theme-inverted="true"] .island-legendary-switch-label .ladder-switch-input:checked + .ladder-switch-slider {
-  background: linear-gradient(135deg, #475569, #94a3b8);
-  border-color: transparent;
-  box-shadow: none;
-}
-
-[data-theme="dawn"][data-theme-inverted="true"] .island-legendary-switch-label .ladder-switch-input:checked + .ladder-switch-slider {
-  background: linear-gradient(135deg, #f59e0b, #fbbf24);
-  border-color: transparent;
-  box-shadow: none;
-}
-
-[data-theme="dawn"]:not([data-theme-inverted="true"]) .island-legendary-switch-label .ladder-switch-input:checked + .ladder-switch-slider,
-[data-theme="midnight"][data-theme-inverted="true"] .island-legendary-switch-label .ladder-switch-input:checked + .ladder-switch-slider {
-  background: linear-gradient(135deg, #0284c7, #38bdf8);
-  border-color: transparent;
-  box-shadow: none;
-}
-
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .island-legendary-switch-label .ladder-switch-input:checked + .ladder-switch-slider,
-[data-theme="onyx"][data-theme-inverted="true"] .island-legendary-switch-label .ladder-switch-input:checked + .ladder-switch-slider {
-  background: linear-gradient(135deg, #334155, #475569);
-  border-color: transparent;
-  box-shadow: none;
+.island-legendary-switch-label .ladder-switch-text {
+  color: var(--text-primary);
 }
 
 /* Sleep Filters Segmented Bar */

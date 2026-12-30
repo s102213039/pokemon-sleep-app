@@ -2083,19 +2083,28 @@ html[data-theme="emerald"][data-theme-inverted="true"] .search-filtering-badge {
   transform: translateY(-50%) scale(1.1) !important;
 }
 
-/* 最終進化切換開關 (無外框透明容器，僅開關滑塊呈現色差與動畫) */
+/*  最終進化切換開關 (Final Evolution Switch Button) */
 .final-evo-switch-label {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  background: transparent;
-  border: none;
-  border-radius: 0;
-  padding: 0;
+  gap: 9px;
+  background: var(--bg-card-inner);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 7px 14px;
   cursor: pointer;
   user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.2s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   height: 40px;
   box-sizing: border-box;
+}
+
+@media (hover: hover) {
+  body:not(.mobile-h5-app) .final-evo-switch-label:hover {
+    background: var(--bg-card-hover);
+    border-color: rgba(56, 189, 248, 0.4);
+  }
 }
 
 .switch-checkbox {
@@ -2184,8 +2193,14 @@ html[data-theme="emerald"][data-theme-inverted="true"] .search-filtering-badge {
 .switch-text {
   font-size: 13px;
   font-weight: 600;
-  color: var(--text-primary);
+  color: var(--text-secondary);
+  transition: color 0.2s ease;
   white-space: nowrap;
+}
+
+.switch-checkbox:checked ~ .switch-text {
+  color: var(--text-primary);
+  font-weight: 700;
 }
 
 .sort-box {
@@ -2529,8 +2544,8 @@ html[data-theme="emerald"][data-theme-inverted="true"] .search-filtering-badge {
     transform-origin: left center;
   }
   html[data-sidebar-density="tight"] body:not(.mobile-h5-app) .sidebar-switch-compact {
-    padding: 1px 0;
-    min-height: 22px;
+    padding: 3px 2px 3px 4px;
+    min-height: 24px;
   }
   html[data-sidebar-density="tight"] body:not(.mobile-h5-app) :is(.subfilter-icon-btn, .sidebar-icon-grid .ing-picker-btn) {
     padding: 1px !important;
@@ -2674,17 +2689,26 @@ html[data-theme="emerald"][data-theme-inverted="true"] .search-filtering-badge {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 2px 0;
-  background: transparent;
-  border: none;
-  border-radius: 0;
+  padding: 4px 4px 4px 6px;
+  background: var(--bg-card-inner, rgba(255, 255, 255, 0.03));
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
   margin: 0;
   box-sizing: border-box;
-  min-height: 26px;
+  min-height: 28px;
   width: 100%;
   min-width: 0;
-  gap: 4px;
+  gap: 2px;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+@media (hover: hover) {
+  body:not(.mobile-h5-app) .sidebar-switch-compact:hover {
+    background: var(--bg-sidebar-btn-hover);
+    border-color: var(--accent-blue, rgba(56, 189, 248, 0.4));
+  }
 }
 
 .sidebar-switch-compact .sidebar-final-evo-text {
@@ -11024,14 +11048,23 @@ body:not(.mobile-h5-app) .box-subskill-slots-row .box-subskill-slot-btn.slot-unr
   gap: 8px;
   cursor: pointer;
   user-select: none;
-  background: transparent;
-  border: none;
-  border-radius: 0;
-  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+  background: var(--bg-input, var(--bg-card-inner));
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 8px 12px;
   box-sizing: border-box;
   min-height: 40px;
   height: 40px;
   width: 100%;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+@media (hover: hover) {
+  body:not(.mobile-h5-app) .calc-switch-label:hover {
+    border-color: var(--accent-blue, #38bdf8);
+    background: var(--bg-card-hover, rgba(255, 255, 255, 0.05));
+  }
 }
 
 .calc-nature-select-wrap {
@@ -13532,6 +13565,7 @@ body.ing-rank-modal-open .wiki-skill-coordinate-ladder .ladder-node-tooltip {
   cursor: pointer;
   user-select: none;
   -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
   margin: 0;
   flex-shrink: 0;
   font-size: 11px;
@@ -13585,7 +13619,7 @@ body.ing-rank-modal-open .wiki-skill-coordinate-ladder .ladder-node-tooltip {
 .ladder-top15-switch-label input:checked + .ladder-switch-slider,
 .ladder-switch-input:checked + .ladder-switch-slider {
   background: var(--color-accent-gold, #f59e0b);
-  border-color: transparent;
+  border-color: var(--color-accent-gold, #f59e0b);
   box-shadow: none;
 }
 
@@ -13595,26 +13629,26 @@ body.ing-rank-modal-open .wiki-skill-coordinate-ladder .ladder-node-tooltip {
 .ladder-top15-switch-label input#ladder-final-only-switch:checked + .ladder-switch-slider,
 .ladder-top15-switch-label input#skill-ladder-final-only-switch:checked + .ladder-switch-slider {
   background: #0284c7;
-  border-color: transparent;
+  border-color: #0284c7;
   box-shadow: none;
 }
 
 .ladder-switch-label input#ladder-nature-ing-toggle:checked + .ladder-switch-slider {
   background: #10b981;
-  border-color: transparent;
+  border-color: #10b981;
   box-shadow: none;
 }
 
 .ladder-switch-label input#ladder-nature-speed-toggle:checked + .ladder-switch-slider {
   background: #8b5cf6;
-  border-color: transparent;
+  border-color: #8b5cf6;
   box-shadow: none;
 }
 
 .ladder-switch-label input#ladder-skill-draw-toggle:checked + .ladder-switch-slider,
 .ladder-top15-switch-label input#ladder-skill-draw-toggle:checked + .ladder-switch-slider {
   background: #a855f7;
-  border-color: transparent;
+  border-color: #a855f7;
   box-shadow: none;
 }
 
@@ -13921,6 +13955,7 @@ body.ing-rank-modal-open .wiki-skill-coordinate-ladder .ladder-node-tooltip {
   gap: 7px;
   cursor: pointer;
   user-select: none;
+  -webkit-tap-highlight-color: transparent;
   font-size: 12px;
   font-weight: 700;
   color: #e2e8f0;
@@ -13958,7 +13993,7 @@ body.ing-rank-modal-open .wiki-skill-coordinate-ladder .ladder-node-tooltip {
 
 .berry-switch-label input:checked + .berry-switch-slider {
   background: #f59e0b;
-  border-color: transparent;
+  border-color: #f59e0b;
   box-shadow: none;
 }
 
@@ -14219,7 +14254,7 @@ body.ing-rank-modal-open .wiki-skill-coordinate-ladder .ladder-node-tooltip {
 :root[data-surface="light"] .ladder-top15-switch-label input#ladder-skill-draw-toggle:checked + .ladder-switch-slider,
 :root[data-surface="light"] .ladder-switch-label input#ladder-skill-draw-toggle:checked + .ladder-switch-slider {
   background: #7e22ce;
-  border-color: transparent;
+  border-color: #7e22ce;
   box-shadow: none;
 }
 
@@ -14326,7 +14361,7 @@ body.ing-rank-modal-open .wiki-skill-coordinate-ladder .ladder-node-tooltip {
 [data-theme="emerald"][data-theme-inverted="true"] .ladder-top15-switch-label input#ladder-skill-draw-toggle:checked + .ladder-switch-slider,
 [data-theme="emerald"][data-theme-inverted="true"] .ladder-switch-label input#ladder-skill-draw-toggle:checked + .ladder-switch-slider {
   background: #9333ea;
-  border-color: transparent;
+  border-color: #9333ea;
   box-shadow: none;
 }
 
@@ -23860,17 +23895,17 @@ html.overlay-open,
   box-sizing: border-box !important;
 }
 
-/* 3. 漂亮成功開關與滑桿 (開關容器維持透明無外框) */
+/* 3. 漂亮成功開關與滑桿 */
 .mobile-h5-app .recipe-filter-sidebar .sidebar-switch-compact {
   width: 100% !important;
   box-sizing: border-box !important;
   display: flex !important;
   justify-content: space-between !important;
   align-items: center !important;
-  padding: 2px 0 !important;
-  background: transparent !important;
-  border: none !important;
-  border-radius: 0 !important;
+  padding: 4px 8px !important;
+  background: var(--bg-sidebar-btn, rgba(30, 41, 59, 0.65)) !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: 6px !important;
   margin-bottom: 6px !important;
 }
 
@@ -25955,12 +25990,10 @@ html.overlay-open,
 .mobile-h5-app .calc-switch-label {
   width: 100% !important;
   box-sizing: border-box !important;
-  padding: 0 !important;
+  padding: 6px 8px !important;
   height: 36px !important;
   min-height: 36px !important;
-  background: transparent !important;
-  border: none !important;
-  border-radius: 0 !important;
+  border-radius: 8px !important;
   gap: 6px !important;
   justify-content: flex-start;
 }
@@ -31813,6 +31846,7 @@ body:not(.mobile-h5-app) #wiki-subpanel-islands .island-sleep-filters {
   cursor: pointer;
   user-select: none;
   -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
   margin: 0;
   flex-shrink: 0;
   padding: 0;
@@ -31820,38 +31854,14 @@ body:not(.mobile-h5-app) #wiki-subpanel-islands .island-sleep-filters {
   border: none;
 }
 
-.island-legendary-switch-label .ladder-switch-input:checked + .ladder-switch-slider,
-[data-theme="midnight"]:not([data-theme-inverted="true"]) .island-legendary-switch-label .ladder-switch-input:checked + .ladder-switch-slider {
-  background: var(--accent-gradient, linear-gradient(135deg, #0284c7, #38bdf8));
-  border-color: transparent;
+.island-legendary-switch-label .ladder-switch-input:checked + .ladder-switch-slider {
+  background: #0284c7;
+  border-color: #0284c7;
   box-shadow: none;
 }
 
-[data-theme="onyx"]:not([data-theme-inverted="true"]) .island-legendary-switch-label .ladder-switch-input:checked + .ladder-switch-slider,
-[data-theme="emerald"][data-theme-inverted="true"] .island-legendary-switch-label .ladder-switch-input:checked + .ladder-switch-slider {
-  background: linear-gradient(135deg, #475569, #94a3b8);
-  border-color: transparent;
-  box-shadow: none;
-}
-
-[data-theme="dawn"][data-theme-inverted="true"] .island-legendary-switch-label .ladder-switch-input:checked + .ladder-switch-slider {
-  background: linear-gradient(135deg, #f59e0b, #fbbf24);
-  border-color: transparent;
-  box-shadow: none;
-}
-
-[data-theme="dawn"]:not([data-theme-inverted="true"]) .island-legendary-switch-label .ladder-switch-input:checked + .ladder-switch-slider,
-[data-theme="midnight"][data-theme-inverted="true"] .island-legendary-switch-label .ladder-switch-input:checked + .ladder-switch-slider {
-  background: linear-gradient(135deg, #0284c7, #38bdf8);
-  border-color: transparent;
-  box-shadow: none;
-}
-
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .island-legendary-switch-label .ladder-switch-input:checked + .ladder-switch-slider,
-[data-theme="onyx"][data-theme-inverted="true"] .island-legendary-switch-label .ladder-switch-input:checked + .ladder-switch-slider {
-  background: linear-gradient(135deg, #334155, #475569);
-  border-color: transparent;
-  box-shadow: none;
+.island-legendary-switch-label .ladder-switch-text {
+  color: var(--text-primary);
 }
 
 /* Sleep Filters Segmented Bar */
