@@ -4390,6 +4390,9 @@ registerResources({
 
     // ─── 挑選彈窗 (lab_team_picker.js) ───
     'lab.t_toast_dup_compare': ['該寶可夢已在對比選手名單中，無法重複選擇！', 'This Pokémon is already selected in comparison!'],
+    'lab.t_toast_dup_team': ['該寶可夢已在隊伍中，無法重複選擇！', 'This Pokémon is already on the team!'],
+    'lab.t_already_team_title': ['已在隊伍槽位 {slot}', 'Already in team slot {slot}'],
+    'lab.t_in_team_badge': ['隊員 {slot}', 'Slot {slot}'],
     'lab.t_picker_no_recipe': ['未找到符合條件的料理', 'No matching recipes found'],
     'lab.t_pots_unit': ['格', ' Pots'],
     'lab.t_current_badge': ['當前', 'Current'],

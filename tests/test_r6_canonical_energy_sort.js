@@ -503,10 +503,25 @@ check('Test 2: GAME_CONFIG.CANONICAL_BERRIES frozen, 18 items (24..35), tie-brea
 
     const Lab = sandbox.window.AppraisalLab;
 
-    // Recipe picker chips
+    // Recipe picker chips (2-row 10-col borderless canonical order, no label, no 'all' button)
     Lab.openPicker({ type: 'recipe' });
     const recipeIngChips = extractAttrs(pickerModalEl.innerHTML, 'data-recipe-ing');
-    assert.deepStrictEqual(recipeIngChips, ['all', ...EXPECTED_ING_NAMES], 'Lab recipe picker ing chips must be canonical energy-asc');
+    assert.deepStrictEqual(recipeIngChips, EXPECTED_ING_NAMES, 'Lab recipe picker ing chips must be canonical energy-asc without all button');
+    assert(!pickerModalEl.innerHTML.includes('lab-picker-filter-label'), 'Lab recipe picker must omit ingredient label');
+    assert(!pickerModalEl.innerHTML.includes('data-recipe-ing="all"'), 'Lab recipe picker must not render data-recipe-ing="all"');
+
+    // Team picker duplicate prevention & other-slot member marking
+    Lab.setTeamSlot(0, 'u_grass');
+    Lab.setTeamSlot(1, 'u_fire');
+    Lab.openPicker({ type: 'team', slotIndex: 0 });
+    assert(pickerModalEl.innerHTML.includes('occupied disabled') && pickerModalEl.innerHTML.includes('lab-picker-occupied-badge') && pickerModalEl.innerHTML.includes('lab-picker-current-badge'),
+      'Team picker must mark other team members as occupied/disabled and highlight current slot member');
+    let dupToast = '';
+    sandbox.window.showToast = (m) => { dupToast = m; };
+    const dupRes = Lab.setTeamSlot(0, 'u_fire');
+    assert.strictEqual(dupRes, false, 'setTeamSlot must reject picking a Pokemon already in another team slot');
+    assert(dupToast.length > 0, 'Duplicate team pick must display a warning toast');
+    delete sandbox.window.showToast;
 
     // Team picker chips (multi-select: zero 'all' buttons)
     Lab.openPicker({ type: 'team', slotIndex: 0 });

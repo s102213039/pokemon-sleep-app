@@ -210,9 +210,10 @@
   box-shadow: 0 0 0 2px #0284c7 !important;
 }
 
-/* 10-per-row flat borderless berry & ingredient filter grids (Pokemon picker) */
+/* 10-per-row flat borderless berry & ingredient filter grids (Pokemon & Recipe pickers) */
 #lab-picker-berry-scroll,
-#lab-picker-ing-scroll {
+#lab-picker-ing-scroll,
+#lab-recipe-picker-ing-scroll {
   display: grid;
   grid-template-columns: repeat(10, minmax(0, 1fr));
   gap: 4px 2px;
@@ -225,7 +226,8 @@
 }
 
 #lab-picker-berry-scroll .lab-picker-berry-chip-btn,
-#lab-picker-ing-scroll .lab-picker-ing-chip-btn {
+#lab-picker-ing-scroll .lab-picker-ing-chip-btn,
+#lab-recipe-picker-ing-scroll .lab-picker-ing-chip-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -264,7 +266,8 @@
 #lab-picker-berry-scroll .lab-picker-fav-berries-svg { display: block; }
 
 #lab-picker-berry-scroll .lab-picker-filter-berry-img,
-#lab-picker-ing-scroll .lab-picker-filter-ing-img {
+#lab-picker-ing-scroll .lab-picker-filter-ing-img,
+#lab-recipe-picker-ing-scroll .lab-picker-filter-ing-img {
   width: 22px;
   height: 22px;
   object-fit: contain;
@@ -272,7 +275,8 @@
 }
 
 #lab-picker-berry-scroll .lab-picker-berry-chip-btn.active,
-#lab-picker-ing-scroll .lab-picker-ing-chip-btn.active {
+#lab-picker-ing-scroll .lab-picker-ing-chip-btn.active,
+#lab-recipe-picker-ing-scroll .lab-picker-ing-chip-btn.active {
   background: rgba(56, 189, 248, 0.22) !important;
   border: none !important;
   box-shadow: 0 0 0 2px var(--accent-color, #38bdf8) !important;
@@ -285,7 +289,8 @@
 }
 
 :root[data-surface="light"] #lab-picker-berry-scroll .lab-picker-berry-chip-btn.active,
-:root[data-surface="light"] #lab-picker-ing-scroll .lab-picker-ing-chip-btn.active {
+:root[data-surface="light"] #lab-picker-ing-scroll .lab-picker-ing-chip-btn.active,
+:root[data-surface="light"] #lab-recipe-picker-ing-scroll .lab-picker-ing-chip-btn.active {
   background: rgba(2, 132, 199, 0.16) !important;
   box-shadow: 0 0 0 2px #0284c7 !important;
 }
@@ -547,10 +552,12 @@
   background: var(--bg-card);
 }
 
-.lab-picker-occupied-badge {
+.lab-picker-occupied-badge,
+.lab-picker-current-badge {
   position: absolute;
-  top: 4px;
-  right: 4px;
+  top: 2px;
+  right: 2px;
+  z-index: 2;
   background: rgba(239, 68, 68, 0.2);
   color: #f87171;
   border: 1px solid rgba(239, 68, 68, 0.4);
@@ -558,7 +565,13 @@
   padding: 1px 4px;
   font-size: 8.5px;
   font-weight: 800;
+  line-height: 1.2;
   white-space: nowrap;
+}
+.lab-picker-current-badge {
+  background: var(--accent-color, #38bdf8);
+  color: var(--accent-btn-text, #ffffff);
+  border-color: transparent;
 }
 
 .lab-picker-meta {

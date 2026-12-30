@@ -100,26 +100,12 @@
   box-shadow: 0 6px 18px rgba(15, 23, 42, 0.16);
 }
 
-/* 行動端 H5 App 避讓與定位邏輯 */
-.mobile-h5-app .back-to-top-btn {
-  right: 18px;
-  /* 預設無懸浮篩選按鈕時：位於底部 Dock 導覽列正上方 */
-  bottom: calc(76px + env(safe-area-inset-bottom, 0px));
-  width: 44px;
-  height: 44px;
-  z-index: 9990; /* 略低於篩選按鈕 (9995) 與抽屜 Drawer (10000) */
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
-}
-
-/* 當頁面右下具有懸浮篩選按鈕 (FAB 50x50 at bottom 76px) 時，自動向上堆疊避讓 */
+/* 行動端 H5 App 不展示一鍵回頂部向上按鈕 */
+.mobile-h5-app .back-to-top-btn,
+.mobile-h5-app .back-to-top-btn.visible,
 .mobile-h5-app .back-to-top-btn.has-filter-fab {
-  bottom: calc(138px + env(safe-area-inset-bottom, 0px));
-}
-
-.mobile-h5-app .back-to-top-btn:hover {
-  transform: translateY(0) scale(1);
-}
-
-.mobile-h5-app .back-to-top-btn:active {
-  transform: scale(0.92) !important;
+  display: none !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
 }

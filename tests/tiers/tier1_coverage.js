@@ -1168,9 +1168,7 @@ test('Tier 1 - Feature Coverage', 'Back to Top Floating Button: Desktop and Mobi
   // 2. CSS Rules
   assert(cssContent.includes('.back-to-top-btn {'), 'styles.css missing .back-to-top-btn definition');
   assert(cssContent.includes('.back-to-top-btn.visible {'), 'styles.css missing .back-to-top-btn.visible transition class');
-  assert(cssContent.includes('.mobile-h5-app .back-to-top-btn {'), 'styles.css missing mobile H5 dock-aligned bottom position');
-  assert(cssContent.includes('.mobile-h5-app .back-to-top-btn.has-filter-fab {'), 'styles.css missing .has-filter-fab stacking rule');
-  assert(cssContent.includes('138px'), 'styles.css missing 138px stack offset to clear 50px filter FAB');
+  assert(cssContent.includes('.mobile-h5-app .back-to-top-btn') && cssContent.includes('display: none !important;'), 'styles.css must hide #back-to-top-btn on mobile H5 app');
 
   // 3. i18n Dictionary
   assert(i18nCode.includes("'common.back_to_top': '回到頂部'"), 'i18n.js missing zh-TW common.back_to_top translation');

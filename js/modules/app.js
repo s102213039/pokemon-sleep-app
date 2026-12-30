@@ -5803,7 +5803,18 @@ if (typeof document !== 'undefined') {
     }
 
     function initBackToTop() {
+      const isH5App = typeof document !== 'undefined' && document.body && document.body.classList && document.body.classList.contains('mobile-h5-app');
       let btn = document.getElementById('back-to-top-btn');
+      if (isH5App) {
+        if (btn) {
+          btn.classList.remove('visible');
+          if (btn.style) btn.style.display = 'none';
+        }
+        const noop = function () {};
+        window.updateBackToTopVisibility = noop;
+        PokemonApp.updateBackToTopVisibility = noop;
+        return;
+      }
       if (!btn) {
         btn = document.createElement('button');
         btn.type = 'button';

@@ -33,6 +33,15 @@
 
   function setTeamSlot(slotIndex, uid) {
     if (slotIndex >= 0 && slotIndex < 5) {
+      if (uid && Array.isArray(labState.teamSlots)) {
+        const otherIdx = labState.teamSlots.findIndex((u, i) => u === uid && i !== slotIndex);
+        if (otherIdx !== -1) {
+          if (typeof window !== 'undefined' && typeof window.showToast === 'function') {
+            window.showToast(window.I18N?.t?.('lab.t_toast_dup_team') ?? '該寶可夢已在隊伍中，無法重複選擇！');
+          }
+          return false;
+        }
+      }
       labState.teamSlots[slotIndex] = uid;
       try {
         if (typeof localStorage !== 'undefined') {
@@ -40,7 +49,9 @@
         }
       } catch (e) {}
       updateLabUI();
+      return true;
     }
+    return false;
   }
 
   function clearTeamSlot(slotIndex) {
@@ -187,7 +198,7 @@
       const currentTargetName = labState.targetRecipeName || '彈跳咖哩烏龍麵';
       const lockedCategory = ['curry', 'salad', 'dessert'].includes(labState.cookingType) ? labState.cookingType : null;
       let currentRecipeCategoryFilter = lockedCategory || 'all';
-      let currentRecipeIngFilter = 'all';
+      const selectedRecipeIngredients = new Set();
 
       function matchesRecipeCategory(r, catKey) {
         if (!catKey || catKey === 'all') return true;
@@ -223,9 +234,10 @@
 
           if (!matchesRecipeCategory(r, currentRecipeCategoryFilter)) return false;
 
-          if (currentRecipeIngFilter !== 'all') {
-            if (!Array.isArray(r.ingredients) || !r.ingredients.some(ing => ing.name === currentRecipeIngFilter)) {
-              return false;
+          if (selectedRecipeIngredients.size > 0) {
+            if (!Array.isArray(r.ingredients)) return false;
+            for (const selIng of selectedRecipeIngredients) {
+              if (!r.ingredients.some(ing => ing.name === selIng)) return false;
             }
           }
 
@@ -314,18 +326,15 @@
           <button type="button" class="box-btn box-btn-secondary lab-picker-chip-btn is-recipe" data-filter="dessert">${categoryLabelMap.dessert}</button>
         `;
 
-      const recipeIngChipsHtml = [
-        `<button type="button" class="lab-picker-ing-chip-btn ${currentRecipeIngFilter === 'all' ? 'active' : ''}" data-recipe-ing="all" title="${window.I18N?.t?.('lab.t_all_ings') ?? 'lab.t_all_ings'}"><span>${allText}</span></button>`,
-        ..._getLabCanonicalIngredients().map(iName => {
-          const iDisp = window.I18N?.getIngredientName?.(iName) ?? iName;
-          const icon = window.I18N && typeof window.I18N.getIngredientIcon === 'function' ? window.I18N.getIngredientIcon(iName) : '';
-          return `
-            <button type="button" class="lab-picker-ing-chip-btn ${currentRecipeIngFilter === iName ? 'active' : ''}" data-recipe-ing="${escapeHtml(iName)}" title="${escapeHtml(iDisp)}">
-              ${icon ? `<img src="${icon}" class="lab-picker-filter-ing-img" alt="${escapeHtml(iDisp)}" width="18" height="18" loading="lazy" decoding="async">` : `<span>${escapeHtml(iDisp)}</span>`}
-            </button>
-          `;
-        })
-      ].join('');
+      const recipeIngChipsHtml = _getLabCanonicalIngredients().map(iName => {
+        const iDisp = window.I18N?.getIngredientName?.(iName) ?? iName;
+        const icon = window.I18N && typeof window.I18N.getIngredientIcon === 'function' ? window.I18N.getIngredientIcon(iName) : '';
+        return `
+          <button type="button" class="lab-picker-ing-chip-btn" data-recipe-ing="${escapeHtml(iName)}" aria-pressed="false" title="${escapeHtml(iDisp)}" aria-label="${escapeHtml(iDisp)}">
+            ${icon ? `<img src="${icon}" class="lab-picker-filter-ing-img" alt="${escapeHtml(iDisp)}" width="22" height="22" loading="lazy" decoding="async">` : `<span>${escapeHtml(iDisp)}</span>`}
+          </button>
+        `;
+      }).join('');
 
       modal.innerHTML = `
         <div class="lab-picker-container lab-recipe-picker-container">
@@ -352,7 +361,6 @@
 
             <div class="lab-picker-secondary-filters lab-picker-secondary-mt">
               <div class="lab-picker-ing-filter-group lab-picker-filter-group-full">
-                <span class="lab-picker-filter-label">${window.I18N?.t?.('lab.t_ingr_colon') ?? 'lab.t_ingr_colon'}</span>
                 <div class="lab-picker-ing-chips-scroll" id="lab-recipe-picker-ing-scroll">
                   ${recipeIngChipsHtml}
                 </div>
@@ -391,15 +399,13 @@
       if (recipeIngScroll) {
         recipeIngScroll.querySelectorAll('.lab-picker-ing-chip-btn').forEach(btn => {
           btn.addEventListener('click', () => {
-            const targetIng = btn.getAttribute('data-recipe-ing') || 'all';
-            if (currentRecipeIngFilter === targetIng && targetIng !== 'all') {
-              currentRecipeIngFilter = 'all';
-            } else {
-              currentRecipeIngFilter = targetIng;
-            }
-            recipeIngScroll.querySelectorAll('.lab-picker-ing-chip-btn').forEach(b => {
-              b.classList.toggle('active', (b.getAttribute('data-recipe-ing') === currentRecipeIngFilter));
-            });
+            const targetIng = btn.getAttribute('data-recipe-ing') || '';
+            if (!targetIng) return;
+            if (selectedRecipeIngredients.has(targetIng)) selectedRecipeIngredients.delete(targetIng);
+            else selectedRecipeIngredients.add(targetIng);
+            const isActive = selectedRecipeIngredients.has(targetIng);
+            btn.classList.toggle('active', isActive);
+            if (typeof btn.setAttribute === 'function') btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
             renderRecipeItems(searchInput ? searchInput.value : '');
           });
         });
@@ -516,16 +522,26 @@
         return `<div class="lab-picker-empty">${window.I18N?.t?.('lab.t_picker_no_pkm') ?? 'lab.t_picker_no_pkm'}</div>`;
       }
 
-      // Check occupied in comparison
+      // Check occupied in comparison or team slots (prevent duplicate members & mark other selected members)
       const occupiedInOtherSlot = new Set();
+      const occupiedSlotMap = new Map();
       let currentSelectedUid = null;
       if (opts.type === 'compare' && Array.isArray(labState.compareSlots)) {
         currentSelectedUid = labState.compareSlots[compareTargetIdx] || null;
         labState.compareSlots.forEach((uid, idx) => {
-          if (uid && idx !== compareTargetIdx) occupiedInOtherSlot.add(uid);
+          if (uid && idx !== compareTargetIdx) {
+            occupiedInOtherSlot.add(uid);
+            occupiedSlotMap.set(uid, idx + 1);
+          }
         });
       } else if (opts.type === 'team' && Array.isArray(labState.teamSlots)) {
         currentSelectedUid = labState.teamSlots[opts.slotIndex] || null;
+        labState.teamSlots.forEach((uid, idx) => {
+          if (uid && idx !== opts.slotIndex) {
+            occupiedInOtherSlot.add(uid);
+            occupiedSlotMap.set(uid, idx + 1);
+          }
+        });
       } else if (opts.type === 'growth') {
         currentSelectedUid = growthState.selectedUid || null;
       }
@@ -547,10 +563,22 @@
 
         const isOccupied = occupiedInOtherSlot.has(item.uid);
         const isSel = (item.uid === currentSelectedUid);
+        const isTeamPicker = opts.type === 'team';
+        const occSlotNum = occupiedSlotMap.get(item.uid);
 
         let clickAttr;
+        let occupiedBadgeText = '';
+        let occupiedTitleText = '';
         if (isOccupied) {
-          const toastMsg = window.I18N?.t?.('lab.t_toast_dup_compare') ?? 'lab.t_toast_dup_compare';
+          const toastMsg = isTeamPicker
+            ? (window.I18N?.t?.('lab.t_toast_dup_team') ?? '該寶可夢已在隊伍中，無法重複選擇！')
+            : (window.I18N?.t?.('lab.t_toast_dup_compare') ?? 'lab.t_toast_dup_compare');
+          occupiedBadgeText = isTeamPicker
+            ? (window.I18N?.t?.('lab.t_in_team_badge', { slot: occSlotNum }) ?? `隊員 ${occSlotNum}`)
+            : (window.I18N?.t?.('lab.t_in_compare_badge') ?? 'lab.t_in_compare_badge');
+          occupiedTitleText = isTeamPicker
+            ? (window.I18N?.t?.('lab.t_already_team_title', { slot: occSlotNum }) ?? `已在隊伍槽位 ${occSlotNum}`)
+            : (window.I18N?.t?.('lab.t_already_compare_title') ?? 'lab.t_already_compare_title');
           clickAttr = `onclick="if(typeof window.showToast==='function')window.showToast('${escapeHtml(toastMsg)}');"`;
         } else {
           clickAttr = `onclick="window.AppraisalLab.onPickerSelect('${item.uid}')"`;
@@ -579,8 +607,8 @@
         }).join('');
 
         return `
-          <div class="lab-picker-card ${isSel ? 'selected' : ''} ${isOccupied ? 'occupied disabled' : ''} ${isFav ? 'fav' : ''}" data-uid="${item.uid}" ${clickAttr} title="${isOccupied ? (window.I18N?.t?.('lab.t_already_compare_title') ?? 'lab.t_already_compare_title') : escapeHtml(pDisplayName)}">
-            ${isOccupied ? `<span class="lab-picker-occupied-badge">${window.I18N?.t?.('lab.t_in_compare_badge') ?? 'lab.t_in_compare_badge'}</span>` : ''}
+          <div class="lab-picker-card ${isSel ? 'selected' : ''} ${isOccupied ? 'occupied disabled' : ''} ${isFav ? 'fav' : ''}" data-uid="${item.uid}" ${clickAttr} title="${isOccupied ? escapeHtml(occupiedTitleText) : escapeHtml(pDisplayName)}">
+            ${isOccupied ? `<span class="lab-picker-occupied-badge">${escapeHtml(occupiedBadgeText)}</span>` : (isSel ? `<span class="lab-picker-current-badge">${window.I18N?.t?.('lab.t_current_badge') ?? '當前'}</span>` : '')}
             <div class="lab-picker-main">
               <div class="lab-picker-avatar">
                 <img src="${avatarUrl}" alt="${escapeHtml(pDisplayName)}" width="44" height="44" loading="lazy" decoding="async">
@@ -830,7 +858,7 @@
   function onPickerSelect(uid) {
     if (!activePickerState) return;
     if (activePickerState.type === 'team') {
-      setTeamSlot(activePickerState.slotIndex, uid);
+      if (setTeamSlot(activePickerState.slotIndex, uid) === false) return;
     } else if (activePickerState.type === 'compare') {
       const slot = activePickerState.compareSlot !== undefined ? activePickerState.compareSlot : (activePickerState.slotIndex || 0);
       setCompareSlot(slot, uid);

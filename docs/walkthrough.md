@@ -5,6 +5,18 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-30 深度研究室挑選隊員防重複與成員標記、挑選料理食材改兩行平鋪無外框、H5 隱藏回頂部按鈕
+
+- **1. 挑選隊員禁止重複並標記已選成員**：
+  - [lab_team_picker.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/lab/lab_team_picker.js)、[res_lab_team.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/core/i18n/res_lab_team.js) 與 [lab_pokemon_picker.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/lab/lab_pokemon_picker.css)：
+    - `setTeamSlot` 嚴格阻擋重複選擇已在其他槽位的寶可夢並顯示提示 Toast（`該寶可夢已在隊伍中，無法重複選擇！`），`onPickerSelect` 遇阻擋時不關閉視窗。
+    - 隊員挑選清單自動標記其他槽位已入隊成員（虛線置灰 `.occupied.disabled` + 右上角 `隊員 {slot}` / `Slot {slot}` 標記，點擊提示無法重複），並於當前槽位所選寶可夢右上角加上 `當前` 標記（`.lab-picker-current-badge`）。
+- **2. 挑選目標料理食材篩選與挑選寶可夢完全一致**：
+  - [lab_team_picker.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/lab/lab_team_picker.js) 與 [lab_pokemon_picker.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/lab/lab_pokemon_picker.css)：移除挑選目標料理中的 `食材:` 文字標籤與 `全部` 按鈕，改為多選點按切換（再點取消、全不選即全部）；將 `#lab-recipe-picker-ing-scroll` 併入 `repeat(10, minmax(0, 1fr))` 無外框兩行平鋪格線（20 種食材每行 10 個、22px 圖示、選中圓形強調框），視覺與操作與挑選寶可夢完全一致。
+- **3. Mobile H5 停用並隱藏一鍵回頂部向上按鈕**：
+  - [back_to_top.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/components/back_to_top.css) 與 [pokedex_gestures.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/pokedex/pokedex_gestures.js)：於 `.mobile-h5-app` 強制隱藏 `.back-to-top-btn`，`initBackToTop()` 偵測 H5 模式時直接隱藏並註冊 no-op `updateBackToTopVisibility` 不掛載捲動監聽（桌面版保留不變）。
+- **驗證**：更新 [test_r6_canonical_energy_sort.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/test_r6_canonical_energy_sort.js)（10 / 10）與 [tier1_coverage.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/tiers/tier1_coverage.js)；重建生產檔案後執行 `tests/run_tests.js --fast --no-build`（182 / 182 通過）。
+
 ## 交接：2026-12-30 全站多子分頁統一改造為 Android Fragment 獨立固定視口頁面架構（零高度切換跳動）
 
 - **核心架構（Desktop Web + Mobile H5 全站統一）**：
