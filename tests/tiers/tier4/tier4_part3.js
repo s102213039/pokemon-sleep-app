@@ -886,11 +886,44 @@ function registerTier4Part3() {
     assert(!appraisalCode.includes('<span class="appraisal-ing-chip-count">×${count}</span>'), 'Appraisal modal ingredient chip must not display count span');
     assert(cssCode.includes('.box-ing-chip-count,\n.ing-count,\n.appraisal-ing-chip-count {\n  display: none !important;'), 'CSS must enforce display: none !important on ing-count and chip count elements');
 
-    // 5. FAB and bookmark handle must be thoroughly hidden in lab subtab
+    // 5. FAB and bookmark handle must be thoroughly hidden in lab subtab (desktop global rule + mobile fragment-bound suppression)
+    const appIndexHtml = fs.readFileSync(path.join(WORKSPACE_ROOT, 'app/index.html'), 'utf8');
     assert(boxCode.includes("body.classList.add('box-lab-active')"), 'switchBoxSubtab(lab) must add box-lab-active class to body');
     assert(boxCode.includes("panelBox.classList.add('box-lab-active')"), 'switchBoxSubtab(lab) must add box-lab-active class to panelBox');
-    assert(cssCode.includes('body.box-lab-active #box-sidebar-bookmark-handle'), 'CSS must hide #box-sidebar-bookmark-handle under box-lab-active');
-    assert(cssCode.includes('body.box-lab-active #box-fab-container'), 'CSS must hide #box-fab-container under box-lab-active');
+    const desktopLabHideRule = cssCode.match(/body:not\(\.mobile-h5-app\)\.box-lab-active #box-sidebar-bookmark-handle[^\{]*\{([^}]*)\}/);
+    assert(
+      desktopLabHideRule &&
+      desktopLabHideRule[0].includes('body:not(.mobile-h5-app).box-lab-active #box-fab-container') &&
+      desktopLabHideRule[1].includes('display: none !important;') &&
+      desktopLabHideRule[1].includes('visibility: hidden !important;') &&
+      desktopLabHideRule[1].includes('pointer-events: none !important;'),
+      'CSS must hide desktop #box-sidebar-bookmark-handle and #box-fab-container under box-lab-active'
+    );
+    const mobileListIdx = appIndexHtml.indexOf('id="box-subpanel-list"');
+    const mobileLabIdx = appIndexHtml.indexOf('id="box-subpanel-lab"');
+    const mobileHandleIdx = appIndexHtml.indexOf('id="box-sidebar-bookmark-handle"');
+    const mobileFabIdx = appIndexHtml.indexOf('id="box-fab-container"');
+    assert(
+      mobileListIdx !== -1 && mobileLabIdx !== -1 &&
+      mobileHandleIdx > mobileListIdx && mobileHandleIdx < mobileLabIdx &&
+      mobileFabIdx > mobileListIdx && mobileFabIdx < mobileLabIdx,
+      'app/index.html must bind #box-sidebar-bookmark-handle and #box-fab-container inside #box-subpanel-list so Lab mode isolates them'
+    );
+    const mobileLabSubpanelHideRule = cssCode.match(/\.mobile-h5-app #panel-box\.box-lab-active #box-subpanel-list:not\(\.vp-pane-visible\):not\(\.vp-pane-offscreen\)[^\{]*\{([^}]*)\}/);
+    assert(
+      mobileLabSubpanelHideRule &&
+      mobileLabSubpanelHideRule[1].includes('display: none !important;') &&
+      mobileLabSubpanelHideRule[1].includes('visibility: hidden !important;'),
+      'CSS must hide mobile #box-subpanel-list under box-lab-active when not in ViewPager stage'
+    );
+    const mobileOffscreenFabHideRule = cssCode.match(/body\.mobile-h5-app \.vp-pane-offscreen #box-sidebar-bookmark-handle[^\{]*\{([^}]*)\}/);
+    assert(
+      mobileOffscreenFabHideRule &&
+      mobileOffscreenFabHideRule[0].includes('body.mobile-h5-app .vp-pane-offscreen #box-fab-container') &&
+      mobileOffscreenFabHideRule[1].includes('visibility: hidden !important;') &&
+      mobileOffscreenFabHideRule[1].includes('pointer-events: none !important;'),
+      'CSS must hide mobile #box-sidebar-bookmark-handle and #box-fab-container when #box-subpanel-list is offscreen in Lab mode'
+    );
     assert(cssCode.includes('.mobile-h5-app #panel-box:not(.box-lab-active)'), 'CSS must exclude box-lab-active from auto-displaying bookmark handle');
   });
 
