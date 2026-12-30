@@ -254,28 +254,23 @@
 ## 參考網站與資料來源
 
 > [!NOTE]
-> 本專案所有遊戲參考來源與開源授權亦完整收錄於網頁 **「系統設定 → 資料來源與授權說明」** 按鈕中，隨時可於站內查閱。
+> 以下僅列出具版權歸屬或依條款須標註來源之外部資料與隨專案分發之開源資源；網頁內亦可於 **「系統設定 → 資料來源與授權說明」** 查閱。
 
-| 來源網站 / 專案 | 類型 | 用途與授權使用說明 |
-|---|---|---|
-| [Pokémon Sleep 官方網站](https://www.pokemonsleep.net/) | `Official` | 官方活動公告、維護通知與版本資訊（附原文連結）；官方版權所有，僅作非營利攻略索引 |
-| [Serebii.net (Pokémon Sleep)](https://www.serebii.net/pokemonsleep/) | `Fan Reference` | 寶可夢圖鑑、料理、道具、島嶼資料參考與圖示來源；原創版面與文字歸 Serebii.net 所有，本站已將圖示轉存本機最佳化 WebP 以避免熱連結消耗頻寬 |
-| [RaenonX Pokémon Sleep Wiki](https://pks.raenonx.cc/) | `Community` | 寶可夢產量與技能機制數值交叉參考；本站不即時爬取其頁面，僅作開發期數據比對並標註來源 |
-| [社群寶可夢資料試算表](https://docs.google.com/spreadsheets/d/1JkV2QxGGFDBzUfDxfOhTD3hrJJzu9qCS4A6c_HicIDc/edit#gid=87785598) | `Community` | 寶可夢基礎參數、食材率與技能機率參考表（公開社群維護資料） |
-| [FlagsAPI](https://flagsapi.com/) | `Public Utility` | 語系切換國旗圖示（已快取轉存為本機 WebP） |
+| 來源網站 | 用途與來源說明 |
+|---|---|
+| [Pokémon Sleep 官方網站](https://www.pokemonsleep.net/) | 官方活動公告、維護通知與版本資訊（附原文連結） |
+| [Serebii.net (Pokémon Sleep)](https://www.serebii.net/pokemonsleep/) | 寶可夢圖鑑、料理、道具、島嶼資料參考與圖示來源；原創版面與文字歸 Serebii.net 所有 |
+| [RaenonX Pokémon Sleep Wiki](https://pks.raenonx.cc/) | 寶可夢產量與技能機制數值交叉參考 |
 
 <details>
-<summary><strong>展開查看：開源套件與字型授權（5 項）</strong></summary>
+<summary><strong>展開查看：隨專案分發之開源授權（2 項）</strong></summary>
 
 <br />
 
-| 套件 / 資源 | 用途 | 授權條款 |
-|---|---|---|
-| [history](https://github.com/remix-run/history) (`v5.3.0`) | 手機 H5 與網頁路由／返回鍵堆疊管理 | `MIT License` |
-| [Tesseract.js](https://github.com/naptha/tesseract.js) & [tessdata](https://github.com/naptha/tessdata) | 本機端寶可夢倉庫截圖 OCR 文字辨識 | `Apache-2.0 License` |
-| [@supabase/supabase-js](https://github.com/supabase/supabase-js) | 選配跨裝置雲端倉庫同步 | `MIT License` |
-| [Inter Font](https://rsms.me/inter/) (Rasmus Andersson) | 介面數值與西文可變字型（本機自託管） | `SIL OFL-1.1` |
-| [esbuild](https://esbuild.github.io/) | 開發期資源打包與壓縮工具 | `MIT License` |
+| 專案 / 字型 | 授權條款 |
+|---|---|
+| [history](https://github.com/remix-run/history) (`v5.3.0`) | `MIT License` |
+| [Inter Font](https://rsms.me/inter/) (Rasmus Andersson) | `SIL OFL-1.1` |
 
 </details>
 

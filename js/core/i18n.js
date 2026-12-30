@@ -71,13 +71,11 @@
       'settings.copy_diag_btn': '複製系統診斷日誌報告',
       'settings.credits_btn': '資料來源與授權說明',
       'settings.credits_title': '資料來源與授權說明',
-      'settings.credits_sources_heading': '參考網站與資料來源',
+      'settings.credits_sources_heading': '資料來源',
       'settings.credits_src_official': '官方公告、活動排程與版本更新資訊',
-      'settings.credits_src_serebii': '遊戲資料參考與圖示素材來源（已轉存本機最佳化 WebP，避免熱連結消耗頻寬）',
+      'settings.credits_src_serebii': '遊戲資料參考與圖示素材來源',
       'settings.credits_src_raenonx': '寶可夢產量與技能機制數值交叉參考',
-      'settings.credits_src_sheet': '社群整理之寶可夢基礎參數與食材／技能機率表',
-      'settings.credits_src_flags': '語系國旗圖示（已快取於本機 WebP）',
-      'settings.credits_oss_heading': '開源套件與字型授權',
+      'settings.credits_oss_heading': '隨專案分發之開源授權',
       'settings.credits_disclaimer_heading': '商標與免責聲明',
       'settings.credits_disclaimer_text': '本網站為玩家社群製作之非營利、非官方攻略輔助工具，與官方無任何隸屬關係。Pokémon、Pokémon Sleep 及相關遊戲名稱、圖像與商標均歸 Nintendo、Creatures Inc.、GAME FREAK inc. 及 SELECT BUTTON inc. 所有。本專案原始碼以 MIT License 開源釋出。',
       'settings.save': '儲存設定',
@@ -522,13 +520,11 @@
       'settings.copy_diag_btn': '复制系统诊断日志报告',
       'settings.credits_btn': '数据来源与授权说明',
       'settings.credits_title': '数据来源与授权说明',
-      'settings.credits_sources_heading': '参考网站与数据来源',
+      'settings.credits_sources_heading': '数据来源',
       'settings.credits_src_official': '官方公告、活动排程与版本更新信息',
-      'settings.credits_src_serebii': '游戏资料参考与图标素材来源（已转存本地优化 WebP，避免热链接消耗带宽）',
+      'settings.credits_src_serebii': '游戏资料参考与图标素材来源',
       'settings.credits_src_raenonx': '宝可梦产量与技能机制数值交叉参考',
-      'settings.credits_src_sheet': '社区整理之宝可梦基础参数与食材／技能概率表',
-      'settings.credits_src_flags': '语言国旗图标（已缓存于本地 WebP）',
-      'settings.credits_oss_heading': '开源套件与字体许可',
+      'settings.credits_oss_heading': '随项目分发之开源许可',
       'settings.credits_disclaimer_heading': '商标与免责声明',
       'settings.credits_disclaimer_text': '本网站为玩家社区制作之非营利、非官方攻略辅助工具，与官方无任何隶属关系。Pokémon、Pokémon Sleep 及相关游戏名称、图像与商标均归 Nintendo、Creatures Inc.、GAME FREAK inc. 及 SELECT BUTTON inc. 所有。本项目源代码以 MIT License 开源释放。',
       'settings.save': '保存设置',
@@ -973,13 +969,11 @@
       'settings.copy_diag_btn': 'Copy Diagnostics',
       'settings.credits_btn': 'Data Sources & Licenses',
       'settings.credits_title': 'Data Sources & Licenses',
-      'settings.credits_sources_heading': 'Reference Websites & Data Sources',
+      'settings.credits_sources_heading': 'Data Sources',
       'settings.credits_src_official': 'Official announcements, event schedules & patch notes',
-      'settings.credits_src_serebii': 'Game data reference & icon source (self-hosted as optimized WebP to avoid hotlinking)',
+      'settings.credits_src_serebii': 'Game data reference & icon source',
       'settings.credits_src_raenonx': 'Community production & skill mechanics cross-reference',
-      'settings.credits_src_sheet': 'Community Pokémon base stats & ingredient/skill probability sheet',
-      'settings.credits_src_flags': 'Language selector flag icons (cached locally as WebP)',
-      'settings.credits_oss_heading': 'Open-Source Libraries & Fonts',
+      'settings.credits_oss_heading': 'Bundled Open-Source Notices',
       'settings.credits_disclaimer_heading': 'Trademark & Disclaimer',
       'settings.credits_disclaimer_text': 'This site is a non-commercial, unofficial fan-made companion tool with no affiliation to the official franchise. Pokémon, Pokémon Sleep, and all related names, assets, and trademarks belong to Nintendo, Creatures Inc., GAME FREAK inc., and SELECT BUTTON inc. Project source code is released under the MIT License.',
       'settings.save': 'Save',
@@ -5386,47 +5380,30 @@ registerResources({
 </div>
 <div class="settings-modal-body settings-credits-body">
 <section class="settings-credits-section">
-<h4 class="settings-credits-heading" data-i18n="settings.credits_sources_heading">參考網站與資料來源</h4>
+<h4 class="settings-credits-heading" data-i18n="settings.credits_sources_heading">資料來源</h4>
 <ul class="settings-credits-list">
 <li>
 <div class="settings-credits-row">
 <a href="https://www.pokemonsleep.net/" target="_blank" rel="noopener noreferrer" class="settings-credits-link">Pokémon Sleep Official</a>
-<span class="settings-credits-badge">Official</span>
 </div>
 <p class="settings-credits-desc" data-i18n="settings.credits_src_official">官方公告、活動排程與版本更新資訊</p>
 </li>
 <li>
 <div class="settings-credits-row">
 <a href="https://www.serebii.net/pokemonsleep/" target="_blank" rel="noopener noreferrer" class="settings-credits-link">Serebii.net</a>
-<span class="settings-credits-badge">Fan Reference</span>
 </div>
-<p class="settings-credits-desc" data-i18n="settings.credits_src_serebii">遊戲資料參考與圖示素材來源（已轉存本機最佳化 WebP，避免熱連結消耗頻寬）</p>
+<p class="settings-credits-desc" data-i18n="settings.credits_src_serebii">遊戲資料參考與圖示素材來源</p>
 </li>
 <li>
 <div class="settings-credits-row">
 <a href="https://pks.raenonx.cc/" target="_blank" rel="noopener noreferrer" class="settings-credits-link">RaenonX Pokémon Sleep Wiki</a>
-<span class="settings-credits-badge">Community</span>
 </div>
 <p class="settings-credits-desc" data-i18n="settings.credits_src_raenonx">寶可夢產量與技能機制數值交叉參考</p>
-</li>
-<li>
-<div class="settings-credits-row">
-<a href="https://docs.google.com/spreadsheets/d/1JkV2QxGGFDBzUfDxfOhTD3hrJJzu9qCS4A6c_HicIDc/edit#gid=87785598" target="_blank" rel="noopener noreferrer" class="settings-credits-link">Community Data Sheet</a>
-<span class="settings-credits-badge">Community</span>
-</div>
-<p class="settings-credits-desc" data-i18n="settings.credits_src_sheet">社群整理之寶可夢基礎參數與食材／技能機率表</p>
-</li>
-<li>
-<div class="settings-credits-row">
-<a href="https://flagsapi.com/" target="_blank" rel="noopener noreferrer" class="settings-credits-link">FlagsAPI</a>
-<span class="settings-credits-badge">Public Utility</span>
-</div>
-<p class="settings-credits-desc" data-i18n="settings.credits_src_flags">語系國旗圖示（已快取於本機 WebP）</p>
 </li>
 </ul>
 </section>
 <section class="settings-credits-section">
-<h4 class="settings-credits-heading" data-i18n="settings.credits_oss_heading">開源套件與字型授權</h4>
+<h4 class="settings-credits-heading" data-i18n="settings.credits_oss_heading">隨專案分發之開源授權</h4>
 <ul class="settings-credits-list settings-credits-oss-list">
 <li>
 <div class="settings-credits-row">
@@ -5436,26 +5413,8 @@ registerResources({
 </li>
 <li>
 <div class="settings-credits-row">
-<a href="https://github.com/naptha/tesseract.js" target="_blank" rel="noopener noreferrer" class="settings-credits-link">Tesseract.js &amp; tessdata</a>
-<span class="settings-credits-badge">Apache-2.0</span>
-</div>
-</li>
-<li>
-<div class="settings-credits-row">
-<a href="https://github.com/supabase/supabase-js" target="_blank" rel="noopener noreferrer" class="settings-credits-link">@supabase/supabase-js</a>
-<span class="settings-credits-badge">MIT</span>
-</div>
-</li>
-<li>
-<div class="settings-credits-row">
 <a href="https://rsms.me/inter/" target="_blank" rel="noopener noreferrer" class="settings-credits-link">Inter Font (Rasmus Andersson)</a>
 <span class="settings-credits-badge">SIL OFL-1.1</span>
-</div>
-</li>
-<li>
-<div class="settings-credits-row">
-<a href="https://esbuild.github.io/" target="_blank" rel="noopener noreferrer" class="settings-credits-link">esbuild (Build Tool)</a>
-<span class="settings-credits-badge">MIT</span>
 </div>
 </li>
 </ul>

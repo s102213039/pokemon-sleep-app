@@ -365,47 +365,30 @@
 </div>
 <div class="settings-modal-body settings-credits-body">
 <section class="settings-credits-section">
-<h4 class="settings-credits-heading" data-i18n="settings.credits_sources_heading">參考網站與資料來源</h4>
+<h4 class="settings-credits-heading" data-i18n="settings.credits_sources_heading">資料來源</h4>
 <ul class="settings-credits-list">
 <li>
 <div class="settings-credits-row">
 <a href="https://www.pokemonsleep.net/" target="_blank" rel="noopener noreferrer" class="settings-credits-link">Pokémon Sleep Official</a>
-<span class="settings-credits-badge">Official</span>
 </div>
 <p class="settings-credits-desc" data-i18n="settings.credits_src_official">官方公告、活動排程與版本更新資訊</p>
 </li>
 <li>
 <div class="settings-credits-row">
 <a href="https://www.serebii.net/pokemonsleep/" target="_blank" rel="noopener noreferrer" class="settings-credits-link">Serebii.net</a>
-<span class="settings-credits-badge">Fan Reference</span>
 </div>
-<p class="settings-credits-desc" data-i18n="settings.credits_src_serebii">遊戲資料參考與圖示素材來源（已轉存本機最佳化 WebP，避免熱連結消耗頻寬）</p>
+<p class="settings-credits-desc" data-i18n="settings.credits_src_serebii">遊戲資料參考與圖示素材來源</p>
 </li>
 <li>
 <div class="settings-credits-row">
 <a href="https://pks.raenonx.cc/" target="_blank" rel="noopener noreferrer" class="settings-credits-link">RaenonX Pokémon Sleep Wiki</a>
-<span class="settings-credits-badge">Community</span>
 </div>
 <p class="settings-credits-desc" data-i18n="settings.credits_src_raenonx">寶可夢產量與技能機制數值交叉參考</p>
-</li>
-<li>
-<div class="settings-credits-row">
-<a href="https://docs.google.com/spreadsheets/d/1JkV2QxGGFDBzUfDxfOhTD3hrJJzu9qCS4A6c_HicIDc/edit#gid=87785598" target="_blank" rel="noopener noreferrer" class="settings-credits-link">Community Data Sheet</a>
-<span class="settings-credits-badge">Community</span>
-</div>
-<p class="settings-credits-desc" data-i18n="settings.credits_src_sheet">社群整理之寶可夢基礎參數與食材／技能機率表</p>
-</li>
-<li>
-<div class="settings-credits-row">
-<a href="https://flagsapi.com/" target="_blank" rel="noopener noreferrer" class="settings-credits-link">FlagsAPI</a>
-<span class="settings-credits-badge">Public Utility</span>
-</div>
-<p class="settings-credits-desc" data-i18n="settings.credits_src_flags">語系國旗圖示（已快取於本機 WebP）</p>
 </li>
 </ul>
 </section>
 <section class="settings-credits-section">
-<h4 class="settings-credits-heading" data-i18n="settings.credits_oss_heading">開源套件與字型授權</h4>
+<h4 class="settings-credits-heading" data-i18n="settings.credits_oss_heading">隨專案分發之開源授權</h4>
 <ul class="settings-credits-list settings-credits-oss-list">
 <li>
 <div class="settings-credits-row">
@@ -415,26 +398,8 @@
 </li>
 <li>
 <div class="settings-credits-row">
-<a href="https://github.com/naptha/tesseract.js" target="_blank" rel="noopener noreferrer" class="settings-credits-link">Tesseract.js &amp; tessdata</a>
-<span class="settings-credits-badge">Apache-2.0</span>
-</div>
-</li>
-<li>
-<div class="settings-credits-row">
-<a href="https://github.com/supabase/supabase-js" target="_blank" rel="noopener noreferrer" class="settings-credits-link">@supabase/supabase-js</a>
-<span class="settings-credits-badge">MIT</span>
-</div>
-</li>
-<li>
-<div class="settings-credits-row">
 <a href="https://rsms.me/inter/" target="_blank" rel="noopener noreferrer" class="settings-credits-link">Inter Font (Rasmus Andersson)</a>
 <span class="settings-credits-badge">SIL OFL-1.1</span>
-</div>
-</li>
-<li>
-<div class="settings-credits-row">
-<a href="https://esbuild.github.io/" target="_blank" rel="noopener noreferrer" class="settings-credits-link">esbuild (Build Tool)</a>
-<span class="settings-credits-badge">MIT</span>
 </div>
 </li>
 </ul>

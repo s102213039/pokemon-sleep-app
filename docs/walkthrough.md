@@ -5,6 +5,13 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-30 精簡 README 與網頁設定彈窗之資料來源與開源授權清單（僅保留須標註來源／隨專案分發項目）
+
+- **調整內容**：
+  - [README.md](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/README.md)、[README.en.md](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/README.en.md)、[README.zh-CN.md](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/README.zh-CN.md)：移除「類型」欄與非強制標註之項目（`FlagsAPI`、`社群寶可夢資料試算表`、開發期打包工具 `esbuild`，以及僅透過 CDN 動態載入之 `@supabase/supabase-js`、`Tesseract.js & tessdata`）；資料來源表僅保留具版權歸屬或要求標註來源之 3 項（Pokémon Sleep 官方網站、Serebii.net、RaenonX Pokémon Sleep Wiki），開源授權僅保留實際打包／自託管分發於本專案之 2 項（`history v5.3.0` MIT、`Inter Font` SIL OFL-1.1）。
+  - [i18n_shell_settings.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/core/i18n/i18n_shell_settings.js) 與三語字典（[i18n_dict_zh_tw.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/core/i18n/i18n_dict_zh_tw.js)、[i18n_dict_zh_cn.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/core/i18n/i18n_dict_zh_cn.js)、[i18n_dict_en_us.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/core/i18n/i18n_dict_en_us.js)）：同步精簡 `#settings-credits-modal`（移除資料來源類型徽章與非必要條目，僅保留上述 3 項資料來源＋2 項分發開源授權＋商標免責聲明）。
+- **驗證**：重新打包全專案生產檔案並執行 `tests/run_tests.js --fast --no-build`（182 / 182 通過）。
+
 ## 交接：2026-12-29 子分頁手勢滑動速度自適應（Android ViewPager2 級滑動慣性與 C1 速度銜接）
 
 - **背景與原本問題**：原本 [subtabPager.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/components/subtabPager.js) 僅用單點指數平滑估速（容易被離手前 1~2ms 微抖動砍半），鬆手收尾時長又被鎖死在 `180~300ms` 並搭配固定高初速曲線 `cubic-bezier(0.22, 1, 0.36, 1)`（初斜率高達 `4.55x`），導致快滑或只剩小距離時仍有延遲感，慢拖放手時反而突兀前衝。

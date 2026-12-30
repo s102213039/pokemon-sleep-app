@@ -254,28 +254,23 @@ Built specifically for one-handed phone browsing and standalone PWA installation
 ## References & Data Sources
 
 > [!NOTE]
-> Full data attributions and open-source notices are also accessible inside the web app under **Settings → Data Sources & Licenses**.
+> Lists only attributed reference sources and open-source assets bundled with this project; also accessible inside the web app under **Settings → Data Sources & Licenses**.
 
-| Source Website / Project | Category | Usage Scope & License Notes |
-|---|---|---|
-| [Pokémon Sleep Official](https://www.pokemonsleep.net/) | `Official` | Official event notices, schedules & patch notes (linked directly to originals); indexed for non-commercial community reference |
-| [Serebii.net (Pokémon Sleep)](https://www.serebii.net/pokemonsleep/) | `Fan Reference` | Pokédex, dishes, items, islands data reference & icon source; original site text/layouts © Serebii.net, icons self-hosted as optimized local WebP to avoid hotlinking |
-| [RaenonX Pokémon Sleep Wiki](https://pks.raenonx.cc/) | `Community` | Cross-reference for production & skill trigger mechanics; no runtime scraping, cited for game mechanics verification |
-| [Community Pokémon Data Sheet](https://docs.google.com/spreadsheets/d/1JkV2QxGGFDBzUfDxfOhTD3hrJJzu9qCS4A6c_HicIDc/edit#gid=87785598) | `Community` | Structured base stats, ingredient & skill probability sheet maintained by the community |
-| [FlagsAPI](https://flagsapi.com/) | `Public Utility` | Language selector country flags (cached locally as WebP) |
+| Source Website | Attribution & Usage |
+|---|---|
+| [Pokémon Sleep Official](https://www.pokemonsleep.net/) | Official event notices, schedules & patch notes (linked directly to originals) |
+| [Serebii.net (Pokémon Sleep)](https://www.serebii.net/pokemonsleep/) | Pokédex, dishes, items, islands data reference & icon source (original text/layouts © Serebii.net) |
+| [RaenonX Pokémon Sleep Wiki](https://pks.raenonx.cc/) | Cross-reference for production & skill trigger mechanics |
 
 <details>
-<summary><strong>Expand: Open-Source Libraries & Fonts (5 items)</strong></summary>
+<summary><strong>Expand: Bundled Open-Source Notices (2 items)</strong></summary>
 
 <br />
 
-| Package / Asset | Purpose | License |
-|---|---|---|
-| [history](https://github.com/remix-run/history) (`v5.3.0`) | SPA & Mobile H5 back-navigation history stack | `MIT License` |
-| [Tesseract.js](https://github.com/naptha/tesseract.js) & [tessdata](https://github.com/naptha/tessdata) | Client-side Pokémon Box screenshot OCR | `Apache-2.0 License` |
-| [@supabase/supabase-js](https://github.com/supabase/supabase-js) | Optional cross-device cloud Box sync | `MIT License` |
-| [Inter Font](https://rsms.me/inter/) (Rasmus Andersson) | Self-hosted variable UI font | `SIL OFL-1.1` |
-| [esbuild](https://esbuild.github.io/) | Build-time bundling & minification | `MIT License` |
+| Package / Font | License |
+|---|---|
+| [history](https://github.com/remix-run/history) (`v5.3.0`) | `MIT License` |
+| [Inter Font](https://rsms.me/inter/) (Rasmus Andersson) | `SIL OFL-1.1` |
 
 </details>
 
