@@ -153,9 +153,10 @@ check('B4-1: Split CSS bundles cover 100% of CSS_MODULES, keep @layer tokens fre
   const labAppraisalCardsCss = readMod('views/lab/lab_appraisal_cards.css');
   const boxListCss = readMod('mobile/box_list.css');
   const boxCardsCss = readMod('views/box/box_cards.css');
+  const baseCssMod = readMod('base.css');
   assert(labAppraisalCardsCss.includes('.box-spec-tag.spec-berry:not(.specialty-icon-wrap)') && labAppraisalCardsCss.includes('.appraisal-spec-tag.spec-skill:not(.specialty-icon-wrap)'), 'lab_appraisal_cards.css must exclude .specialty-icon-wrap from spec tag borders');
   assert(boxListCss.includes('.mobile-h5-app .box-spec-tag:not(.specialty-icon-wrap)'), 'box_list.css must exclude .specialty-icon-wrap from H5 spec tag padding/radius');
-  assert(boxCardsCss.includes('.box-spec-tag:not(.specialty-icon-wrap)') && boxCardsCss.includes(':root[data-surface="light"] .box-spec-tag.specialty-icon-wrap'), 'box_cards.css must exclude .specialty-icon-wrap and use data-surface light selector');
+  assert(boxCardsCss.includes('.box-spec-tag:not(.specialty-icon-wrap)') && baseCssMod.includes(':root[data-surface="light"] .box-spec-tag.specialty-icon-wrap'), 'box_cards.css must exclude .specialty-icon-wrap and base.css must own data-surface light selector');
   assert(!pkmPickerSection.includes('box-btn box-btn-secondary lab-picker-chip-btn lab-picker-spec-icon-btn'), 'lab_team_picker.js specialty icon buttons must not carry box-btn-secondary');
   // Web slot swap aligned with ingredient row, fixed desktop picker height, borderless enlarged ings, no supply status pill, and Lab typography upgrade
   assert(labTeamNavCss.includes('grid-column: 2;') && labTeamNavCss.includes('grid-row: 2;'), 'lab_team_nav.css must place desktop swap button at far right of ingredient row');
@@ -565,14 +566,20 @@ check('R3+8-Theme WCAG AA CSS Sync: inverted theme isolation, light/dark tooltip
       `${label} uses >= AA darkened tooltip title/tag colors`);
   }
 
+  const diagnosticsCssMod = readMod('components/diagnostics.css');
   for (const [label, css] of [
-    ['css/views/box/box_batch_ocr.css', boxBatchOcrCss],
+    ['css/components/diagnostics.css', diagnosticsCssMod],
     ['css/styles.css', stylesCss]
   ]) {
     assert(css.includes('[data-theme="dawn"]:not([data-theme-inverted="true"]) .header-auth-btn.is-logged-in'),
       `${label} darkens .header-auth-btn.is-logged-in in light themes`);
     assert(css.includes('[data-theme="onyx"][data-theme-inverted="true"] .mobile-header-btn.is-logged-in'),
       `${label} darkens .mobile-header-btn.is-logged-in in light themes`);
+  }
+  for (const [label, css] of [
+    ['css/views/box/box_batch_ocr.css', boxBatchOcrCss],
+    ['css/styles.css', stylesCss]
+  ]) {
     assert(css.includes('[data-theme="dawn"]:not([data-theme-inverted="true"]) .box-cloud-sync-chip.is-logged-in'),
       `${label} darkens .box-cloud-sync-chip.is-logged-in in light themes`);
   }
@@ -1430,6 +1437,34 @@ check('Perf-5: Consolidated boot-core, lazy wiki/i18n/modal chunks, @2x.webp sib
   const settingsGridBaseIdx = modalsCss.indexOf('.theme-picker-grid{');
   const settingsGridMediaIdx = modalsCss.lastIndexOf('.theme-picker-grid,.lang-switcher-row{grid-template-columns:1fr');
   assert(settingsGridBaseIdx >= 0 && settingsGridMediaIdx > settingsGridBaseIdx, 'modals-shared.min.css must place @media (max-width:768px) .theme-picker-grid after base rule');
+
+  // 7. Cross-bundle cold-start CSS ownership & modal specificity isolation guards
+  const tabWikiCss = fs.readFileSync(path.join(ROOT_DIR, 'css/tab-wiki.min.css'), 'utf8');
+  for (const [name, css] of [['core-desktop.min.css', coreDeskCss], ['core-mobile.min.css', coreMobCss]]) {
+    for (const sel of [
+      '.header-auth-btn', '.sync-dot', '.box-toast-container', '.box-toast-item',
+      '.specialty-icon', '.text-muted', '.pokedex-evo-item-btn',
+      '#pokedex-detail-modal .pokedex-modal-body', '#pokedex-detail-modal .pokedex-modal-header',
+      '#pokedex-detail-modal .pokedex-modal-close-btn', '#pokedex-detail-modal .pokedex-controls-container',
+      '#pokedex-detail-modal .box-mainskill-name-badge'
+    ]) {
+      assert(css.includes(sel), `${name} must self-contain ${sel} before lazy tab bundles load`);
+    }
+  }
+  for (const sel of [
+    '.cloud-auth-backdrop', '.cloud-auth-dialog', '.cloud-auth-header',
+    '.cloud-auth-input', '.cloud-auth-btn', '.auth-status-card', '.box-btn-cloud-sync'
+  ]) {
+    assert(modalsCss.includes(sel), `modals-shared.min.css must self-contain ${sel}`);
+  }
+  assert(tabNewsCss.includes('.news-timeline-container{'), 'tab-news.min.css must own .news-timeline-container');
+  assert(!tabBoxCss.includes('.news-timeline-container{'), 'tab-box.min.css must not own .news-timeline-container');
+  assert(tabWikiCss.includes('.wiki-two-col-grid .wiki-data-table th'), 'tab-wiki.min.css must own H5 .wiki-two-col-grid table rules');
+  assert(!tabNewsCss.includes('.wiki-two-col-grid'), 'tab-news.min.css must not contain stray .wiki-two-col-grid rules');
+  assert(tabWikiCss.includes('#wiki-item-detail-modal .wiki-item-modal-dialog'), 'tab-wiki.min.css must scope #wiki-item-detail-modal .wiki-item-modal-dialog against tab-box override');
+  assert(tabWikiCss.includes('#wiki-item-detail-modal .wiki-item-modal-header'), 'tab-wiki.min.css must scope #wiki-item-detail-modal .wiki-item-modal-header against tab-box override');
+  const pokedexCalcJs = fs.readFileSync(path.join(ROOT_DIR, 'js/modules/pokedex/pokedex_calc.js'), 'utf8');
+  assert(pokedexCalcJs.includes('function openPokedexEvoItemModal') && pokedexCalcJs.includes("window.ensureTabModules('wiki')") && pokedexCalcJs.includes("window.loadLazyCssForTab('wiki')"), 'pokedex_calc.js must lazy-load wiki JS+CSS before opening evolution item detail modal');
 });
 
 console.log('\n======================================================');

@@ -89,6 +89,7 @@
 }
 
 /* 頂部標題列 */
+#pokedex-detail-modal .pokedex-modal-header,
 .pokedex-modal-header {
   display: flex;
   align-items: center;
@@ -569,6 +570,7 @@
   color: var(--semantic-danger-text);
 }
 
+#pokedex-detail-modal .pokedex-modal-close-btn,
 .pokedex-modal-close-btn {
   background: transparent;
   border: none;
@@ -584,12 +586,14 @@
   justify-content: center;
 }
 
+#pokedex-detail-modal .pokedex-modal-close-btn:hover,
 .pokedex-modal-close-btn:hover {
   background: var(--bg-card-hover);
   color: var(--text-primary, #ffffff);
 }
 
 /* 內容主體雙欄佈局 (左欄：強度評分與算法拆解，右欄：控制設定) */
+#pokedex-detail-modal .pokedex-modal-body,
 .pokedex-modal-body {
   display: grid;
   grid-template-columns: 370px 1fr;

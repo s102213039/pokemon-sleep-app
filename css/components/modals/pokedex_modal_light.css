@@ -562,3 +562,50 @@
   color: #f87171 !important;
   border-color: rgba(239, 68, 68, 0.35) !important;
 }
+
+/* 圖鑑進化道具按鈕樣式 (自 wiki_item_modal.css 歸位至核心包，未造訪百科前即生效) */
+.pokedex-evo-item-btn {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: 0;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: inherit;
+  cursor: pointer;
+  text-decoration: none;
+  font-family: inherit;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  vertical-align: middle;
+  overflow: visible;
+}
+
+.pokedex-evo-item-btn:hover {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  transform: scale(1.12);
+  opacity: 0.92;
+}
+
+.pokedex-evo-item-btn:active { transform: scale(0.95); }
+
+.pokedex-evo-item-icon {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+  flex-shrink: 0;
+  transform: scale(1.35);
+  transform-origin: center center;
+}
+
+.pokedex-evo-item-name { display: none !important; }

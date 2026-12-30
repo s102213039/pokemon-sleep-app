@@ -569,3 +569,12 @@ html[data-theme="emerald"][data-theme-inverted="true"] .mobile-h5-app .island-sc
   color: var(--text-primary) !important;
   text-shadow: 0 1px 4px rgba(255, 255, 255, 0.92) !important;
 }
+
+/* H5 島嶼出沒清單與數值雙欄表緊湊樣式 (自 news_h5.css 歸位至 tab-wiki.min.css) */
+.mobile-h5-app .island-pkm-icon-only .island-pkm-avatar { width: 28px !important; height: 28px !important; }
+.mobile-h5-app .rank-badge { padding: 2px 4.5px !important; font-size: 11px !important; gap: 3px !important; border-radius: 9px !important; color: var(--text-primary) !important; }
+.mobile-h5-app .rank-num { font-size: 11px !important; font-weight: 800 !important; color: var(--text-primary) !important; }
+.mobile-h5-app .pokeball-svg { width: 12px !important; height: 12px !important; }
+.mobile-h5-app .rank-dash { font-size: 12px !important; padding: 1px 3px !important; }
+.mobile-h5-app .wiki-two-col-grid .wiki-data-table th,
+.mobile-h5-app .wiki-two-col-grid .wiki-data-table td { font-size: 13px !important; padding: 8px 8px !important; }

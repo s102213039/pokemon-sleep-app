@@ -1,37 +1,4 @@
-.mobile-h5-app .island-pkm-icon-only .island-pkm-avatar {
-  width: 28px !important;
-  height: 28px !important;
-}
-
-.mobile-h5-app .rank-badge {
-  padding: 2px 4.5px !important;
-  font-size: 11px !important;
-  gap: 3px !important;
-  border-radius: 9px !important;
-  color: var(--text-primary) !important;
-}
-
-.mobile-h5-app .rank-num {
-  font-size: 11px !important;
-  font-weight: 800 !important;
-  color: var(--text-primary) !important;
-}
-
-.mobile-h5-app .pokeball-svg {
-  width: 12px !important;
-  height: 12px !important;
-}
-
-.mobile-h5-app .rank-dash {
-  font-size: 12px !important;
-  padding: 1px 3px !important;
-}
-
-.mobile-h5-app .wiki-two-col-grid .wiki-data-table th,
-.mobile-h5-app .wiki-two-col-grid .wiki-data-table td {
-  font-size: 13px !important;
-  padding: 8px 8px !important;
-}
+/* H5 App 百科島嶼與數值表規則已移至 css/mobile/wiki_values_camps_h5.css (隨 tab-wiki.min.css 載入) */
 
 /* H5 App 最新公告專屬原生排版 (Mobile News Independent Fragment Stage) */
 .mobile-h5-app #panel-news:not([style*="display: none"]):not([style*="display:none"]) {

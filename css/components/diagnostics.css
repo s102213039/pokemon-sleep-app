@@ -201,3 +201,130 @@
   overflow-y: auto;
   line-height: 1.5;
 }
+
+/* 全域浮動 Toast 系統 (首屏核心載入，不依賴延遲載入之 tab-box.min.css) */
+.box-toast-container {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 9999999;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  pointer-events: none;
+}
+
+@media (max-width: 768px) {
+  .box-toast-container {
+    bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+    right: 14px;
+    left: 14px;
+    align-items: center;
+  }
+  .box-toast-item {
+    min-width: 0 !important;
+    width: 100% !important;
+    max-width: 420px !important;
+  }
+}
+
+.box-toast-item {
+  pointer-events: auto;
+  min-width: 320px;
+  max-width: 440px;
+  background: var(--bg-card-solid);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 12px 16px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  box-shadow: var(--shadow-lg);
+  animation: toastSlideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+@keyframes toastSlideUp {
+  from { opacity: 0; transform: translateY(20px) scale(0.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.box-toast-item.toast-fadeout {
+  opacity: 0;
+  transform: translateY(-10px) scale(0.95);
+}
+
+.box-toast-item.toast-success { border-color: rgba(16, 185, 129, 0.45); border-left: 4px solid #10b981; }
+.box-toast-item.toast-warning { border-color: rgba(245, 158, 11, 0.45); border-left: 4px solid #f59e0b; }
+.box-toast-item.toast-info { border-color: rgba(56, 189, 248, 0.45); border-left: 4px solid #38bdf8; }
+.box-toast-item.toast-error { border-color: rgba(239, 68, 68, 0.45); border-left: 4px solid #ef4444; }
+.box-toast-icon { display: inline-flex; align-items: center; justify-content: center; line-height: 1; margin-top: 2px; flex-shrink: 0; }
+.box-toast-body { flex: 1; display: flex; flex-direction: column; gap: 3px; }
+.box-toast-title { font-size: 13px; font-weight: 800; color: var(--text-primary); }
+.box-toast-msg { font-size: 11.5px; color: var(--text-secondary); line-height: 1.4; }
+.box-toast-close { background: transparent; border: none; color: var(--text-muted); font-size: 13px; cursor: pointer; padding: 0 4px; transition: color 0.15s ease; }
+.box-toast-close:hover { color: #ef4444; }
+
+/* 頂部標頭雲端登入按鈕與同步狀態圓點 (首屏核心載入) */
+.header-auth-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg-card, rgba(30, 41, 59, 0.7));
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.header-auth-btn:hover {
+  background: var(--bg-hover, rgba(255, 255, 255, 0.08));
+  border-color: var(--accent-blue, #38bdf8);
+}
+
+.header-auth-btn.is-logged-in {
+  border-color: rgba(16, 185, 129, 0.45);
+  background: rgba(16, 185, 129, 0.12);
+  color: #10b981;
+}
+
+.mobile-header-btn.is-logged-in { color: #10b981 !important; }
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .header-auth-btn.is-logged-in,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .header-auth-btn.is-logged-in,
+[data-theme="midnight"][data-theme-inverted="true"] .header-auth-btn.is-logged-in,
+[data-theme="onyx"][data-theme-inverted="true"] .header-auth-btn.is-logged-in {
+  border-color: rgba(5, 150, 105, 0.45);
+  background: rgba(5, 150, 105, 0.12);
+  color: #065f46;
+}
+
+[data-theme="dawn"]:not([data-theme-inverted="true"]) .mobile-header-btn.is-logged-in,
+[data-theme="emerald"]:not([data-theme-inverted="true"]) .mobile-header-btn.is-logged-in,
+[data-theme="midnight"][data-theme-inverted="true"] .mobile-header-btn.is-logged-in,
+[data-theme="onyx"][data-theme-inverted="true"] .mobile-header-btn.is-logged-in {
+  color: #065f46 !important;
+}
+
+.sync-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.sync-dot.dot-active,
+.status-indicator-dot.dot-active {
+  background: #10b981;
+  box-shadow: 0 0 6px rgba(16, 185, 129, 0.6);
+}
+
+.sync-dot.dot-guest,
+.status-indicator-dot.dot-guest {
+  background: var(--text-muted, #94a3b8);
+}

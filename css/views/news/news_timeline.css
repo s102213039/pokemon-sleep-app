@@ -1,3 +1,13 @@
+/* 官方活動與禮包時程甘特圖容器 (原位於 box_guides_pr.css，移入此處隨 tab-news.min.css 載入) */
+.news-timeline-container {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 14px 16px 12px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow-lg);
+}
+
 .mobile-h5-app .news-cal-box-title-row  {
   font-size: 11px !important;
   padding-bottom: 3px !important;

@@ -8599,13 +8599,40 @@ function getPokemonEvolutionItems(pkm) {
   return matched;
 }
 
+function openPokedexEvoItemModal(itemId) {
+  if (!itemId || typeof window === 'undefined') return;
+  if (window.WikiDB && typeof window.WikiDB.openItemDetailModal === 'function') {
+    window.WikiDB.openItemDetailModal(itemId);
+    return;
+  }
+  if (typeof window.openItemDetailModal === 'function') {
+    window.openItemDetailModal(itemId);
+    return;
+  }
+  const jobs = [];
+  if (typeof window.loadLazyCssForTab === 'function') jobs.push(window.loadLazyCssForTab('wiki'));
+  if (typeof window.ensureTabModules === 'function') jobs.push(window.ensureTabModules('wiki'));
+  if (jobs.length === 0) return;
+  Promise.all(jobs).then(() => {
+    if (window.WikiDB && typeof window.WikiDB.openItemDetailModal === 'function') {
+      window.WikiDB.openItemDetailModal(itemId);
+    } else if (typeof window.openItemDetailModal === 'function') {
+      window.openItemDetailModal(itemId);
+    }
+  }).catch(() => {});
+}
+
+if (typeof window !== 'undefined') {
+  window.openPokedexEvoItemModal = openPokedexEvoItemModal;
+}
+
 function renderPokedexEvoItemChipsHTML(pkm) {
   const items = getPokemonEvolutionItems(pkm);
   if (!items || items.length === 0) return '';
 
   return items.map(item => {
     const tip = window.I18N?.t?.('dex.ui_evo_item_tip', { name: item.name }) ?? 'dex.ui_evo_item_tip';
-    return `<button type="button" class="pokedex-evo-item-btn pokedex-evo-item-icon-only" data-evo-item-id="${item.id}" onclick="window.WikiDB && typeof window.WikiDB.openItemDetailModal === 'function' ? window.WikiDB.openItemDetailModal('${item.id}') : (window.openItemDetailModal && window.openItemDetailModal('${item.id}'))" title="${escapeHtml(tip)}" aria-label="${escapeHtml(tip)}">${item.icon_url ? `<img src="${item.icon_url}" class="pokedex-evo-item-icon" width="20" height="20" alt="${escapeHtml(item.name)}" loading="lazy" decoding="async">` : ''}</button>`;
+    return `<button type="button" class="pokedex-evo-item-btn pokedex-evo-item-icon-only" data-evo-item-id="${item.id}" onclick="window.openPokedexEvoItemModal && window.openPokedexEvoItemModal('${item.id}')" title="${escapeHtml(tip)}" aria-label="${escapeHtml(tip)}">${item.icon_url ? `<img src="${item.icon_url}" class="pokedex-evo-item-icon" width="20" height="20" alt="${escapeHtml(item.name)}" loading="lazy" decoding="async">` : ''}</button>`;
   }).join('');
 }
 

@@ -379,15 +379,4 @@
   white-space: nowrap;
 }
 
-/* =========================================================
-    官方活動與禮包時程甘特圖 (Gantt Schedule Timeline)
-   ========================================================= */
-
-.news-timeline-container {
-  background: var(--bg-card);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-lg);
-  padding: 14px 16px 12px;
-  margin-bottom: 20px;
-  box-shadow: var(--shadow-lg);
-}
+/* .news-timeline-container 已移至 css/views/news/news_timeline.css (隨 tab-news.min.css 載入) */

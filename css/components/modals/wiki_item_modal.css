@@ -37,6 +37,7 @@
   background: transparent;
 }
 
+#wiki-item-detail-modal .wiki-item-modal-dialog,
 .wiki-item-modal-dialog {
   position: relative;
   z-index: 2;
@@ -54,6 +55,7 @@
   pointer-events: auto;
 }
 
+#wiki-item-detail-modal .wiki-item-modal-header,
 .wiki-item-modal-header {
   padding: 14px 18px;
   border-bottom: 1px solid var(--border-color);
@@ -458,78 +460,9 @@
   font-size: 12.5px;
 }
 
-/* Interactive Evolution Item Chip in Pokedex Detail Modal */
-.pokedex-evo-item-btn {
-  appearance: none !important;
-  -webkit-appearance: none !important;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 16px;
-  height: 16px;
-  padding: 0 !important;
-  margin: 0 !important;
-  border-radius: 0;
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-  color: inherit;
-  cursor: pointer;
-  text-decoration: none;
-  font-family: inherit;
-  transition: transform 0.15s ease, opacity 0.15s ease;
-  box-sizing: border-box;
-  flex-shrink: 0;
-  vertical-align: middle;
-  overflow: visible;
-}
-
-.pokedex-evo-item-btn:hover {
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-  transform: scale(1.12);
-  opacity: 0.92;
-}
-
-.pokedex-evo-item-btn:active {
-  transform: scale(0.95);
-}
-
-.pokedex-evo-item-icon {
-  width: 16px;
-  height: 16px;
-  object-fit: contain;
-  flex-shrink: 0;
-  transform: scale(1.35);
-  transform-origin: center center;
-}
-
-.pokedex-evo-item-name {
-  display: none !important;
-}
+/* .pokedex-evo-item-* 樣式已移至 css/components/modals/pokedex_modal_light.css (核心首屏載入，不依賴 tab-wiki.min.css) */
 
 /* 8-Theme Adaptations (4 Light + 4 Dark) */
-[data-theme="dawn"]:not([data-theme-inverted="true"]) .pokedex-evo-item-btn,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .pokedex-evo-item-btn,
-[data-theme="midnight"][data-theme-inverted="true"] .pokedex-evo-item-btn,
-[data-theme="onyx"][data-theme-inverted="true"] .pokedex-evo-item-btn {
-  background: transparent !important;
-  border: none !important;
-}
-
-[data-theme="dawn"]:not([data-theme-inverted="true"]) .pokedex-evo-item-btn:hover,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .pokedex-evo-item-btn:hover,
-[data-theme="midnight"][data-theme-inverted="true"] .pokedex-evo-item-btn:hover,
-[data-theme="onyx"][data-theme-inverted="true"] .pokedex-evo-item-btn:hover {
-  background: transparent !important;
-}
-
-[data-theme="onyx"]:not([data-theme-inverted="true"]) .pokedex-evo-item-btn {
-  background: transparent !important;
-  border: none !important;
-}
-
 [data-theme="dawn"]:not([data-theme-inverted="true"]) .wiki-item-modal-dialog,
 [data-theme="emerald"]:not([data-theme-inverted="true"]) .wiki-item-modal-dialog,
 [data-theme="midnight"][data-theme-inverted="true"] .wiki-item-modal-dialog,
