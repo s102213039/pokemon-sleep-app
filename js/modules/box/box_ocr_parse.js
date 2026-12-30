@@ -8,50 +8,48 @@
 
     const clean = normalizeOcrText(text);
 
-    // 1. 等級預先萃取 (優先從 [BIN_LV] / [NAME] 獨立區塊讀取，徹底避開主技能等級如 Lv.2 / Lv.7)
+    // 1. 等級預先萃取 (優先從 [BIN_LV] 獨立數字切片與 [NAME] 讀取；嚴禁經 normalizeOcrText 避免 5->S 截斷)
     let level = 30;
     let foundLevel = false;
     const caps = _getBoxOcrCaps();
     const maxAllowedLvl = Math.min(caps.THEORETICAL_MAX_LEVEL || 100, (caps.POKEMON_LEVEL_CAP || 70) + 5);
+    const fixLvTok = (tok) => tok.replace(/\s+/g, '').replace(/[〇。○oOQD]/g, '0').replace(/[Il|!]/g, '1').replace(/[Zz]/g, '2').replace(/[$Ss]/g, '5').replace(/b/g, '6').replace(/B/g, '8').replace(/[gq]/g, '9');
+    const extractLvSeg = (rawSeg, allowBare) => {
+      if (!rawSeg) return null;
+      const fixed = rawSeg.replace(/((?:L\.?\s*v|LV|1v|iv|v)\.?\s*)([0-9$SsOoIl|!BQDZzgq〇。○\s]{1,5})/gi, (_, pfx, tok) => pfx + fixLvTok(tok));
+      const mPfx = fixed.match(/(?:L\.?\s*v|LV|1v|iv|v)\.?\s*(\d{1,3})/i);
+      if (mPfx) { const v = parseInt(mPfx[1], 10); if (v >= 1 && v <= maxAllowedLvl) return v; }
+      if (allowBare) {
+        const bare = fixLvTok(rawSeg).match(/(\d{1,2})/);
+        if (bare) { const v = parseInt(bare[1], 10); if (v >= 1 && v <= maxAllowedLvl) return v; }
+      } else {
+        const mBare = fixed.replace(/(\d)\s+(?=\d)/g, '$1').match(/\b(\d{1,2})\b/);
+        if (mBare) { const v = parseInt(mBare[1], 10); if (v >= 1 && v <= maxAllowedLvl) return v; }
+      }
+      return null;
+    };
     const binLvMatch = text.match(/\[BIN_LV\]([\s\S]*?)(?=\n\s*\[[A-Z0-9_:]+\]|$)/i);
     const nameSecMatch = text.match(/\[NAME\]([\s\S]*?)(?=\n\s*\[[A-Z0-9_:]+\]|$)/i);
-    const lvCandidates = [binLvMatch ? binLvMatch[1] : '', nameSecMatch ? nameSecMatch[1] : ''].filter(Boolean);
-    for (const rawSeg of lvCandidates) {
-      // 修正 Lv. 後常見的單字元 OCR 數字誤讀 (如 Lv. $2 -> Lv. 52) 並合併數字間空白 (如 Lv. 6 5 -> Lv. 65)
-      const normLvPrefix = rawSeg.replace(/((?:Lv|LV|1v|iv|v)\.?\s*)([0-9$SsOoIl|B]{1,3})/g, (_, pfx, tok) => {
-        const fixed = tok.replace(/[$Ss]/g, '5').replace(/[Oo]/g, '0').replace(/[Il|]/g, '1').replace(/B/g, '8');
-        return pfx + fixed;
-      });
-      const seg = normLvPrefix.replace(/(\d)\s+(?=\d)/g, '$1');
-      const mLv = seg.match(/(?:Lv|LV|1v|iv|v)\.?\s*(\d{1,3})/i) || normalizeOcrText(seg).match(/Lv\.?(\d{1,3})/i) || seg.match(/\b(\d{1,2})\b/);
-      if (mLv) {
-        const parsedLvl = parseInt(mLv[1], 10);
-        if (parsedLvl >= 1 && parsedLvl <= maxAllowedLvl) {
-          level = parsedLvl;
-          foundLevel = true;
-          break;
-        }
-      }
+    const lvFromBin = binLvMatch ? extractLvSeg(binLvMatch[1], true) : null;
+    const lvFromName = nameSecMatch ? extractLvSeg(nameSecMatch[1], false) : null;
+    // 若 [BIN_LV] 與 [NAME] 同時有值且其中一方為 2 位數 (例如 50/60) 而另一方疑似截斷成 1 位數 (5/6)，優先取 2 位數
+    if (lvFromBin != null && lvFromName != null && lvFromBin < 10 && lvFromName >= 10 && Math.floor(lvFromName / 10) === lvFromBin) {
+      level = lvFromName; foundLevel = true;
+    } else if (lvFromBin != null) {
+      level = lvFromBin; foundLevel = true;
+    } else if (lvFromName != null) {
+      level = lvFromName; foundLevel = true;
     }
     if (!foundLevel) {
       const hasStructuredSections = /\[MAINSKILL\]/i.test(text);
       const mainSkillIdx = text.indexOf('[MAINSKILL]') !== -1 ? text.indexOf('[MAINSKILL]') : (text.indexOf('健美') !== -1 ? text.indexOf('健美') : (text.indexOf('料理') !== -1 ? text.indexOf('料理') : -1));
       const headerPart = mainSkillIdx > 0 ? text.substring(0, mainSkillIdx) : text;
-      const collapsedHeader = headerPart.replace(/(\d)\s+(?=\d)/g, '$1');
-      const mHeader = collapsedHeader.match(/Lv\.?\s*(\d{1,3})/i) || collapsedHeader.match(/LV\s*(\d{1,3})/i) || normalizeOcrText(collapsedHeader).match(/Lv\.?(\d{1,3})/i);
-      if (mHeader) {
-        const parsedLvl = parseInt(mHeader[1], 10);
-        if (parsedLvl >= 1 && parsedLvl <= maxAllowedLvl) {
-          level = parsedLvl;
-          foundLevel = true;
-        }
+      const lvFromHeader = extractLvSeg(headerPart, false);
+      if (lvFromHeader != null) {
+        level = lvFromHeader; foundLevel = true;
       } else if (!hasStructuredSections) {
-        // 僅在無結構化切片的整圖純文字模式才允許全文兜底，禁止誤抓 [MAINSKILL] 的主技能等級 (如 Lv.2)
-        const mAny = text.match(/Lv\.?\s*(\d{1,3})/i) || normalizeOcrText(text).match(/Lv\.?(\d{1,3})/i);
-        if (mAny) {
-          const parsedLvl = parseInt(mAny[1], 10);
-          if (parsedLvl >= 1 && parsedLvl <= maxAllowedLvl) level = parsedLvl;
-        }
+        const lvAny = extractLvSeg(text, false);
+        if (lvAny != null) { level = lvAny; foundLevel = true; }
       }
     }
 
@@ -281,12 +279,15 @@
       }
     }
 
-    // 2.6 持有上限萃取 (從 CARRY_NUM 區域取得，例如「21個」)
+    // 2.6 持有上限萃取 (優先鎖定 [CARRY_NUM] 區塊，避免誤抓 [MAINSKILL] 說明裡的「X 個食材」)
     let ocrCarry = null;
-    const mCarry = text.match(/持有上限\s*(\d{1,2})\s*個?/) || 
-                   text.match(/(\d{1,2})\s*個/) || 
-                   normalizeOcrText(text).match(/持有上限(\d{1,2})/) ||
-                   normalizeOcrText(text).match(/(\d{1,2})個/);
+    const carrySecMatch = text.match(/\[CARRY_NUM\]([\s\S]*?)(?=\n\s*\[[A-Z0-9_:]+\]|$)/i);
+    const carrySearchSrc = carrySecMatch ? carrySecMatch[1] : text.replace(/\[MAINSKILL\][\s\S]*?(?=\n\s*\[[A-Z0-9_:]+\]|$)/i, '');
+    const mCarry = carrySearchSrc.match(/持有上限\s*(\d{1,2})\s*個?/) ||
+                   carrySearchSrc.match(/(\d{1,2})\s*個/) ||
+                   normalizeOcrText(carrySearchSrc).match(/持有上限(\d{1,2})/) ||
+                   normalizeOcrText(carrySearchSrc).match(/(\d{1,2})個/) ||
+                   (carrySecMatch ? carrySecMatch[1].match(/\b(\d{1,2})\b/) : null);
     if (mCarry) {
       const parsedCarry = parseInt(mCarry[1], 10);
       if (parsedCarry >= 5 && parsedCarry <= 120) {
@@ -294,17 +295,17 @@
       }
     }
 
-    // 3. 性格辨識 (名稱膠囊 + 屬性增減雙向演繹對照 + 薄荷中和偵測)
-    const isMintOrNeutral = clean.includes('沒有性格') || clean.includes('没有性格') || clean.includes('特色') || clean.includes('带载') || clean.includes('帶來');
+    // 3. 性格辨識 (優先鎖定 [NATURE] 獨立切片，避免跨區誤抓寶可夢名或技能說明文字)
+    const natureSecMatch = text.match(/\[NATURE\]([\s\S]*?)(?=\n\s*\[[A-Z0-9_:]+\]|$)/i);
+    const natureSecClean = natureSecMatch ? normalizeOcrText(natureSecMatch[1]) : '';
+    const isMintOrNeutral = (natureSecClean || clean).includes('沒有性格') || (natureSecClean || clean).includes('没有性格') || (natureSecClean || clean).includes('特色') || (natureSecClean || clean).includes('带载') || (natureSecClean || clean).includes('帶來');
     let nature = '坦率';
     let nameMatched = false;
     let cleanseMint = false;
 
     const neutralNatures = ['害羞', '認真', '勤奮', '浮躁', '坦率'];
-
-    // 優先在「性格」前後特定行或區域中尋找性格名稱，或在全文中尋找完整的2字性格名稱
-    const natureLine = (typeof allOcrLines !== 'undefined' && Array.isArray(allOcrLines)) ? (allOcrLines.find(l => l.includes('性格')) || '') : '';
-    const natureSearchTarget = natureLine ? normalizeOcrText(natureLine) : clean;
+    const natureLine = text.split('\n').find(l => l.includes('性格')) || '';
+    const natureSearchTarget = natureSecClean || (natureLine ? normalizeOcrText(natureLine) : clean);
 
     let matchedNatureObj = null;
     for (const n of NATURE_DATA) {
@@ -509,7 +510,7 @@
     let best = -999;
     for (let dy = 0; dy <= 2; dy++) {
       for (let dx = 0; dx <= 2; dx++) {
-        const s = _simIngFeatures(_computeIngGridFeatures(_sliceGrid10To8(slot.grid10, dx, dy), bg, mask), fTpl);
+        const s = _simIngFeatures(_computeIngGridFeatures(_sliceGrid10To8(slot.grid10, dx, dy), bg, mask), fTpl, isLocked);
         if (s > best) best = s;
       }
     }
@@ -525,7 +526,7 @@
     let best = -999;
     for (let dy = 0; dy <= 2; dy++) {
       for (let dx = 0; dx <= 2; dx++) {
-        const s = _simIngFeatures(fA, _computeIngGridFeatures(_sliceGrid10To8(slotB.grid10, dx, dy), bgB, mask));
+        const s = _simIngFeatures(fA, _computeIngGridFeatures(_sliceGrid10To8(slotB.grid10, dx, dy), bgB, mask), isLocked);
         if (s > best) best = s;
       }
     }
@@ -538,7 +539,7 @@
     const tA = tpls[nameA], tB = tpls[nameB];
     if (!tA || !tB) return 0.7;
     const mask = _buildIngMask(isLocked, occludedRows);
-    return _simIngFeatures(_computeIngGridFeatures(tA, _ING_CREAM_BG, mask), _computeIngGridFeatures(tB, _ING_CREAM_BG, mask));
+    return _simIngFeatures(_computeIngGridFeatures(tA, _ING_CREAM_BG, mask), _computeIngGridFeatures(tB, _ING_CREAM_BG, mask), isLocked);
   }
 
   function _parseOptionalIngQty(rgbSlots, text) {
@@ -555,6 +556,16 @@
         const nums = (m[1].match(/\d{1,2}/g) || []).map(v => parseInt(v, 10)).filter(v => v >= 1 && v <= 25);
         for (let i = 0; i < Math.min(3, nums.length); i++) {
           if (out[i] == null) out[i] = nums[i];
+        }
+      }
+    }
+    if (text) {
+      for (const sIdx of [1, 2]) {
+        if (out[sIdx] != null) continue;
+        const mS = text.match(new RegExp(`\\[ING_QTY_${sIdx + 1}\\]([\\s\\S]*?)(?=\\n\\s*\\[[A-Z0-9_:]+\\]|$)`, 'i'));
+        if (mS) {
+          const mNum = mS[1].match(/[xX×]?\s*(\d{1,2})/);
+          if (mNum) { const v = parseInt(mNum[1], 10); if (v >= 1 && v <= 25) out[sIdx] = v; }
         }
       }
     }
@@ -598,8 +609,8 @@
         const l30A = ings[0] && ings[0].l30 ? parseInt(ings[0].l30, 10) : null;
         const l30B = ings[1] && ings[1].l30 ? parseInt(ings[1].l30, 10) : null;
         if (q2 != null && l30A != null && l30B != null && l30A !== l30B) {
-          if (q2 === l30A) sA += 0.045;
-          else if (q2 === l30B) sB += 0.045;
+          if (q2 === l30A) sA += 0.09;
+          else if (q2 === l30B) sB += 0.09;
         }
         ing2 = sB > sA ? ingB : ingA;
       }
@@ -636,7 +647,7 @@
             if (v != null) { l60Map[ings[k].name] = v; l60Set.add(v); }
           }
           if (l60Set.size >= 2) {
-            for (const nm of cands3) if (l60Map[nm] === q3) scores[nm] += 0.045;
+            for (const nm of cands3) if (l60Map[nm] === q3) scores[nm] += 0.09;
           }
         }
         let bestNm = cands3[0], bestSc = scores[bestNm];
@@ -671,6 +682,10 @@
     'https://cdn.jsdelivr.net/npm/@tesseract.js-data/chi_tra/4.0.0_best_int',
     'https://tessdata.projectnaptha.com/4.0.0_fast'
   ];
+  const TESSERACT_DIGIT_LANG_PATHS = [
+    'https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng/4.0.0_fast',
+    'https://tessdata.projectnaptha.com/4.0.0_fast'
+  ];
   const OCR_IDLE_RELEASE_MS = 60000;
   const OCR_SCRIPT_TIMEOUT_MS = 15000;
   const OCR_WORKER_TIMEOUT_MS = 20000;
@@ -678,6 +693,8 @@
 
   let _sharedOcrWorker = null;
   let _sharedOcrWorkerPromise = null;
+  let _sharedDigitWorker = null;
+  let _sharedDigitWorkerPromise = null;
   let _sharedOcrIdleTimer = null;
   let _sharedOcrProgressCb = null;
 
@@ -709,11 +726,36 @@
       _sharedOcrIdleTimer = null;
     }
     const w = _sharedOcrWorker;
+    const dw = _sharedDigitWorker;
     _sharedOcrWorker = null;
     _sharedOcrWorkerPromise = null;
-    if (w) {
-      try { await w.terminate(); } catch (e) {}
-    }
+    _sharedDigitWorker = null;
+    _sharedDigitWorkerPromise = null;
+    if (w) { try { await w.terminate(); } catch (e) {} }
+    if (dw) { try { await dw.terminate(); } catch (e) {} }
+  }
+
+  async function getOrCreateDigitOcrWorker() {
+    if (_sharedDigitWorker) return _sharedDigitWorker;
+    if (_sharedDigitWorkerPromise) return _sharedDigitWorkerPromise;
+    _sharedDigitWorkerPromise = (async () => {
+      const ok = await ensureTesseractLoaded();
+      if (!ok || !window.Tesseract) return null;
+      for (const langPath of TESSERACT_DIGIT_LANG_PATHS) {
+        try {
+          const dw = await _withOcrTimeout(
+            window.Tesseract.createWorker('eng', 1, { langPath, cacheMethod: 'write' }),
+            OCR_WORKER_TIMEOUT_MS, 'OCR digit worker init'
+          );
+          _sharedDigitWorker = dw;
+          return dw;
+        } catch (err) {
+          console.warn('[OCR] digit langPath failed:', langPath, err);
+        }
+      }
+      return null;
+    })().catch(() => null);
+    return _sharedDigitWorkerPromise;
   }
 
   function _formatOcrLoggerMsg(m) {
@@ -857,6 +899,8 @@
               const chunks = [];
               const prevCb = _sharedOcrProgressCb;
               _sharedOcrProgressCb = null;
+              const needDigits = parts.some(p => p && p.digitsOnly);
+              const digitWorker = needDigits ? await getOrCreateDigitOcrWorker() : null;
               try {
                 for (let idx = 0; idx < parts.length; idx++) {
                   const part = parts[idx];
@@ -864,7 +908,14 @@
                     const pct = Math.min(98, 64 + Math.round(((idx + 1) / parts.length) * 34));
                     onProgress({ stage: 'recognize', pct, text: `辨識截圖區塊 (${idx + 1}/${parts.length})...` });
                   }
-                  const ret = await _withOcrTimeout(worker.recognize(part.canvas), OCR_RECOGNIZE_TIMEOUT_MS, `OCR recognize ${part.name}`);
+                  const activeWorker = (part.digitsOnly && digitWorker) ? digitWorker : worker;
+                  if (typeof activeWorker.setParameters === 'function') {
+                    const params = { tessedit_pageseg_mode: part.psm || '6' };
+                    if (part.digitsOnly && digitWorker) params.tessedit_char_whitelist = part.whitelist || '0123456789Lv.x';
+                    else if (activeWorker === worker) params.tessedit_char_whitelist = '';
+                    try { await activeWorker.setParameters(params); } catch (e) {}
+                  }
+                  const ret = await _withOcrTimeout(activeWorker.recognize(part.canvas), OCR_RECOGNIZE_TIMEOUT_MS, `OCR recognize ${part.name}`);
                   const partTxt = ((ret && ret.data && ret.data.text) || '').trim();
                   if (part.name === 'NATURE_DESC' && chunks.length > 0 && chunks[chunks.length - 1].startsWith('[NATURE]')) {
                     if (partTxt) chunks[chunks.length - 1] += `\n${partTxt}`;

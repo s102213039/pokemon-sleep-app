@@ -1,6 +1,6 @@
 {
-  "hash": "2d8af8ccbf76497d76633cb0942be1c618110a95ed08729b3f3702c756bd3ac6",
-  "version": "20261230_1657",
+  "hash": "38f4f4bff5e4cad6a50c37a4ba8e80ba655dd1920d3ff1333fb1121580a066f9",
+  "version": "20261230_1720",
   "fileHashes": {
     "css/core-desktop.min.css": "39315e1b",
     "css/core-mobile.min.css": "05ea8ab8",
@@ -32,7 +32,7 @@
     "js/data/wiki_skill_ladder_data.min.js": "ba9a0d48",
     "js/modules/app.min.js": "88b57de2",
     "js/modules/appraisal.min.js": "69b4974e",
-    "js/modules/box.min.js": "dd43f1bf",
+    "js/modules/box.min.js": "a603e297",
     "js/modules/news.min.js": "68ddf27c",
     "js/modules/recipes.min.js": "b72993c6",
     "js/modules/wiki.min.js": "0ebf0ef4"

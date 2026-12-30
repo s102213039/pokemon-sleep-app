@@ -5,6 +5,19 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-31 全面修復截圖 OCR 6 大退化（Lv.50/60 截斷、特選蛋與洋芋互誤、寬度比例偏移、性格與持有上限跨區誤抓）
+
+- **根因**：
+  1. 語言模型精簡為純 `chi_tra` 後缺乏 `eng` 數字模型、獨立 `[BIN_LV]` 切片被刪除、未設 `PSM 7` 與字元白名單，且 `normalizeOcrText` 全域把 `5` 轉成 `S` 導致 `Lv. 65` 被截成 `Lv. 6`、`Lv. 5 O / 6。` 截斷為 `Lv. 5 / 6`。
+  2. 食材特徵比對僅用餘弦相似度（丟棄明暗振幅），使純白淡棕邊「特選蛋」與實心暖棕「窩心洋芋」在色偏／鎖定灰化下分數重疊；且 `[ING_QTY]` 數量加權為未接線死碼。
+  3. 副技能列距與性格膠囊座標誤以總高度 `h` 縮放而非遊戲寬度 `w/591`，在 20:9 / 21:9 / 16:9 螢幕會累積位移。
+  4. `natureLine` 誤引用作用域外的 `allOcrLines` 導致跳過 `[NATURE]` 切片；`ocrCarry` 未優先鎖定 `[CARRY_NUM]` 易誤抓 `[MAINSKILL]` 說明數字。
+- **修改**：
+  - [box_ocr_canvas.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/box/box_ocr_canvas.js)（994 行）：恢復獨立 `[BIN_LV]` 綠色等級紅通道切片、新增 `[ING_QTY_2]` / `[ING_QTY_3]` 數量角標切片、為各切片標註 `psm` (`'7'`/`'6'`) 與 `digitsOnly` 白名單；將副技能／性格／主技能／持有上限垂直座標全面改以寬度 `w / 591` 縮放並放寬 `cardBotY`（`0.42h..0.65h`）與奶油底色溫容差；於 `_computeIngGridFeatures` / `_simIngFeatures` 加入無尺度漂移的前景覆蓋率（`cov`）、白芯比例（`brightCore`）與未鎖定 RGB 振幅比（`normRgb`）。
+  - [box_ocr_parse.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/box/box_ocr_parse.js)（986 行）：改寫等級解析（嚴禁經過 `normalizeOcrText`、支援空白與中文零 `〇。○口` 轉譯、雙位數優先防呆）；新增獨立輕量 `eng` (`4.0.0_fast`, ~1.8MB) 數字 worker 搭配 `PSM 7` 與白名單專責 `[BIN_LV]` / `[ING_QTY_2/3]`（離線自動降級回 `chi_tra`）；修正 `ocrCarry` 優先鎖定 `[CARRY_NUM]`、`nature` 優先鎖定 `[NATURE]`；接通 `[ING_QTY_2/3]` 並將唯一數量加權提高至 `+0.09`。
+  - [test_ocr_ingredients.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/test_ocr_ingredients.js)：新增 Test 10 鎖定 `Lv. 50 / 60 / 65` 截斷免疫、幸福蛋特選蛋／洋芋搭配 `[ING_QTY_2/3]`、以及 `[CARRY_NUM]` / `[NATURE]` 跨區隔離。
+- **驗證**：重建全量生產資產，`tests/test_ocr_ingredients.js` **10 / 10 通過**、`tests/run_tests.js --fast --no-build` **182 / 182 通過**。
+
 ## 交接：2026-12-30 深度覆核補齊圖鑑詳情／道具彈窗與側邊欄 2 欄網格 3 項殘留跨分包 CSS 覆寫（Desktop + H5 雙端 0 Diff）
 
 - **覆核發現與根因**：針對前次 `14eccc11` 修復進行逐元素 `getComputedStyle` 全量冷啟動 diff 覆核，在桌面版（`1366x900`）與行動版 H5（`390x844`）實測仍抓出 3 項殘留跨分包覆寫缺陷：

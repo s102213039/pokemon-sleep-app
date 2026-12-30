@@ -79,8 +79,8 @@
     const s3x1 = Math.min(scanW, Math.round(w * 0.915) - scanX0);
 
     const isCreamAt = (r, g, b) => (
-      r >= 235 && g >= 232 && b >= 185 && b <= 246 &&
-      (r - b) >= 6 && (r - b) <= 55 && Math.abs(r - g) <= 14
+      r >= 226 && g >= 220 && b >= 170 && b <= 250 &&
+      (r - b) >= 4 && (r - b) <= 68 && Math.abs(r - g) <= 18
     );
     const isGoldLockAt = (r, g, b) => (
       r > 135 && g > 85 && g < 205 && b < 115 && (r - b) > 55
@@ -242,7 +242,7 @@
           if (dist2 < 0.52 || dist2 > 0.89) continue;
           const i = ro + ((x - scanX0) << 2);
           const r = bulk[i], g = bulk[i + 1], b = bulk[i + 2];
-          if (r >= 235 && g >= 232 && b >= 185 && b <= 246 && (r - b) >= 5) {
+          if (r >= 226 && g >= 220 && b >= 170 && b <= 250 && (r - b) >= 4) {
             bgRs.push(r); bgGs.push(g); bgBs.push(b);
           }
         }
@@ -459,9 +459,9 @@
         }
       } catch (e) {}
 
-      // 動態黃色邊界偵測 (單次批次讀取像素區塊取代逐列 getImageData)
-      const scanStartY = Math.round(h * 0.49);
-      const scanEndY = Math.round(h * 0.58);
+      // 動態黃色邊界偵測 (放寬掃描區間至 0.42h..0.65h，相容 16:9 / 20:9 / 21:9 與微捲動截圖)
+      const scanStartY = Math.round(h * 0.42);
+      const scanEndY = Math.round(h * 0.65);
       const scanH = Math.max(1, scanEndY - scanStartY);
       const scanStartX = Math.round(w * 0.34);
       const scanEndX = Math.round(w * 0.51);
@@ -488,15 +488,16 @@
       }
     } catch (e) {}
 
-    // 副技能按鈕座標計算
+    // 副技能按鈕座標計算 (依遊戲寬度 w/591 等比縮放，消除 16:9 / 20:9 / 21:9 垂直偏移)
+    const u = w / 591;
     const cardBotY = meta.cardBotY;
-    const r1_y = cardBotY + Math.round(h * (36 / 1280));
-    const r2_y = cardBotY + Math.round(h * (131 / 1280));
-    const r3_y = cardBotY + Math.round(h * (226 / 1280));
-    const btn_h = Math.round(h * (60 / 1280));
-    const btn_w = Math.round(w * (240 / 591));
-    const col1_x = Math.round(w * (40 / 591));
-    const col2_x = Math.round(w * (310 / 591));
+    const r1_y = cardBotY + Math.round(36 * u);
+    const r2_y = cardBotY + Math.round(131 * u);
+    const r3_y = cardBotY + Math.round(226 * u);
+    const btn_h = Math.round(60 * u);
+    const btn_w = Math.round(240 * u);
+    const col1_x = Math.round(40 * u);
+    const col2_x = Math.round(310 * u);
 
     const slotCoords = [
       { x: col1_x, y: r1_y, w: btn_w, h: btn_h },
@@ -661,43 +662,61 @@
     const nameY = miniTop + Math.round(miniH * 0.45);
     const nameH = Math.max(20, Math.round(miniH * 0.52));
 
-    // 將「Lv. XX 寶可夢名稱」整列合併以紅通道拉伸裁切：保留完整行高基準線，同時消除綠色等級發白與右側珊瑚紅邊框
+    // 獨立綠色 Lv. XX 切片 (專供 eng 數字白名單 PSM 7 辨識，徹底杜絕 Lv. 50/60 被截斷為 Lv. 5/6)
+    const binLv = cropAndEnhance(Math.round(w * 0.192), nameY, Math.round(w * 0.165), nameH, scaleForTargetH(nameH, 96, 1.0, 3.0), 'red_stretch', [85, 226]);
+    // 完整「Lv. XX 寶可夢名稱」整列 (供名稱辨識與雙重等級交叉驗證)
     const binNameLv = cropAndEnhance(Math.round(w * 0.195), nameY, Math.round(w * 0.43), nameH, scaleForTargetH(nameH, 82, 0.85, 2.6), 'red_stretch', [92, 234]);
-    const carryH = Math.round(h * 0.115);
-    const carryNum = cropAndEnhance(Math.round(w * 0.35), miniBot + Math.round(h * 0.095), Math.round(w * 0.35), carryH, scaleForTargetH(carryH, 210, 0.9, 2.2), 'stretch', [90, 235]);
+    const carryH = Math.round(147 * u);
+    const carryNum = cropAndEnhance(Math.round(w * 0.35), miniBot + Math.round(122 * u), Math.round(w * 0.35), carryH, scaleForTargetH(carryH, 210, 0.9, 2.2), 'stretch', [90, 235]);
     // 主技能區域精準貼齊 cardBotY 上方黃框內容區，避開持有上限與左側圓示
-    const msH = Math.round(h * 0.145);
+    const msH = Math.round(186 * u);
     const msY = Math.max(0, cardBotY - msH);
     const msX = Math.round(w * 0.18);
     const msW = Math.round(w * 0.78);
     const mainSkill = cropAndEnhance(msX, msY, msW, msH, scaleForTargetH(msH, 240, 0.85, 2.0), 'stretch', [85, 235]);
 
+    // 食材 Slot 2 / Slot 3 右下角 xN 數量角標切片 (接通 [ING_QTY_2/3] 輔助區分相近色食材)
+    const ingQtyParts = [];
+    if (meta.ingSlotsGeom && meta.ingSlotsGeom.detected) {
+      const { cy: iCy, r: iR, cxs: iCxs } = meta.ingSlotsGeom;
+      for (const sIdx of [1, 2]) {
+        const qx = Math.max(0, Math.round(iCxs[sIdx] + iR * 0.05));
+        const qy = Math.max(0, Math.round(iCy + iR * 0.28));
+        const qw = Math.min(w - qx, Math.max(12, Math.round(iR * 0.98)));
+        const qh = Math.min(h - qy, Math.max(12, Math.round(iR * 0.74)));
+        ingQtyParts.push({
+          name: `ING_QTY_${sIdx + 1}`,
+          canvas: cropAndEnhance(qx, qy, qw, qh, scaleForTargetH(qh, 64, 1.0, 3.0), 'auto_stretch'),
+          psm: '7', digitsOnly: true, whitelist: '0123456789xX×'
+        });
+      }
+    }
+
     const slotCanvases = slotCoords.map((coord, idx) => {
       const tier = meta.slotTiers[idx] || 'white';
-      return {
-        name: `SLOT${idx + 1}:${tier}`,
-        canvas: cropSubskillSlotSafe(coord, tier)
-      };
+      return { name: `SLOT${idx + 1}:${tier}`, canvas: cropSubskillSlotSafe(coord, tier), psm: '7' };
     });
 
-    // 性格膠囊左半 (純性格名稱，去除綠色邊框干擾) 與右半 (增減項目／無特色／薄荷說明)
-    const natNameY = cardBotY + Math.round(h * (425 / 1280));
-    const natNameH = Math.round(h * (78 / 1280));
+    // 性格膠囊左半與右半 (以寬度 u 等比定位，消除 16:9 / 20:9 / 21:9 偏移)
+    const natNameY = cardBotY + Math.round(425 * u);
+    const natNameH = Math.round(78 * u);
     const safeNatNameY = Math.min(h - natNameH - 4, Math.max(0, natNameY));
     const natureName = cropAndEnhance(Math.round(w * 0.09), safeNatNameY, Math.round(w * 0.36), natNameH, scaleForTargetH(natNameH, 125, 0.9, 2.6), 'nature_pill');
 
-    const natDescY = cardBotY + Math.round(h * (410 / 1280));
-    const natDescH = Math.round(h * (112 / 1280));
+    const natDescY = cardBotY + Math.round(410 * u);
+    const natDescH = Math.round(112 * u);
     const safeNatDescY = Math.min(h - natDescH - 4, Math.max(0, natDescY));
     const natureDesc = cropAndEnhance(Math.round(w * 0.48), safeNatDescY, Math.round(w * 0.48), natDescH, scaleForTargetH(natDescH, 165, 0.85, 2.2), 'stretch', [85, 235]);
 
     const parts = [
-      { name: 'NAME', canvas: binNameLv },
-      { name: 'CARRY_NUM', canvas: carryNum },
-      { name: 'MAINSKILL', canvas: mainSkill },
+      { name: 'BIN_LV', canvas: binLv, psm: '7', digitsOnly: true, whitelist: '0123456789Lv.' },
+      { name: 'NAME', canvas: binNameLv, psm: '7' },
+      ...ingQtyParts,
+      { name: 'CARRY_NUM', canvas: carryNum, psm: '6' },
+      { name: 'MAINSKILL', canvas: mainSkill, psm: '6' },
       ...slotCanvases,
-      { name: 'NATURE', canvas: natureName },
-      { name: 'NATURE_DESC', canvas: natureDesc }
+      { name: 'NATURE', canvas: natureName, psm: '7' },
+      { name: 'NATURE_DESC', canvas: natureDesc, psm: '6' }
     ].filter(p => !!p.canvas);
 
     if (sampleCanvas) {
@@ -900,7 +919,7 @@
 
   function _computeIngGridFeatures(g8, bg, mask) {
     const vRgb = new Float32Array(192), vOpp = new Float32Array(128), lum = new Float32Array(64), mag = new Float32Array(64);
-    let lumSum = 0, wSum = 0, maxMag = 0;
+    let lumSum = 0, wSum = 0, maxMag = 0, rgbSqSum = 0, brightWSum = 0;
     for (let i = 0; i < 64; i++) {
       const m = mask[i], i3 = i * 3;
       const dR = bg[0] - g8[i3], dG = bg[1] - g8[i3 + 1], dB = bg[2] - g8[i3 + 2];
@@ -908,9 +927,12 @@
       vOpp[i * 2] = (dR - dG) * m; vOpp[i * 2 + 1] = (0.5 * (dR + dG) - dB) * m;
       const l = (dR + dG + dB) / 3;
       lum[i] = l; lumSum += l * m; wSum += m;
-      const mg = Math.sqrt(dR * dR + dG * dG + dB * dB);
+      const sq = dR * dR + dG * dG + dB * dB;
+      rgbSqSum += sq * m * m;
+      const mg = Math.sqrt(sq);
       mag[i] = mg;
       if (m > 0.3 && mg > maxMag) maxMag = mg;
+      if (m > 0.3 && dB < -4 && dR < 16 && dG < 16) brightWSum += m;
     }
     const lumMean = wSum > 1e-6 ? lumSum / wSum : 0;
     const vLum = new Float32Array(64), hist = new Float32Array(13);
@@ -934,7 +956,10 @@
       const meanC = cSum / fgWSum, meanL = lAbsSum / fgWSum;
       hist[12] = Math.max(0, (1 - meanC / (meanL + meanC + 1e-3)) * (histSum + 1e-3));
     }
-    return { vRgb, vOpp, vLum, hist };
+    const normRgb = wSum > 1e-6 ? Math.sqrt(rgbSqSum / wSum) : 0;
+    const cov = wSum > 1e-6 ? fgWSum / wSum : 0;
+    const brightCore = wSum > 1e-6 ? brightWSum / wSum : 0;
+    return { vRgb, vOpp, vLum, hist, normRgb, cov, brightCore };
   }
 
   function _cosSimVec(a, b) {
@@ -943,8 +968,15 @@
     return (na > 1e-6 && nb > 1e-6) ? dot / Math.sqrt(na * nb) : 0;
   }
 
-  function _simIngFeatures(f1, f2) {
-    return 0.35 * _cosSimVec(f1.vRgb, f2.vRgb) + 0.35 * _cosSimVec(f1.vOpp, f2.vOpp) + 0.15 * _cosSimVec(f1.vLum, f2.vLum) + 0.15 * _cosSimVec(f1.hist, f2.hist);
+  function _simIngFeatures(f1, f2, isLocked) {
+    const covSim = 1 - Math.min(1, Math.abs((f1.cov || 0) - (f2.cov || 0)) * 2.2);
+    const bcSim = 1 - Math.min(1, Math.abs((f1.brightCore || 0) - (f2.brightCore || 0)) * 3.0);
+    const base = 0.30 * _cosSimVec(f1.vRgb, f2.vRgb) + 0.30 * _cosSimVec(f1.vOpp, f2.vOpp) + 0.14 * _cosSimVec(f1.vLum, f2.vLum) + 0.12 * _cosSimVec(f1.hist, f2.hist) + 0.07 * covSim + 0.07 * bcSim;
+    if (!isLocked && f1.normRgb > 1 && f2.normRgb > 1) {
+      const magSim = Math.min(f1.normRgb, f2.normRgb) / Math.max(f1.normRgb, f2.normRgb);
+      return 0.88 * base + 0.12 * magSim;
+    }
+    return base;
   }
 
   function _sliceGrid10To8(grid10, dx, dy) {

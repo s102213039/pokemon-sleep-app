@@ -589,5 +589,39 @@ test('9. Dual-locked Slot 2 & Slot 3 JPEG chroma-halo immunity (Sandshrew & Holi
   }
 });
 
+test('10. Lv.50/60/65 truncation immunity, Egg vs Potato + [ING_QTY_2/3], and [CARRY_NUM]/[NATURE] isolation', () => {
+  const lvCases = [
+    ['[BIN_LV]\nLv. 5 O\n[NAME]\nLv. 5 雷丘\n', 50],
+    ['[BIN_LV]\nLv. 6。\n[NAME]\nLv. 6 雷丘\n', 60],
+    ['[BIN_LV]\nLv. 6 5\n[NAME]\nL.v. 6 5 雷丘\n', 65],
+    ['[BIN_LV]\nLv. 5\n[NAME]\nLv. 50 雷丘\n', 50],
+    ['[NAME]\nL.v. 65 雷丘\n[MAINSKILL]\n能量填充S Lv. 2\n', 65]
+  ];
+  for (const [txt, expLv] of lvCases) {
+    const r = parseOcr(txt, null, pkmData);
+    assert.strictEqual(r.level, expLv, `Level parse failed for "${txt.replace(/\n/g, ' ')}": got ${r.level}, expected ${expLv}`);
+  }
+
+  // [CARRY_NUM] and [NATURE] must not leak from [MAINSKILL]
+  const scoped = parseOcr(
+    '[BIN_LV]\nLv. 50\n[NAME]\nLv. 50 雷丘\n[CARRY_NUM]\n持有上限 39個\n[MAINSKILL]\n食材獲取S Lv. 6\n隨機獲得 11 個食材\n[NATURE]\n膽小\n',
+    null, pkmData
+  );
+  assert.strictEqual(scoped.level, 50);
+  assert.strictEqual(scoped.skillLevel, 6);
+  assert.strictEqual(scoped.nature, '膽小');
+  assert(scoped.ribbon >= 3, `Expected ribbon >= 3 from carry 39 (ignoring 11 in MAINSKILL), got ${scoped.ribbon}`);
+
+  // Blissey Egg vs Potato with [ING_QTY_2] / [ING_QTY_3]
+  const sEgg = synthesizeSlot(templates['特選蛋']);
+  const sPot = synthesizeSlot(templates['窩心洋芋']);
+  const sEggLocked = synthesizeSlot(templates['特選蛋'], { alphaLock: 0.42, addLockBadge: true });
+  const sPotLocked = synthesizeSlot(templates['窩心洋芋'], { alphaLock: 0.42, addLockBadge: true });
+  const rBliss1 = parseOcr('[BIN_LV]\nLv. 50\n[NAME]\nLv. 50 幸福蛋\n[ING_QTY_2]\nx4\n[ING_QTY_3]\nx7\n', [sEgg, sPot, sEggLocked], pkmData);
+  assert.deepStrictEqual([rBliss1.ing1, rBliss1.ing2, rBliss1.ing3], ['特選蛋', '窩心洋芋', '特選蛋']);
+  const rBliss2 = parseOcr('[BIN_LV]\nLv. 50\n[NAME]\nLv. 50 幸福蛋\n[ING_QTY_2]\nx5\n[ING_QTY_3]\nx6\n', [sEgg, sEgg, sPotLocked], pkmData);
+  assert.deepStrictEqual([rBliss2.ing1, rBliss2.ing2, rBliss2.ing3], ['特選蛋', '特選蛋', '窩心洋芋']);
+});
+
 console.log(`\nOCR Ingredient Suite Summary: ${passed} Passed, ${failed} Failed (Total ${passed + failed})\n`);
 if (failed > 0) process.exit(1);
