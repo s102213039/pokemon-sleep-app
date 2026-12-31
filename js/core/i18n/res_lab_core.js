@@ -24,8 +24,6 @@
     // lab_editor.js
     'lab.c_pkm_updated': ['寶可夢數值已成功更新！', 'Pokémon updated successfully!'],
     'lab.c_no_matching_pkm': ['找不到符合之寶可夢', 'No matching Pokémon'],
-    'lab.c_pokemon_a': ['選手 A', 'Pokémon A'],
-    'lab.c_pokemon_b': ['選手 B', 'Pokémon B'],
 
     // lab_engine.js
     'lab.c_grade_b_plain': ['實用良品 (Solid Choice)', 'Solid Choice'],

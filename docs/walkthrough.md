@@ -5,6 +5,19 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-31 全站幽靈資料與死碼清理（補齊圖鑑 25 種官方性格、修正契合性格誤植、清除 38 個孤立 i18n 鍵值）
+
+- **掃描結果**：
+  - 確認全站 `css/` 與 `js/modules/` 無未打包之孤立檔案，亦無無人呼叫之死函式（0 個）。
+  - 抓出 [pokedex_modal_state.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/pokedex/pokedex_modal_state.js) 的 `POKEDEX_MODAL_NATURES` 僅有 24 個性格（漏掉 `悠閒`），且含誤植名稱 `孤僻`（應為 `怕寂寞`）、`溫燥`（應為 `溫順`）、`沉著`（應為 `浮躁`），並將 `浮躁` 誤配給 `Sassy`（應為 `自大`）。
+  - 抓出 [res_pokedex.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/core/i18n/res_pokedex.js) 策略卡中文契合性格誤植：食材型誤寫 `溫和`（應為 `馬虎`）、技能型誤寫 `浮躁`（應為 `溫順`）。
+  - 抓出 38 個隨舊版 UI 移除而完全無人引用之死 i18n 鍵值（分布於 `res_wiki_ladder.js` 7 項、`res_lab_team.js` 10 項、`res_cloud_box.js` 9 項、`res_pokedex.js` 7 項、`res_wiki_core.js` 3 項、`res_lab_core.js` 2 項）。
+- **修改**：
+  - [pokedex_modal_state.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/pokedex/pokedex_modal_state.js)：對齊完整 25 種 Pokémon Sleep 官方繁中性格。
+  - [res_pokedex.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/core/i18n/res_pokedex.js)：修正策略卡食材／技能型契合性格名稱並刪除 7 個未用之 `ui_strat_*_desc`。
+  - [res_wiki_ladder.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/core/i18n/res_wiki_ladder.js)、[res_lab_team.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/core/i18n/res_lab_team.js)、[res_cloud_box.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/core/i18n/res_cloud_box.js)、[res_lab_core.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/core/i18n/res_lab_core.js)、[res_wiki_core.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/core/i18n/res_wiki_core.js)：刪除全部 31 個殘留死鍵值（合計 38 項）。
+- **驗證**：重建全量生產資產，`tests/run_tests.js --fast --no-build` **182 / 182 通過**。
+
 ## 交接：2026-12-31 移除副技能已選 `[✓]` 打勾並清除不存在的「活力回復提升S」
 
 - **根因**：
