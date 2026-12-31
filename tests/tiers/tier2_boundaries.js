@@ -423,7 +423,7 @@ test('Tier 2 - Boundary & Corner Cases', 'RaenonX PR Calculation: Fast-Exit Base
     name: '小拉達',
     specialty: '樹果',
     nature: '內斂',
-    subskills: ['持有上限提升S', '活力回復提升S']
+    subskills: ['持有上限提升S', '食材機率提升S']
   };
   const poorResult = calcPR(poorBerry, { specialty: '樹果' });
   assert(poorResult.pr < 50, `Poor Pokemon PR should be < 50 (got ${poorResult.pr})`);

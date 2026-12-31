@@ -5,6 +5,16 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-31 移除副技能已選 `[✓]` 打勾並清除不存在的「活力回復提升S」
+
+- **根因**：
+  1. [pokedex_detail_ctrl.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/pokedex/pokedex_detail_ctrl.js) 在副技能選擇盤已選取項目文字後方附加 `[✓]` 符號，造成標籤冗餘擁擠（反灰停用狀態本身已足供辨識）。
+  2. 早期建置副技能清單時誤將不存在於 Pokémon Sleep 官方遊戲中的「活力回復提升S」（`Energy Recovery Up S`）寫入圖鑑、倉庫、研究室與 i18n 清單（官方僅有金色「活力回復獎勵」，白色基礎副技能僅 4 個，全遊戲共 17 個副技能）。
+- **修改**：
+  - [pokedex_detail_ctrl.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/pokedex/pokedex_detail_ctrl.js)：移除已選取副技能按鈕文字後的 `[✓]` span。
+  - [pokedex_modal_state.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/pokedex/pokedex_modal_state.js)、[box_filter.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/box/box_filter.js)、[lab_modal.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/lab/lab_modal.js)、[i18n_entities.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/core/i18n/i18n_entities.js) 與 [tier2_boundaries.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/tiers/tier2_boundaries.js)：全站移除不存在的 `活力回復提升S`，對齊官方 17 個副技能（7 金 / 6 藍 / 4 白）。
+- **驗證**：重建全量生產資產，`tests/run_tests.js --fast --no-build` **182 / 182 通過**。
+
 ## 交接：2026-12-31 全站副技能樣式 1:1 對標官方遊戲金色／天藍色／純白高對比規範
 
 - **根因**：全站 `.subskill-blue`、`.wiki-skill-badge.skill-badge-blue`、`.lab-subskill-pill.is-tier-blue` 原先引用 `--semantic-info-bg`，在 Emerald 淺色主題下解析為灰底（`#f1f5f9`），導致藍色高階副技能與白色基礎副技能幾乎無法區分；金色副技能亦缺乏官方暖金漸層與高對比深棕字，且未解鎖狀態的重度 `grayscale` 會洗掉階層色相。

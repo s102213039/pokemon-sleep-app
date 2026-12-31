@@ -46,8 +46,7 @@
     { name: '幫忙速度S', tier: 'white' },
     { name: '食材機率提升S', tier: 'white' },
     { name: '技能機率提升S', tier: 'white' },
-    { name: '持有上限提升S', tier: 'white' },
-    { name: '活力回復提升S', tier: 'white' }
+    { name: '持有上限提升S', tier: 'white' }
   ];
 
   function getSkillTier(sName) {
