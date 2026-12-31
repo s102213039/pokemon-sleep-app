@@ -47,7 +47,7 @@
   color: #475569 !important;
 }
 
-:root[data-surface="light"] .strategy-chip {
+:root[data-surface="light"] .strategy-chip:not(.subskill-gold):not(.subskill-blue):not(.subskill-white) {
   background: var(--semantic-info-bg) !important;
   color: var(--semantic-info-text) !important;
   border-color: var(--semantic-info-border) !important;
