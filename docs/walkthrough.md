@@ -5,6 +5,26 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-31 主技能天梯全軌道正確性稽核與修復暨方案 C（Lv.60 基準可視化）
+
+- **根因**：
+  1. [wiki_skill_ladder_data.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/wiki/wiki_skill_ladder_data.js) 的 `COMPOSITE_SKILL_TRACKS` 將 6 個專屬單軌主技能（共 7 隻寶可夢）誤映射至不存在的副軌道：
+     - 謎擬Q `畫皮`（樹果遽增 + 大成功 3 倍樹果）誤掛 `cooking_chance`（實無料理大成功加成）。
+     - 大嘴娃 `怪力鉗`（食材精選S + 大成功 2 倍食材）誤掛 `cooking_chance`（實無料理大成功加成）。
+     - 正電拍拍／顫弦蠑螈（高調的樣子） `正電`（食材獲取S + 正負電連動額外首欄食材）誤掛 `helper_boost`（實無立即幫忙效果）。
+     - 信使鳥 `禮物`（食材獲取S + 機率贈送隊友 4 顆糖果）誤掛 `dream_shards`（實無夢之碎片效果）。
+     - 托戈德瑪爾 `蹭蹭臉頰`（活力療癒S + 幸運額外主技能發動）誤掛 `helper_boost`（實無立即幫忙效果）。
+     - 超夢 `精神擊破`（能量填充 + 展開超能樹果領域提升芒芒果能量倍率）誤掛 `berry_burst`（實無直接掉落大量樹果效果）。
+  2. `getSkillTracks` 缺少英文別名 `Skillful Help S`（`幫手照應S`）匹配規則。
+  3. [wiki_skills_data.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/wiki/wiki_skills_data.js) 中 `料理強化S` 誤寫「持續到料理大成功」（實為下次烹調後重置），且 `畫皮`、`怪力鉗`、`月光` 的英文說明誤用料理專用的 `Extra Tasty`（應為技能暴擊 `Great Success`）。
+  4. 主技能天梯節點 Tooltip 與側邊欄標題列未直觀顯示 `Lv.60` 固定試算基準（僅收在 `?` 說明氣泡與排行彈窗內）。
+- **修改**：
+  - [wiki_skill_ladder_data.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/wiki/wiki_skill_ladder_data.js) 與 [generate_wiki_skill_ladder.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/scripts/generate_wiki_skill_ladder.js)：修正上述 6 個專屬主技能為單軌映射（保留 8 個真實雙軌複合主技能、10 隻雙軌寶可夢，總覆蓋 248 隻 / 258 節點 / 10 隻隨機技能排除）；清除無效子分類分支並補齊 `Skillful Help S` 英文別名匹配。
+  - [wiki_skills_data.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/wiki/wiki_skills_data.js)：修正 `料理強化S` 重置時機說明，並將 `畫皮`、`怪力鉗`、`月光` 英文暴擊術語統一為 `Great Success`（中文統一為「大成功」）。
+  - **方案 C（固定 Lv.60 基準可視化）**：於 [wiki_skill_ladder_render.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/wiki/wiki_skill_ladder_render.js) 的節點 Tooltip 新增「試算基準：Lv.60 滿活力」列，並於側邊欄標頭加入 `.skill-ladder-baseline-tag`（`Lv.60` 膠囊標籤，桌面與行動版 H5 共用、不新增等級選擇器）；於 [res_wiki_ladder.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/core/i18n/res_wiki_ladder.js) 補齊繁／簡／英三語鍵值，於 [wiki_skill_ladder.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/wiki/wiki_skill_ladder.css) 補齊深淺色主題樣式。
+  - [dex_coverage_manifest.json](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/fixtures/dex_coverage_manifest.json)、[test_wiki_skill_ladder.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/test_wiki_skill_ladder.js)（新增 Suite 14）、[tier1_coverage.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/tiers/tier1_coverage.js) 與 [test_challenger_m1_2.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/tests/test_challenger_m1_2.js)：同步複合技能覆蓋基準並新增全軌道正向／反向回歸守衛。
+- **驗證**：重建全量生產資產（`build_all.js` + `build_prod.js` + `stamp_version.js`），`tests/run_tests.js --fast --no-build` **182 / 182 通過**，`tests/test_wiki_skill_ladder.js` **1030 / 1030 通過**。
+
 ## 交接：2026-12-31 料理分頁預估能量欄位固定高度（切換漂亮成功分數零跳動）
 
 - **根因**：[recipes_cards.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/recipes_cards.css) 的 `.desktop-energy-stack` 未鎖定高度，未勾選「漂亮成功分數」時僅 1 行（`~20px`），勾選展開 `1x / 2x / 3x` 3 行後撐高至 `62px`，導致整列／整張卡片高度跳動。

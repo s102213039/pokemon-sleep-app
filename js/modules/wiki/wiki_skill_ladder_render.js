@@ -244,6 +244,10 @@
                                 <span class="breakdown-val font-bold text-primary">${_escapeHtml(node.skillFullDisplay || node.skillDisplayName)}</span>
                               </div>
                               <div class="breakdown-row">
+                                <span class="breakdown-label">${window.I18N?.t?.('wiki.ldr_baseline_label') ?? '試算基準：'}</span>
+                                <span class="breakdown-val">${window.I18N?.t?.('wiki.ldr_skill_lv60_compact') ?? 'Lv.60 滿活力'}</span>
+                              </div>
+                              <div class="breakdown-row">
                                 <span class="breakdown-label">${window.I18N?.t?.('wiki.ldr_base_rate_label') ?? '基礎機率：'}</span>
                                 <span class="breakdown-val">${(node.calcRes.baseSkillRate * 100).toFixed(2)}%</span>
                               </div>
@@ -345,6 +349,7 @@
           <button type="button" id="skill-ladder-sidebar-close-btn" class="sidebar-close-btn" onclick="window.WikiDB.toggleSkillLadderSidebar(false)" title="${collapseTitle}" aria-label="${collapseTitle}">◀</button>
           <div class="sidebar-title-group" style="display:flex;align-items:center;gap:6px;">
             <span class="sidebar-title">${filterTitle}</span>
+            <span class="skill-ladder-baseline-tag" title="${window.I18N?.t?.('wiki.ldr_skill_baseline_tooltip') ?? '基準：Lv.60 滿活力 (0.45x) 12小時'}">Lv.60</span>
             <button type="button" class="pokedex-formula-help-btn ladder-formula-help-btn" onclick="window.WikiDB.toggleSkillLadderEnergyHelp(event)" title="${window.I18N?.t?.('wiki.ldr_skill_baseline_tooltip') ?? '基準：Lv.60 滿活力 (0.45x) 12小時'}" aria-label="Skill Ladder Energy Info">?</button>
           </div>
           <button type="button" id="skill-ladder-reset-all-btn" class="sidebar-reset-btn" onclick="window.WikiDB.resetSkillLadderFilters()" title="${window.I18N?.t?.('wiki.ldr_reset_all_title') ?? '重設所有條件'}">${window.I18N?.t?.('wiki.ldr_reset') ?? '重設'}</button>

@@ -2892,17 +2892,21 @@ test('Tier 1 - Feature Coverage', '7 Research Camps & EX Mode Data Coverage & i1
       return trackSection.includes(`data-pkm="${pkmName}"`);
     };
 
-    // Togedemaru (托戈德瑪爾) with 蹭蹭臉頰 -> energy_single AND helper_boost
+    // Togedemaru (托戈德瑪爾) with 蹭蹭臉頰 -> energy_single ONLY (no instant helps)
     assert(isPokemonInTrack('energy_single', '托戈德瑪爾'), 'Togedemaru must appear in energy_single track');
-    assert(isPokemonInTrack('helper_boost', '托戈德瑪爾'), 'Togedemaru must appear in helper_boost track');
+    assert(!isPokemonInTrack('helper_boost', '托戈德瑪爾'), 'Togedemaru must NOT appear in helper_boost track');
 
-    // Plusle (正電拍拍) with 正電 -> ingredient AND helper_boost
+    // Plusle (正電拍拍) with 正電 -> ingredient ONLY (bonus ingredients, no instant helps)
     assert(isPokemonInTrack('ingredient', '正電拍拍'), 'Plusle must appear in ingredient track');
-    assert(isPokemonInTrack('helper_boost', '正電拍拍'), 'Plusle must appear in helper_boost track');
+    assert(!isPokemonInTrack('helper_boost', '正電拍拍'), 'Plusle must NOT appear in helper_boost track');
 
     // Minun (負電拍拍) with 負電 -> cooking_pot AND energy_single
     assert(isPokemonInTrack('cooking_pot', '負電拍拍'), 'Minun must appear in cooking_pot track');
     assert(isPokemonInTrack('energy_single', '負電拍拍'), 'Minun must appear in energy_single track');
+
+    // Mimikyu (謎擬Q) with 畫皮 -> berry_burst ONLY (no cooking tasty chance)
+    assert(isPokemonInTrack('berry_burst', '謎擬Q'), 'Mimikyu must appear in berry_burst track');
+    assert(!isPokemonInTrack('cooking_chance', '謎擬Q'), 'Mimikyu must NOT appear in cooking_chance track');
 
     // Raikou (雷公) with 幫手支援[電] -> helper_boost
     assert(isPokemonInTrack('helper_boost', '雷公'), 'Raikou must appear in helper_boost track');
@@ -3048,15 +3052,17 @@ test('Tier 1 - Feature Coverage', '7 Research Camps & EX Mode Data Coverage & i1
     const compTracks = WikiDB.COMPOSITE_SKILL_TRACKS;
     assert(compTracks['月光'] && compTracks['月光'].includes('energy_single'), 'Moonlight / 月光 must route to energy_single');
     assert(compTracks['Moonlight'] && compTracks['Moonlight'].includes('energy_single'), 'Moonlight (EN) must route to energy_single');
-    assert(compTracks['怪力鉗'] && compTracks['怪力鉗'].includes('ingredient'), 'Hyper Cutter / 怪力鉗 must route to ingredient');
-    assert(compTracks['怪力鉗'].includes('cooking_chance'), 'Hyper Cutter / 怪力鉗 must route to cooking_chance');
+    assert(compTracks['怪力鉗'] && compTracks['怪力鉗'].length === 1 && compTracks['怪力鉗'][0] === 'ingredient', 'Hyper Cutter / 怪力鉗 must route ONLY to ingredient');
     assert(compTracks['流星群'] && compTracks['流星群'].includes('berry_burst'), 'Draco Meteor / 流星群 must route to berry_burst');
-    assert(compTracks['畫皮'] && compTracks['畫皮'].includes('berry_burst'), 'Disguise / 畫皮 must route to berry_burst');
-    assert(compTracks['畫皮'].includes('cooking_chance'), 'Disguise / 畫皮 must route to cooking_chance');
+    assert(compTracks['畫皮'] && compTracks['畫皮'].length === 1 && compTracks['畫皮'][0] === 'berry_burst', 'Disguise / 畫皮 must route ONLY to berry_burst');
+    assert(compTracks['正電'] && compTracks['正電'].length === 1 && compTracks['正電'][0] === 'ingredient', 'Plus / 正電 must route ONLY to ingredient');
+    assert(compTracks['禮物'] && compTracks['禮物'].length === 1 && compTracks['禮物'][0] === 'ingredient', 'Present / 禮物 must route ONLY to ingredient');
+    assert(compTracks['蹭蹭臉頰'] && compTracks['蹭蹭臉頰'].length === 1 && compTracks['蹭蹭臉頰'][0] === 'energy_single', 'Nuzzle / 蹭蹭臉頰 must route ONLY to energy_single');
+    assert(compTracks['精神擊破'] && compTracks['精神擊破'].length === 1 && compTracks['精神擊破'][0] === 'charge_energy', 'Psystrike / 精神擊破 must route ONLY to charge_energy');
 
     // Verify English aliases routing
     assert(compTracks['Bulk Up'] && compTracks['Bulk Up'].includes('ingredient') && compTracks['Bulk Up'].includes('cooking_chance'), 'Bulk Up routes to ingredient & cooking_chance');
-    assert(compTracks['Nuzzle'] && compTracks['Nuzzle'].includes('energy_single') && compTracks['Nuzzle'].includes('helper_boost'), 'Nuzzle routes to energy_single & helper_boost');
+    assert(compTracks['Nuzzle'] && compTracks['Nuzzle'].length === 1 && compTracks['Nuzzle'][0] === 'energy_single', 'Nuzzle routes ONLY to energy_single');
     assert(compTracks['Heal Pulse'] && compTracks['Heal Pulse'].includes('energy_single') && compTracks['Heal Pulse'].includes('helper_boost'), 'Heal Pulse routes to energy_single & helper_boost');
     assert(compTracks['Berry Juice'] && compTracks['Berry Juice'].includes('energy_all') && compTracks['Berry Juice'].includes('energy_single'), 'Berry Juice routes to energy_all & energy_single');
 

@@ -269,8 +269,8 @@
   "skill_ladder": {
     "covered": 248,
     "excluded": 10,
-    "composite": 17,
-    "placements": 265,
+    "composite": 10,
+    "placements": 258,
     "unskilled": []
   },
   "ingredient_ladder": {

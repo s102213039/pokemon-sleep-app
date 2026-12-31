@@ -70,8 +70,8 @@
         { name: '萌綠玉米', name_en: 'Greengrass Corn', icon: 'https://www.serebii.net/pokemonsleep/ingredients/greengrasscorn.png' },
         { name: '好眠番茄', name_en: 'Snoozy Tomato', icon: 'https://www.serebii.net/pokemonsleep/ingredients/snoozytomato.png' }
       ],
-      extraEffect: '漂亮成功 (大成功/暴擊) 獲取 2 倍食材 (最高 36 個)',
-      extraEffect_en: 'Crits on Extra Tasty for 2x ingredients (up to 36)'
+      extraEffect: '大成功 (暴擊) 獲取 2 倍食材 (最高 36 個)',
+      extraEffect_en: 'Great Success (crit) yields 2x ingredients (up to 36)'
     },
     {
       id: 558,
@@ -243,8 +243,8 @@
       desc_en: "Obtains 1 ingredient type exclusively from this Pokémon's candidate pool (5~18 of a single ingredient).",
       maxLevel: 7,
       values: [5, 6, 8, 11, 13, 16, 18],
-      specialNote: "機制: 鎖定抽取發動寶可夢專屬食材池中 1 種食材 (Lv.1 為 5 個, Lv.7 上限最高獲取 18 個). 特殊型態: 超幸運有機率暴擊獲得大量夢之碎片 (暴擊時最高達 20,000 碎片); 怪力鉗漂亮成功 (大成功/暴擊) 時獲取 2 倍食材 (最高達 36 個).",
-      specialNote_en: "Rule: Draws 1 ingredient type only from this Pokémon's candidate pool (Lv.1 yields 5, up to 18 at Lv.7). Variants: Super Luck may crit for massive Dream Shards (up to 20,000); Hyper Cutter crits on Extra Tasty for 2x ingredients (up to 36).",
+      specialNote: "機制: 鎖定抽取發動寶可夢專屬食材池中 1 種食材 (Lv.1 為 5 個, Lv.7 上限最高獲取 18 個). 特殊型態: 超幸運有機率暴擊獲得大量夢之碎片 (暴擊時最高達 20,000 碎片); 怪力鉗大成功 (暴擊) 時獲取 2 倍食材 (最高達 36 個).",
+      specialNote_en: "Rule: Draws 1 ingredient type only from this Pokémon's candidate pool (Lv.1 yields 5, up to 18 at Lv.7). Variants: Super Luck may crit for massive Dream Shards (up to 20,000); Hyper Cutter yields 2x ingredients on Great Success (up to 36).",
       hasIngredientDrawMatrix: true,
       unit: " 個食材",
       unit_en: " Ingredients"
@@ -255,8 +255,8 @@
       icon: "",
       category: "ingredient",
       catName: "食材與料理",
-      desc: "增加下次烹調時鍋子容量上限（7~31個），效果持續到料理大成功或換營地。",
-      desc_en: "Expands pot capacity for next meal (+7~31). Stacks until Extra Tasty or move.",
+      desc: "增加下次烹調時鍋子容量上限（7~31個），於下次料理後或換營地時重置。",
+      desc_en: "Expands pot capacity for next meal (+7~31). Resets after next dish or camp move.",
       maxLevel: 7,
       values: [7, 10, 12, 17, 22, 27, 31],
       specialNote: "限制：擴充上限最高累加至鍋子容量 200，達到上限時無法再次發動",
@@ -354,7 +354,7 @@
       category: "special",
       catName: "神獸與特殊",
       desc: "獲得自身與隊友的樹果。大成功時獲得 3 倍樹果。",
-      desc_en: "Gathers berries from user and allies; 3x on Extra Tasty.",
+      desc_en: "Gathers berries from user and allies; 3x berries on Great Success.",
       maxLevel: 6,
       hasDualValues: true,
       selfShort: "自",
@@ -362,7 +362,7 @@
       selfValues: [8, 10, 15, 17, 19, 21],
       teamValues: [1, 2, 2, 3, 4, 5],
       specialNote: "機率觸發：大成功時獲得 3 倍樹果（至下次睡眠研究前不重複發動）",
-      specialNote_en: "3x berries on Extra Tasty (once per sleep session)",
+      specialNote_en: "3x berries on Great Success (once per sleep session)",
       unit: " 個",
       unit_en: " Berries"
     },
@@ -452,13 +452,13 @@
       category: "energy_heal",
       catName: "活力系",
       desc: "自己回復活力；大成功時額外隨機讓 1 隻隊友回復活力。",
-      desc_en: "Restores self energy; heals 1 ally on Extra Tasty.",
+      desc_en: "Restores self energy; heals 1 random ally on Great Success.",
       maxLevel: 6,
       hasMoonlightChips: true,
       selfValues: [12, 16, 21, 26, 33, 43],
       teamValues: [6, 7, 10, 13, 17, 22],
-      specialNote: "機率觸發：大成功（漂亮成功）時額外隨機讓 1 隻隊友回復活力",
-      specialNote_en: "Extra Tasty: Heals 1 additional random teammate",
+      specialNote: "機率觸發：大成功時額外隨機讓 1 隻隊友回復活力",
+      specialNote_en: "Great Success: Heals 1 additional random teammate",
       unit: " 點",
       unit_en: " Energy"
     },

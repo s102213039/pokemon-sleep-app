@@ -70,8 +70,8 @@
         { name: '萌綠玉米', name_en: 'Greengrass Corn', icon: 'https://www.serebii.net/pokemonsleep/ingredients/greengrasscorn.png' },
         { name: '好眠番茄', name_en: 'Snoozy Tomato', icon: 'https://www.serebii.net/pokemonsleep/ingredients/snoozytomato.png' }
       ],
-      extraEffect: '漂亮成功 (大成功/暴擊) 獲取 2 倍食材 (最高 36 個)',
-      extraEffect_en: 'Crits on Extra Tasty for 2x ingredients (up to 36)'
+      extraEffect: '大成功 (暴擊) 獲取 2 倍食材 (最高 36 個)',
+      extraEffect_en: 'Great Success (crit) yields 2x ingredients (up to 36)'
     },
     {
       id: 558,
@@ -243,8 +243,8 @@
       desc_en: "Obtains 1 ingredient type exclusively from this Pokémon's candidate pool (5~18 of a single ingredient).",
       maxLevel: 7,
       values: [5, 6, 8, 11, 13, 16, 18],
-      specialNote: "機制: 鎖定抽取發動寶可夢專屬食材池中 1 種食材 (Lv.1 為 5 個, Lv.7 上限最高獲取 18 個). 特殊型態: 超幸運有機率暴擊獲得大量夢之碎片 (暴擊時最高達 20,000 碎片); 怪力鉗漂亮成功 (大成功/暴擊) 時獲取 2 倍食材 (最高達 36 個).",
-      specialNote_en: "Rule: Draws 1 ingredient type only from this Pokémon's candidate pool (Lv.1 yields 5, up to 18 at Lv.7). Variants: Super Luck may crit for massive Dream Shards (up to 20,000); Hyper Cutter crits on Extra Tasty for 2x ingredients (up to 36).",
+      specialNote: "機制: 鎖定抽取發動寶可夢專屬食材池中 1 種食材 (Lv.1 為 5 個, Lv.7 上限最高獲取 18 個). 特殊型態: 超幸運有機率暴擊獲得大量夢之碎片 (暴擊時最高達 20,000 碎片); 怪力鉗大成功 (暴擊) 時獲取 2 倍食材 (最高達 36 個).",
+      specialNote_en: "Rule: Draws 1 ingredient type only from this Pokémon's candidate pool (Lv.1 yields 5, up to 18 at Lv.7). Variants: Super Luck may crit for massive Dream Shards (up to 20,000); Hyper Cutter yields 2x ingredients on Great Success (up to 36).",
       hasIngredientDrawMatrix: true,
       unit: " 個食材",
       unit_en: " Ingredients"
@@ -255,8 +255,8 @@
       icon: "",
       category: "ingredient",
       catName: "食材與料理",
-      desc: "增加下次烹調時鍋子容量上限（7~31個），效果持續到料理大成功或換營地。",
-      desc_en: "Expands pot capacity for next meal (+7~31). Stacks until Extra Tasty or move.",
+      desc: "增加下次烹調時鍋子容量上限（7~31個），於下次料理後或換營地時重置。",
+      desc_en: "Expands pot capacity for next meal (+7~31). Resets after next dish or camp move.",
       maxLevel: 7,
       values: [7, 10, 12, 17, 22, 27, 31],
       specialNote: "限制：擴充上限最高累加至鍋子容量 200，達到上限時無法再次發動",
@@ -354,7 +354,7 @@
       category: "special",
       catName: "神獸與特殊",
       desc: "獲得自身與隊友的樹果。大成功時獲得 3 倍樹果。",
-      desc_en: "Gathers berries from user and allies; 3x on Extra Tasty.",
+      desc_en: "Gathers berries from user and allies; 3x berries on Great Success.",
       maxLevel: 6,
       hasDualValues: true,
       selfShort: "自",
@@ -362,7 +362,7 @@
       selfValues: [8, 10, 15, 17, 19, 21],
       teamValues: [1, 2, 2, 3, 4, 5],
       specialNote: "機率觸發：大成功時獲得 3 倍樹果（至下次睡眠研究前不重複發動）",
-      specialNote_en: "3x berries on Extra Tasty (once per sleep session)",
+      specialNote_en: "3x berries on Great Success (once per sleep session)",
       unit: " 個",
       unit_en: " Berries"
     },
@@ -452,13 +452,13 @@
       category: "energy_heal",
       catName: "活力系",
       desc: "自己回復活力；大成功時額外隨機讓 1 隻隊友回復活力。",
-      desc_en: "Restores self energy; heals 1 ally on Extra Tasty.",
+      desc_en: "Restores self energy; heals 1 random ally on Great Success.",
       maxLevel: 6,
       hasMoonlightChips: true,
       selfValues: [12, 16, 21, 26, 33, 43],
       teamValues: [6, 7, 10, 13, 17, 22],
-      specialNote: "機率觸發：大成功（漂亮成功）時額外隨機讓 1 隻隊友回復活力",
-      specialNote_en: "Extra Tasty: Heals 1 additional random teammate",
+      specialNote: "機率觸發：大成功時額外隨機讓 1 隻隊友回復活力",
+      specialNote_en: "Great Success: Heals 1 additional random teammate",
       unit: " 點",
       unit_en: " Energy"
     },
@@ -9382,19 +9382,13 @@
   ];
 
   const COMPOSITE_SKILL_TRACKS = {
-    // 官方複合主技能與專屬技能多軌道映射
-    '正電': ['ingredient', 'helper_boost'],
-    'Plus': ['ingredient', 'helper_boost'],
+    // 官方複合主技能雙軌映射（實際同時具備兩種不同軌道效果）
     '負電': ['cooking_pot', 'energy_single'],
     'Minus': ['cooking_pot', 'energy_single'],
-    '禮物': ['ingredient', 'dream_shards'],
-    'Present': ['ingredient', 'dream_shards'],
     '健美': ['ingredient', 'cooking_chance'],
     'Bulk Up': ['ingredient', 'cooking_chance'],
     '魔法火焰': ['cooking_pot', 'cooking_chance'],
     'Mystical Fire': ['cooking_pot', 'cooking_chance'],
-    '蹭蹭臉頰': ['energy_single', 'helper_boost'],
-    'Nuzzle': ['energy_single', 'helper_boost'],
     '治癒波動': ['energy_single', 'helper_boost'],
     'Heal Pulse': ['energy_single', 'helper_boost'],
     '樹果汁': ['energy_all', 'energy_single'],
@@ -9403,19 +9397,26 @@
     'Aura Sphere': ['charge_energy', 'dream_shards'],
     '新月祈禱': ['energy_all', 'berry_burst'],
     'Lunar Prayer': ['energy_all', 'berry_burst'],
-    '精神擊破': ['charge_energy', 'berry_burst'],
-    'Psystrike': ['charge_energy', 'berry_burst'],
     '超幸運': ['ingredient', 'dream_shards'],
     'Super Luck': ['ingredient', 'dream_shards'],
-    '怪力鉗': ['ingredient', 'cooking_chance'],
-    '怪力钳': ['ingredient', 'cooking_chance'],
-    'Hyper Cutter': ['ingredient', 'cooking_chance'],
+    // 官方專屬單軌主技能映射（僅歸屬實際具備之單一主技能軌道）
+    '正電': ['ingredient'],
+    'Plus': ['ingredient'],
+    '禮物': ['ingredient'],
+    'Present': ['ingredient'],
+    '蹭蹭臉頰': ['energy_single'],
+    'Nuzzle': ['energy_single'],
+    '精神擊破': ['charge_energy'],
+    'Psystrike': ['charge_energy'],
+    '怪力鉗': ['ingredient'],
+    '怪力钳': ['ingredient'],
+    'Hyper Cutter': ['ingredient'],
     '月光': ['energy_single'],
     'Moonlight': ['energy_single'],
     '流星群': ['berry_burst'],
     'Draco Meteor': ['berry_burst'],
-    '畫皮': ['berry_burst', 'cooking_chance'],
-    'Disguise': ['berry_burst', 'cooking_chance'],
+    '畫皮': ['berry_burst'],
+    'Disguise': ['berry_burst'],
     '蓄力': ['charge_energy'],
     'Stockpile': ['charge_energy'],
     '夢魘': ['charge_energy'],
@@ -9443,7 +9444,7 @@
     if (sLower.includes('energizing cheer') || sLower.includes('energy cheer') || sLower.includes('charge energy') || s.includes('活力療癒') || s.includes('活力疗愈') || s.includes('活力填充') || s.includes('活力充填') || s.includes('活力應援') || s.includes('活力应援') || s.includes('自體活力回復') || s.includes('自体活力回复') || s.includes('活力充沛')) return ['energy_single'];
     if (sLower.includes('cooking power-up') || sLower.includes('cooking power up') || s.includes('料理強化') || s.includes('料理擴大') || s.includes('料理扩大')) return ['cooking_pot'];
     if (sLower.includes('tasty chance') || s.includes('料理成功') || s.includes('美味機會') || s.includes('美味机会')) return ['cooking_chance'];
-    if (sLower.includes('helper boost') || sLower.includes('extra helpful') || sLower.includes('helper speed') || s.includes('幫手支援') || s.includes('幫手加速') || s.includes('幫手獎勵') || s.includes('幫手') || s.includes('帮手') || s.includes('傳說降臨') || s.includes('传说降临')) return ['helper_boost'];
+    if (sLower.includes('helper boost') || sLower.includes('extra helpful') || sLower.includes('helper speed') || sLower.includes('skillful help') || s.includes('幫手支援') || s.includes('幫手加速') || s.includes('幫手照應') || s.includes('帮手照应') || s.includes('幫手獎勵') || s.includes('幫手') || s.includes('帮手') || s.includes('傳說降臨') || s.includes('传说降临')) return ['helper_boost'];
     if (sLower.includes('dream shard') || s.includes('夢之碎片') || s.includes('梦之碎片') || s.includes('碎片獲取') || s.includes('碎片获取')) return ['dream_shards'];
     if (sLower.includes('ingredient magnet') || sLower.includes('ingredient draw') || sLower.includes('ingredient selection') || sLower.includes('ingr. selection') || sLower.includes('random ingredients') || s.includes('食材獲取') || s.includes('食材精選') || s.includes('食材精选') || s.includes('食材隨機') || s.includes('食材随机')) return ['ingredient'];
     if (sLower.includes('berry burst') || sLower.includes('berry field') || s.includes('樹果遽增') || s.includes('树果遽增') || s.includes('樹果擴增') || s.includes('树果扩增') || s.includes('樹果領域') || s.includes('树果领域')) return ['berry_burst'];
@@ -9541,12 +9542,6 @@
       } else if (s.includes('健美') || sLower.includes('bulk up')) {
         subKey = 'tasty_magnet';
         subLabel = _tSkillLadder('大成功+食材獲取', 'Tasty+Ingr. Magnet');
-      } else if (s.includes('怪力鉗') || s.includes('怪力钳') || sLower.includes('hyper cutter')) {
-        subKey = 'tasty_draw';
-        subLabel = _tSkillLadder('大成功+食材精選', 'Tasty+Ingr. Draw');
-      } else if (s.includes('畫皮') || s.includes('画皮') || sLower.includes('disguise')) {
-        subKey = 'tasty_burst';
-        subLabel = _tSkillLadder('大成功3倍樹果', '3x Berry Burst');
       } else {
         subKey = 'tasty_chance';
         subLabel = _tSkillLadder('大成功機率', 'Tasty Chance');
@@ -9555,12 +9550,6 @@
       if (s.includes('幫手加速') || s.includes('帮手加速') || sLower.includes('helper speed')) {
         subKey = 'team_boost';
         subLabel = _tSkillLadder('同屬全隊加速', 'Team Type Boost');
-      } else if (s.includes('正電') || s.includes('正电') || sLower.includes('plus')) {
-        subKey = 'plus_synergy';
-        subLabel = _tSkillLadder('連動食材獲取', 'Plus Synergy');
-      } else if (s.includes('蹭蹭臉頰') || s.includes('蹭蹭脸颊') || sLower.includes('nuzzle')) {
-        subKey = 'nuzzle_proc';
-        subLabel = _tSkillLadder('隨機他人+額外發動', 'Random Heal+Extra Proc');
       } else if (s.includes('治癒波動') || s.includes('治愈波动') || sLower.includes('heal pulse')) {
         subKey = 'heal_help';
         subLabel = _tSkillLadder('隨機他人+立即幫忙', 'Random Heal+Instant Help');
@@ -9578,9 +9567,6 @@
       } else if (s.includes('超幸運') || s.includes('超幸运') || sLower.includes('super luck')) {
         subKey = 'draw_crit';
         subLabel = _tSkillLadder('食材精選+暴擊夢碎', 'Ingr. Draw+Crit Shards');
-      } else if (s.includes('禮物') || s.includes('礼物') || sLower.includes('present')) {
-        subKey = 'magnet_candy';
-        subLabel = _tSkillLadder('食材獲取+隨機糖果', 'Ingr. Magnet+Candy');
       } else {
         subKey = 'fixed';
         subLabel = _tSkillLadder('固定', 'Fixed');
@@ -9595,9 +9581,6 @@
       } else if (s.includes('新月祈禱') || s.includes('新月祈祷') || sLower.includes('lunar prayer')) {
         subKey = 'psychic_burst';
         subLabel = _tSkillLadder('超能樹果遽增', 'Psychic Burst');
-      } else if (s.includes('精神擊破') || s.includes('精神击破') || sLower.includes('psystrike')) {
-        subKey = 'psychic_field';
-        subLabel = _tSkillLadder('超能樹果領域', 'Psychic Field');
       } else {
         subKey = 'standard_burst';
         subLabel = _tSkillLadder('標準樹果遽增', 'Berry Burst');
@@ -10784,6 +10767,10 @@
                                 <span class="breakdown-val font-bold text-primary">${_escapeHtml(node.skillFullDisplay || node.skillDisplayName)}</span>
                               </div>
                               <div class="breakdown-row">
+                                <span class="breakdown-label">${window.I18N?.t?.('wiki.ldr_baseline_label') ?? '試算基準：'}</span>
+                                <span class="breakdown-val">${window.I18N?.t?.('wiki.ldr_skill_lv60_compact') ?? 'Lv.60 滿活力'}</span>
+                              </div>
+                              <div class="breakdown-row">
                                 <span class="breakdown-label">${window.I18N?.t?.('wiki.ldr_base_rate_label') ?? '基礎機率：'}</span>
                                 <span class="breakdown-val">${(node.calcRes.baseSkillRate * 100).toFixed(2)}%</span>
                               </div>
@@ -10885,6 +10872,7 @@
           <button type="button" id="skill-ladder-sidebar-close-btn" class="sidebar-close-btn" onclick="window.WikiDB.toggleSkillLadderSidebar(false)" title="${collapseTitle}" aria-label="${collapseTitle}">◀</button>
           <div class="sidebar-title-group" style="display:flex;align-items:center;gap:6px;">
             <span class="sidebar-title">${filterTitle}</span>
+            <span class="skill-ladder-baseline-tag" title="${window.I18N?.t?.('wiki.ldr_skill_baseline_tooltip') ?? '基準：Lv.60 滿活力 (0.45x) 12小時'}">Lv.60</span>
             <button type="button" class="pokedex-formula-help-btn ladder-formula-help-btn" onclick="window.WikiDB.toggleSkillLadderEnergyHelp(event)" title="${window.I18N?.t?.('wiki.ldr_skill_baseline_tooltip') ?? '基準：Lv.60 滿活力 (0.45x) 12小時'}" aria-label="Skill Ladder Energy Info">?</button>
           </div>
           <button type="button" id="skill-ladder-reset-all-btn" class="sidebar-reset-btn" onclick="window.WikiDB.resetSkillLadderFilters()" title="${window.I18N?.t?.('wiki.ldr_reset_all_title') ?? '重設所有條件'}">${window.I18N?.t?.('wiki.ldr_reset') ?? '重設'}</button>

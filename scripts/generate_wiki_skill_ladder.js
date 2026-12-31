@@ -168,19 +168,13 @@ ${cleanPokemonData.map(p => '    ' + JSON.stringify(p)).join(',\n')}
   ];
 
   const COMPOSITE_SKILL_TRACKS = {
-    // 官方複合主技能與專屬技能多軌道映射
-    '正電': ['ingredient', 'helper_boost'],
-    'Plus': ['ingredient', 'helper_boost'],
+    // 官方複合主技能雙軌映射（實際同時具備兩種不同軌道效果）
     '負電': ['cooking_pot', 'energy_single'],
     'Minus': ['cooking_pot', 'energy_single'],
-    '禮物': ['ingredient', 'dream_shards'],
-    'Present': ['ingredient', 'dream_shards'],
     '健美': ['ingredient', 'cooking_chance'],
     'Bulk Up': ['ingredient', 'cooking_chance'],
     '魔法火焰': ['cooking_pot', 'cooking_chance'],
     'Mystical Fire': ['cooking_pot', 'cooking_chance'],
-    '蹭蹭臉頰': ['energy_single', 'helper_boost'],
-    'Nuzzle': ['energy_single', 'helper_boost'],
     '治癒波動': ['energy_single', 'helper_boost'],
     'Heal Pulse': ['energy_single', 'helper_boost'],
     '樹果汁': ['energy_all', 'energy_single'],
@@ -189,19 +183,26 @@ ${cleanPokemonData.map(p => '    ' + JSON.stringify(p)).join(',\n')}
     'Aura Sphere': ['charge_energy', 'dream_shards'],
     '新月祈禱': ['energy_all', 'berry_burst'],
     'Lunar Prayer': ['energy_all', 'berry_burst'],
-    '精神擊破': ['charge_energy', 'berry_burst'],
-    'Psystrike': ['charge_energy', 'berry_burst'],
     '超幸運': ['ingredient', 'dream_shards'],
     'Super Luck': ['ingredient', 'dream_shards'],
-    '怪力鉗': ['ingredient', 'cooking_chance'],
-    '怪力钳': ['ingredient', 'cooking_chance'],
-    'Hyper Cutter': ['ingredient', 'cooking_chance'],
+    // 官方專屬單軌主技能映射（僅歸屬實際具備之單一主技能軌道）
+    '正電': ['ingredient'],
+    'Plus': ['ingredient'],
+    '禮物': ['ingredient'],
+    'Present': ['ingredient'],
+    '蹭蹭臉頰': ['energy_single'],
+    'Nuzzle': ['energy_single'],
+    '精神擊破': ['charge_energy'],
+    'Psystrike': ['charge_energy'],
+    '怪力鉗': ['ingredient'],
+    '怪力钳': ['ingredient'],
+    'Hyper Cutter': ['ingredient'],
     '月光': ['energy_single'],
     'Moonlight': ['energy_single'],
     '流星群': ['berry_burst'],
     'Draco Meteor': ['berry_burst'],
-    '畫皮': ['berry_burst', 'cooking_chance'],
-    'Disguise': ['berry_burst', 'cooking_chance'],
+    '畫皮': ['berry_burst'],
+    'Disguise': ['berry_burst'],
     '蓄力': ['charge_energy'],
     'Stockpile': ['charge_energy'],
     '夢魘': ['charge_energy'],
@@ -229,7 +230,7 @@ ${cleanPokemonData.map(p => '    ' + JSON.stringify(p)).join(',\n')}
     if (sLower.includes('energizing cheer') || sLower.includes('energy cheer') || sLower.includes('charge energy') || s.includes('活力療癒') || s.includes('活力疗愈') || s.includes('活力填充') || s.includes('活力充填') || s.includes('活力應援') || s.includes('活力应援') || s.includes('自體活力回復') || s.includes('自体活力回复') || s.includes('活力充沛')) return ['energy_single'];
     if (sLower.includes('cooking power-up') || sLower.includes('cooking power up') || s.includes('料理強化') || s.includes('料理擴大') || s.includes('料理扩大')) return ['cooking_pot'];
     if (sLower.includes('tasty chance') || s.includes('料理成功') || s.includes('美味機會') || s.includes('美味机会')) return ['cooking_chance'];
-    if (sLower.includes('helper boost') || sLower.includes('extra helpful') || sLower.includes('helper speed') || s.includes('幫手支援') || s.includes('幫手加速') || s.includes('幫手獎勵') || s.includes('幫手') || s.includes('帮手') || s.includes('傳說降臨') || s.includes('传说降临')) return ['helper_boost'];
+    if (sLower.includes('helper boost') || sLower.includes('extra helpful') || sLower.includes('helper speed') || sLower.includes('skillful help') || s.includes('幫手支援') || s.includes('幫手加速') || s.includes('幫手照應') || s.includes('帮手照应') || s.includes('幫手獎勵') || s.includes('幫手') || s.includes('帮手') || s.includes('傳說降臨') || s.includes('传说降临')) return ['helper_boost'];
     if (sLower.includes('dream shard') || s.includes('夢之碎片') || s.includes('梦之碎片') || s.includes('碎片獲取') || s.includes('碎片获取')) return ['dream_shards'];
     if (sLower.includes('ingredient magnet') || sLower.includes('ingredient draw') || sLower.includes('ingredient selection') || sLower.includes('ingr. selection') || sLower.includes('random ingredients') || s.includes('食材獲取') || s.includes('食材精選') || s.includes('食材精选') || s.includes('食材隨機') || s.includes('食材随机')) return ['ingredient'];
     if (sLower.includes('berry burst') || sLower.includes('berry field') || s.includes('樹果遽增') || s.includes('树果遽增') || s.includes('樹果擴增') || s.includes('树果扩增') || s.includes('樹果領域') || s.includes('树果领域')) return ['berry_burst'];
@@ -327,12 +328,6 @@ ${cleanPokemonData.map(p => '    ' + JSON.stringify(p)).join(',\n')}
       } else if (s.includes('健美') || sLower.includes('bulk up')) {
         subKey = 'tasty_magnet';
         subLabel = _tSkillLadder('大成功+食材獲取', 'Tasty+Ingr. Magnet');
-      } else if (s.includes('怪力鉗') || s.includes('怪力钳') || sLower.includes('hyper cutter')) {
-        subKey = 'tasty_draw';
-        subLabel = _tSkillLadder('大成功+食材精選', 'Tasty+Ingr. Draw');
-      } else if (s.includes('畫皮') || s.includes('画皮') || sLower.includes('disguise')) {
-        subKey = 'tasty_burst';
-        subLabel = _tSkillLadder('大成功3倍樹果', '3x Berry Burst');
       } else {
         subKey = 'tasty_chance';
         subLabel = _tSkillLadder('大成功機率', 'Tasty Chance');
@@ -341,12 +336,6 @@ ${cleanPokemonData.map(p => '    ' + JSON.stringify(p)).join(',\n')}
       if (s.includes('幫手加速') || s.includes('帮手加速') || sLower.includes('helper speed')) {
         subKey = 'team_boost';
         subLabel = _tSkillLadder('同屬全隊加速', 'Team Type Boost');
-      } else if (s.includes('正電') || s.includes('正电') || sLower.includes('plus')) {
-        subKey = 'plus_synergy';
-        subLabel = _tSkillLadder('連動食材獲取', 'Plus Synergy');
-      } else if (s.includes('蹭蹭臉頰') || s.includes('蹭蹭脸颊') || sLower.includes('nuzzle')) {
-        subKey = 'nuzzle_proc';
-        subLabel = _tSkillLadder('隨機他人+額外發動', 'Random Heal+Extra Proc');
       } else if (s.includes('治癒波動') || s.includes('治愈波动') || sLower.includes('heal pulse')) {
         subKey = 'heal_help';
         subLabel = _tSkillLadder('隨機他人+立即幫忙', 'Random Heal+Instant Help');
@@ -364,9 +353,6 @@ ${cleanPokemonData.map(p => '    ' + JSON.stringify(p)).join(',\n')}
       } else if (s.includes('超幸運') || s.includes('超幸运') || sLower.includes('super luck')) {
         subKey = 'draw_crit';
         subLabel = _tSkillLadder('食材精選+暴擊夢碎', 'Ingr. Draw+Crit Shards');
-      } else if (s.includes('禮物') || s.includes('礼物') || sLower.includes('present')) {
-        subKey = 'magnet_candy';
-        subLabel = _tSkillLadder('食材獲取+隨機糖果', 'Ingr. Magnet+Candy');
       } else {
         subKey = 'fixed';
         subLabel = _tSkillLadder('固定', 'Fixed');
@@ -381,9 +367,6 @@ ${cleanPokemonData.map(p => '    ' + JSON.stringify(p)).join(',\n')}
       } else if (s.includes('新月祈禱') || s.includes('新月祈祷') || sLower.includes('lunar prayer')) {
         subKey = 'psychic_burst';
         subLabel = _tSkillLadder('超能樹果遽增', 'Psychic Burst');
-      } else if (s.includes('精神擊破') || s.includes('精神击破') || sLower.includes('psystrike')) {
-        subKey = 'psychic_field';
-        subLabel = _tSkillLadder('超能樹果領域', 'Psychic Field');
       } else {
         subKey = 'standard_burst';
         subLabel = _tSkillLadder('標準樹果遽增', 'Berry Burst');
@@ -419,7 +402,7 @@ ${cleanPokemonData.map(p => '    ' + JSON.stringify(p)).join(',\n')}
         basePath = '../';
       }
     }
-    return \`<span class="box-spec-tag spec-\${key} specialty-icon-wrap node-specialty-tag specialty-\${key}" title="\${disp}" style="display:inline-flex;align-items:center;justify-content:center;background:transparent;border:none;padding:0;line-height:1;vertical-align:middle;"><img src="\${basePath}assets/specialty/\${key}.png" srcset="\${basePath}assets/specialty/\${key}@2x.png 2x" class="specialty-icon spec-\${key}" width="\${s}" height="\${s}" alt="\${disp}" loading="lazy" style="width:\${s}px;height:\${s}px;object-fit:contain;vertical-align:middle;display:inline-block;pointer-events:none;" /></span>\`;
+    return \`<span class="box-spec-tag spec-\${key} specialty-icon-wrap node-specialty-tag specialty-\${key}" title="\${disp}" style="display:inline-flex;align-items:center;justify-content:center;background:transparent;border:none;padding:0;line-height:1;vertical-align:middle;"><img src="\${basePath}assets/specialty/\${key}.webp" class="specialty-icon spec-\${key}" width="\${s}" height="\${s}" alt="\${disp}" loading="lazy" decoding="async" style="width:\${s}px;height:\${s}px;object-fit:contain;vertical-align:middle;display:inline-block;pointer-events:none;" /></span>\`;
   }
 `;
 

@@ -276,28 +276,22 @@ nonExcludedTestCases.forEach(s => {
 assert(nonExcludedPass, 'All non-excluded skills correctly evaluated isExcludedSkill=false');
 
 // -----------------------------------------------------------------------------
-// Probe 5: Composite Skill Dual-Track Stress-Testing (14 composite skills)
+// Probe 5: Composite Skill Dual-Track Stress-Testing (8 true dual-track skills)
 // -----------------------------------------------------------------------------
 console.log('\n[Probe 5] Composite Skill Dual-Track Stress-Testing');
 
 const compositeExpected = [
-  { name_cn: '正電', name_en: 'Plus', tracks: ['ingredient', 'helper_boost'] },
   { name_cn: '負電', name_en: 'Minus', tracks: ['cooking_pot', 'energy_single'] },
-  { name_cn: '禮物', name_en: 'Present', tracks: ['ingredient', 'dream_shards'] },
   { name_cn: '健美', name_en: 'Bulk Up', tracks: ['ingredient', 'cooking_chance'] },
   { name_cn: '魔法火焰', name_en: 'Mystical Fire', tracks: ['cooking_pot', 'cooking_chance'] },
-  { name_cn: '蹭蹭臉頰', name_en: 'Nuzzle', tracks: ['energy_single', 'helper_boost'] },
   { name_cn: '治癒波動', name_en: 'Heal Pulse', tracks: ['energy_single', 'helper_boost'] },
   { name_cn: '樹果汁', name_en: 'Berry Juice', tracks: ['energy_all', 'energy_single'] },
   { name_cn: '波導彈', name_en: 'Aura Sphere', tracks: ['charge_energy', 'dream_shards'] },
   { name_cn: '新月祈禱', name_en: 'Lunar Prayer', tracks: ['energy_all', 'berry_burst'] },
-  { name_cn: '精神擊破', name_en: 'Psystrike', tracks: ['charge_energy', 'berry_burst'] },
-  { name_cn: '超幸運', name_en: 'Super Luck', tracks: ['ingredient', 'dream_shards'] },
-  { name_cn: '怪力鉗', name_en: 'Hyper Cutter', tracks: ['ingredient', 'cooking_chance'] },
-  { name_cn: '畫皮', name_en: 'Disguise', tracks: ['berry_burst', 'cooking_chance'] }
+  { name_cn: '超幸運', name_en: 'Super Luck', tracks: ['ingredient', 'dream_shards'] }
 ];
 
-assert(compositeExpected.length === 14, 'Canonical dual-track composite skill count is 14');
+assert(compositeExpected.length === 8, 'Canonical dual-track composite skill count is 8');
 
 let allCompositePass = true;
 compositeExpected.forEach(comp => {
@@ -311,9 +305,6 @@ compositeExpected.forEach(comp => {
     comp.name_en + ' (Composite)',
     comp.name_en.toLowerCase() + ' (composite)'
   ];
-  if (comp.name_cn === '怪力鉗') {
-    testInputs.push('怪力钳', '怪力钳 (食材精選S)', '怪力钳（食材精選S）');
-  }
 
   testInputs.forEach(input => {
     const res = getSkillTracks(input);
@@ -324,7 +315,7 @@ compositeExpected.forEach(comp => {
     }
   });
 });
-assert(allCompositePass, 'All 14 composite skills with casing and bracket variations map accurately to dual tracks');
+assert(allCompositePass, 'All 8 dual-track composite skills with casing and bracket variations map accurately to dual tracks');
 
 // -----------------------------------------------------------------------------
 // Probe 6: Single-Track Special Skill Stress-Testing
@@ -336,7 +327,13 @@ const singleTrackSpecials = [
   { name_cn: '流星群', name_en: 'Draco Meteor', track: 'berry_burst' },
   { name_cn: '蓄力', name_en: 'Stockpile', track: 'charge_energy' },
   { name_cn: '夢魘', name_en: 'Bad Dreams', track: 'charge_energy' },
-  { name_cn: '達克萊伊專屬', name_en: 'Darkrai Nightmare', track: 'charge_energy' }
+  { name_cn: '達克萊伊專屬', name_en: 'Darkrai Nightmare', track: 'charge_energy' },
+  { name_cn: '畫皮', name_en: 'Disguise', track: 'berry_burst' },
+  { name_cn: '怪力鉗', name_en: 'Hyper Cutter', track: 'ingredient' },
+  { name_cn: '正電', name_en: 'Plus', track: 'ingredient' },
+  { name_cn: '禮物', name_en: 'Present', track: 'ingredient' },
+  { name_cn: '蹭蹭臉頰', name_en: 'Nuzzle', track: 'energy_single' },
+  { name_cn: '精神擊破', name_en: 'Psystrike', track: 'charge_energy' }
 ];
 
 let allSingleSpecialPass = true;
@@ -350,6 +347,9 @@ singleTrackSpecials.forEach(s => {
     s.name_en.toUpperCase(),
     s.name_en + ' (Special)'
   ];
+  if (s.name_cn === '怪力鉗') {
+    inputs.push('怪力钳', '怪力钳 (食材精選S)', '怪力钳（食材精選S）');
+  }
   inputs.forEach(inp => {
     const res = getSkillTracks(inp);
     if (res.length !== 1 || res[0] !== s.track) {
@@ -358,7 +358,7 @@ singleTrackSpecials.forEach(s => {
     }
   });
 });
-assert(allSingleSpecialPass, 'All single-track special skills (Moonlight, Draco Meteor, Stockpile, Bad Dreams, Darkrai Nightmare) map correctly');
+assert(allSingleSpecialPass, 'All 11 single-track special skills map strictly to their single genuine track');
 
 // -----------------------------------------------------------------------------
 // Probe 7: Casing Robustness & Alias Fallbacks on Core Skill Names

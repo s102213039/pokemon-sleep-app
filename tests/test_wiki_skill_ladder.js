@@ -520,11 +520,16 @@ console.log('\n[Suite 5] Simplified Chinese Alias & Case-Insensitive Matching');
   assertEquals(getTracks('活力疗愈S（全体）')[0], 'energy_all', 'Simplified Chinese "活力疗愈S（全体）" maps to energy_all');
   assertEquals(getTracks('夢想碎片獲取S')[0], 'dream_shards', 'Traditional Chinese "夢想碎片獲取S" maps to dream_shards');
   assertEquals(getTracks('梦想碎片获取S')[0], 'dream_shards', 'Simplified Chinese "梦想碎片获取S" maps to dream_shards');
+  assertEquals(getTracks('幫手照應S')[0], 'helper_boost', 'Traditional Chinese "幫手照應S" maps to helper_boost');
+  assertEquals(getTracks('Skillful Help S')[0], 'helper_boost', 'English "Skillful Help S" maps to helper_boost');
 
-  // Composite Skill Dual Track
-  const plusTracks = getTracks('正電（幫手支援S）');
-  assertEquals(plusTracks.length, 2, 'Plus power maps to 2 tracks');
-  assert(plusTracks.includes('ingredient') && plusTracks.includes('helper_boost'), 'Plus power maps to ingredient and helper_boost');
+  // Special Single-Track & True Dual-Track Skills
+  const plusTracks = getTracks('正電（食材獲取S）');
+  assertEquals(plusTracks.length, 1, 'Plus power maps strictly to 1 track (ingredient)');
+  assertEquals(plusTracks[0], 'ingredient', 'Plus power maps to ingredient only');
+  const minusTracks = getTracks('負電（料理強化S）');
+  assertEquals(minusTracks.length, 2, 'Minus power maps to 2 tracks');
+  assert(minusTracks.includes('cooking_pot') && minusTracks.includes('energy_single'), 'Minus power maps to cooking_pot and energy_single');
 
   // Excluded Skills
   assert(isExcluded('揮指'), '揮指 is excluded');
@@ -1107,6 +1112,95 @@ console.log('\n[Suite 15] Filter Visibility, H5 FAB Isolation, Box Lab Cleanup &
   assertEquals(portaledEl, mockSidebar, 'toggleSkillLadderSidebar(true) invokes portalMobileOverlays(sidebar)');
   assert(!bdClasses.has('active'), 'toggleSkillLadderSidebar(true) on 1440px desktop does not activate backdrop');
   assert(syncedOverlayCount >= 2, 'toggleSkillLadderSidebar invokes syncOverlayOpenState on both close and open');
+}
+
+// -----------------------------------------------------------------------------
+// Suite 14: Audited Track Accuracy & Option C Lv.60 Baseline Visibility
+// -----------------------------------------------------------------------------
+console.log('\n[Suite 14] Audited Track Accuracy & Option C Lv.60 Baseline Visibility');
+
+{
+  const { sandbox } = createLadderSandbox();
+  const getTracks = sandbox.getSkillTracks;
+
+  // 1. Regression guards against false secondary tracks
+  const singleTrackAudit = [
+    { skill: '畫皮', en: 'Disguise', only: 'berry_burst', forbidden: 'cooking_chance' },
+    { skill: '怪力鉗', en: 'Hyper Cutter', only: 'ingredient', forbidden: 'cooking_chance' },
+    { skill: '正電', en: 'Plus', only: 'ingredient', forbidden: 'helper_boost' },
+    { skill: '禮物', en: 'Present', only: 'ingredient', forbidden: 'dream_shards' },
+    { skill: '蹭蹭臉頰', en: 'Nuzzle', only: 'energy_single', forbidden: 'helper_boost' },
+    { skill: '精神擊破', en: 'Psystrike', only: 'charge_energy', forbidden: 'berry_burst' }
+  ];
+
+  for (const item of singleTrackAudit) {
+    const zhTracks = getTracks(item.skill);
+    const enTracks = getTracks(item.en);
+    assert(zhTracks.length === 1 && zhTracks[0] === item.only, `${item.skill} routes strictly to [${item.only}]`);
+    assert(!zhTracks.includes(item.forbidden), `${item.skill} must NOT route to ${item.forbidden}`);
+    assert(enTracks.length === 1 && enTracks[0] === item.only, `${item.en} routes strictly to [${item.only}]`);
+    assert(!enTracks.includes(item.forbidden), `${item.en} must NOT route to ${item.forbidden}`);
+  }
+
+  // 2. Verify all 8 genuine dual-track composite skills remain dual-track
+  const dualTrackAudit = [
+    { skill: '負電', tracks: ['cooking_pot', 'energy_single'] },
+    { skill: '健美', tracks: ['ingredient', 'cooking_chance'] },
+    { skill: '魔法火焰', tracks: ['cooking_pot', 'cooking_chance'] },
+    { skill: '治癒波動', tracks: ['energy_single', 'helper_boost'] },
+    { skill: '樹果汁', tracks: ['energy_all', 'energy_single'] },
+    { skill: '波導彈', tracks: ['charge_energy', 'dream_shards'] },
+    { skill: '新月祈禱', tracks: ['energy_all', 'berry_burst'] },
+    { skill: '超幸運', tracks: ['ingredient', 'dream_shards'] }
+  ];
+
+  for (const item of dualTrackAudit) {
+    const res = getTracks(item.skill);
+    assert(res.length === 2 && item.tracks.every(t => res.includes(t)), `${item.skill} maps to both [${item.tracks.join(', ')}]`);
+  }
+
+  // 3. Rendered DOM check: Mimikyu and Mawile must NOT appear in cooking_chance track
+  sandbox.toggleSkillLadderTop15(false);
+  const fullHtml = sandbox.renderSkillCoordinateLadder();
+  const extractTrackSection = (htmlStr, trackId) => {
+    const start = htmlStr.indexOf(`data-skill-track="${trackId}"`);
+    if (start === -1) return '';
+    const next = htmlStr.indexOf('data-skill-track="', start + 1);
+    return next === -1 ? htmlStr.slice(start) : htmlStr.slice(start, next);
+  };
+
+  const cookingChanceHtml = extractTrackSection(fullHtml, 'cooking_chance');
+  const berryBurstHtml = extractTrackSection(fullHtml, 'berry_burst');
+  const helperBoostHtml = extractTrackSection(fullHtml, 'helper_boost');
+  const dreamShardsHtml = extractTrackSection(fullHtml, 'dream_shards');
+  const chargeEnergyHtml = extractTrackSection(fullHtml, 'charge_energy');
+  const ingredientHtml = extractTrackSection(fullHtml, 'ingredient');
+
+  assert(!cookingChanceHtml.includes('data-pkm="謎擬Q"'), 'Mimikyu must NOT appear in cooking_chance track');
+  assert(berryBurstHtml.includes('data-pkm="謎擬Q"'), 'Mimikyu must appear in berry_burst track');
+  assert(!cookingChanceHtml.includes('data-pkm="大嘴娃"'), 'Mawile must NOT appear in cooking_chance track');
+  assert(ingredientHtml.includes('data-pkm="大嘴娃"'), 'Mawile must appear in ingredient track');
+  assert(!helperBoostHtml.includes('data-pkm="正電拍拍"'), 'Plusle must NOT appear in helper_boost track');
+  assert(!helperBoostHtml.includes('data-pkm="顫弦蠑螈（高調的樣子）"'), 'Toxtricity (Amped) must NOT appear in helper_boost track');
+  assert(!helperBoostHtml.includes('data-pkm="托戈德瑪爾"'), 'Togedemaru must NOT appear in helper_boost track');
+  assert(!dreamShardsHtml.includes('data-pkm="信使鳥"'), 'Delibird must NOT appear in dream_shards track');
+  assert(!berryBurstHtml.includes('data-pkm="超夢"'), 'Mewtwo must NOT appear in berry_burst track');
+  assert(chargeEnergyHtml.includes('data-pkm="超夢"'), 'Mewtwo must appear in charge_energy track');
+
+  // 4. Option C: Lv.60 baseline visibly rendered in node tooltip & sidebar header (no level selector)
+  assert(fullHtml.includes('試算基準：') && fullHtml.includes('Lv.60 滿活力'), 'Node tooltip visibly surfaces Lv.60 baseline label');
+  const sidebarHtml = sandbox.renderSkillLadderSidebar('', false, 'skills_ladder');
+  assert(sidebarHtml.includes('class="skill-ladder-baseline-tag"') && sidebarHtml.includes('>Lv.60</span>'), 'Sidebar header visibly renders Lv.60 baseline tag');
+  assert(!sidebarHtml.includes('<select'), 'Option C keeps Lv.60 fixed without adding a level selector dropdown');
+
+  // 5. Trilingual i18n keys for Option C exist in res_wiki_ladder.js
+  const i18nLadderSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'js/core/i18n/res_wiki_ladder.js'), 'utf8');
+  assert(i18nLadderSrc.includes("'wiki.ldr_baseline_label'") && i18nLadderSrc.includes("'試算基準：'") && i18nLadderSrc.includes("'Baseline:'") && i18nLadderSrc.includes("'试算基准：'"),
+    'res_wiki_ladder.js defines trilingual wiki.ldr_baseline_label');
+  assert(i18nLadderSrc.includes("'wiki.ldr_skill_lv60_compact'") && i18nLadderSrc.includes("'Lv.60 滿活力'") && i18nLadderSrc.includes("'Lv.60 Ideal'") && i18nLadderSrc.includes("'Lv.60 满活力'"),
+    'res_wiki_ladder.js defines trilingual wiki.ldr_skill_lv60_compact');
+
+  sandbox.toggleSkillLadderTop15(true);
 }
 
 // -----------------------------------------------------------------------------
