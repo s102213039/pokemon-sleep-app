@@ -158,9 +158,9 @@
 }
 
 .appraisal-subskill-pill.subskill-locked {
-  opacity: 0.45;
+  opacity: 0.52;
   border-style: dashed;
-  filter: grayscale(0.35);
+  filter: saturate(0.75);
 }
 
 .subskill-lv-tag {

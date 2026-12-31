@@ -1047,6 +1047,30 @@ header,
 }
 
 
+:root {
+  --subskill-gold-bg: linear-gradient(180deg, rgba(250, 204, 21, 0.28) 0%, rgba(217, 155, 6, 0.16) 100%);
+  --subskill-gold-border: rgba(250, 204, 21, 0.65);
+  --subskill-gold-text: #fef08a;
+  --subskill-blue-bg: linear-gradient(180deg, rgba(56, 189, 248, 0.28) 0%, rgba(14, 165, 233, 0.16) 100%);
+  --subskill-blue-border: rgba(56, 189, 248, 0.62);
+  --subskill-blue-text: #bae6fd;
+  --subskill-white-bg: linear-gradient(180deg, rgba(226, 232, 240, 0.14) 0%, rgba(148, 163, 184, 0.08) 100%);
+  --subskill-white-border: rgba(203, 213, 225, 0.34);
+  --subskill-white-text: #e2e8f0;
+}
+
+:root[data-surface="light"] {
+  --subskill-gold-bg: linear-gradient(180deg, #fff5b8 0%, #ffe680 100%);
+  --subskill-gold-border: #dfb02a;
+  --subskill-gold-text: #4d3300;
+  --subskill-blue-bg: linear-gradient(180deg, #d8ecff 0%, #b8dcff 100%);
+  --subskill-blue-border: #74b3f0;
+  --subskill-blue-text: #163a5f;
+  --subskill-white-bg: linear-gradient(180deg, #ffffff 0%, #f5f7fa 100%);
+  --subskill-white-border: #c6cfd9;
+  --subskill-white-text: #334155;
+}
+
 * {
   box-sizing: border-box;
   margin: 0;
@@ -8109,9 +8133,9 @@ body:not(.mobile-h5-app) .box-content-container .pokemon-table-container {
 [data-theme="midnight"][data-theme-inverted="true"] .box-action-btn.btn-delete,
 [data-theme="onyx"][data-theme-inverted="true"] .box-action-btn.btn-delete { color: #b91c1c; }
 .box-subskill-pill.subskill-locked {
-  opacity: 0.45;
+  opacity: 0.52;
   border-style: dashed;
-  filter: grayscale(0.35);
+  filter: saturate(0.75);
 }
 
 .subskill-lvl {
@@ -8121,63 +8145,21 @@ body:not(.mobile-h5-app) .box-content-container .pokemon-table-container {
 }
 
 .subskill-gold {
-  background: var(--semantic-warning-bg, rgba(234, 179, 8, 0.18));
-  color: var(--semantic-warning-text, #92400e);
-  border: 1px solid var(--semantic-warning-border, rgba(234, 179, 8, 0.45));
-}
-
-[data-theme="dawn"]:not([data-theme-inverted="true"]) .subskill-gold,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .subskill-gold,
-[data-theme="midnight"][data-theme-inverted="true"] .subskill-gold,
-[data-theme="onyx"][data-theme-inverted="true"] .subskill-gold {
-  background: var(--semantic-warning-bg, #fffbeb);
-  color: var(--semantic-warning-text, #92400e);
-  border-color: var(--semantic-warning-border, #fcd34d);
-}
-
-[data-theme="midnight"]:not([data-theme-inverted="true"]) .subskill-gold,
-[data-theme="onyx"]:not([data-theme-inverted="true"]) .subskill-gold,
-[data-theme="dawn"][data-theme-inverted="true"] .subskill-gold,
-[data-theme="emerald"][data-theme-inverted="true"] .subskill-gold {
-  background: var(--semantic-warning-bg, rgba(234, 179, 8, 0.18));
-  color: #fef08a;
-  border-color: var(--semantic-warning-border, rgba(234, 179, 8, 0.45));
+  background: var(--subskill-gold-bg);
+  color: var(--subskill-gold-text);
+  border: 1px solid var(--subskill-gold-border);
 }
 
 .subskill-blue {
-  background: var(--semantic-info-bg, rgba(56, 189, 248, 0.16));
-  color: var(--semantic-info-text, #075985);
-  border: 1px solid var(--semantic-info-border, rgba(56, 189, 248, 0.4));
-}
-
-[data-theme="dawn"]:not([data-theme-inverted="true"]) .subskill-blue,
-[data-theme="emerald"]:not([data-theme-inverted="true"]) .subskill-blue,
-[data-theme="midnight"][data-theme-inverted="true"] .subskill-blue,
-[data-theme="onyx"][data-theme-inverted="true"] .subskill-blue {
-  background: var(--semantic-info-bg, #f0f9ff);
-  color: var(--semantic-info-text, #075985);
-  border-color: var(--semantic-info-border, #7dd3fc);
-}
-
-[data-theme="midnight"]:not([data-theme-inverted="true"]) .subskill-blue,
-[data-theme="onyx"]:not([data-theme-inverted="true"]) .subskill-blue,
-[data-theme="dawn"][data-theme-inverted="true"] .subskill-blue,
-[data-theme="emerald"][data-theme-inverted="true"] .subskill-blue {
-  background: var(--semantic-info-bg, rgba(56, 189, 248, 0.16));
-  color: #bae6fd;
-  border-color: var(--semantic-info-border, rgba(56, 189, 248, 0.4));
-}
-
-[data-theme="dawn"][data-theme-inverted="true"] .subskill-blue {
-  background: rgba(56, 189, 248, 0.16);
-  color: #bae6fd;
-  border-color: rgba(56, 189, 248, 0.42);
+  background: var(--subskill-blue-bg);
+  color: var(--subskill-blue-text);
+  border: 1px solid var(--subskill-blue-border);
 }
 
 .subskill-white {
-  background: var(--bg-card-inner);
-  color: var(--text-secondary);
-  border: 1px solid var(--border-color);
+  background: var(--subskill-white-bg);
+  color: var(--subskill-white-text);
+  border: 1px solid var(--subskill-white-border);
 }
 
 /* 性格展示 (單行無外框) */
@@ -11328,21 +11310,21 @@ body:not(.mobile-h5-app) .box-subskill-slots-row .box-subskill-slot-btn.slot-unr
 }
 
 .wiki-skill-badge.skill-badge-white {
-  background: var(--bg-card-inner);
-  border: 1px solid var(--border-color);
-  color: var(--text-primary);
+  background: var(--subskill-white-bg);
+  border: 1px solid var(--subskill-white-border);
+  color: var(--subskill-white-text);
 }
 
 .wiki-skill-badge.skill-badge-blue {
-  background: var(--semantic-info-bg);
-  border: 1px solid var(--semantic-info-border);
-  color: var(--semantic-info-text);
+  background: var(--subskill-blue-bg);
+  border: 1px solid var(--subskill-blue-border);
+  color: var(--subskill-blue-text);
 }
 
 .wiki-skill-badge.skill-badge-gold {
-  background: var(--semantic-warning-bg);
-  border: 1px solid var(--semantic-warning-border);
-  color: var(--semantic-warning-text);
+  background: var(--subskill-gold-bg);
+  border: 1px solid var(--subskill-gold-border);
+  color: var(--subskill-gold-text);
 }
 
 .badge-unreleased {
@@ -15311,9 +15293,9 @@ body.ing-rank-modal-open .wiki-skill-coordinate-ladder .ladder-node-tooltip {
 }
 
 .appraisal-subskill-pill.subskill-locked {
-  opacity: 0.45;
+  opacity: 0.52;
   border-style: dashed;
-  filter: grayscale(0.35);
+  filter: saturate(0.75);
 }
 
 .subskill-lv-tag {
@@ -19425,25 +19407,25 @@ body:not(.mobile-h5-app) .lab-top-ing-chip { font-size: 13px; }
 }
 
 .lab-subskill-pill.is-tier-gold {
-  background: var(--semantic-warning-bg);
-  color: var(--semantic-warning-text);
-  border: 1px solid var(--semantic-warning-border);
+  background: var(--subskill-gold-bg);
+  color: var(--subskill-gold-text);
+  border: 1px solid var(--subskill-gold-border);
 }
 
 .lab-subskill-pill.is-tier-blue {
-  background: var(--semantic-info-bg);
-  color: var(--semantic-info-text);
-  border: 1px solid var(--semantic-info-border);
+  background: var(--subskill-blue-bg);
+  color: var(--subskill-blue-text);
+  border: 1px solid var(--subskill-blue-border);
 }
 
 .lab-subskill-pill.is-tier-gray {
-  background: var(--bg-card-inner);
-  color: var(--text-primary);
-  border: 1px solid var(--border-color);
+  background: var(--subskill-white-bg);
+  color: var(--subskill-white-text);
+  border: 1px solid var(--subskill-white-border);
 }
 
 .lab-subskill-pill.is-empty { color: var(--text-muted); }
-.lab-subskill-pill.locked { opacity: 0.45; filter: grayscale(60%); }
+.lab-subskill-pill.locked { opacity: 0.52; filter: saturate(0.75); }
 
 .lab-grade-badge {
   display: inline-flex;
@@ -36080,23 +36062,23 @@ body:not(.mobile-h5-app) .island-sleep-cell-wrap:hover {
   transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
-/* 推薦副技顏色分類：金色、藍色、白色 (8主題語意高對比) */
+/* 推薦副技顏色分類：1:1 官方遊戲金色、天藍色、純白色 (全 8 主題高對比) */
 .strategy-chip.subskill-gold {
-  background: var(--semantic-warning-bg) !important;
-  color: var(--semantic-warning-text) !important;
-  border: 1px solid var(--semantic-warning-border) !important;
+  background: var(--subskill-gold-bg) !important;
+  color: var(--subskill-gold-text) !important;
+  border: 1px solid var(--subskill-gold-border) !important;
 }
 
 .strategy-chip.subskill-blue {
-  background: var(--semantic-info-bg) !important;
-  color: var(--semantic-info-text) !important;
-  border: 1px solid var(--semantic-info-border) !important;
+  background: var(--subskill-blue-bg) !important;
+  color: var(--subskill-blue-text) !important;
+  border: 1px solid var(--subskill-blue-border) !important;
 }
 
 .strategy-chip.subskill-white {
-  background: var(--bg-card-inner) !important;
-  color: var(--text-primary) !important;
-  border: 1px solid var(--border-color) !important;
+  background: var(--subskill-white-bg) !important;
+  color: var(--subskill-white-text) !important;
+  border: 1px solid var(--subskill-white-border) !important;
 }
 
 /* 圖鑑彈窗獨立副技能選擇盤與清空按鈕樣式 (不依賴延遲載入之 tab-box.min.css) */
@@ -36141,23 +36123,16 @@ body:not(.mobile-h5-app) .island-sleep-cell-wrap:hover {
 }
 
 #pokedex-detail-modal .subskill-gold {
-  background: var(--semantic-warning-bg, #fffbeb); color: var(--semantic-warning-text, #92400e);
-  border: 1px solid var(--semantic-warning-border, #fcd34d);
-}
-:root[data-surface="dark"] #pokedex-detail-modal .subskill-gold {
-  background: var(--semantic-warning-bg, rgba(234, 179, 8, 0.18)); color: #fef08a;
-  border-color: var(--semantic-warning-border, rgba(234, 179, 8, 0.45));
+  background: var(--subskill-gold-bg); color: var(--subskill-gold-text);
+  border: 1px solid var(--subskill-gold-border);
 }
 #pokedex-detail-modal .subskill-blue {
-  background: var(--semantic-info-bg, #f0f9ff); color: var(--semantic-info-text, #075985);
-  border: 1px solid var(--semantic-info-border, #7dd3fc);
-}
-:root[data-surface="dark"] #pokedex-detail-modal .subskill-blue {
-  background: var(--semantic-info-bg, rgba(56, 189, 248, 0.16)); color: #bae6fd;
-  border-color: var(--semantic-info-border, rgba(56, 189, 248, 0.4));
+  background: var(--subskill-blue-bg); color: var(--subskill-blue-text);
+  border: 1px solid var(--subskill-blue-border);
 }
 #pokedex-detail-modal .subskill-white {
-  background: var(--bg-card-inner); color: var(--text-secondary); border: 1px solid var(--border-color);
+  background: var(--subskill-white-bg); color: var(--subskill-white-text);
+  border: 1px solid var(--subskill-white-border);
 }
 
 #pokedex-detail-modal .box-subskill-slots-row {
@@ -36545,10 +36520,15 @@ body:not(.mobile-h5-app) #pokedex-detail-modal .box-subskill-slots-row .box-subs
 :root[data-surface="light"] #pokedex-detail-modal .box-subskill-slot-btn,
 :root[data-surface="light"] #pokedex-detail-modal .slot-val-empty,
 :root[data-surface="light"] #pokedex-detail-modal .pokedex-btn-preset.preset-reset,
-:root[data-surface="light"] #pokedex-detail-modal .box-subskill-clear-btn,
-:root[data-surface="light"] #pokedex-detail-modal .subskill-white {
+:root[data-surface="light"] #pokedex-detail-modal .box-subskill-clear-btn {
   background: #ffffff !important;
   border-color: #cbd5e1 !important;
+}
+
+:root[data-surface="light"] #pokedex-detail-modal .subskill-white {
+  background: var(--subskill-white-bg) !important;
+  border-color: var(--subskill-white-border) !important;
+  color: var(--subskill-white-text) !important;
 }
 
 :root[data-surface="light"] #pokedex-detail-modal .box-subskill-slot-btn.active {
@@ -38972,7 +38952,7 @@ body:not(.mobile-h5-app) #pokedex-detail-modal .pokedex-calc-unified-box {
 .conflict-section-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .conflict-subskills-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; width: 100%; }
 .conflict-subskill-pill { padding: 6px 8px; border-radius: 7px; font-size: 12px; font-weight: 700; text-align: center; min-width: 0; box-sizing: border-box; display: flex; align-items: center; justify-content: center; }
-.conflict-subskill-pill.subskill-locked { opacity: 0.45; border-style: dashed; filter: grayscale(0.35); }
+.conflict-subskill-pill.subskill-locked { opacity: 0.52; border-style: dashed; filter: saturate(0.75); }
 .conflict-subskill-pill.is-slot-diff { box-shadow: 0 0 0 2px #eab308; }
 .conflict-subskill-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; }
 .conflict-diff-subskills { display: flex; flex-wrap: wrap; gap: 4px; }

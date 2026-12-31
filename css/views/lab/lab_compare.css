@@ -617,25 +617,25 @@
 }
 
 .lab-subskill-pill.is-tier-gold {
-  background: var(--semantic-warning-bg);
-  color: var(--semantic-warning-text);
-  border: 1px solid var(--semantic-warning-border);
+  background: var(--subskill-gold-bg);
+  color: var(--subskill-gold-text);
+  border: 1px solid var(--subskill-gold-border);
 }
 
 .lab-subskill-pill.is-tier-blue {
-  background: var(--semantic-info-bg);
-  color: var(--semantic-info-text);
-  border: 1px solid var(--semantic-info-border);
+  background: var(--subskill-blue-bg);
+  color: var(--subskill-blue-text);
+  border: 1px solid var(--subskill-blue-border);
 }
 
 .lab-subskill-pill.is-tier-gray {
-  background: var(--bg-card-inner);
-  color: var(--text-primary);
-  border: 1px solid var(--border-color);
+  background: var(--subskill-white-bg);
+  color: var(--subskill-white-text);
+  border: 1px solid var(--subskill-white-border);
 }
 
 .lab-subskill-pill.is-empty { color: var(--text-muted); }
-.lab-subskill-pill.locked { opacity: 0.45; filter: grayscale(60%); }
+.lab-subskill-pill.locked { opacity: 0.52; filter: saturate(0.75); }
 
 .lab-grade-badge {
   display: inline-flex;

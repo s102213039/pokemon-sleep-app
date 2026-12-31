@@ -131,21 +131,21 @@
 }
 
 .wiki-skill-badge.skill-badge-white {
-  background: var(--bg-card-inner);
-  border: 1px solid var(--border-color);
-  color: var(--text-primary);
+  background: var(--subskill-white-bg);
+  border: 1px solid var(--subskill-white-border);
+  color: var(--subskill-white-text);
 }
 
 .wiki-skill-badge.skill-badge-blue {
-  background: var(--semantic-info-bg);
-  border: 1px solid var(--semantic-info-border);
-  color: var(--semantic-info-text);
+  background: var(--subskill-blue-bg);
+  border: 1px solid var(--subskill-blue-border);
+  color: var(--subskill-blue-text);
 }
 
 .wiki-skill-badge.skill-badge-gold {
-  background: var(--semantic-warning-bg);
-  border: 1px solid var(--semantic-warning-border);
-  color: var(--semantic-warning-text);
+  background: var(--subskill-gold-bg);
+  border: 1px solid var(--subskill-gold-border);
+  color: var(--subskill-gold-text);
 }
 
 .badge-unreleased {

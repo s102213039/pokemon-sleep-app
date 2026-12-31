@@ -5,6 +5,14 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-31 全站副技能樣式 1:1 對標官方遊戲金色／天藍色／純白高對比規範
+
+- **根因**：全站 `.subskill-blue`、`.wiki-skill-badge.skill-badge-blue`、`.lab-subskill-pill.is-tier-blue` 原先引用 `--semantic-info-bg`，在 Emerald 淺色主題下解析為灰底（`#f1f5f9`），導致藍色高階副技能與白色基礎副技能幾乎無法區分；金色副技能亦缺乏官方暖金漸層與高對比深棕字，且未解鎖狀態的重度 `grayscale` 會洗掉階層色相。
+- **修改**：
+  - [base.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/base.css)：於 `:root`（深色）與 `:root[data-surface="light"]`（淺色 1:1 官方遊戲）定義單一來源副技能色票變數（`--subskill-gold-*` 暖金漸層 `#fff5b8 -> #ffe680`＋`#dfb02a` 框＋`#4d3300` 深棕字；`--subskill-blue-*` 官方天藍漸層 `#d8ecff -> #b8dcff`＋`#74b3f0` 框＋`#163a5f` 深藍字；`--subskill-white-*` 純白微漸層 `#ffffff -> #f5f7fa`＋`#c6cfd9` 框＋`#334155` 深炭字；深色主題同步高對比半透明漸層與亮色字）。
+  - 全站同步套用至 [box_editor.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/box/box_editor.css)、[pokedex_modal_themes.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/components/modals/pokedex_modal_themes.css)、[pokedex_modal_light.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/components/modals/pokedex_modal_light.css)、[wiki_strategies.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/wiki/wiki_strategies.css)、[lab_compare.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/lab/lab_compare.css)、[lab_appraisal_radar.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/lab/lab_appraisal_radar.css) 與 [modal_overrides.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/modal_overrides.css)，涵蓋倉庫卡片／詳情／編輯、圖鑑詳情與策略推薦、百科副技能表、深度研究室對比與衝突彈窗；未解鎖改用 `opacity: 0.52; filter: saturate(0.75);` 保留原階層辨識色。
+- **驗證**：重建全量生產資產，`tests/run_tests.js --fast --no-build` **182 / 182 通過**；`ego-browser` 實機截圖確認淺色主題下金／天藍／純白三階分明，完全對齊官方遊戲視覺。
+
 ## 交接：2026-12-31 食材天梯移除「產量 TOP 1」前綴並修復英文版備註 HTML 原始碼外露
 
 - **根因**：

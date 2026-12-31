@@ -59,10 +59,15 @@
 :root[data-surface="light"] #pokedex-detail-modal .box-subskill-slot-btn,
 :root[data-surface="light"] #pokedex-detail-modal .slot-val-empty,
 :root[data-surface="light"] #pokedex-detail-modal .pokedex-btn-preset.preset-reset,
-:root[data-surface="light"] #pokedex-detail-modal .box-subskill-clear-btn,
-:root[data-surface="light"] #pokedex-detail-modal .subskill-white {
+:root[data-surface="light"] #pokedex-detail-modal .box-subskill-clear-btn {
   background: #ffffff !important;
   border-color: #cbd5e1 !important;
+}
+
+:root[data-surface="light"] #pokedex-detail-modal .subskill-white {
+  background: var(--subskill-white-bg) !important;
+  border-color: var(--subskill-white-border) !important;
+  color: var(--subskill-white-text) !important;
 }
 
 :root[data-surface="light"] #pokedex-detail-modal .box-subskill-slot-btn.active {

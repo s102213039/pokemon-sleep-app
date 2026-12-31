@@ -282,23 +282,23 @@
   transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
-/* 推薦副技顏色分類：金色、藍色、白色 (8主題語意高對比) */
+/* 推薦副技顏色分類：1:1 官方遊戲金色、天藍色、純白色 (全 8 主題高對比) */
 .strategy-chip.subskill-gold {
-  background: var(--semantic-warning-bg) !important;
-  color: var(--semantic-warning-text) !important;
-  border: 1px solid var(--semantic-warning-border) !important;
+  background: var(--subskill-gold-bg) !important;
+  color: var(--subskill-gold-text) !important;
+  border: 1px solid var(--subskill-gold-border) !important;
 }
 
 .strategy-chip.subskill-blue {
-  background: var(--semantic-info-bg) !important;
-  color: var(--semantic-info-text) !important;
-  border: 1px solid var(--semantic-info-border) !important;
+  background: var(--subskill-blue-bg) !important;
+  color: var(--subskill-blue-text) !important;
+  border: 1px solid var(--subskill-blue-border) !important;
 }
 
 .strategy-chip.subskill-white {
-  background: var(--bg-card-inner) !important;
-  color: var(--text-primary) !important;
-  border: 1px solid var(--border-color) !important;
+  background: var(--subskill-white-bg) !important;
+  color: var(--subskill-white-text) !important;
+  border: 1px solid var(--subskill-white-border) !important;
 }
 
 /* 圖鑑彈窗獨立副技能選擇盤與清空按鈕樣式 (不依賴延遲載入之 tab-box.min.css) */
@@ -343,23 +343,16 @@
 }
 
 #pokedex-detail-modal .subskill-gold {
-  background: var(--semantic-warning-bg, #fffbeb); color: var(--semantic-warning-text, #92400e);
-  border: 1px solid var(--semantic-warning-border, #fcd34d);
-}
-:root[data-surface="dark"] #pokedex-detail-modal .subskill-gold {
-  background: var(--semantic-warning-bg, rgba(234, 179, 8, 0.18)); color: #fef08a;
-  border-color: var(--semantic-warning-border, rgba(234, 179, 8, 0.45));
+  background: var(--subskill-gold-bg); color: var(--subskill-gold-text);
+  border: 1px solid var(--subskill-gold-border);
 }
 #pokedex-detail-modal .subskill-blue {
-  background: var(--semantic-info-bg, #f0f9ff); color: var(--semantic-info-text, #075985);
-  border: 1px solid var(--semantic-info-border, #7dd3fc);
-}
-:root[data-surface="dark"] #pokedex-detail-modal .subskill-blue {
-  background: var(--semantic-info-bg, rgba(56, 189, 248, 0.16)); color: #bae6fd;
-  border-color: var(--semantic-info-border, rgba(56, 189, 248, 0.4));
+  background: var(--subskill-blue-bg); color: var(--subskill-blue-text);
+  border: 1px solid var(--subskill-blue-border);
 }
 #pokedex-detail-modal .subskill-white {
-  background: var(--bg-card-inner); color: var(--text-secondary); border: 1px solid var(--border-color);
+  background: var(--subskill-white-bg); color: var(--subskill-white-text);
+  border: 1px solid var(--subskill-white-border);
 }
 
 #pokedex-detail-modal .box-subskill-slots-row {

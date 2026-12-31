@@ -19,6 +19,30 @@ header,
 }
 
 
+:root {
+  --subskill-gold-bg: linear-gradient(180deg, rgba(250, 204, 21, 0.28) 0%, rgba(217, 155, 6, 0.16) 100%);
+  --subskill-gold-border: rgba(250, 204, 21, 0.65);
+  --subskill-gold-text: #fef08a;
+  --subskill-blue-bg: linear-gradient(180deg, rgba(56, 189, 248, 0.28) 0%, rgba(14, 165, 233, 0.16) 100%);
+  --subskill-blue-border: rgba(56, 189, 248, 0.62);
+  --subskill-blue-text: #bae6fd;
+  --subskill-white-bg: linear-gradient(180deg, rgba(226, 232, 240, 0.14) 0%, rgba(148, 163, 184, 0.08) 100%);
+  --subskill-white-border: rgba(203, 213, 225, 0.34);
+  --subskill-white-text: #e2e8f0;
+}
+
+:root[data-surface="light"] {
+  --subskill-gold-bg: linear-gradient(180deg, #fff5b8 0%, #ffe680 100%);
+  --subskill-gold-border: #dfb02a;
+  --subskill-gold-text: #4d3300;
+  --subskill-blue-bg: linear-gradient(180deg, #d8ecff 0%, #b8dcff 100%);
+  --subskill-blue-border: #74b3f0;
+  --subskill-blue-text: #163a5f;
+  --subskill-white-bg: linear-gradient(180deg, #ffffff 0%, #f5f7fa 100%);
+  --subskill-white-border: #c6cfd9;
+  --subskill-white-text: #334155;
+}
+
 * {
   box-sizing: border-box;
   margin: 0;

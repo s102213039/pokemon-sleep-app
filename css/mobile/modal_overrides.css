@@ -507,7 +507,7 @@ body:not(.mobile-h5-app) #pokedex-detail-modal .pokedex-calc-unified-box {
 .conflict-section-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .conflict-subskills-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; width: 100%; }
 .conflict-subskill-pill { padding: 6px 8px; border-radius: 7px; font-size: 12px; font-weight: 700; text-align: center; min-width: 0; box-sizing: border-box; display: flex; align-items: center; justify-content: center; }
-.conflict-subskill-pill.subskill-locked { opacity: 0.45; border-style: dashed; filter: grayscale(0.35); }
+.conflict-subskill-pill.subskill-locked { opacity: 0.52; border-style: dashed; filter: saturate(0.75); }
 .conflict-subskill-pill.is-slot-diff { box-shadow: 0 0 0 2px #eab308; }
 .conflict-subskill-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; }
 .conflict-diff-subskills { display: flex; flex-wrap: wrap; gap: 4px; }
