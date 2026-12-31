@@ -1227,14 +1227,18 @@ function registerTier4Part4() {
            'styles.css must have rule for hiding #box-subpanel-lab when not box-lab-active');
     assert(stylesCss.includes('.mobile-h5-app #panel-box.box-lab-active #box-subpanel-lab'),
            'styles.css must display #box-subpanel-lab when box-lab-active');
+    assert(stylesCss.includes('#box-subpanel-lab:has(.appraisal-lab-seamless-view[data-edit-mode="0"])'),
+           'styles.css must support flex Fragment layout on #box-subpanel-lab in non-edit lab mode');
 
-    // 2. JS imperative enforcement in box.js
+    // 2. JS imperative enforcement in box.js (delegates lab display to CSS/Fragment rules via removeProperty)
     assert(boxJs.includes("subpanelList.style.setProperty('display', 'none', 'important')"),
-           'box.js switchBoxSubtab must set display: none !important on subpanelList in lab mode');
-    assert(boxJs.includes("subpanelLab.style.setProperty('display', 'block', 'important')"),
-           'box.js switchBoxSubtab must set display: block !important on subpanelLab in lab mode');
+           'box.js switchBoxSubtab must set display: none !important on subpanelList in lab mode when pager is absent');
+    assert(boxJs.includes("subpanelLab.style.removeProperty('display')"),
+           'box.js switchBoxSubtab must remove inline display override on subpanelLab in lab mode so CSS Fragment flex rules apply');
+    assert(!boxJs.includes("subpanelLab.style.setProperty('display', 'block', 'important')"),
+           'box.js switchBoxSubtab must not force inline display: block !important on subpanelLab');
     assert(boxJs.includes("subpanelLab.style.setProperty('display', 'none', 'important')"),
-           'box.js switchBoxSubtab must set display: none !important on subpanelLab in list mode');
+           'box.js switchBoxSubtab must set display: none !important on subpanelLab in list mode when pager is absent');
 
     // 3. app.js routing and class coordination
     assert(appJs.includes("panelBox.classList.add('box-lab-active')") && appJs.includes("panelBox.classList.remove('box-lab-active')"),
@@ -1262,16 +1266,17 @@ function registerTier4Part4() {
     const bodyEl = { classList: { classes: new Set(), add(c) { this.classes.add(c); }, remove(c) { this.classes.delete(c); }, contains(c) { return this.classes.has(c); } } };
     const panelBoxEl = { classList: { classes: new Set(), add(c) { this.classes.add(c); }, remove(c) { this.classes.delete(c); }, contains(c) { return this.classes.has(c); } } };
 
-    // Execute lab mode switch
+    // Execute lab mode switch (clearing prior inline display: none !important so CSS box-lab-active / Fragment flex takes over)
+    labEl.style.setProperty('display', 'none', 'important');
     bodyEl.classList.add('box-lab-active');
     panelBoxEl.classList.add('box-lab-active');
     listEl.style.setProperty('display', 'none', 'important');
-    labEl.style.setProperty('display', 'block', 'important');
+    labEl.style.removeProperty('display');
 
     assert(listEl.style._props.display.val === 'none' && listEl.style._props.display.pri === 'important',
            'subpanelList must have display: none !important');
-    assert(labEl.style._props.display.val === 'block' && labEl.style._props.display.pri === 'important',
-           'subpanelLab must have display: block !important');
+    assert(labEl.style._props.display === undefined,
+           'subpanelLab must clear inline display property in lab mode so CSS controls block/flex layout');
     assert(panelBoxEl.classList.contains('box-lab-active'), 'panelBox must have box-lab-active');
 
     // Execute list mode switch
@@ -2138,10 +2143,11 @@ function registerTier4Part4() {
     assert(pickerCode.includes("cat.includes('甜')") && pickerCode.includes('!matchesRecipeCategory('), 'lab_team_picker.js must include dessert category character [甜] match');
     assert(pickerCode.includes("cat.includes('甜')"), 'lab_recipe-cat-dessert class condition must include character [甜]');
 
-    // 2. Recipe ingredient filter controls verification
-    assert(pickerCode.includes('currentRecipeIngFilter'), 'lab_team_picker.js must define currentRecipeIngFilter state');
+    // 2. Recipe ingredient filter controls verification (multi-select Set + 2-row flat 10-col grid)
+    assert(pickerCode.includes('const selectedRecipeIngredients = new Set()'), 'lab_team_picker.js must define selectedRecipeIngredients multi-select Set state');
+    assert(pickerCode.includes('selectedRecipeIngredients.size > 0') && pickerCode.includes('selectedRecipeIngredients.has(targetIng)'), 'lab_team_picker.js must toggle and intersect selectedRecipeIngredients');
     assert(pickerCode.includes('lab-recipe-picker-ing-scroll'), 'lab_team_picker.js must render lab-recipe-picker-ing-scroll');
-    assert(pickerCode.includes('data-recipe-ing'), 'lab_team_picker.js must attach data-recipe-ing attribute to chips');
+    assert(pickerCode.includes('data-recipe-ing') && pickerCode.includes('aria-pressed'), 'lab_team_picker.js must attach data-recipe-ing and aria-pressed attributes to chips');
 
     // 3. Berry icon scroll controls & inverted card rows verification
     assert(pickerCode.includes('lab-picker-berry-scroll'), 'lab_team_picker.js must render lab-picker-berry-scroll');
@@ -2167,6 +2173,7 @@ function registerTier4Part4() {
     assert(pickerCss.includes('width: 25px') && pickerCss.includes('height: 25px') && pickerCss.includes('width: 21px') && pickerCss.includes('height: 21px'), 'lab_pokemon_picker.css must enlarge .lab-picker-ing-icon to 25px desktop / 21px H5');
     assert(pickerCss.includes('.lab-picker-berry-chips-scroll'), 'lab_pokemon_picker.css must define .lab-picker-berry-chips-scroll');
     assert(pickerCss.includes('.lab-picker-berry-chip-btn'), 'lab_pokemon_picker.css must define .lab-picker-berry-chip-btn');
+    assert(pickerCss.includes('#lab-recipe-picker-ing-scroll') && pickerCss.includes('grid-template-columns: repeat(10, minmax(0, 1fr))'), 'lab_pokemon_picker.css must style #lab-recipe-picker-ing-scroll as a 10-column 2-row flat grid');
   });
 
   // Test 236: Amber Canyon 7th Island, Box Desktop Block Flow, Recipe Name Elimination, Merged Rows Layout & Zero Leading Glyphs
