@@ -6538,11 +6538,13 @@ if (typeof document !== 'undefined') {
         }
         if (show) {
           const isAlt = (visibleIdx & 1) === 1;
-          if (entry.isAlt !== isAlt) {
-            entry.isAlt = isAlt;
-            entry.el.classList.toggle('is-alt-row', isAlt);
-          }
+          entry.isAlt = isAlt;
+          entry.el.classList.toggle('is-alt-row', isAlt);
+          entry.el.classList.toggle('is-zebra-odd', !isAlt);
+          entry.el.classList.toggle('is-zebra-even', isAlt);
           visibleIdx++;
+        } else {
+          entry.el.classList.remove('is-alt-row', 'is-zebra-odd', 'is-zebra-even');
         }
       }
       const isEmpty = filtered.length === 0;

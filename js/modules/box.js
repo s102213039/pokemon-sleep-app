@@ -2148,7 +2148,7 @@
       const berryName = berry ? (window.I18N ? window.I18N.getBerryName(berry.name) : (berry.name || '--')) : '';
 
       return `
-        <tr data-uid="${p.uid}" data-box-sig="${escapeHtml(itemSig || '')}" title="${escapeHtml(stripHtml(prInfo.summaryNote || ''))}">
+        <tr class="${(idx & 1) === 1 ? 'is-zebra-even' : 'is-zebra-odd'}" data-uid="${p.uid}" data-box-sig="${escapeHtml(itemSig || '')}" title="${escapeHtml(stripHtml(prInfo.summaryNote || ''))}">
           <td class="td-icon">
             <div class="table-icon-wrapper box-table-icon-wrap">
               ${iconUrl ? `<img src="${iconUrl}" width="34" height="34" alt="${pkmDisplayName}" class="table-icon" loading="${loadAttr}" decoding="async" onerror="if(typeof handlePokemonIconError==='function'){handlePokemonIconError(this)}">` : ''}
@@ -2210,6 +2210,12 @@
     const existingTable = typeof container.querySelector === 'function' ? container.querySelector('table.box-table') : null;
     const existingTbody = existingTable && typeof existingTable.querySelector === 'function' ? existingTable.querySelector('tbody') : null;
     if (existingTbody && _patchKeyedBoxContainer(existingTbody, list, sigs, buildRowHtml, true)) {
+      const rows = existingTbody.children;
+      for (let i = 0; i < rows.length; i++) {
+        const isEven = (i & 1) === 1;
+        rows[i].classList.toggle('is-zebra-odd', !isEven);
+        rows[i].classList.toggle('is-zebra-even', isEven);
+      }
       const existingHeadRow = existingTable.querySelector('thead tr');
       if (existingHeadRow && (!existingTable.dataset || existingTable.dataset.boxHeadSig !== headSig)) {
         existingHeadRow.innerHTML = headRowHtml;

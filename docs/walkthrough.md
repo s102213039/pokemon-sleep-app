@@ -5,6 +5,14 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-31 修復圖鑑與倉庫列表篩選／排序後奇偶斑馬紋連色問題
+
+- **根因**：圖鑑表格（[pokedex_ui.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/pokedex/pokedex_ui.js)）篩選時以 `display: none` 隱藏不符合列，但 CSS 僅使用 `:nth-child(odd/even)` 導致隱藏列仍被計入奇偶數而連續出現同色列；倉庫表格（[box_render.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/box/box_render.js)）在差量排序移動 DOM 節點時亦依賴 `:nth-child`，且行動端 `tr:hover` 易殘留高亮色。
+- **修改**：
+  - [pokedex_ui.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/pokedex/pokedex_ui.js) 與 [box_render.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/box/box_render.js)：每次篩選、排序與差量更新後，嚴格依「當前可見列序號」為每列同步標記 `.is-zebra-odd` / `.is-zebra-even`。
+  - [pokedex_table.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/pokedex_table.css)、[responsive_panels.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/responsive_panels.css) 與 [box_list.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/box_list.css)：改以 `.is-zebra-odd` / `.is-zebra-even` 鎖定固定奇偶交替背景色，並將表格列 `:hover` 限定為桌面滑鼠裝置。
+- **驗證**：重建全量生產資產，`tests/run_tests.js --fast --no-build` **182 / 182 通過**。
+
 ## 交接：2026-12-31 還原最新分頁整頁捲動（保留分類 Fragment 左右滑）
 
 - **根因**：2026-12-30 將 `#panel-news` 一併升級為 `fillStageBelowSubnav` 固定視口。H5 在 `tab-news.min.css` 載入後以 `overflow:hidden !important` 蓋掉整頁捲動，`.news-content-container` 亦 `overflow:hidden`，只剩 `.news-list-grid` 獨立 `overflow-y:auto`。搜尋列、四個分類 chip 與活動日曆位於 `flex-shrink:0` 的控制列，手指從日曆上滑不會帶動整頁。桌面同樣把 `#panel-news` 鎖成 `100dvh-70px + overflow:hidden`。

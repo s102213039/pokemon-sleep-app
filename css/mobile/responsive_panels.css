@@ -262,15 +262,16 @@
     border-spacing: 0 !important;
   }
 
-  .pokemon-table tbody tr:nth-child(odd) td {
+  .pokemon-table tbody tr:nth-child(odd):not(.is-zebra-even) td,
+  .pokemon-table tbody tr.is-zebra-odd td {
     background-color: var(--table-row-odd-solid, #0d1527) !important;
   }
 
-  .pokemon-table tbody tr:nth-child(even) td {
+  .pokemon-table tbody tr:nth-child(even):not(.is-zebra-odd) td,
+  .pokemon-table tbody tr.is-zebra-even td {
     background-color: var(--table-row-even-solid, #131f38) !important;
   }
 
-  .pokemon-table tbody tr:hover td,
   .pokemon-table tbody tr:active td {
     background-color: var(--table-row-hover-solid, #1c2e52) !important;
   }

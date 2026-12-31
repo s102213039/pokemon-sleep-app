@@ -117,18 +117,24 @@
   z-index: 1;
 }
 
-/*  確保整列所有儲存格（含 No. 與 圖示）背景顏色 100% 相同且完全實色 */
-.pokemon-table tbody tr:nth-child(odd) td {
+/*  確保整列所有儲存格（含 No. 與 圖示）背景顏色 100% 相同且完全實色 (篩選/排序後依可見列奇偶嚴格交替) */
+.pokemon-table tbody tr:nth-child(odd):not(.is-zebra-even) td,
+.pokemon-table tbody tr.is-zebra-odd td {
   background-color: var(--table-row-odd-solid, #0d1527) !important;
 }
 
-.pokemon-table tbody tr:nth-child(even) td {
+.pokemon-table tbody tr:nth-child(even):not(.is-zebra-odd) td,
+.pokemon-table tbody tr.is-zebra-even td {
   background-color: var(--table-row-even-solid, #131f38) !important;
 }
 
-.pokemon-table tbody tr:hover td,
 .pokemon-table tbody tr:active td {
   background-color: var(--table-row-hover-solid, #1c2e52) !important;
+}
+@media (hover: hover) and (pointer: fine) {
+  body:not(.mobile-h5-app) .pokemon-table tbody tr:hover td {
+    background-color: var(--table-row-hover-solid, #1c2e52) !important;
+  }
 }
 
 /* ───  關鍵置前：第 1 欄 No. (Top-Left 交叉處 z-index: 35，Body 左側 z-index: 20) ─── */

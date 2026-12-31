@@ -398,15 +398,16 @@ body:not(.mobile-h5-app) .box-subnav-item.active {
   padding: 2px 4px !important;
 }
 
-.pokemon-table.box-table tbody tr:nth-child(odd) td.td-icon {
+.pokemon-table.box-table tbody tr:nth-child(odd):not(.is-zebra-even) td.td-icon,
+.pokemon-table.box-table tbody tr.is-zebra-odd td.td-icon {
   background-color: var(--table-row-odd-solid, #0d1527) !important;
 }
 
-.pokemon-table.box-table tbody tr:nth-child(even) td.td-icon {
+.pokemon-table.box-table tbody tr:nth-child(even):not(.is-zebra-odd) td.td-icon,
+.pokemon-table.box-table tbody tr.is-zebra-even td.td-icon {
   background-color: var(--table-row-even-solid, #131f38) !important;
 }
 
-.pokemon-table.box-table tbody tr:hover td.td-icon,
 .pokemon-table.box-table tbody tr:active td.td-icon {
   background-color: var(--table-row-hover-solid, #1c2e52) !important;
 }
