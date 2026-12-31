@@ -5,6 +5,17 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-31 還原最新分頁整頁捲動（保留分類 Fragment 左右滑）
+
+- **根因**：2026-12-30 將 `#panel-news` 一併升級為 `fillStageBelowSubnav` 固定視口。H5 在 `tab-news.min.css` 載入後以 `overflow:hidden !important` 蓋掉整頁捲動，`.news-content-container` 亦 `overflow:hidden`，只剩 `.news-list-grid` 獨立 `overflow-y:auto`。搜尋列、四個分類 chip 與活動日曆位於 `flex-shrink:0` 的控制列，手指從日曆上滑不會帶動整頁。桌面同樣把 `#panel-news` 鎖成 `100dvh-70px + overflow:hidden`。
+- **修改**（僅最新分頁；百科／倉庫／研究室固定視口不變）：
+  - [news_h5.css](../css/mobile/news_h5.css)：H5 `#panel-news` 改回 `overflow-y:auto`，內容容器與清單改 `overflow:visible`，整頁一起捲。
+  - [news_cards.css](../css/views/news/news_cards.css) 與 [subtab_pager.css](../css/components/subtab_pager.css)：桌面取消新聞面板固定高度，並從 wiki/box 共用固定視口選擇器拆出 `#panel-news`。
+  - [news_render.js](../js/modules/news/news_render.js)：移除 `fillStageBelowSubnav`，保留 `keepOffscreenLaidOut`、`prewarmAll`、4 個分類 Fragment、左右滑與指示條；`getScrollContainer` 改回整頁容器（H5 為 `#panel-news`，桌面為 `window`）。
+  - [pokedex_gestures.js](../js/modules/pokedex/pokedex_gestures.js)：新聞回到頂部改看 `#panel-news`。
+  - [test_subtab_pager.js](../tests/test_subtab_pager.js) Check 15/17/18 與 [tier4_part2.js](../tests/tiers/tier4/tier4_part2.js) Test 154 改為守護「最新整頁捲動 + 仍有 fragment swipe」。
+- **驗證**：重建 CSS/JS 生產 bundle（version `20261231_1043`）；`npm run test:fast` **182 / 182**；定向 News Scrolling **1 / 1**；`test_subtab_pager.js` **18 / 18**。`ego-browser` 實測 H5 `390x844`：`#panel-news` `overflow-y:auto`，從日曆上滑後 `scrollTop=321` 且搜尋／日曆一起上移，左滑 `ALL -> event`；捲動後預覽頁 `topDiff=0`。桌面 `1280x800`：面板高度隨內容展開，從日曆滾輪後 `window.scrollY=444` 且搜尋／日曆一起上移。
+
 ## 交接：2026-12-31 修復行動端切換子分頁殘留灰色 `:hover` 影子
 
 - **根因**：[dock_nav.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/dock_nav.css) 直接為行動端定義 `.mobile-h5-app .wiki-subtab-btn:hover { background: rgba(148, 163, 184, 0.14) !important; }`，且 [wiki_intro.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/wiki/wiki_intro.css) 與 [lab_team_nav.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/lab/lab_team_nav.css) 的子分頁 `:hover` 未限定滑鼠裝置，導致手機點擊切換子分頁時前一個分頁按鈕殘留瀏覽器 sticky `:hover` 灰色背景膠囊。

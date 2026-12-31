@@ -2208,15 +2208,22 @@ test('Tier 4 - Real-World Application Scenarios', 'Fast Floating Tooltips, Pull-
       'app-main-viewport must be anchored between top header and bottom dock'
     );
 
-    // 2. News panel scrolling: #panel-news must have overflow-y: auto and never overflow: visible
+    // 2. News panel scrolling: H5 #panel-news itself must own overflow-y:auto for whole-page scroll
+    const h5NewsPanelMatch = css.match(/\.mobile-h5-app #panel-news:not\(\[style\*="display: none"\]\):not\(\[style\*="display:none"\]\)\s*\{([^}]*)\}/);
     assert(
-      css.includes('.mobile-h5-app #panel-news {') &&
-      css.includes('overflow-y: auto !important;'),
-      '#panel-news must have overflow-y: auto !important for native touch scrolling'
+      h5NewsPanelMatch &&
+      h5NewsPanelMatch[1].includes('overflow-y: auto !important;') &&
+      !h5NewsPanelMatch[1].includes('overflow: hidden !important;'),
+      '#panel-news must have overflow-y: auto !important for native whole-page touch scrolling'
     );
     assert(
       !css.includes('.mobile-h5-app #panel-news {\n  width: 100% !important;\n  height: auto !important;\n  max-height: none !important;\n  overflow: visible !important;'),
       '#panel-news must not use overflow: visible which breaks scrolling'
+    );
+    const h5NewsListMatch = css.match(/\.mobile-h5-app #panel-news \.news-list-grid:not\(\.vp-pane-offscreen\)\s*\{([^}]*)\}/);
+    assert(
+      h5NewsListMatch && !h5NewsListMatch[1].includes('overflow-y: auto'),
+      'Mobile News announcement list must scroll with the whole page instead of as an independent scroller'
     );
 
     // 3. Ladder single-screen view: ladder-active must use overflow: hidden for zero-scroll full view

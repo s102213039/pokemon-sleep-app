@@ -888,7 +888,9 @@ check('15. Regression guards: Box FAB :has() offscreen exclusion, labSig complet
   assert(labJs.includes('prevSubTab') && labJs.includes('fillStageBelowSubnav: true'), 'appraisal.js must restore prevSubTab after editMode and enable fixed-viewport fragments across Desktop & Mobile H5');
   assert(wikiJs.includes('fillStageBelowSubnav: true'), 'wiki.js must enable fixed-viewport fragments across Desktop & Mobile H5');
   assert(boxJs.includes('fillStageBelowSubnav: true'), 'box.js must enable fixed-viewport fragments across Desktop & Mobile H5');
-  assert(newsJs.includes('fillStageBelowSubnav: true'), 'news.js must enable fixed-viewport fragments across Desktop & Mobile H5');
+  assert(!newsJs.includes('fillStageBelowSubnav: true'), 'news.js must restore whole-page scrolling instead of fixed-viewport news fragments');
+  assert(newsJs.includes('keepOffscreenLaidOut: true') && newsJs.includes('prewarmAll: true'), 'news.js must keep persistent category fragments and swipe prewarm');
+  assert(newsJs.includes('_getNewsPageScrollContainer'), 'news.js getScrollContainer must target the whole-page news scroller');
   assert(wikiJs.includes('freezeIslandSpawnsPinForDrag'), 'wiki.js must freeze/restore Islands spawns pin across drags without jumping');
   assert(newsJs.includes('Keep already-mounted sibling News category fragments synchronized'), 'news.js renderNews must keep sibling fragments synced across hidden language switches');
 });
@@ -1048,8 +1050,11 @@ check('17. Universal Android Fragment fixed-viewport height parity (exact active
   const stylesCss = fs.readFileSync(path.join(ROOT, 'css/styles.css'), 'utf8');
   assert(stylesCss.includes('body:not(.mobile-h5-app) #panel-wiki:not([style*="display: none"])'), 'Desktop Wiki must use fixed-viewport Fragment host');
   assert(stylesCss.includes('body:not(.mobile-h5-app) #panel-box:not([style*="display: none"])'), 'Desktop Box must use fixed-viewport Fragment host');
-  assert(stylesCss.includes('body:not(.mobile-h5-app) #panel-news:not([style*="display: none"])'), 'Desktop News must use fixed-viewport Fragment host');
-  assert(stylesCss.includes('.mobile-h5-app #panel-news > .news-content-container'), 'Mobile H5 News must use fixed-viewport Fragment stage');
+  assert(!/body:not\(\.mobile-h5-app\) #panel-wiki:not\(\[style\*="display: none"\]\):not\(\[style\*="display:none"\]\),\s*body:not\(\.mobile-h5-app\) #panel-box:not\(\[style\*="display: none"\]\):not\(\[style\*="display:none"\]\),\s*body:not\(\.mobile-h5-app\) #panel-news/.test(stylesCss), 'Desktop News must stay out of the Wiki/Box fixed-viewport host selector');
+  assert(stylesCss.includes('body:not(.mobile-h5-app) #panel-news:not([style*="display: none"]):not([style*="display:none"]) {\n  height: auto;\n  max-height: none;'), 'Desktop News must restore whole-page/panel scrolling instead of a locked viewport');
+  const h5NewsPanelMatch = stylesCss.match(/\.mobile-h5-app #panel-news:not\(\[style\*="display: none"\]\):not\(\[style\*="display:none"\]\)\s*\{([^}]*)\}/);
+  assert(h5NewsPanelMatch && h5NewsPanelMatch[1].includes('overflow-y: auto !important;') && !h5NewsPanelMatch[1].includes('overflow: hidden !important;'), 'Mobile H5 News panel must scroll as a whole page');
+  assert(stylesCss.includes('.mobile-h5-app #panel-news > .news-content-container'), 'Mobile H5 News content stage must remain available for fragment swipe');
 });
 
 check('18. Regression guards: Lab flex height on tall viewports, hidden-tab resize resync, offscreen overflow isolation, and short-viewport News', () => {
@@ -1109,7 +1114,9 @@ check('18. Regression guards: Lab flex height on tall viewports, hidden-tab resi
   assert(gesturesJs.includes('canScrollVert') && gesturesJs.includes('#wiki-ingredient-ladder-coordinate'), 'pokedex_gestures.js must support inner ladder/box scrollers and iterate visible lab subpanels');
   const stylesCss = fs.readFileSync(path.join(ROOT, 'css/styles.css'), 'utf8');
   assert(stylesCss.includes('.appraisal-lab-seamless-view[data-edit-mode="0"] > .lab-subpanel:not(.vp-pane-offscreen)'), 'Lab subpanel overflow-y:auto must exclude .vp-pane-offscreen');
-  assert(stylesCss.includes('.mobile-h5-app #panel-news .news-list-grid:not(.vp-pane-offscreen)'), 'Mobile News list overflow-y:auto must exclude .vp-pane-offscreen');
+  const h5NewsListMatch = stylesCss.match(/\.mobile-h5-app #panel-news \.news-list-grid:not\(\.vp-pane-offscreen\)\s*\{([^}]*)\}/);
+  assert(h5NewsListMatch && !h5NewsListMatch[1].includes('overflow-y: auto'), 'Mobile News list must not be an independent vertical scroller');
+  assert(stylesCss.includes('.mobile-h5-app #panel-news .news-list-grid.vp-pane-offscreen') || stylesCss.includes('#panel-news .news-list-grid.vp-pane-offscreen'), 'News offscreen category fragments must remain parked for swipe');
   assert(stylesCss.includes('@media (max-height: 700px)'), 'Short-viewport News compact calendar media query must be bundled in styles.css');
 });
 

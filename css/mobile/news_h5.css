@@ -1,22 +1,23 @@
 /* H5 App 百科島嶼與數值表規則已移至 css/mobile/wiki_values_camps_h5.css (隨 tab-wiki.min.css 載入) */
 
-/* H5 App 最新公告專屬原生排版 (Mobile News Independent Fragment Stage) */
+/* H5 App 最新公告：整頁捲動（搜尋、分類、日曆、公告一起捲），分類 Fragment 左右滑保留 */
 .mobile-h5-app #panel-news:not([style*="display: none"]):not([style*="display:none"]) {
   width: 100% !important;
   height: 100% !important;
   max-height: 100% !important;
   min-height: 0 !important;
-  display: flex !important;
-  flex-direction: column !important;
-  overflow: hidden !important;
-  padding: 0 !important;
+  display: block !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch !important;
+  overscroll-behavior-y: contain !important;
+  padding: 0 0 40px 0 !important;
   box-sizing: border-box !important;
 }
 
 .mobile-h5-app #panel-news .controls-container {
   position: relative !important;
   top: auto !important;
-  flex-shrink: 0 !important;
   z-index: 10 !important;
   margin: 8px 12px 6px !important;
   padding: 0 !important;
@@ -30,34 +31,26 @@
 }
 
 .mobile-h5-app #panel-news > .news-content-container {
-  flex: 1 1 0% !important;
-  min-height: 0 !important;
-  max-height: 100% !important;
   width: 100% !important;
   max-width: 100% !important;
   margin: 0 !important;
   padding: 0 12px !important;
-  display: flex !important;
-  flex-direction: column !important;
-  overflow: hidden !important;
+  display: block !important;
+  overflow: visible !important;
   position: relative !important;
   box-sizing: border-box !important;
 }
 
 .mobile-h5-app #panel-news .news-list-grid:not(.vp-pane-offscreen) {
-  flex: 1 1 0% !important;
-  min-height: 0 !important;
-  overflow-y: auto !important;
-  overflow-x: hidden !important;
-  -webkit-overflow-scrolling: touch !important;
-  overscroll-behavior-y: contain !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: visible !important;
   padding: 2px 0 20px !important;
   box-sizing: border-box !important;
 }
 
 .mobile-h5-app #panel-news .news-minimal-footer {
-  flex-shrink: 0 !important;
-  margin: 0 !important;
+  margin: 12px 0 8px !important;
   padding: 6px 8px !important;
 }
 
@@ -69,17 +62,8 @@
   .mobile-h5-app #panel-news .news-search-box {
     margin-bottom: 2px !important;
   }
-  .mobile-h5-app #panel-news #news-event-timeline {
-    max-height: 196px !important;
-    overflow-y: auto !important;
-    -webkit-overflow-scrolling: touch !important;
-  }
   .mobile-h5-app #panel-news .news-cal-day-cell {
     height: 22px !important;
-  }
-  .mobile-h5-app #panel-news .news-cal-events-scroll-list {
-    max-height: 58px !important;
-    overflow-y: auto !important;
   }
 }
 

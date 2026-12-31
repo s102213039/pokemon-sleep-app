@@ -354,8 +354,7 @@ body:not(.mobile-h5-app) #pull-to-refresh-indicator {
 }
 
 body:not(.mobile-h5-app) #panel-wiki:not([style*="display: none"]):not([style*="display:none"]),
-body:not(.mobile-h5-app) #panel-box:not([style*="display: none"]):not([style*="display:none"]),
-body:not(.mobile-h5-app) #panel-news:not([style*="display: none"]):not([style*="display:none"]) {
+body:not(.mobile-h5-app) #panel-box:not([style*="display: none"]):not([style*="display:none"]) {
   height: calc(100vh - 70px);
   height: calc(100dvh - 70px);
   max-height: calc(100dvh - 70px);
@@ -368,16 +367,14 @@ body:not(.mobile-h5-app) #panel-news:not([style*="display: none"]):not([style*="
 
 body:not(.mobile-h5-app) #panel-wiki .wiki-subpanel,
 body:not(.mobile-h5-app) #panel-box .box-subpanel-view,
-body:not(.mobile-h5-app) #panel-box .lab-subpanel,
-body:not(.mobile-h5-app) #panel-news .news-list-grid {
+body:not(.mobile-h5-app) #panel-box .lab-subpanel {
   scrollbar-width: none !important;
   -ms-overflow-style: none !important;
 }
 
 body:not(.mobile-h5-app) #panel-wiki .wiki-subpanel::-webkit-scrollbar,
 body:not(.mobile-h5-app) #panel-box .box-subpanel-view::-webkit-scrollbar,
-body:not(.mobile-h5-app) #panel-box .lab-subpanel::-webkit-scrollbar,
-body:not(.mobile-h5-app) #panel-news .news-list-grid::-webkit-scrollbar {
+body:not(.mobile-h5-app) #panel-box .lab-subpanel::-webkit-scrollbar {
   display: none !important;
   width: 0 !important;
   height: 0 !important;

@@ -907,6 +907,22 @@
     return newsListContainer ? newsListContainer.parentNode : null;
   }
 
+  function _getNewsPageScrollContainer() {
+    if (typeof document === 'undefined') return typeof window !== 'undefined' ? window : null;
+    const panelNews = document.getElementById('panel-news');
+    const isH5 = !!(document.body && document.body.classList && document.body.classList.contains('mobile-h5-app'));
+    if (isH5) return panelNews || (typeof window !== 'undefined' ? window : null);
+    if (panelNews && typeof window !== 'undefined' && typeof window.getComputedStyle === 'function') {
+      try {
+        const oy = window.getComputedStyle(panelNews).overflowY;
+        if ((oy === 'auto' || oy === 'scroll') && panelNews.scrollHeight > panelNews.clientHeight + 4) {
+          return panelNews;
+        }
+      } catch (e) {}
+    }
+    return typeof window !== 'undefined' ? window : panelNews;
+  }
+
   function _getNewsCategoryPane(catKey) {
     ensureNewsDomRefs();
     if (catKey === 'ALL') return newsListContainer;
@@ -1044,7 +1060,6 @@
         gestureHost: panelNews,
         stageHost: contentContainer,
         btnSelector: '.news-tag-btn',
-        fillStageBelowSubnav: true,
         keepOffscreenLaidOut: true,
         prewarmAll: true,
         getIndicator: () => _newsTabIndicator,
@@ -1052,7 +1067,7 @@
         getCurrentTab: () => currentCategory,
         getPanel: (catKey) => _getNewsCategoryPane(catKey),
         getPeekDisplay: () => 'flex',
-        getScrollContainer: () => (_getNewsCategoryPane(currentCategory) || panelNews),
+        getScrollContainer: _getNewsPageScrollContainer,
         getClipTop: null,
         stickyHeaderOffset: 0,
         windowStickyOffset: 0,

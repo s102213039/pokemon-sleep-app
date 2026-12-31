@@ -147,47 +147,35 @@
   padding: 0 16px;
 }
 
-/* Desktop News Fixed-Viewport Android Fragment Stage (Zero Height Jump) */
+/* Desktop News: whole-page scroll; category Fragments keep ViewPager swipe */
 body:not(.mobile-h5-app) #panel-news:not([style*="display: none"]):not([style*="display:none"]) {
-  height: calc(100vh - 70px);
-  height: calc(100dvh - 70px);
-  max-height: calc(100dvh - 70px);
+  height: auto;
+  max-height: none;
   min-height: 0;
-  overflow: hidden;
-  display: flex !important;
-  flex-direction: column !important;
+  overflow: visible;
+  display: block !important;
 }
 
 body:not(.mobile-h5-app) #panel-news > .controls-container {
-  flex-shrink: 0;
   margin: 12px auto 10px;
   gap: 10px;
 }
 
 body:not(.mobile-h5-app) #panel-news > .news-content-container {
-  flex: 1 1 0%;
-  min-height: 0;
-  max-height: 100%;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
+  margin: 0 auto 40px;
+  display: block;
+  overflow: visible;
   position: relative;
   box-sizing: border-box;
 }
 
 body:not(.mobile-h5-app) #panel-news .news-list-grid:not(.vp-pane-offscreen) {
-  flex: 1 1 0%;
-  min-height: 0;
-  overflow-y: auto;
-  overflow-x: hidden;
-  overscroll-behavior-y: contain;
+  overflow: visible;
   padding: 2px 0 16px;
   box-sizing: border-box;
 }
 
 body:not(.mobile-h5-app) #panel-news .news-minimal-footer {
-  flex-shrink: 0;
   margin: 0 auto;
   padding: 8px 16px;
 }
@@ -197,15 +185,8 @@ body:not(.mobile-h5-app) #panel-news .news-minimal-footer {
     margin: 6px auto 6px;
     gap: 6px;
   }
-  body:not(.mobile-h5-app) #panel-news #news-event-timeline {
-    max-height: 196px;
-    overflow-y: auto;
-  }
   body:not(.mobile-h5-app) #panel-news .news-cal-day-cell {
     height: 24px !important;
-  }
-  body:not(.mobile-h5-app) #panel-news .news-cal-events-scroll-list {
-    max-height: 132px !important;
   }
   body:not(.mobile-h5-app) #panel-news .news-filter-card {
     padding: 8px 14px;

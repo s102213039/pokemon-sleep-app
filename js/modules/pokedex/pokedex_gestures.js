@@ -81,11 +81,7 @@
         }
         const panelNews = document.getElementById('panel-news');
         if (isElVisible(panelNews)) {
-          const panes = panelNews.querySelectorAll ? panelNews.querySelectorAll('.news-list-grid') : [];
-          for (let i = 0; i < panes.length; i++) {
-            const p = panes[i];
-            if (isElVisible(p) && canScrollVert(p)) return p;
-          }
+          if (canScrollVert(panelNews)) return panelNews;
           return null;
         }
         return null;

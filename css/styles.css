@@ -6405,47 +6405,35 @@ input[type=range].rf-slider.pot-slider {
   padding: 0 16px;
 }
 
-/* Desktop News Fixed-Viewport Android Fragment Stage (Zero Height Jump) */
+/* Desktop News: whole-page scroll; category Fragments keep ViewPager swipe */
 body:not(.mobile-h5-app) #panel-news:not([style*="display: none"]):not([style*="display:none"]) {
-  height: calc(100vh - 70px);
-  height: calc(100dvh - 70px);
-  max-height: calc(100dvh - 70px);
+  height: auto;
+  max-height: none;
   min-height: 0;
-  overflow: hidden;
-  display: flex !important;
-  flex-direction: column !important;
+  overflow: visible;
+  display: block !important;
 }
 
 body:not(.mobile-h5-app) #panel-news > .controls-container {
-  flex-shrink: 0;
   margin: 12px auto 10px;
   gap: 10px;
 }
 
 body:not(.mobile-h5-app) #panel-news > .news-content-container {
-  flex: 1 1 0%;
-  min-height: 0;
-  max-height: 100%;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
+  margin: 0 auto 40px;
+  display: block;
+  overflow: visible;
   position: relative;
   box-sizing: border-box;
 }
 
 body:not(.mobile-h5-app) #panel-news .news-list-grid:not(.vp-pane-offscreen) {
-  flex: 1 1 0%;
-  min-height: 0;
-  overflow-y: auto;
-  overflow-x: hidden;
-  overscroll-behavior-y: contain;
+  overflow: visible;
   padding: 2px 0 16px;
   box-sizing: border-box;
 }
 
 body:not(.mobile-h5-app) #panel-news .news-minimal-footer {
-  flex-shrink: 0;
   margin: 0 auto;
   padding: 8px 16px;
 }
@@ -6455,15 +6443,8 @@ body:not(.mobile-h5-app) #panel-news .news-minimal-footer {
     margin: 6px auto 6px;
     gap: 6px;
   }
-  body:not(.mobile-h5-app) #panel-news #news-event-timeline {
-    max-height: 196px;
-    overflow-y: auto;
-  }
   body:not(.mobile-h5-app) #panel-news .news-cal-day-cell {
     height: 24px !important;
-  }
-  body:not(.mobile-h5-app) #panel-news .news-cal-events-scroll-list {
-    max-height: 132px !important;
   }
   body:not(.mobile-h5-app) #panel-news .news-filter-card {
     padding: 8px 14px;
@@ -26721,23 +26702,24 @@ html[data-theme="emerald"][data-theme-inverted="true"] .mobile-h5-app .island-sc
 .mobile-h5-app .wiki-two-col-grid .wiki-data-table td { font-size: 13px !important; padding: 8px 8px !important; }
 /* H5 App 百科島嶼與數值表規則已移至 css/mobile/wiki_values_camps_h5.css (隨 tab-wiki.min.css 載入) */
 
-/* H5 App 最新公告專屬原生排版 (Mobile News Independent Fragment Stage) */
+/* H5 App 最新公告：整頁捲動（搜尋、分類、日曆、公告一起捲），分類 Fragment 左右滑保留 */
 .mobile-h5-app #panel-news:not([style*="display: none"]):not([style*="display:none"]) {
   width: 100% !important;
   height: 100% !important;
   max-height: 100% !important;
   min-height: 0 !important;
-  display: flex !important;
-  flex-direction: column !important;
-  overflow: hidden !important;
-  padding: 0 !important;
+  display: block !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch !important;
+  overscroll-behavior-y: contain !important;
+  padding: 0 0 40px 0 !important;
   box-sizing: border-box !important;
 }
 
 .mobile-h5-app #panel-news .controls-container {
   position: relative !important;
   top: auto !important;
-  flex-shrink: 0 !important;
   z-index: 10 !important;
   margin: 8px 12px 6px !important;
   padding: 0 !important;
@@ -26751,34 +26733,26 @@ html[data-theme="emerald"][data-theme-inverted="true"] .mobile-h5-app .island-sc
 }
 
 .mobile-h5-app #panel-news > .news-content-container {
-  flex: 1 1 0% !important;
-  min-height: 0 !important;
-  max-height: 100% !important;
   width: 100% !important;
   max-width: 100% !important;
   margin: 0 !important;
   padding: 0 12px !important;
-  display: flex !important;
-  flex-direction: column !important;
-  overflow: hidden !important;
+  display: block !important;
+  overflow: visible !important;
   position: relative !important;
   box-sizing: border-box !important;
 }
 
 .mobile-h5-app #panel-news .news-list-grid:not(.vp-pane-offscreen) {
-  flex: 1 1 0% !important;
-  min-height: 0 !important;
-  overflow-y: auto !important;
-  overflow-x: hidden !important;
-  -webkit-overflow-scrolling: touch !important;
-  overscroll-behavior-y: contain !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: visible !important;
   padding: 2px 0 20px !important;
   box-sizing: border-box !important;
 }
 
 .mobile-h5-app #panel-news .news-minimal-footer {
-  flex-shrink: 0 !important;
-  margin: 0 !important;
+  margin: 12px 0 8px !important;
   padding: 6px 8px !important;
 }
 
@@ -26790,17 +26764,8 @@ html[data-theme="emerald"][data-theme-inverted="true"] .mobile-h5-app .island-sc
   .mobile-h5-app #panel-news .news-search-box {
     margin-bottom: 2px !important;
   }
-  .mobile-h5-app #panel-news #news-event-timeline {
-    max-height: 196px !important;
-    overflow-y: auto !important;
-    -webkit-overflow-scrolling: touch !important;
-  }
   .mobile-h5-app #panel-news .news-cal-day-cell {
     height: 22px !important;
-  }
-  .mobile-h5-app #panel-news .news-cal-events-scroll-list {
-    max-height: 58px !important;
-    overflow-y: auto !important;
   }
 }
 
@@ -43173,8 +43138,7 @@ body:not(.mobile-h5-app) #pull-to-refresh-indicator {
 }
 
 body:not(.mobile-h5-app) #panel-wiki:not([style*="display: none"]):not([style*="display:none"]),
-body:not(.mobile-h5-app) #panel-box:not([style*="display: none"]):not([style*="display:none"]),
-body:not(.mobile-h5-app) #panel-news:not([style*="display: none"]):not([style*="display:none"]) {
+body:not(.mobile-h5-app) #panel-box:not([style*="display: none"]):not([style*="display:none"]) {
   height: calc(100vh - 70px);
   height: calc(100dvh - 70px);
   max-height: calc(100dvh - 70px);
@@ -43187,16 +43151,14 @@ body:not(.mobile-h5-app) #panel-news:not([style*="display: none"]):not([style*="
 
 body:not(.mobile-h5-app) #panel-wiki .wiki-subpanel,
 body:not(.mobile-h5-app) #panel-box .box-subpanel-view,
-body:not(.mobile-h5-app) #panel-box .lab-subpanel,
-body:not(.mobile-h5-app) #panel-news .news-list-grid {
+body:not(.mobile-h5-app) #panel-box .lab-subpanel {
   scrollbar-width: none !important;
   -ms-overflow-style: none !important;
 }
 
 body:not(.mobile-h5-app) #panel-wiki .wiki-subpanel::-webkit-scrollbar,
 body:not(.mobile-h5-app) #panel-box .box-subpanel-view::-webkit-scrollbar,
-body:not(.mobile-h5-app) #panel-box .lab-subpanel::-webkit-scrollbar,
-body:not(.mobile-h5-app) #panel-news .news-list-grid::-webkit-scrollbar {
+body:not(.mobile-h5-app) #panel-box .lab-subpanel::-webkit-scrollbar {
   display: none !important;
   width: 0 !important;
   height: 0 !important;
