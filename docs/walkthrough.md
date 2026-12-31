@@ -5,6 +5,14 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-31 料理分頁預估能量欄位固定高度（切換漂亮成功分數零跳動）
+
+- **根因**：[recipes_cards.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/recipes_cards.css) 的 `.desktop-energy-stack` 未鎖定高度，未勾選「漂亮成功分數」時僅 1 行（`~20px`），勾選展開 `1x / 2x / 3x` 3 行後撐高至 `62px`，導致整列／整張卡片高度跳動。
+- **修改**：
+  - [recipes_cards.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/recipes_cards.css)：將 `.desktop-energy-stack` 鎖定為 `min-height: 62px; height: 62px; box-sizing: border-box;`（未勾選時 1x 垂直置中，勾選後 3 行填滿同高），並將 `.recipe-stat-row.has-tasty-energy` 對齊改為 `align-items: center;`。
+  - [recipes_h5.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/recipes_h5.css)：為 `.h5-recipe-energy-col` 補上 `min-height: 54px !important;` 保底。
+- **驗證**：重建全量生產資產，`tests/run_tests.js --fast --no-build` **182 / 182 通過**；`ego-browser` 實測切換漂亮成功分數前後桌面表格列 `71px -> 71px`（`deltaTr: 0`）、能量區 `62px -> 62px`（`deltaStack: 0`），行動版 H5 卡片 `110px -> 110px`（`deltaCard: 0`）。
+
 ## 交接：2026-12-31 全面修復截圖 OCR 6 大退化（Lv.50/60 截斷、特選蛋與洋芋互誤、寬度比例偏移、性格與持有上限跨區誤抓）
 
 - **根因**：

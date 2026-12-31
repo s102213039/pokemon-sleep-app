@@ -147,7 +147,7 @@ body:not(.mobile-h5-app) .recipe-main-content #recipe-content-area .pokemon-tabl
 }
 
 .recipe-stat-row.has-tasty-energy {
-  align-items: flex-start;
+  align-items: center;
 }
 
 .recipe-stat-row .stat-label {
@@ -196,6 +196,9 @@ body:not(.mobile-h5-app) .recipe-main-content #recipe-content-area .pokemon-tabl
   justify-content: center;
   gap: 2px;
   min-width: 110px;
+  min-height: 62px;
+  height: 62px;
+  box-sizing: border-box;
 }
 
 .desktop-energy-stack.has-tasty {
