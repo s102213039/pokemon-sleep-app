@@ -215,7 +215,7 @@
                                 </div>
                                 <div class="node-count-badge${showCountBadge ? '' : ' node-count-hover-only'}${hasIngSelectSkill ? ' badge-ing-select' : ''}${isRibbon2000h ? ' badge-ribbon-2000h' : ''}"${tailBadgeTitleAttr ? ` ${tailBadgeTitleAttr}` : ''}>${node.scaledCount}</div>
                                 <div class="ladder-node-tooltip">
-                                  <div class="tooltip-title">${node.isTopNode ? (window.I18N?.t?.('wiki.ldr_top1_yield') ?? '產量 TOP 1 ') : ''}${node.pkmDisplayName} <span class="node-recipe-tag-inline recipe-tag-${node.v.recipe.toLowerCase()}">${node.v.recipe}</span></div>
+                                  <div class="tooltip-title">${node.pkmDisplayName} <span class="node-recipe-tag-inline recipe-tag-${node.v.recipe.toLowerCase()}">${node.v.recipe}</span></div>
                                   <div class="tooltip-detail">${window.I18N?.t?.('wiki.ldr_est_daily_output') ?? '預估日產：'}<span class="text-success font-bold">${node.scaledCount} ${window.I18N?.t?.('wiki.ldr_per_day') ?? '顆/天'}</span></div>
                                   ${isRibbon2000h ? `
                                     <div class="tooltip-ribbon-banner">

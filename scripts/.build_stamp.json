@@ -1,6 +1,6 @@
 {
-  "hash": "6e93e70056844e6e7f87fa4e5d7a60e22dd83fa11430e5aa3005c465dff8d1eb",
-  "version": "20261231_0517",
+  "hash": "854d29e4fc155374617433e828d204f2856ef1c0e4ad026fc78970533d3f249c",
+  "version": "20261231_0529",
   "fileHashes": {
     "css/core-desktop.min.css": "39315e1b",
     "css/core-mobile.min.css": "05ea8ab8",
@@ -35,7 +35,7 @@
     "js/modules/box.min.js": "a603e297",
     "js/modules/news.min.js": "68ddf27c",
     "js/modules/recipes.min.js": "b72993c6",
-    "js/modules/wiki.min.js": "682c6398"
+    "js/modules/wiki.min.js": "7e3e7036"
   },
   "webpHash": "e936933c0ee5ec69a3bbaab04ab534254f2681919b49968f18819d3b21a0e74a",
   "webpCount": 439,

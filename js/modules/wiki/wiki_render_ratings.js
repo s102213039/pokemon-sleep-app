@@ -240,18 +240,27 @@
     let translated = window.I18N?.text?.(note) ?? window.I18N?.translateDynamicText?.(note) ?? note;
 
     if (window.I18N && typeof window.I18N.getIngredientIcon === 'function') {
+      const tokenToTag = Object.create(null);
+      const tokens = [];
       for (let i = 0; i < LADDER_NOTE_ING_LIST.length; i++) {
         const ingName = LADDER_NOTE_ING_LIST[i];
         const localizedIng = window.I18N?.text?.(ingName) ?? ingName;
-        const matchToken = translated.includes(localizedIng) ? localizedIng : (translated.includes(ingName) ? ingName : '');
-        if (matchToken) {
-          const icon = window.I18N.getIngredientIcon(ingName);
-          if (icon) {
-            const displayName = window.I18N?.getIngredientName?.(ingName) ?? ingName;
-            const tag = `<img src="${icon}" class="ladder-note-ing-icon" alt="${displayName}" title="${displayName}" width="16" height="16" loading="lazy" decoding="async">`;
-            translated = translated.split(matchToken).join(tag);
-          }
+        const candidates = localizedIng && localizedIng !== ingName ? [localizedIng, ingName] : [ingName];
+        for (let c = 0; c < candidates.length; c++) {
+          const tok = candidates[c];
+          if (!tok || tokenToTag[tok] || !translated.includes(tok)) continue;
+          const rawIcon = window.I18N.getIngredientIcon(ingName);
+          if (!rawIcon) continue;
+          const icon = (typeof window.resolveLocalAssetUrl === 'function' ? window.resolveLocalAssetUrl(rawIcon) : rawIcon) || rawIcon;
+          const displayName = String(window.I18N?.getIngredientName?.(ingName) ?? ingName).replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+          tokenToTag[tok] = `<img src="${icon}" class="ladder-note-ing-icon" alt="${displayName}" title="${displayName}" width="16" height="16" loading="lazy" decoding="async">`;
+          tokens.push(tok);
         }
+      }
+      if (tokens.length > 0) {
+        tokens.sort((a, b) => b.length - a.length);
+        const pattern = new RegExp(tokens.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g');
+        translated = translated.replace(pattern, m => tokenToTag[m] || m);
       }
     }
     _ladderNoteCache[cacheKey] = translated;

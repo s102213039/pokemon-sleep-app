@@ -7826,18 +7826,27 @@
     let translated = window.I18N?.text?.(note) ?? window.I18N?.translateDynamicText?.(note) ?? note;
 
     if (window.I18N && typeof window.I18N.getIngredientIcon === 'function') {
+      const tokenToTag = Object.create(null);
+      const tokens = [];
       for (let i = 0; i < LADDER_NOTE_ING_LIST.length; i++) {
         const ingName = LADDER_NOTE_ING_LIST[i];
         const localizedIng = window.I18N?.text?.(ingName) ?? ingName;
-        const matchToken = translated.includes(localizedIng) ? localizedIng : (translated.includes(ingName) ? ingName : '');
-        if (matchToken) {
-          const icon = window.I18N.getIngredientIcon(ingName);
-          if (icon) {
-            const displayName = window.I18N?.getIngredientName?.(ingName) ?? ingName;
-            const tag = `<img src="${icon}" class="ladder-note-ing-icon" alt="${displayName}" title="${displayName}" width="16" height="16" loading="lazy" decoding="async">`;
-            translated = translated.split(matchToken).join(tag);
-          }
+        const candidates = localizedIng && localizedIng !== ingName ? [localizedIng, ingName] : [ingName];
+        for (let c = 0; c < candidates.length; c++) {
+          const tok = candidates[c];
+          if (!tok || tokenToTag[tok] || !translated.includes(tok)) continue;
+          const rawIcon = window.I18N.getIngredientIcon(ingName);
+          if (!rawIcon) continue;
+          const icon = (typeof window.resolveLocalAssetUrl === 'function' ? window.resolveLocalAssetUrl(rawIcon) : rawIcon) || rawIcon;
+          const displayName = String(window.I18N?.getIngredientName?.(ingName) ?? ingName).replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+          tokenToTag[tok] = `<img src="${icon}" class="ladder-note-ing-icon" alt="${displayName}" title="${displayName}" width="16" height="16" loading="lazy" decoding="async">`;
+          tokens.push(tok);
         }
+      }
+      if (tokens.length > 0) {
+        tokens.sort((a, b) => b.length - a.length);
+        const pattern = new RegExp(tokens.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g');
+        translated = translated.replace(pattern, m => tokenToTag[m] || m);
       }
     }
     _ladderNoteCache[cacheKey] = translated;
@@ -8234,7 +8243,7 @@
                                 </div>
                                 <div class="node-count-badge${showCountBadge ? '' : ' node-count-hover-only'}${hasIngSelectSkill ? ' badge-ing-select' : ''}${isRibbon2000h ? ' badge-ribbon-2000h' : ''}"${tailBadgeTitleAttr ? ` ${tailBadgeTitleAttr}` : ''}>${node.scaledCount}</div>
                                 <div class="ladder-node-tooltip">
-                                  <div class="tooltip-title">${node.isTopNode ? (window.I18N?.t?.('wiki.ldr_top1_yield') ?? '產量 TOP 1 ') : ''}${node.pkmDisplayName} <span class="node-recipe-tag-inline recipe-tag-${node.v.recipe.toLowerCase()}">${node.v.recipe}</span></div>
+                                  <div class="tooltip-title">${node.pkmDisplayName} <span class="node-recipe-tag-inline recipe-tag-${node.v.recipe.toLowerCase()}">${node.v.recipe}</span></div>
                                   <div class="tooltip-detail">${window.I18N?.t?.('wiki.ldr_est_daily_output') ?? '預估日產：'}<span class="text-success font-bold">${node.scaledCount} ${window.I18N?.t?.('wiki.ldr_per_day') ?? '顆/天'}</span></div>
                                   ${isRibbon2000h ? `
                                     <div class="tooltip-ribbon-banner">
@@ -8920,7 +8929,7 @@
                           </div>
                           
                           <div class="ladder-node-tooltip">
-                            <div class="tooltip-title">${node.isTopNode ? (window.I18N?.t?.('wiki.ldr_top1_yield') ?? '產量 TOP 1 ') : ''}${node.pkmDisplayName} <span class="node-recipe-tag-inline recipe-tag-${node.v.recipe.toLowerCase()}">${node.v.recipe}</span></div>
+                            <div class="tooltip-title">${node.pkmDisplayName} <span class="node-recipe-tag-inline recipe-tag-${node.v.recipe.toLowerCase()}">${node.v.recipe}</span></div>
                             <div class="tooltip-detail">${window.I18N?.t?.('wiki.ldr_est_daily_total') ?? '預估總日產：'}<span class="text-success font-bold">${node.scaledCount} ${window.I18N?.t?.('wiki.ldr_per_day') ?? '顆/天'}</span></div>
                             ${isRibbon2000h ? `
                               <div class="tooltip-ribbon-banner">

@@ -5,6 +5,16 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-31 食材天梯移除「產量 TOP 1」前綴並修復英文版備註 HTML 原始碼外露
+
+- **根因**：
+  1. [wiki_render_ladder.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/wiki/wiki_render_ladder.js) 與 [wiki_render_ladder_tail.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/wiki/wiki_render_ladder_tail.js) 對 `node.isTopNode` 標題固定加上 `產量 TOP 1 `／`Top 1 Yield ` 前綴。
+  2. [wiki_render_ratings.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/wiki/wiki_render_ratings.js) 的 `formatLadderNote()` 使用 `for` 迴圈對中／英食材名依序執行 `split().join()`；在英文版下，迴圈先以中文 key 將 `Bean Sausage` 替換為 `<img ... alt="Bean Sausage" title="Bean Sausage">`，緊接著輪到英文 key `Bean Sausage` 時又將剛插入的 `alt`/`title` 屬性內容二次替換成另一段 `<img>`，造成懸浮窗底部爆出 HTML 原始碼。
+- **修改**：
+  - [wiki_render_ladder.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/wiki/wiki_render_ladder.js) 與 [wiki_render_ladder_tail.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/wiki/wiki_render_ladder_tail.js)：移除第一名懸浮窗標題之 `wiki.ldr_top1_yield` 前綴，直接顯示寶可夢名稱與配方標籤。
+  - [wiki_render_ratings.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/wiki/wiki_render_ratings.js)：將 `formatLadderNote()` 改寫為**單次掃描正則替換（Single-pass Regex，依字元長度降冪排序＋屬性跳脫＋本機圖示解析）**，徹底杜絕任何語系（繁／簡／英／未來日文）下的 HTML 屬性二次替換問題。
+- **驗證**：重建全量生產資產，Node VM 實測英文版 `formatLadderNote` 輸出乾淨單層 `<img>` 無標籤損毀，`tests/run_tests.js --fast --no-build` **182 / 182 通過**。
+
 ## 交接：2026-12-31 主技能天梯全軌道正確性稽核與修復暨方案 C（Lv.60 基準可視化）
 
 - **根因**：
