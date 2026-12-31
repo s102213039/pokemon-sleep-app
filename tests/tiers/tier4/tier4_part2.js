@@ -2226,12 +2226,24 @@ test('Tier 4 - Real-World Application Scenarios', 'Fast Floating Tooltips, Pull-
       '#panel-wiki during ladder-active must use overflow: hidden for single-screen full view'
     );
 
-    // 4. Subpanel ingredients: must use flex: 1 1 auto, min-height: 0 and overflow: hidden to fit all 18 tracks on screen
+    // 4. Subpanel ingredients: must use flex column + overflow: hidden across active/Fragment states,
+    //    and constrain height with flex: 1 1 0%, height: 0, min-height: 0 outside Fragment stage
+    const ingActiveBlockMatch = css.match(/\.mobile-h5-app #wiki-subpanel-ingredients\.active,\s*\.mobile-h5-app #wiki-subpanel-ingredients\.vp-pane-visible,\s*\.mobile-h5-app #wiki-subpanel-ingredients\.vp-pane-offscreen\s*\{([^}]*)\}/);
     assert(
-      css.includes('.mobile-h5-app #wiki-subpanel-ingredients.active {') &&
-      css.includes('overflow: hidden !important;') &&
-      css.includes('flex: 1 1 auto !important;'),
-      '#wiki-subpanel-ingredients.active must use flex: 1 1 auto and overflow: hidden'
+      ingActiveBlockMatch &&
+      ingActiveBlockMatch[1].includes('display: flex !important;') &&
+      ingActiveBlockMatch[1].includes('flex-direction: column !important;') &&
+      ingActiveBlockMatch[1].includes('overflow: hidden !important;'),
+      '#wiki-subpanel-ingredients active/vp-pane rule must enforce flex column and overflow: hidden'
+    );
+    const ingNonFragmentBlockMatch = css.match(/\.mobile-h5-app #wiki-subpanel-ingredients\.active:not\(\.vp-pane-offscreen\):not\(\.vp-pane-visible\)\s*\{([^}]*)\}/);
+    assert(
+      ingNonFragmentBlockMatch &&
+      ingNonFragmentBlockMatch[1].includes('flex: 1 1 0% !important;') &&
+      ingNonFragmentBlockMatch[1].includes('height: 0 !important;') &&
+      ingNonFragmentBlockMatch[1].includes('min-height: 0 !important;') &&
+      ingNonFragmentBlockMatch[1].includes('max-height: 100% !important;'),
+      '#wiki-subpanel-ingredients.active outside Fragment stage must constrain height with flex: 1 1 0% and min-height: 0'
     );
     assert(
       css.includes('.mobile-h5-app .wiki-main-container {') &&

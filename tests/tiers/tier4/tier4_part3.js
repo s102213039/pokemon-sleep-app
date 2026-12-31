@@ -1268,9 +1268,22 @@ function registerTier4Part3() {
     assert(pickerModal.innerHTML.includes('lab-picker-list'), 'Picker modal must have items list');
     assert(pickerModal.innerHTML.includes('皮卡丘'), 'Picker modal items list must include box items');
 
-    // Test Select in Picker
-    ctx.window.AppraisalLab.onPickerSelect('box-pkm-2');
-    assert(pickerModal.style.display === 'none', 'Selecting item must close picker modal');
+    // Test duplicate team pick guard (8826bac): occupied member stays marked and blocked without closing modal
+    assert(pickerModal.innerHTML.includes('lab-picker-occupied-badge'), 'Team picker must mark members occupied in other slots');
+    const occupiedMatch = pickerModal.innerHTML.match(/class="lab-picker-card[^"]*occupied disabled[^"]*"[^>]*data-uid="([^"]+)"/);
+    assert(occupiedMatch && occupiedMatch[1], 'Team picker must render occupied disabled card for another slot member');
+    ctx.window.AppraisalLab.onPickerSelect(occupiedMatch[1]);
+    assert(pickerModal.style.display === 'flex', 'Selecting a member already in another team slot must be blocked and keep picker modal open');
+
+    // Test valid select in Picker after freeing other slots (keep slot 0 non-empty so autoOptimizeTeam does not repopulate all slots)
+    const freedUid = occupiedMatch[1];
+    ctx.window.AppraisalLab.clearTeamSlot(1);
+    ctx.window.AppraisalLab.clearTeamSlot(2);
+    ctx.window.AppraisalLab.clearTeamSlot(3);
+    ctx.window.AppraisalLab.clearTeamSlot(4);
+    ctx.window.AppraisalLab.openPicker({ type: 'team', slotIndex: 0 });
+    ctx.window.AppraisalLab.onPickerSelect(freedUid);
+    assert(pickerModal.style.display === 'none', 'Selecting an unoccupied item must close picker modal');
 
     // Close Picker
     ctx.window.AppraisalLab.closePicker();
@@ -2625,7 +2638,29 @@ SP 4,316
 
     // 1. Test Cleanse Mint (淨白薄荷) Neutralization in OCR Parsing
     assert(boxJs.includes('isMintOrNeutral'), 'box.js must detect mint or neutral traits');
-    assert(boxJs.includes('clean.includes(\'沒有性格\')'), 'box.js must check for 沒有性格 in OCR text');
+    assert(boxJs.includes("(natureSecClean || clean).includes('沒有性格')"), 'box.js must check for 沒有性格 in [NATURE] section with full-text fallback');
+
+    // Verify [NATURE] section isolation: structured [NATURE] with Cleanse Mint succeeds,
+    // while unrelated keywords in [MAINSKILL] do not trigger false Cleanse Mint on a normal nature
+    const structuredMintOcr = [
+      '[NAME] Lv.52 阿勃梭魯',
+      '[CARRY_NUM] 40個',
+      '[MAINSKILL] 能量填充S Lv.2',
+      '[NATURE] 性格 慎重\n沒有性格帶來的特色'
+    ].join('\n');
+    const parsedStructuredMint = boxModule.parsePokemonFromOcr(structuredMintOcr, null, [{ id: '359', name_cn: '阿勃梭魯', type: '惡', specialty: '食材', carry: 21, ingredients: [{ name: '放鬆可可' }] }]);
+    assertEquals(parsedStructuredMint.nature, '慎重', 'Structured [NATURE] Cleanse Mint must preserve nature 慎重');
+    assertEquals(parsedStructuredMint.cleanseMint, true, 'Structured [NATURE] Cleanse Mint must set cleanseMint: true');
+
+    const structuredNormalOcr = [
+      '[NAME] Lv.50 阿勃梭魯',
+      '[CARRY_NUM] 21個',
+      '[MAINSKILL] 帶來大量特色能量 Lv.2',
+      '[NATURE] 性格 固執\n幫忙速度\n食材發現率'
+    ].join('\n');
+    const parsedStructuredNormal = boxModule.parsePokemonFromOcr(structuredNormalOcr, null, [{ id: '359', name_cn: '阿勃梭魯', type: '惡', specialty: '食材', carry: 21, ingredients: [{ name: '放鬆可可' }] }]);
+    assertEquals(parsedStructuredNormal.nature, '固執', 'Structured [NATURE] normal nature must preserve 固執');
+    assertEquals(parsedStructuredNormal.cleanseMint, false, 'Keywords in [MAINSKILL] must not trigger false Cleanse Mint when [NATURE] is normal');
 
     // Simulate OCR text parsing for Absol with Cleanse Mint
     const absolPkm = { id: '359', name_cn: '阿勃梭魯', type: '惡', specialty: '食材', carry: 21, ingredients: [{ name: '放鬆可可' }, { name: '特選蘋果' }, { name: '粗枝大蔥' }] };
