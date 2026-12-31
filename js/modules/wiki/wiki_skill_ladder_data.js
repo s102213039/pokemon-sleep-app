@@ -458,7 +458,7 @@
     if (sLower.includes('helper boost') || sLower.includes('extra helpful') || sLower.includes('helper speed') || sLower.includes('skillful help') || s.includes('幫手支援') || s.includes('幫手加速') || s.includes('幫手照應') || s.includes('帮手照应') || s.includes('幫手獎勵') || s.includes('幫手') || s.includes('帮手') || s.includes('傳說降臨') || s.includes('传说降临')) return ['helper_boost'];
     if (sLower.includes('dream shard') || s.includes('夢之碎片') || s.includes('梦之碎片') || s.includes('碎片獲取') || s.includes('碎片获取')) return ['dream_shards'];
     if (sLower.includes('ingredient magnet') || sLower.includes('ingredient draw') || sLower.includes('ingredient selection') || sLower.includes('ingr. selection') || sLower.includes('random ingredients') || s.includes('食材獲取') || s.includes('食材精選') || s.includes('食材精选') || s.includes('食材隨機') || s.includes('食材随机')) return ['ingredient'];
-    if (sLower.includes('berry burst') || sLower.includes('berry field') || s.includes('樹果遽增') || s.includes('树果遽增') || s.includes('樹果擴增') || s.includes('树果扩增') || s.includes('樹果領域') || s.includes('树果领域')) return ['berry_burst'];
+    if (sLower.includes('berry burst') || s.includes('樹果遽增') || s.includes('树果遽增') || s.includes('樹果擴增') || s.includes('树果扩增')) return ['berry_burst'];
 
     return [];
   }
@@ -558,7 +558,7 @@
         subLabel = _tSkillLadder('大成功機率', 'Tasty Chance');
       }
     } else if (trackId === 'helper_boost') {
-      if (s.includes('幫手加速') || s.includes('帮手加速') || sLower.includes('helper speed')) {
+      if (s.includes('幫手加速') || s.includes('帮手加速') || sLower.includes('helper speed') || sLower.includes('helper boost')) {
         subKey = 'team_boost';
         subLabel = _tSkillLadder('同屬全隊加速', 'Team Type Boost');
       } else if (s.includes('治癒波動') || s.includes('治愈波动') || sLower.includes('heal pulse')) {

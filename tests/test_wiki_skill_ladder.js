@@ -1200,6 +1200,33 @@ console.log('\n[Suite 14] Audited Track Accuracy & Option C Lv.60 Baseline Visib
   assert(i18nLadderSrc.includes("'wiki.ldr_skill_lv60_compact'") && i18nLadderSrc.includes("'Lv.60 滿活力'") && i18nLadderSrc.includes("'Lv.60 Ideal'") && i18nLadderSrc.includes("'Lv.60 满活力'"),
     'res_wiki_ladder.js defines trilingual wiki.ldr_skill_lv60_compact');
 
+  // 6. Edge-case & cross-module consistency guards (Berry Field, Helper Boost EN, Pokedex descriptions & filter map)
+  assert(!getTracks('Berry Field').includes('berry_burst'), 'Berry Field alias must NOT route to berry_burst');
+  assert(!getTracks('樹果領域').includes('berry_burst'), '樹果領域 alias must NOT route to berry_burst');
+  assertEquals(sandbox.getSkillSubCategoryInfo('Helper Boost (Electric)', 'helper_boost', true).subKey, 'team_boost',
+    'English Helper Boost (Electric) maps to team_boost subKey');
+
+  const pokedexDescSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'js/modules/pokedex/pokedex_skill_descriptions.js'), 'utf8');
+  assert(pokedexDescSrc.includes('6~24個') && !pokedexDescSrc.includes('4~11個'),
+    'pokedex_skill_descriptions.js Bulk Up ingredient range is 6~24 (not stale 4~11)');
+  assert(!pokedexDescSrc.includes('若發生「漂亮成功」時') && !pokedexDescSrc.includes('triggers Extra Tasty for 3x berries'),
+    'pokedex_skill_descriptions.js uses Great Success / 大成功 (not cooking Extra Tasty) for Moonlight/Disguise/Hyper Cutter');
+
+  const pokedexSkillsSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'js/modules/pokedex/pokedex_skills.js'), 'utf8');
+  const pokedexSandbox = vm.createContext({ window: {} });
+  vm.runInContext(pokedexSkillsSrc, pokedexSandbox);
+  assert(pokedexSandbox.matchesSkill('精神擊破', '能量填充M') === true, 'Pokedex filter maps 精神擊破 to 能量填充M');
+  assert(pokedexSandbox.matchesSkill('精神擊破', '樹果遽增') === false, 'Pokedex filter does NOT map 精神擊破 to 樹果遽增');
+  assert(pokedexSandbox.matchesSkill('負電', '料理強化S') && pokedexSandbox.matchesSkill('負電', '活力療癒S'), 'Pokedex filter maps 負電 to both 料理強化S and 活力療癒S');
+  assert(pokedexSandbox.matchesSkill('新月祈禱', '活力全體療癒S') && pokedexSandbox.matchesSkill('新月祈禱', '樹果遽增'), 'Pokedex filter maps 新月祈禱 to both 活力全體療癒S and 樹果遽增');
+  assert(pokedexSandbox.matchesSkill('治癒波動', '活力療癒S') && pokedexSandbox.matchesSkill('治癒波動', '幫手支援S'), 'Pokedex filter maps 治癒波動 to both 活力療癒S and 幫手支援S');
+  assert(pokedexSandbox.matchesSkill('波導彈', '夢之碎片獲取S') && pokedexSandbox.matchesSkill('波導彈', '能量填充S'), 'Pokedex filter maps 波導彈 to both 夢之碎片獲取S and 能量填充S');
+  assert(pokedexSandbox.matchesSkill('超幸運', '食材精選S') && pokedexSandbox.matchesSkill('超幸運', '夢之碎片獲取S'), 'Pokedex filter maps 超幸運 to both 食材精選S and 夢之碎片獲取S');
+
+  const i18nPokedexSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'js/core/i18n/res_pokedex.js'), 'utf8');
+  assert(i18nPokedexSrc.includes('Great Success crits to grant 2x ingredients') && !i18nPokedexSrc.includes('Extra Tasty crits to grant 2x ingredients'),
+    'res_pokedex.js uses Great Success (not Extra Tasty) for Hyper Cutter crit');
+
   sandbox.toggleSkillLadderTop15(true);
 }
 

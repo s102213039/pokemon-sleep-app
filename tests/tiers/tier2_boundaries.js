@@ -261,8 +261,13 @@ test('Tier 2 - Boundary & Corner Cases', 'Dynamic Sub-Filters: Berry, Ingredient
   const berrySkillFiltered = PokemonApp.filterData();
   const mimikyu = berrySkillFiltered.find(p => p.name_cn === '謎擬Q');
   assert(mimikyu !== undefined, '謎擬Q (畫皮) should match 樹果遽增');
-  const mewtwo = berrySkillFiltered.find(p => p.name_cn === '超夢');
-  assert(mewtwo !== undefined, '超夢 (精神擊破) should match 樹果遽增');
+  const mewtwoBerry = berrySkillFiltered.find(p => p.name_cn === '超夢');
+  assert(mewtwoBerry === undefined, '超夢 (精神擊破) should NOT match 樹果遽增 (Berry Field boosts Mago Berry strength, not Berry Burst)');
+
+  PokemonApp.selectedSkills = new Set(['能量填充M']);
+  const chargeMSkillFiltered = PokemonApp.filterData();
+  const mewtwoCharge = chargeMSkillFiltered.find(p => p.name_cn === '超夢');
+  assert(mewtwoCharge !== undefined, '超夢 (精神擊破) should match 能量填充M');
 
   PokemonApp.selectedSkills.clear();
   PokemonApp.selectedSpecialties = new Set(['食材']);

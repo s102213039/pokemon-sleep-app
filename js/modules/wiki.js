@@ -303,8 +303,8 @@
       desc_en: "Instantly gets 3~7 helps from 1 random teammate and rolls 1~6 times (at target's own skill rate) to grant an extra Main Skill activation bonus.",
       maxLevel: 7,
       values: [3, 3, 4, 4, 5, 6, 7],
-      specialNote: "洗翠卡蒂狗／風速狗專屬：Lv.1~7 幫忙次數為 3/3/4/4/5/6/7 次；主技能發動加成抽選次數為 1/2/2/3/4/5/6 次（不可疊加，下次睡眠研究或移動營地後重置）。",
-      specialNote_en: "Hisuian Growlithe/Arcanine signature: Lv.1~7 Helps 3/3/4/4/5/6/7; Main Skill Bonus Rolls 1/2/2/3/4/5/6 (non-stacking; resets on sleep research or campsite change).",
+      specialNote: "洗翠卡蒂狗／風速狗與利歐路（佳節）等持有：Lv.1~7 幫忙次數為 3/3/4/4/5/6/7 次；主技能發動加成抽選次數為 1/2/2/3/4/5/6 次（不可疊加，下次睡眠研究或移動營地後重置）。",
+      specialNote_en: "Held by Hisuian Growlithe/Arcanine, Riolu (Holiday), etc.: Lv.1~7 Helps 3/3/4/4/5/6/7; Main Skill Bonus Rolls 1/2/2/3/4/5/6 (non-stacking; resets on sleep research or campsite change).",
       unit: " 次幫忙",
       unit_en: " Helps"
     },
@@ -9447,7 +9447,7 @@
     if (sLower.includes('helper boost') || sLower.includes('extra helpful') || sLower.includes('helper speed') || sLower.includes('skillful help') || s.includes('幫手支援') || s.includes('幫手加速') || s.includes('幫手照應') || s.includes('帮手照应') || s.includes('幫手獎勵') || s.includes('幫手') || s.includes('帮手') || s.includes('傳說降臨') || s.includes('传说降临')) return ['helper_boost'];
     if (sLower.includes('dream shard') || s.includes('夢之碎片') || s.includes('梦之碎片') || s.includes('碎片獲取') || s.includes('碎片获取')) return ['dream_shards'];
     if (sLower.includes('ingredient magnet') || sLower.includes('ingredient draw') || sLower.includes('ingredient selection') || sLower.includes('ingr. selection') || sLower.includes('random ingredients') || s.includes('食材獲取') || s.includes('食材精選') || s.includes('食材精选') || s.includes('食材隨機') || s.includes('食材随机')) return ['ingredient'];
-    if (sLower.includes('berry burst') || sLower.includes('berry field') || s.includes('樹果遽增') || s.includes('树果遽增') || s.includes('樹果擴增') || s.includes('树果扩增') || s.includes('樹果領域') || s.includes('树果领域')) return ['berry_burst'];
+    if (sLower.includes('berry burst') || s.includes('樹果遽增') || s.includes('树果遽增') || s.includes('樹果擴增') || s.includes('树果扩增')) return ['berry_burst'];
 
     return [];
   }
@@ -9547,7 +9547,7 @@
         subLabel = _tSkillLadder('大成功機率', 'Tasty Chance');
       }
     } else if (trackId === 'helper_boost') {
-      if (s.includes('幫手加速') || s.includes('帮手加速') || sLower.includes('helper speed')) {
+      if (s.includes('幫手加速') || s.includes('帮手加速') || sLower.includes('helper speed') || sLower.includes('helper boost')) {
         subKey = 'team_boost';
         subLabel = _tSkillLadder('同屬全隊加速', 'Team Type Boost');
       } else if (s.includes('治癒波動') || s.includes('治愈波动') || sLower.includes('heal pulse')) {

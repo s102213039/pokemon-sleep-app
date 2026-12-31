@@ -303,8 +303,8 @@
       desc_en: "Instantly gets 3~7 helps from 1 random teammate and rolls 1~6 times (at target's own skill rate) to grant an extra Main Skill activation bonus.",
       maxLevel: 7,
       values: [3, 3, 4, 4, 5, 6, 7],
-      specialNote: "洗翠卡蒂狗／風速狗專屬：Lv.1~7 幫忙次數為 3/3/4/4/5/6/7 次；主技能發動加成抽選次數為 1/2/2/3/4/5/6 次（不可疊加，下次睡眠研究或移動營地後重置）。",
-      specialNote_en: "Hisuian Growlithe/Arcanine signature: Lv.1~7 Helps 3/3/4/4/5/6/7; Main Skill Bonus Rolls 1/2/2/3/4/5/6 (non-stacking; resets on sleep research or campsite change).",
+      specialNote: "洗翠卡蒂狗／風速狗與利歐路（佳節）等持有：Lv.1~7 幫忙次數為 3/3/4/4/5/6/7 次；主技能發動加成抽選次數為 1/2/2/3/4/5/6 次（不可疊加，下次睡眠研究或移動營地後重置）。",
+      specialNote_en: "Held by Hisuian Growlithe/Arcanine, Riolu (Holiday), etc.: Lv.1~7 Helps 3/3/4/4/5/6/7; Main Skill Bonus Rolls 1/2/2/3/4/5/6 (non-stacking; resets on sleep research or campsite change).",
       unit: " 次幫忙",
       unit_en: " Helps"
     },

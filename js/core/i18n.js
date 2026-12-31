@@ -2993,9 +2993,9 @@ registerResources({
     '暴击效果: 少数情况下暴击获得大量梦之碎片代替食材 (暴击时最高达 20,000 碎片)!'
   ],
   'dex.ui_hyper_cutter_crit': [
-    '暴擊效果: 漂亮成功 (大成功/暴擊) 時食材產出翻倍 (2 倍, 最高達 36 個)!',
-    'Crit effect: Extra Tasty crits to grant 2x ingredients (up to 36 items)!',
-    '暴击效果: 漂亮成功 (大成功/暴击) 时食材产出翻倍 (2 倍, 最高达 36 个)!'
+    '暴擊效果: 大成功 (暴擊) 時食材產出翻倍 (2 倍, 最高達 36 個)!',
+    'Crit effect: Great Success crits to grant 2x ingredients (up to 36 items)!',
+    '暴击效果: 大成功 (暴击) 时食材产出翻倍 (2 倍, 最高达 36 个)!'
   ],
   'dex.ui_draws_with_crit': ['可精選食材: {ings}. {crit}', 'Draws: {ings}. {crit}', '可精选食材: {ings}. {crit}'],
   'dex.ui_draws_plain': ['可精選食材: {ings}', 'Draws: {ings}', '可精选食材: {ings}'],
