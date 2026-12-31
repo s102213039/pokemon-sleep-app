@@ -75,10 +75,12 @@
   gap: 5px;
 }
 
-.wiki-subtab-btn:hover {
-  background: rgba(148, 163, 184, 0.14);
-  color: var(--text-primary);
-  border-color: transparent;
+@media (hover: hover) and (pointer: fine) {
+  body:not(.mobile-h5-app) .wiki-subtab-btn:hover {
+    background: rgba(148, 163, 184, 0.14);
+    color: var(--text-primary);
+    border-color: transparent;
+  }
 }
 
 .wiki-subtab-btn.active {

@@ -5,6 +5,12 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2026-12-31 修復行動端切換子分頁殘留灰色 `:hover` 影子
+
+- **根因**：[dock_nav.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/mobile/dock_nav.css) 直接為行動端定義 `.mobile-h5-app .wiki-subtab-btn:hover { background: rgba(148, 163, 184, 0.14) !important; }`，且 [wiki_intro.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/wiki/wiki_intro.css) 與 [lab_team_nav.css](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/css/views/lab/lab_team_nav.css) 的子分頁 `:hover` 未限定滑鼠裝置，導致手機點擊切換子分頁時前一個分頁按鈕殘留瀏覽器 sticky `:hover` 灰色背景膠囊。
+- **修改**：移除 `.mobile-h5-app .wiki-subtab-btn:hover` 並補上 `-webkit-tap-highlight-color: transparent !important;`，同時將 `.wiki-subtab-btn:hover` 與 `.lab-subtab-btn:hover` 限定於 `@media (hover: hover) and (pointer: fine)` 且 `body:not(.mobile-h5-app)`。
+- **驗證**：重建全量生產資產，`tests/run_tests.js --fast --no-build` **182 / 182 通過**。
+
 ## 交接：2026-12-31 全站幽靈資料與死碼清理（補齊圖鑑 25 種官方性格、修正契合性格誤植、清除 38 個孤立 i18n 鍵值）
 
 - **掃描結果**：

@@ -9870,10 +9870,12 @@ body:not(.mobile-h5-app) .box-subskill-slots-row .box-subskill-slot-btn.slot-unr
   gap: 5px;
 }
 
-.wiki-subtab-btn:hover {
-  background: rgba(148, 163, 184, 0.14);
-  color: var(--text-primary);
-  border-color: transparent;
+@media (hover: hover) and (pointer: fine) {
+  body:not(.mobile-h5-app) .wiki-subtab-btn:hover {
+    background: rgba(148, 163, 184, 0.14);
+    color: var(--text-primary);
+    border-color: transparent;
+  }
 }
 
 .wiki-subtab-btn.active {
@@ -16530,10 +16532,12 @@ body:not(.mobile-h5-app) .appraisal-radar-block {
   transition: background-color 0.2s cubic-bezier(0.4, 0, 0.2, 1), color 0.2s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.lab-subtab-btn:hover {
-  background: var(--bg-card-hover, rgba(56, 189, 248, 0.08));
-  color: var(--text-primary);
-  border-color: var(--accent-color, #38bdf8);
+@media (hover: hover) and (pointer: fine) {
+  body:not(.mobile-h5-app) .lab-subtab-btn:hover {
+    background: var(--bg-card-hover, rgba(56, 189, 248, 0.08));
+    color: var(--text-primary);
+    border-color: var(--accent-color, #38bdf8);
+  }
 }
 
 .lab-subtab-btn.active {
@@ -24513,11 +24517,7 @@ html.overlay-open,
   color: var(--text-secondary) !important;
   transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.15s ease !important;
   white-space: nowrap !important;
-}
-
-.mobile-h5-app .wiki-subtab-btn:hover {
-  background: rgba(148, 163, 184, 0.14) !important;
-  color: var(--text-primary) !important;
+  -webkit-tap-highlight-color: transparent !important;
 }
 
 .mobile-h5-app .wiki-subtab-btn.active {
