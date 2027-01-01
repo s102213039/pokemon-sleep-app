@@ -305,6 +305,10 @@ console.log('\n[Suite 2] Avatar Dimensions & Layout CSS Rules');
   assert(skillLadderCss.includes('width: 56px !important;') && skillLadderCss.includes('min-width: 56px !important;') && skillLadderCss.includes('max-width: 56px !important;'),
     'wiki_skill_ladder.css: mobile query sets spacer/header to 56px !important');
 
+  assert(skillLadderCss.includes('html[lang="en"] .mobile-h5-app .wiki-skill-coordinate-ladder .ladder-track-row') &&
+    skillLadderCss.includes('flex-direction: column !important;'),
+    'wiki_skill_ladder.css: English H5 stacks skill names above each track');
+
   // Borderless, transparent, zero-padding skill-track-name-tag
   assert(skillLadderCss.includes('.skill-track-name-tag') && skillLadderCss.includes('background: transparent !important;') && skillLadderCss.includes('border: none !important;') && skillLadderCss.includes('padding: 0 !important;'),
     'wiki_skill_ladder.css: .skill-track-name-tag enforces borderless, transparent background, and zero padding');

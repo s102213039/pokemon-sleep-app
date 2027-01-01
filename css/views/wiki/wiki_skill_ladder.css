@@ -439,3 +439,41 @@ body.ing-rank-modal-open .wiki-skill-coordinate-ladder .ladder-node-tooltip {
     font-size: 10px !important;
   }
 }
+
+/* English H5: skill names sit above each track so full labels stay readable on one screen */
+html[lang="en"] .mobile-h5-app .wiki-skill-coordinate-ladder .ladder-track-row {
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: flex-start !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  margin-bottom: 5px !important;
+  gap: 1px;
+}
+
+html[lang="en"] .mobile-h5-app .wiki-skill-coordinate-ladder .skill-ladder-track-header {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  height: auto !important;
+  padding: 0 2px !important;
+  justify-content: flex-start !important;
+}
+
+html[lang="en"] .mobile-h5-app .wiki-skill-coordinate-ladder .skill-track-name-tag {
+  font-size: 11px !important;
+  letter-spacing: 0;
+  white-space: nowrap !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  max-width: 100% !important;
+}
+
+html[lang="en"] .mobile-h5-app .wiki-skill-coordinate-ladder .ladder-track-canvas {
+  width: 100% !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  flex: 0 0 32px !important;
+  margin: 0 8px 0 2px !important;
+}
