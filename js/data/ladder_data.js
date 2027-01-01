@@ -273,7 +273,7 @@
             ]
           }
         ],
-        "name_en": "Pikachu(Halloween)"
+        "name_en": "Pikachu (Halloween)"
       },
       {
         "name": "拉達",
@@ -437,7 +437,7 @@
             ]
           }
         ],
-        "name_en": "Pikachu(Captain)"
+        "name_en": "Pikachu (Captain)"
       },
       {
         "name": "哥達鴨",
@@ -501,7 +501,7 @@
             ]
           }
         ],
-        "name_en": "Toxtricity(Amped)"
+        "name_en": "Toxtricity (Amped Form)"
       },
       {
         "name": "顫弦蠑螈（低調的樣子）",
@@ -533,7 +533,7 @@
             ]
           }
         ],
-        "name_en": "Toxtricity(Low Key)"
+        "name_en": "Toxtricity (Low Key Form)"
       },
       {
         "name": "怪顎龍",
@@ -650,7 +650,7 @@
         "name_en": "Gallade"
       },
       {
-        "name": "謎擬Ｑ",
+        "name": "謎擬Q",
         "specialty": "技能",
         "icon": "https://www.serebii.net/pokemonsleep/pokemon/icon/778.png",
         "recipe": "AAA",
@@ -877,7 +877,7 @@
             ]
           }
         ],
-        "name_en": "Pikachu(Holiday)"
+        "name_en": "Pikachu (Holiday)"
       }
     ]
   },
@@ -1001,7 +1001,7 @@
             ]
           }
         ],
-        "name_en": "Toxtricity(Amped)"
+        "name_en": "Toxtricity (Amped Form)"
       },
       {
         "name": "顫弦蠑螈（低調的樣子）",
@@ -1042,7 +1042,7 @@
             ]
           }
         ],
-        "name_en": "Toxtricity(Low Key)"
+        "name_en": "Toxtricity (Low Key Form)"
       },
       {
         "name": "巴布土撥",
@@ -1311,7 +1311,7 @@
             ]
           }
         ],
-        "name_en": "Eevee(Holiday)"
+        "name_en": "Eevee (Holiday)"
       },
       {
         "name": "伊布（萬聖節）",
@@ -1333,7 +1333,7 @@
             ]
           }
         ],
-        "name_en": "Eevee(Halloween)"
+        "name_en": "Eevee (Halloween)"
       },
       {
         "name": "負電拍拍",
@@ -1820,7 +1820,7 @@
             ]
           }
         ],
-        "name_en": "Ninetales(Alolan)"
+        "name_en": "Ninetales (Alolan Form)"
       },
       {
         "name": "七夕青鳥",
@@ -2631,7 +2631,7 @@
         "name_en": "Primeape"
       },
       {
-        "name": "雪絨蛾",
+        "name": "雪绒蛾",
         "specialty": "技能",
         "icon": "https://www.serebii.net/pokemonsleep/pokemon/icon/873.png",
         "recipe": "XXC",
@@ -3347,7 +3347,7 @@
             ]
           }
         ],
-        "name_en": "Spheal(Holiday)"
+        "name_en": "Spheal (Holiday)"
       },
       {
         "name": "風速狗",
@@ -3518,7 +3518,7 @@
         "name_en": "Persian"
       },
       {
-        "name": "大鋼蛇",
+        "name": "大綱蛇",
         "specialty": "樹果",
         "icon": "https://www.serebii.net/pokemonsleep/pokemon/icon/208.png",
         "recipe": "ABB",
@@ -3723,7 +3723,7 @@
             ]
           }
         ],
-        "name_en": "Eevee(Holiday)"
+        "name_en": "Eevee (Holiday)"
       }
     ]
   },
@@ -4174,7 +4174,7 @@
             ]
           }
         ],
-        "name_en": "Pikachu(Halloween)"
+        "name_en": "Pikachu (Halloween)"
       },
       {
         "name": "黑魯加",
@@ -4302,7 +4302,7 @@
             ]
           }
         ],
-        "name_en": "Pikachu(Captain)"
+        "name_en": "Pikachu (Captain)"
       },
       {
         "name": "土台龜",
@@ -4410,7 +4410,7 @@
             ]
           }
         ],
-        "name_en": "Pikachu(Holiday)"
+        "name_en": "Pikachu (Holiday)"
       },
       {
         "name": "海豹球（佳節）",
@@ -4432,7 +4432,7 @@
             ]
           }
         ],
-        "name_en": "Spheal(Holiday)"
+        "name_en": "Spheal (Holiday)"
       },
       {
         "name": "風速狗（洗翠的樣子）",
@@ -4454,7 +4454,7 @@
             ]
           }
         ],
-        "name_en": "Arcanine(Hisuian)"
+        "name_en": "Arcanine (Hisuian Form)"
       }
     ]
   },
@@ -5022,7 +5022,7 @@
         "name_en": "Sudowoodo"
       },
       {
-        "name": "大鋼蛇",
+        "name": "大綱蛇",
         "specialty": "樹果",
         "icon": "https://www.serebii.net/pokemonsleep/pokemon/icon/208.png",
         "recipe": "AAA",
@@ -5259,10 +5259,10 @@
             ]
           }
         ],
-        "name_en": "Riolu(Holiday)"
+        "name_en": "Riolu (Holiday)"
       },
       {
-        "name": "雪絨蛾",
+        "name": "雪绒蛾",
         "specialty": "技能",
         "icon": "https://www.serebii.net/pokemonsleep/pokemon/icon/873.png",
         "recipe": "ABB",
@@ -5863,7 +5863,7 @@
             ]
           }
         ],
-        "name_en": "Riolu(Holiday)"
+        "name_en": "Riolu (Holiday)"
       },
       {
         "name": "蜥蜴王",
@@ -5970,7 +5970,7 @@
             ]
           }
         ],
-        "name_en": "Pikachu(Halloween)"
+        "name_en": "Pikachu (Halloween)"
       },
       {
         "name": "路卡利歐",
@@ -6014,7 +6014,7 @@
             ]
           }
         ],
-        "name_en": "Pikachu(Captain)"
+        "name_en": "Pikachu (Captain)"
       },
       {
         "name": "皮卡丘（佳節）",
@@ -6036,7 +6036,7 @@
             ]
           }
         ],
-        "name_en": "Pikachu(Holiday)"
+        "name_en": "Pikachu (Holiday)"
       }
     ]
   },
@@ -6568,7 +6568,7 @@
             ]
           }
         ],
-        "name_en": "Spheal(Holiday)"
+        "name_en": "Spheal (Holiday)"
       },
       {
         "name": "壺壺",
@@ -7371,7 +7371,7 @@
             ]
           }
         ],
-        "name_en": "Riolu(Holiday)"
+        "name_en": "Riolu (Holiday)"
       },
       {
         "name": "土台龜",
@@ -7542,7 +7542,7 @@
             ]
           }
         ],
-        "name_en": "Ninetales(Alolan)"
+        "name_en": "Ninetales (Alolan Form)"
       },
       {
         "name": "超夢",
@@ -7633,7 +7633,7 @@
         "name_en": "Tyrantrum"
       },
       {
-        "name": "大鋼蛇",
+        "name": "大綱蛇",
         "specialty": "樹果",
         "icon": "https://www.serebii.net/pokemonsleep/pokemon/icon/208.png",
         "recipe": "XXC",
@@ -8048,7 +8048,7 @@
             ]
           }
         ],
-        "name_en": "Arcanine(Hisuian)"
+        "name_en": "Arcanine (Hisuian Form)"
       },
       {
         "name": "電龍",
@@ -8416,7 +8416,7 @@
             ]
           }
         ],
-        "name_en": "Ninetales(Alolan)"
+        "name_en": "Ninetales (Alolan Form)"
       },
       {
         "name": "穿山王",
@@ -9112,7 +9112,7 @@
             ]
           }
         ],
-        "name_en": "Eevee(Halloween)"
+        "name_en": "Eevee (Halloween)"
       },
       {
         "name": "呆殼獸",
@@ -9439,7 +9439,7 @@
             ]
           }
         ],
-        "name_en": "Eevee(Holiday)"
+        "name_en": "Eevee (Holiday)"
       },
       {
         "name": "胖可丁",
@@ -9623,7 +9623,7 @@
         "name_en": "Luxray"
       },
       {
-        "name": "雪絨蛾",
+        "name": "雪绒蛾",
         "specialty": "技能",
         "icon": "https://www.serebii.net/pokemonsleep/pokemon/icon/873.png",
         "recipe": "AAA",
@@ -9842,7 +9842,7 @@
         "name_en": "Sceptile"
       },
       {
-        "name": "謎擬Ｑ",
+        "name": "謎擬Q",
         "specialty": "技能",
         "icon": "https://www.serebii.net/pokemonsleep/pokemon/icon/778.png",
         "recipe": "ABB",
@@ -10534,7 +10534,7 @@
             ]
           }
         ],
-        "name_en": "Arcanine(Hisuian)"
+        "name_en": "Arcanine (Hisuian Form)"
       },
       {
         "name": "炎帝",
@@ -10731,7 +10731,7 @@
         "name_en": "Swampert"
       },
       {
-        "name": "謎擬Ｑ",
+        "name": "謎擬Q",
         "specialty": "技能",
         "icon": "https://www.serebii.net/pokemonsleep/pokemon/icon/778.png",
         "recipe": "XXC",
@@ -11191,7 +11191,7 @@
             ]
           }
         ],
-        "name_en": "Toxtricity(Amped)"
+        "name_en": "Toxtricity (Amped Form)"
       },
       {
         "name": "顫弦蠑螈（低調的樣子）",
@@ -11213,7 +11213,7 @@
             ]
           }
         ],
-        "name_en": "Toxtricity(Low Key)"
+        "name_en": "Toxtricity (Low Key Form)"
       },
       {
         "name": "沙奈朵",
@@ -11466,7 +11466,7 @@
             ]
           }
         ],
-        "name_en": "Eevee(Halloween)"
+        "name_en": "Eevee (Halloween)"
       },
       {
         "name": "拉帝亞斯",

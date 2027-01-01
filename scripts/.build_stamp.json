@@ -1,6 +1,6 @@
 {
-  "hash": "d7dc6da8e20a5b6d0c164744a2c0a15caa51aa11c6abf53efd75020222e019a2",
-  "version": "20270101_0348",
+  "hash": "b49166e02b7c9c332a0def3e097db5716eea233a130e37572d92e3645de15a0f",
+  "version": "20270101_0433",
   "fileHashes": {
     "css/core-desktop.min.css": "a52fc9cc",
     "css/core-mobile.min.css": "2a92b8ad",
@@ -27,7 +27,7 @@
     "js/core/idbStorage.min.js": "893bfb9b",
     "js/core/telemetry.min.js": "303ca34e",
     "js/data/items.min.js": "599c964c",
-    "js/data/ladder_data.min.js": "d7347249",
+    "js/data/ladder_data.min.js": "c56c3c40",
     "js/data/wiki_camps_data.min.js": "c68d15f4",
     "js/data/wiki_skill_ladder_data.min.js": "465d2e84",
     "js/modules/app.min.js": "4acf3093",
