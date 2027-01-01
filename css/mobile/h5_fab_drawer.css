@@ -200,6 +200,15 @@ html[lang="en"] .mobile-h5-app .pokemon-table .th-ing {
   white-space: nowrap !important;
 }
 
+.mobile-h5-app .pokemon-table .td-skill .main-skill-text,
+.mobile-h5-app .pokemon-table .td-skill .special-skill-badge {
+  align-items: flex-start !important;
+  justify-content: flex-start !important;
+  text-align: left !important;
+  width: auto !important;
+  max-width: 100%;
+}
+
 .mobile-h5-app .pokemon-table th:last-child,
 .mobile-h5-app .pokemon-table td:last-child {
   padding-right: 8px !important;

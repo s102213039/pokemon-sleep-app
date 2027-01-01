@@ -45,6 +45,15 @@
   line-height: 1.2 !important;
 }
 
+html[lang="en"] .h5-recipe-name {
+  font-size: 12.5px !important;
+  letter-spacing: -0.15px;
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: unset !important;
+  line-height: 1.2 !important;
+}
+
 .h5-recipe-tags-row {
   display: flex !important;
   align-items: center !important;

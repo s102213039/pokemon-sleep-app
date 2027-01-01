@@ -26,6 +26,7 @@ DATA_BUILDER = os.path.join(BASE_DIR, 'build_webapp_data.py')
 RECIPE_SYNC = os.path.join(BASE_DIR, 'sync_data.py')
 NEWS_BUILDER = os.path.join(BASE_DIR, 'build_news.py')
 LADDER_BUILDER = os.path.join(BASE_DIR, 'build_ingredient_ladder.py')
+NAME_COMPACTOR = os.path.join(BASE_DIR, 'compact_display_names.py')
 MANIFEST_BUILDER = os.path.join(BASE_DIR, 'generate_manifest.py')
 
 # Token loaded from environment variable GH_PAT or local config file (never hardcoded)
@@ -60,11 +61,13 @@ def step2_rebuild_webapp_data():
     res2 = subprocess.run([sys.executable, RECIPE_SYNC], cwd=BASE_DIR, capture_output=False)
     res3 = subprocess.run([sys.executable, NEWS_BUILDER], cwd=BASE_DIR, capture_output=False)
     res_ladder = subprocess.run([sys.executable, LADDER_BUILDER], cwd=BASE_DIR, capture_output=False)
+    res_names = subprocess.run([sys.executable, NAME_COMPACTOR], cwd=BASE_DIR, capture_output=False)
+    res_ladder_after = subprocess.run([sys.executable, LADDER_BUILDER], cwd=BASE_DIR, capture_output=False)
     res4 = subprocess.run([sys.executable, MANIFEST_BUILDER], cwd=BASE_DIR, capture_output=False)
-    if res1.returncode == 0 and res2.returncode == 0 and res3.returncode == 0 and res_ladder.returncode == 0 and res4.returncode == 0:
+    if res1.returncode == 0 and res2.returncode == 0 and res3.returncode == 0 and res_ladder.returncode == 0 and res_names.returncode == 0 and res_ladder_after.returncode == 0 and res4.returncode == 0:
         log("Step 2 Done: data.json, recipes.json, news.json, ladder_lv60.json & manifest.json rebuilt!")
     else:
-        log(f"Step 2 Warning: data.json ({res1.returncode}), recipes.json ({res2.returncode}), news.json ({res3.returncode}), ladder ({res_ladder.returncode}), manifest.json ({res4.returncode})")
+        log(f"Step 2 Warning: data.json ({res1.returncode}), recipes.json ({res2.returncode}), news.json ({res3.returncode}), ladder ({res_ladder.returncode}/{res_ladder_after.returncode}), names ({res_names.returncode}), manifest.json ({res4.returncode})")
 
 def step3_push_to_github():
     log("Step 3: Pushing updated site to GitHub Pages...")

@@ -18,6 +18,7 @@ import json
 import os
 import sys
 from datetime import datetime
+import compact_display_names
 
 BASE_URL = "https://www.pokemonsleep.net"
 NEWS_LIST_URL = f"{BASE_URL}/zh/news/page/"
@@ -867,6 +868,8 @@ def main():
             f'[build_news] refusing to overwrite data/news.json '
             f'(count={len(articles)}, failed={failed_count}, min={MIN_NEWS_COUNT})'
         )
+
+    articles = compact_display_names.compact_news_payload(articles)
 
     with open(OUTPUT_FILE, 'w', encoding='utf-8') as f:
         json.dump(articles, f, ensure_ascii=False, indent=2)

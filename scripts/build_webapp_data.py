@@ -12,6 +12,7 @@ if hasattr(sys.stdout, 'reconfigure'):
 import pokemon_sleep_sync as sync
 import form_ids
 import coverage_manifest
+import compact_display_names
 
 REFERENCE_SHEET_URL = 'https://docs.google.com/spreadsheets/d/1JkV2QxGGFDBzUfDxfOhTD3hrJJzu9qCS4A6c_HicIDc/export?format=csv&gid=87785598'
 
@@ -458,6 +459,8 @@ def main():
         return (pid_num * 100, pid_num)
 
     pokemons.sort(key=_official_dex_sort_key)
+    for pokemon in pokemons:
+        compact_display_names.compact_pokemon_record(pokemon)
 
     with open(out_file, "w", encoding="utf-8") as f:
         json.dump(pokemons, f, ensure_ascii=False, separators=(",", ":"))
