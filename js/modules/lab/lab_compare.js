@@ -142,8 +142,8 @@
 
     let dailySkillEnergy = 0;
     const lvlIdx = Math.max(0, skillLevel - 1);
-    if (mainSkillName.includes('能量填充M') || mainSkillName.includes('Bad Dreams')) {
-      const tbl = [880, 1251, 1726, 2383, 3290, 4546, 6400];
+    if (mainSkillName.includes('能量填充M') || mainSkillName.includes('Charge Str. M') || mainSkillName.includes('Charge Strength M') || mainSkillName.includes('Bad Dreams')) {
+      const tbl = [880, 1251, 1726, 2383, 3290, 4546, 6858];
       dailySkillEnergy = Math.round(dailySkillProcs * (tbl[Math.min(lvlIdx, tbl.length - 1)] || 880));
     } else if (mainSkillName.includes('能量填充S') || mainSkillName.includes('Charge Str. S') || mainSkillName.includes('Charge Strength S')) {
       if (mainSkillName.includes('隨機') || mainSkillName.includes('Random')) {

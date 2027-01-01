@@ -122,7 +122,7 @@
 
   const ING_SELECT_SKILL_NAMES = new Set([
     '食材精選S', '食材精選', '超幸運', '怪力鉗',
-    'Ingredient Selection S', 'Super Luck', 'Hyper Cutter'
+    'Ingredient Draw S', 'Super Luck', 'Hyper Cutter'
   ]);
 
   const ING_SELECT_POKEMON_FALLBACK = new Set([
@@ -211,7 +211,7 @@
     "雷公": "技能", "炎帝": "技能", "水君": "技能", "幼基拉斯": "食材", "沙基拉斯": "食材", "班基拉斯": "食材",
     "木守宮": "技能", "森林蜥蜴": "技能", "蜥蜴王": "技能", "火稚雞": "樹果", "力壯雞": "樹果", "火焰雞": "樹果",
     "水躍魚": "樹果", "沼躍魚": "樹果", "巨沼怪": "樹果",
-    "拉魯拉絲": "技能", "奇鲁莉安": "技能", "奇魯莉安": "技能", "沙奈朵": "技能", "艾路雷朵": "技能",
+    "拉魯拉絲": "技能", "奇魯莉安": "技能", "奇鲁莉安": "技能", "沙奈朵": "技能", "艾路雷朵": "技能",
     "懶人獺": "樹果", "過動猿": "樹果", "請假王": "樹果", "勾魂眼": "技能",
     "大嘴娃": "食材", "可可多拉": "食材", "可多拉": "食材", "波士可多拉": "食材",
     "正電拍拍": "技能", "負電拍拍": "技能", "溶食獸": "技能", "吞食獸": "技能",
@@ -225,14 +225,14 @@
     "小貓怪": "食材", "勒克貓": "食材", "倫琴貓": "食材",
     "飄飄球": "技能", "隨風球": "技能", "花岩怪": "食材",
     "利歐路": "技能", "利歐路（佳節）": "技能", "路卡利歐": "技能", "不良蛙": "食材", "毒骷蛙": "食材",
-    "雪笠怪": "食材", "暴雪王": "食材", "雪吞蟲": "技能", "雪绒蛾": "技能", "雪絨蛾": "技能", "克雷色利亞": "技能", "達克萊伊": "全部",
+    "雪笠怪": "食材", "暴雪王": "食材", "雪吞蟲": "技能", "雪絨蛾": "技能", "雪绒蛾": "技能", "克雷色利亞": "技能", "達克萊伊": "全部",
     "食夢夢": "樹果", "夢夢蝕": "樹果", "石居蟹": "技能", "岩殿居蟹": "技能",
     "毛頭小鷹": "技能", "勇士雄鷹": "技能", "寶寶暴龍": "樹果", "怪顎龍": "樹果",
     "摔角鷹人": "技能", "咚咚鼠": "技能",
     "南瓜精": "食材", "南瓜怪人": "食材", "嗡蝠": "技能", "音波龍": "技能",
     "強顎雞母蟲": "食材", "蟲電寶": "食材", "鍬農炮蟲": "食材",
     "萌虻": "食材", "蝶結萌虻": "食材", "童偶熊": "食材", "穿著熊": "食材", "花療環環": "食材",
-    "托戈德瑪爾": "技能", "謎擬Q": "技能", "老翁龍": "食材", "古月鳥": "食材",
+    "托戈德瑪爾": "技能", "謎擬Ｑ": "技能", "老翁龍": "食材", "古月鳥": "食材",
     "毒電嬰": "技能", "顫弦蠑螈": "技能", "顫弦蠑螈（高調的樣子）": "技能", "顫弦蠑螈（低調的樣子）": "技能",
     "新葉喵": "食材", "蒂蕾喵": "食材", "魔幻假面喵": "食材",
     "呆火鱷": "食材", "炙燙鱷": "食材", "骨紋巨聲鱷": "食材",
@@ -309,26 +309,26 @@
     const p208 = map['id:208'];
     if (p208) {
       map['cn:大鋼蛇'] = p208;
-      map['cn:大綱蛇'] = p208;
+      map['cn:大鋼蛇'] = p208;
     }
     const p281 = map['id:281'];
     if (p281) {
       map['cn:奇魯莉安'] = p281;
-      map['cn:奇鲁莉安'] = p281;
+      map['cn:奇魯莉安'] = p281;
     }
     const p7006 = map['id:7006'];
     if (p7006) {
-      map['en:Alolan Vulpix'] = p7006;
+      map['en:Vulpix(Alolan)'] = p7006;
       map['en:alolan vulpix'] = p7006;
     }
     const p7007 = map['id:7007'];
     if (p7007) {
-      map['en:Alolan Ninetales'] = p7007;
+      map['en:Ninetales(Alolan)'] = p7007;
       map['en:alolan ninetales'] = p7007;
     }
     const p7054 = map['id:7054'];
     if (p7054) {
-      map['en:Paldean Wooper'] = p7054;
+      map['en:Wooper(Paldean)'] = p7054;
       map['en:paldean wooper'] = p7054;
     }
     const p849 = map['id:849'];
@@ -368,7 +368,7 @@
     // 1. 若全域寶可夢資料庫（window.POKEMON_DATA / allPokemons）已載入，優先使用官方資料集
     if (pkmDataLen > 0) {
       const idx = _getWikiPkmIndex(livePkmArr);
-      const match = idx['cn:' + pkmName] || idx['cn:' + clean] || idx['cn:' + pkmName.replace('大綱蛇', '大鋼蛇')] || idx['cn:' + pkmName.replace('大鋼蛇', '大綱蛇')] || idx['en:' + pkmName];
+      const match = idx['cn:' + pkmName] || idx['cn:' + clean] || idx['cn:' + pkmName.replace('大鋼蛇', '大鋼蛇')] || idx['cn:' + pkmName.replace('大鋼蛇', '大鋼蛇')] || idx['en:' + pkmName];
       if (match && match.specialty) {
         _ladderSpecCache[pkmName] = match.specialty;
         return match.specialty;
@@ -377,7 +377,7 @@
     // 2. 本地字典速查
     if (POKEMON_SPECIALTY_MAP[pkmName]) res = POKEMON_SPECIALTY_MAP[pkmName];
     else if (POKEMON_SPECIALTY_MAP[clean]) res = POKEMON_SPECIALTY_MAP[clean];
-    else if (clean === '大綱蛇' || clean === '大鋼蛇') res = '樹果';
+    else if (clean === '大鋼蛇' || clean === '大鋼蛇') res = '樹果';
     _ladderSpecCache[pkmName] = res;
     return res;
   }

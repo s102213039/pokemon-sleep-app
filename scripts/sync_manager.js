@@ -715,8 +715,8 @@ function _normalizeIslandNameKey(name) {
     .trim()
     .replace(/\s*\(\s*/g, '（')
     .replace(/\s*\)\s*/g, '）')
-    .replace('大鋼蛇', '大綱蛇')
-    .replace('奇魯莉安', '奇鲁莉安');
+    .replace('大綱蛇', '大鋼蛇')
+    .replace('奇鲁莉安', '奇魯莉安');
 }
 
 function checkIslandsDataDrift(dataset, campsDataPath = CAMPS_DATA_FILES, sleepStylesJsPath = SLEEP_STYLES_JS_FILE) {

@@ -344,9 +344,9 @@
       let slotSkillEnergy = 0;
       const rawSkill = (base && (base.main_skill || (base.skill && base.skill.name))) || item.main_skill || '';
       let avgPower = 0;
-      if (rawSkill.includes('能量填充M') || rawSkill.includes('Charge Strength M') || rawSkill.includes('Charge Energy M')) {
+      if (rawSkill.includes('能量填充M') || rawSkill.includes('Charge Str. M') || rawSkill.includes('Charge Energy M')) {
         avgPower = 3800;
-      } else if (rawSkill.includes('能量填充') || rawSkill.includes('Charge Strength') || rawSkill.includes('Charge Energy')) {
+      } else if (rawSkill.includes('能量填充') || rawSkill.includes('Charge Strength') || rawSkill.includes('Charge Str.') || rawSkill.includes('Charge Energy')) {
         avgPower = 2400;
       } else if (rawSkill.includes('幫手激勵') || rawSkill.includes('Helper Boost')) {
         avgPower = 3500;

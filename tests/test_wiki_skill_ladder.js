@@ -846,9 +846,9 @@ console.log('\n[Suite 13] Skill Name Duplication Fix & Ranking Modal UI Refineme
   assertEquals(chargeRandZh.fullLabel, '能量填充S（隨機）', '能量填充S（隨機） has clean fullLabel without duplicate suffix');
   assert(!chargeRandZh.fullLabel.includes('（隨機）（隨機）'), '能量填充S（隨機） does not contain duplicate （隨機）');
 
-  const chargeRandEn = getSub('Charge Strength S (Random)', 'charge_energy', true);
-  assertEquals(chargeRandEn.fullLabel, 'Charge Strength S (Random)', 'Charge Strength S (Random) has clean fullLabel without duplicate suffix');
-  assert(!chargeRandEn.fullLabel.includes('(Random) (Random)'), 'Charge Strength S (Random) does not contain duplicate (Random)');
+  const chargeRandEn = getSub('Charge Str. S (Random)', 'charge_energy', true);
+  assertEquals(chargeRandEn.fullLabel, 'Charge Str. S (Random)', 'Charge Str. S (Random) has clean fullLabel without duplicate suffix');
+  assert(!chargeRandEn.fullLabel.includes('(Random) (Random)'), 'Charge Str. S (Random) does not contain duplicate (Random)');
 
   const dreamRandZh = getSub('夢之碎片獲取S（隨機）', 'dream_shards', false);
   assertEquals(dreamRandZh.fullLabel, '夢之碎片獲取S（隨機）', '夢之碎片獲取S（隨機） has clean fullLabel without duplicate suffix');
@@ -864,8 +864,8 @@ console.log('\n[Suite 13] Skill Name Duplication Fix & Ranking Modal UI Refineme
   const preDupeZh3 = getSub('能量填充S（隨機）（隨機）（隨機）', 'charge_energy', false);
   assertEquals(preDupeZh3.fullLabel, '能量填充S（隨機）', 'Pre-duplicated 3x input is cleaned up to 能量填充S（隨機）');
 
-  const preDupeEn3 = getSub('Charge Strength S (Random) (Random) (Random)', 'charge_energy', true);
-  assertEquals(preDupeEn3.fullLabel, 'Charge Strength S (Random)', 'Pre-duplicated 3x English input is cleaned up to Charge Strength S (Random)');
+  const preDupeEn3 = getSub('Charge Str. S (Random) (Random) (Random)', 'charge_energy', true);
+  assertEquals(preDupeEn3.fullLabel, 'Charge Str. S (Random)', 'Pre-duplicated 3x English input is cleaned up to Charge Str. S (Random)');
 
   const preDupeMixed = getSub('能量填充S(隨機)（隨機）', 'charge_energy', false);
   assertEquals(preDupeMixed.fullLabel, '能量填充S（隨機）', 'Mixed brackets input (隨機)（隨機） is cleaned up to 能量填充S（隨機）');
@@ -873,8 +873,8 @@ console.log('\n[Suite 13] Skill Name Duplication Fix & Ranking Modal UI Refineme
   const preDupeSpaced = getSub('能量填充S（ 隨機 ）（隨機）', 'charge_energy', false);
   assertEquals(preDupeSpaced.fullLabel, '能量填充S（隨機）', 'Spaced brackets input （ 隨機 ）（隨機） is cleaned up to 能量填充S（隨機）');
 
-  const preDupeSpacedEn = getSub('Charge Strength S ( Random ) (Random)', 'charge_energy', true);
-  assertEquals(preDupeSpacedEn.fullLabel, 'Charge Strength S (Random)', 'Spaced English input ( Random ) (Random) is cleaned up to Charge Strength S (Random)');
+  const preDupeSpacedEn = getSub('Charge Str. S ( Random ) (Random)', 'charge_energy', true);
+  assertEquals(preDupeSpacedEn.fullLabel, 'Charge Str. S (Random)', 'Spaced English input ( Random ) (Random) is cleaned up to Charge Str. S (Random)');
 
   const preDupeFixed = getSub('能量填充S（固定）（固定）（固定）', 'charge_energy', false);
   assertEquals(preDupeFixed.fullLabel, '能量填充S（固定）', 'Pre-duplicated fixed input is cleaned up to 能量填充S（固定）');
@@ -1176,8 +1176,8 @@ console.log('\n[Suite 14] Audited Track Accuracy & Option C Lv.60 Baseline Visib
   const chargeEnergyHtml = extractTrackSection(fullHtml, 'charge_energy');
   const ingredientHtml = extractTrackSection(fullHtml, 'ingredient');
 
-  assert(!cookingChanceHtml.includes('data-pkm="謎擬Q"'), 'Mimikyu must NOT appear in cooking_chance track');
-  assert(berryBurstHtml.includes('data-pkm="謎擬Q"'), 'Mimikyu must appear in berry_burst track');
+  assert(!cookingChanceHtml.includes('data-pkm="謎擬Ｑ"'), 'Mimikyu must NOT appear in cooking_chance track');
+  assert(berryBurstHtml.includes('data-pkm="謎擬Ｑ"'), 'Mimikyu must appear in berry_burst track');
   assert(!cookingChanceHtml.includes('data-pkm="大嘴娃"'), 'Mawile must NOT appear in cooking_chance track');
   assert(ingredientHtml.includes('data-pkm="大嘴娃"'), 'Mawile must appear in ingredient track');
   assert(!helperBoostHtml.includes('data-pkm="正電拍拍"'), 'Plusle must NOT appear in helper_boost track');
@@ -1200,8 +1200,8 @@ console.log('\n[Suite 14] Audited Track Accuracy & Option C Lv.60 Baseline Visib
   assert(i18nLadderSrc.includes("'wiki.ldr_skill_lv60_compact'") && i18nLadderSrc.includes("'Lv.60 滿活力'") && i18nLadderSrc.includes("'Lv.60 Ideal'") && i18nLadderSrc.includes("'Lv.60 满活力'"),
     'res_wiki_ladder.js defines trilingual wiki.ldr_skill_lv60_compact');
 
-  // 6. Edge-case & cross-module consistency guards (Berry Field, Helper Boost EN, Pokedex descriptions & filter map)
-  assert(!getTracks('Berry Field').includes('berry_burst'), 'Berry Field alias must NOT route to berry_burst');
+  // 6. Edge-case & cross-module consistency guards (Berry Zone, Helper Boost EN, Pokedex descriptions & filter map)
+  assert(!getTracks('Berry Zone').includes('berry_burst'), 'Berry Zone alias must NOT route to berry_burst');
   assert(!getTracks('樹果領域').includes('berry_burst'), '樹果領域 alias must NOT route to berry_burst');
   assertEquals(sandbox.getSkillSubCategoryInfo('Helper Boost (Electric)', 'helper_boost', true).subKey, 'team_boost',
     'English Helper Boost (Electric) maps to team_boost subKey');
@@ -1224,7 +1224,7 @@ console.log('\n[Suite 14] Audited Track Accuracy & Option C Lv.60 Baseline Visib
   assert(pokedexSandbox.matchesSkill('超幸運', '食材精選S') && pokedexSandbox.matchesSkill('超幸運', '夢之碎片獲取S'), 'Pokedex filter maps 超幸運 to both 食材精選S and 夢之碎片獲取S');
 
   const i18nPokedexSrc = fs.readFileSync(path.join(WORKSPACE_ROOT, 'js/core/i18n/res_pokedex.js'), 'utf8');
-  assert(i18nPokedexSrc.includes('Great Success crits to grant 2x ingredients') && !i18nPokedexSrc.includes('Extra Tasty crits to grant 2x ingredients'),
+  assert(i18nPokedexSrc.includes('Great Success 2x') && !i18nPokedexSrc.includes('Extra Tasty crits to grant 2x ingredients'),
     'res_pokedex.js uses Great Success (not Extra Tasty) for Hyper Cutter crit');
 
   sandbox.toggleSkillLadderTop15(true);

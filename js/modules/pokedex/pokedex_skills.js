@@ -2,16 +2,16 @@
 const BERRY_BASE_ENERGY_MAP = {
   // 飛行: 椰木果 / Pamtre (24)
   '椰木果': 24, 'Pamtre': 24, 'pamtre': 24,
-  // 蟲: 木子果 / 芭亞果 / Lum (24)
+  // 蟲: 木子果 / 木子果 / Lum (24)
   '木子果': 24, '芭亞果': 24, 'Lum': 24, 'lum': 24,
-  // 電: 異奇果 / Grepa (25)
-  '異奇果': 25, 'Grepa': 25, 'grepa': 25,
-  // 幽靈: 檬果 / Bluk (26)
-  '檬果': 26, 'Bluk': 26, 'bluk': 26,
+  // 電: 萄葡果 / Grepa (25)
+  '萄葡果': 25, 'Grepa': 25, 'grepa': 25,
+  // 幽靈: 墨莓果 / Bluk (26)
+  '墨莓果': 26, 'Bluk': 26, 'bluk': 26,
   // 妖精: 桃桃果 / Pecha (26)
   '桃桃果': 26, 'Pecha': 26, 'pecha': 26,
-  // 超能力: 芒念果 / Mago (26)
-  '芒念果': 26, 'Mago': 26, 'mago': 26,
+  // 超能力: 芒芒果 / Mago (26)
+  '芒芒果': 26, 'Mago': 26, 'mago': 26,
   // 火: 蘋野果 / Leppa (27)
   '蘋野果': 27, 'Leppa': 27, 'leppa': 27,
   // 格鬥: 櫻子果 / Cheri (27)
@@ -22,20 +22,20 @@ const BERRY_BASE_ENERGY_MAP = {
   '勿花果': 29, 'Figy': 29, 'figy': 29,
   // 岩石: 文柚果 / Sitrus (30)
   '文柚果': 30, 'Sitrus': 30, 'sitrus': 30,
-  // 草: 榴石果 / 墨莓果 / Durin (30)
-  '榴石果': 30, '墨莓果': 30, 'Durin': 30, 'durin': 30,
+  // 草: 金枕果 / 金枕果 / Durin (30)
+  '金枕果': 30, '榴石果': 30, 'Durin': 30, 'durin': 30,
   // 水: 橙橙果 / Oran (31)
   '橙橙果': 31, 'Oran': 31, 'oran': 31,
-  // 惡: 芭拉果 / 威嘻果 / Wiki (31)
-  '芭拉果': 31, '威嘻果': 31, 'Wiki': 31, 'wiki': 31,
+  // 惡: 異奇果 / 威嘻果 / Wiki (31)
+  '異奇果': 31, '威嘻果': 31, 'Wiki': 31, 'wiki': 31,
   // 毒: 零餘果 / Chesto (32)
   '零餘果': 32, 'Chesto': 32, 'chesto': 32,
-  // 冰: 生薑果 / 羅子果 / Rawst (32)
-  '生薑果': 32, '羅子果': 32, 'Rawst': 32, 'rawst': 32,
+  // 冰: 莓莓果 / 羅子果 / Rawst (32)
+  '莓莓果': 32, '羅子果': 32, 'Rawst': 32, 'rawst': 32,
   // 鋼: 靛莓果 / 刺角果 / Belue (33)
   '靛莓果': 33, '刺角果': 33, 'Belue': 33, 'belue': 33,
-  // 龍: 巧可果 / 亞雪果 / Yache (35)
-  '巧可果': 35, '亞雪果': 35, 'Yache': 35, 'yache': 35
+  // 龍: 番荔果 / 亞雪果 / Yache (35)
+  '番荔果': 35, '亞雪果': 35, 'Yache': 35, 'yache': 35
 };
 
 function getBerryBaseEnergy(nameOrType) {
@@ -65,16 +65,16 @@ if (typeof window !== 'undefined') {
 
 /* ─── 基礎主技能與複合/專屬技能映射系統 ─────────── */
 const BASE_SKILLS = [
-  { key: '食材獲取S', label: '食材獲取S', label_en: 'Ingr. Mag. S' },
-  { key: '食材精選S', label: '食材精選S', label_en: 'Ingr. Select S' },
+  { key: '食材獲取S', label: '食材獲取S', label_en: 'Ingr. Magnet S' },
+  { key: '食材精選S', label: '食材精選S', label_en: 'Ingr. Draw S' },
   { key: '活力全體療癒S', label: '全體療癒S', label_en: 'Energy All S' },
-  { key: '活力療癒S', label: '活力療癒S', label_en: 'Energy Cheer S' },
+  { key: '活力療癒S', label: '活力療癒S', label_en: 'Cheer S' },
   { key: '活力填充S', label: '活力填充S', label_en: 'Charge Ene. S' },
   { key: '能量填充M', label: '能量填充M', label_en: 'Charge Str. M' },
   { key: '能量填充S', label: '能量填充S', label_en: 'Charge Str. S' },
-  { key: '料理強化S', label: '料理強化S', label_en: 'Cook Power S' },
+  { key: '料理強化S', label: '料理強化S', label_en: 'Cook Power-Up S' },
   { key: '料理成功S', label: '料理成功S', label_en: 'Tasty Chance S' },
-  { key: '幫手支援S', label: '幫手支援S', label_en: 'Extra Help S' },
+  { key: '幫手支援S', label: '幫手支援S', label_en: 'Extra Helpful S' },
   { key: '幫手加速', label: '幫手加速', label_en: 'Helper Boost' },
   { key: '樹果遽增', label: '樹果遽增', label_en: 'Berry Burst' },
   { key: '夢之碎片獲取S', label: '夢碎獲取S', label_en: 'Dream Shard S' },
@@ -89,9 +89,9 @@ const SPECIAL_SKILL_PREFIXES_ZH = [
 ];
 
 const SPECIAL_SKILL_PREFIXES_EN = [
-  'Mystical Fire', 'Bulk Up', 'Hyper Cutter', 'Super Luck', 'Lunar Prayer', 'Moonlight', 'Berry Juice',
+  'Mystical Fire', 'Bulk Up', 'Hyper Cutter', 'Super Luck', 'Lunar Blessing', 'Moonlight', 'Berry Juice',
   'Plus', 'Minus', 'Present', 'Heal Pulse', 'Nuzzle', 'Stockpile', 'Bad Dreams',
-  'Psystrike', 'Draco Meteor', 'Disguise', 'Aura Sphere', 'All-Rounder', 'Mimic', 'Transform', 'Skillful Help S'
+  'Psystrike', 'Draco Meteor', 'Disguise', 'Aura Sphere', 'Versatile', 'All-Rounder', 'Mimic', 'Transform', 'Skillful Help S'
 ];
 
 function stripSpecialSkillParens(skillStr) {
@@ -118,12 +118,12 @@ if (typeof window !== 'undefined') {
 
 const COMPOSITE_SKILL_MAP = {
   // === 真正複合主技能 (True Composite Skills) ===
-  // 健美：料理成功S (大成功機率提升) + 食材獲取S (隨機獲得食材) (赫拉克羅斯)
+  // 健美：料理成功S (漂亮成功機率提升) + 食材獲取S (隨機獲得食材) (赫拉克羅斯)
   '健美': ['料理成功S', '食材獲取S'],
   '健美（料理輔助S）': ['料理成功S', '食材獲取S'],
   '健美 (料理輔助S)': ['料理成功S', '食材獲取S'],
   
-  // 魔法火焰：料理強化S (擴大鍋容量) + 料理成功S (大成功機率提升) (夢妖魔)
+  // 魔法火焰：料理強化S (擴大鍋容量) + 料理成功S (漂亮成功機率提升) (夢妖魔)
   '魔法火焰': ['料理強化S', '料理成功S'],
   '魔法火焰（料理躍進S）': ['料理強化S', '料理成功S'],
   '魔法火焰 (料理躍進S)': ['料理強化S', '料理成功S'],
@@ -285,27 +285,27 @@ function formatCompactTableSkillName(name) {
     .replace(/能量填充S\s*[\(（]\s*(?:隨機(?:\/變動值)?|随机(?:\/变动值)?)\s*[\)）]/g, '隨機能量S')
     .replace(/(?:夢之碎片獲取S|夢碎獲取S|梦之碎片获取S|梦碎获取S)\s*[\(（]\s*(?:隨機(?:\/變動值)?|随机(?:\/变动值)?)\s*[\)）]/g, '隨機夢碎S')
     // 英文主技能精簡命名（全部壓縮至 <= 12 字元單行，僅用於圖鑑列表）
-    .replace(/Charge\s+(?:Strength|Str\.)\s+S\s*\(Random\)/gi, 'Rnd Charge S')
-    .replace(/Charge\s+(?:Strength|Str\.)\s+S\s*\(Fixed\)/gi, 'Charge S')
-    .replace(/Charge\s+(?:Strength|Str\.)\s+S\b/gi, 'Charge S')
-    .replace(/Charge\s+(?:Strength|Str\.)\s+M\b/gi, 'Charge M')
-    .replace(/Dream\s+Shard\s+Magnet\s+S\s*\(Random\)/gi, 'Rnd Shard S')
-    .replace(/Dream\s+Shard\s+Magnet\s+S\s*\(Fixed\)/gi, 'Shard S')
-    .replace(/Dream\s+Shard\s+Magnet\s+S\b/gi, 'Shard S')
-    .replace(/(?:Ingredient|Ingr\.)\s+Magnet\s+S\b/gi, 'Ing. Mag. S')
-    .replace(/(?:Ingredient|Ingr\.)\s+Selection\s+S\b/gi, 'Ing. Sel. S')
+    .replace(/Charge\s+(?:Strength|Str\.)\s+S\s*\(Random\)/gi, 'Charge Str. S (Random)')
+    .replace(/Charge\s+(?:Strength|Str\.)\s+S\s*\(Fixed\)/gi, 'Charge Str. S')
+    .replace(/Charge\s+(?:Strength|Str\.)\s+S\b/gi, 'Charge Str. S')
+    .replace(/Charge\s+(?:Strength|Str\.)\s+M\b/gi, 'Charge Str. M')
+    .replace(/Dream\s+Shard\s+Magnet\s+S\s*\(Random\)/gi, 'Dream Shard S (Rnd)')
+    .replace(/Dream\s+Shard\s+Magnet\s+S\s*\(Fixed\)/gi, 'Dream Shard S')
+    .replace(/Dream\s+Shard\s+Magnet\s+S\b/gi, 'Dream Shard S')
+    .replace(/(?:Ingredient|Ingr\.)\s+Magnet\s+S\b/gi, 'Ingr. Magnet S')
+    .replace(/(?:Ingredient|Ingr\.)\s+(?:Selection|Draw)\s+S\b/gi, 'Ingr. Draw S')
     .replace(/Energy\s+for\s+(?:Everyone|All)\s+S\b/gi, 'Energy All S')
     .replace(/Energizing\s+Cheer\s+S\b/gi, 'Cheer S')
-    .replace(/Charge\s+Energy\s+S\b/gi, 'Chg Energy S')
-    .replace(/\(Extra\s+Helpful\s+S\)/gi, '(Extra Help)')
-    .replace(/Extra\s+Helpful\s+S\b/gi, 'Extra Help S')
-    .replace(/Cooking\s+Power-Up\s+S\b/gi, 'Cook Up S')
-    .replace(/Tasty\s+Chance\s+S\b/gi, 'Tasty S')
+    .replace(/Charge\s+Energy\s+S\b/gi, 'Charge Ene. S')
+    .replace(/\(Extra\s+Helpful\s+S\)/gi, '(Extra Helpful S)')
+    .replace(/Extra\s+Helpful\s+S\b/gi, 'Extra Helpful S')
+    .replace(/Cooking\s+Power-Up\s+S\b/gi, 'Cook Power-Up S')
+    .replace(/Tasty\s+Chance\s+S\b/gi, 'Tasty Chance S')
     .replace(/Helper\s+Boost\s*\(Electric\)/gi, 'Boost: Elec')
     .replace(/Helper\s+Boost\s*\(Water\)/gi, 'Boost: Water')
     .replace(/Helper\s+Boost\s*\(Fire\)/gi, 'Boost: Fire')
     .replace(/Mystical\s+Fire\b/gi, 'Mystic Fire')
-    .replace(/Skillful\s+Help\s+S\b/gi, 'Skill Help S');
+    .replace(/Skillful\s+Help\s+S\b/gi, 'Skillful Help S');
 }
 
 function renderSkillWithTooltip(skillName, pkm, opts) {

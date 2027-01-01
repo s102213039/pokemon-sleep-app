@@ -27,7 +27,7 @@
       family: '穿山鼠 / 穿山王',
       family_en: 'Sandshrew / Sandslash',
       skill: '食材精選S',
-      skill_en: 'Ingr. Select S',
+      skill_en: 'Ingr. Draw S',
       icon: 'https://www.serebii.net/pokemonsleep/pokemon/icon/028.png',
       ingredients: [
         { name: '沉甸甸南瓜', name_en: 'Plump Pumpkin', icon: 'https://www.serebii.net/pokemonsleep/ingredients/plumppumpkin.png' },
@@ -50,7 +50,7 @@
         { name: '醒腦咖啡豆', name_en: 'Rousing Coffee', icon: 'https://www.serebii.net/pokemonsleep/ingredients/rousingcoffee.png' },
         { name: '萌綠大豆', name_en: 'Greengrass Soybeans', icon: 'https://www.serebii.net/pokemonsleep/ingredients/greengrasssoybeans.png' },
         { name: '豆製肉', name_en: 'Bean Sausage', icon: 'https://www.serebii.net/pokemonsleep/ingredients/beansausage.png' },
-        { name: '美味蘑菇', name_en: 'Tasty Mushroom', icon: 'https://www.serebii.net/pokemonsleep/ingredients/tastymushroom.png' }
+        { name: '品鮮蘑菇', name_en: 'Tasty Mushroom', icon: 'https://www.serebii.net/pokemonsleep/ingredients/tastymushroom.png' }
       ],
       extraEffect: '少數情況暴擊獲得大量夢之碎片 (暴擊時最高 20,000)',
       extraEffect_en: 'Rarely crits for massive Dream Shards (up to 20,000)'
@@ -70,8 +70,8 @@
         { name: '萌綠玉米', name_en: 'Greengrass Corn', icon: 'https://www.serebii.net/pokemonsleep/ingredients/greengrasscorn.png' },
         { name: '好眠番茄', name_en: 'Snoozy Tomato', icon: 'https://www.serebii.net/pokemonsleep/ingredients/snoozytomato.png' }
       ],
-      extraEffect: '大成功 (暴擊) 獲取 2 倍食材 (最高 36 個)',
-      extraEffect_en: 'Great Success (crit) yields 2x ingredients (up to 36)'
+      extraEffect: '大成功2倍',
+      extraEffect_en: 'Great Success 2x'
     },
     {
       id: 558,
@@ -80,7 +80,7 @@
       family: '石居蟹 / 岩殿居蟹',
       family_en: 'Dwebble / Crustle',
       skill: '食材精選S',
-      skill_en: 'Ingr. Select S',
+      skill_en: 'Ingr. Draw S',
       icon: 'https://www.serebii.net/pokemonsleep/pokemon/icon/558.png',
       ingredients: [
         { name: '嫩亮酪梨', name_en: 'Glossy Avocado', icon: 'https://www.serebii.net/pokemonsleep/ingredients/glossyavocado.png' },
@@ -97,7 +97,7 @@
       family: '摔角鷹人',
       family_en: 'Hawlucha',
       skill: '食材精選S',
-      skill_en: 'Ingr. Select S',
+      skill_en: 'Ingr. Draw S',
       icon: 'https://www.serebii.net/pokemonsleep/pokemon/icon/701.png',
       ingredients: [
         { name: '火辣香草', name_en: 'Fiery Herb', icon: 'https://www.serebii.net/pokemonsleep/ingredients/fieryherb.png' },
@@ -114,7 +114,7 @@
       family: '萌虻 / 蝶結萌虻',
       family_en: 'Cutiefly / Ribombee',
       skill: '食材精選S',
-      skill_en: 'Ingr. Select S',
+      skill_en: 'Ingr. Draw S',
       icon: 'https://www.serebii.net/pokemonsleep/pokemon/icon/743.png',
       ingredients: [
         { name: '甜甜蜜', name_en: 'Honey', icon: 'https://www.serebii.net/pokemonsleep/ingredients/honey.png' },
@@ -170,10 +170,10 @@
       icon: "",
       category: "energy",
       catName: "能量系",
-      desc: "大量增加卡比獸的能量（固定數值 880 ~ 6,409）。",
-      desc_en: "Adds a large fixed amount of Snorlax Strength (880 ~ 6,409).",
+      desc: "大量增加卡比獸的能量（固定數值 880 ~ 6,858）。",
+      desc_en: "Adds a large fixed amount of Snorlax Strength (880 ~ 6,858).",
       maxLevel: 7,
-      values: [880, 1251, 1726, 2383, 3290, 4546, 6409],
+      values: [880, 1251, 1726, 2383, 3290, 4546, 6858],
       unit: " 能量",
       unit_en: " Strength"
     },
@@ -243,8 +243,8 @@
       desc_en: "Obtains 1 ingredient type exclusively from this Pokémon's candidate pool (5~18 of a single ingredient).",
       maxLevel: 7,
       values: [5, 6, 8, 11, 13, 16, 18],
-      specialNote: "機制: 鎖定抽取發動寶可夢專屬食材池中 1 種食材 (Lv.1 為 5 個, Lv.7 上限最高獲取 18 個). 特殊型態: 超幸運有機率暴擊獲得大量夢之碎片 (暴擊時最高達 20,000 碎片); 怪力鉗大成功 (暴擊) 時獲取 2 倍食材 (最高達 36 個).",
-      specialNote_en: "Rule: Draws 1 ingredient type only from this Pokémon's candidate pool (Lv.1 yields 5, up to 18 at Lv.7). Variants: Super Luck may crit for massive Dream Shards (up to 20,000); Hyper Cutter yields 2x ingredients on Great Success (up to 36).",
+      specialNote: "機制: 鎖定抽取發動寶可夢專屬食材池中 1 種食材 (Lv.1 為 5 個, Lv.7 上限最高獲取 18 個). 特殊型態: 超幸運有機率暴擊獲得大量夢之碎片 (暴擊時最高達 20,000 碎片); 怪力鉗大成功2倍.",
+      specialNote_en: "Rule: Draws 1 ingredient type only from this Pokémon's candidate pool (Lv.1 yields 5, up to 18 at Lv.7). Variants: Super Luck may crit for massive Dream Shards (up to 20,000); Hyper Cutter Great Success 2x.",
       hasIngredientDrawMatrix: true,
       unit: " 個食材",
       unit_en: " Ingredients"
@@ -270,18 +270,19 @@
       icon: "",
       category: "ingredient",
       catName: "食材與料理",
-      desc: "料理漂亮成功（大成功）機率提升（4%~10%），可持續疊加直到大成功為止。",
+      desc: "料理漂亮成功機率提升（4%~10%），可持續疊加直到漂亮成功為止。",
       desc_en: "Boosts Extra Tasty chance (+4%~10%); stacks until an Extra Tasty dish is cooked.",
       maxLevel: 6,
       values: [4, 5, 6, 7, 8, 10],
-      specialNote: "機率累加：大成功機率最高累計至 70% 上限。大成功時發動雙倍/三倍能量，成功後機率重設",
+      specialNote: "機率累加：漂亮成功機率最高累計至 70% 上限。漂亮成功時發動雙倍/三倍能量，成功後機率重設",
       specialNote_en: "Stacks up to 70% max. 2x~3x power on Extra Tasty; resets after trigger",
       unit: "%",
       unit_en: "%"
     },
     {
-      id: "helper_boost_s",
+      id: "extra_helpful_s",
       name: "幫手支援S",
+      name_en: "Extra Helpful S",
       icon: "",
       category: "special",
       catName: "神獸與特殊",
@@ -304,7 +305,7 @@
       maxLevel: 7,
       values: [3, 3, 4, 4, 5, 6, 7],
       specialNote: "洗翠卡蒂狗／風速狗與利歐路（佳節）等持有：Lv.1~7 幫忙次數為 3/3/4/4/5/6/7 次；主技能發動加成抽選次數為 1/2/2/3/4/5/6 次（不可疊加，下次睡眠研究或移動營地後重置）。",
-      specialNote_en: "Held by Hisuian Growlithe/Arcanine, Riolu (Holiday), etc.: Lv.1~7 Helps 3/3/4/4/5/6/7; Main Skill Bonus Rolls 1/2/2/3/4/5/6 (non-stacking; resets on sleep research or campsite change).",
+      specialNote_en: "Held by Hisuian Growlithe/Arcanine, Riolu(Holiday), etc.: Lv.1~7 Helps 3/3/4/4/5/6/7; Main Skill Bonus Rolls 1/2/2/3/4/5/6 (non-stacking; resets on sleep research or campsite change).",
       unit: " 次幫忙",
       unit_en: " Helps"
     },
@@ -314,8 +315,8 @@
       icon: "",
       category: "special",
       catName: "神獸與特殊",
-      desc: "隊伍同屬寶可夢立刻幫忙，同屬不同種類越多越強！",
-      desc_en: "All same-type allies help; scales with unique species!",
+      desc: "全隊幫手立刻幫忙，同屬種類越多越強！",
+      desc_en: "All team members help; scales with unique same-type species!",
       maxLevel: 6,
       hasTypeKindsMatrix: true,
       matrix: [
@@ -405,7 +406,7 @@
     },
     {
       id: "charge_energy_self_s",
-      name: "活力充填S",
+      name: "活力填充S",
       icon: "",
       category: "energy_heal",
       catName: "活力系",
@@ -465,7 +466,7 @@
     {
       id: "lunar_prayer",
       name: "新月祈禱",
-      name_en: "Lunar Prayer",
+      name_en: "Lunar Blessing",
       icon: "",
       category: "energy_heal",
       catName: "活力系",
@@ -494,8 +495,8 @@
       icon: "",
       category: "special",
       catName: "神獸與特殊",
-      desc: "隨機複製隊伍中 1 隻隊友的主技能發動。",
-      desc_en: "Copies and executes a random teammate's main skill.",
+      desc: "隨機發動隊伍中 1 隻隊友的主技能。",
+      desc_en: "Randomly triggers a teammate's main skill.",
       maxLevel: 7,
       unit: "比照複製招式等級",
       unit_en: "Matches Target Lv."
@@ -507,8 +508,8 @@
       icon: "",
       category: "special",
       catName: "神獸與特殊",
-      desc: "隨機複製隊伍中 1 隻隊友的主技能發動。",
-      desc_en: "Copies and executes a random teammate's main skill.",
+      desc: "隨機發動隊伍中 1 隻隊友的主技能。",
+      desc_en: "Randomly triggers a teammate's main skill.",
       maxLevel: 7,
       unit: "比照複製招式等級",
       unit_en: "Matches Target Lv."
@@ -520,8 +521,8 @@
       icon: "",
       category: "special",
       catName: "神獸與特殊",
-      desc: "從主技能庫中隨機抽選 1 種發動（部分未來特殊專屬招式除外）。",
-      desc_en: "Randomly triggers a main skill from a large selection in the game.",
+      desc: "從多種主技能中隨機發動 1 種。",
+      desc_en: "Randomly triggers 1 of several main skills.",
       maxLevel: 7,
       unit: "Lv.1~7 隨機發動",
       unit_en: "Random Lv.1~7 Trigger"
@@ -581,11 +582,11 @@
       icon: "",
       category: "ingredient",
       catName: "食材與料理",
-      desc: "同時發動「食材獲取S」與「料理成功S」兩種效果：隨機獲得食材（6~24個），並提升下次料理漂亮成功（大成功）機率（+1%~+5%）。",
+      desc: "同時發動「食材獲取S」與「料理成功S」兩種效果：隨機獲得食材（6~24個），並提升下次料理漂亮成功機率（+1%~+5%）。",
       desc_en: "Combines Ingredient Magnet S and Tasty Chance S: gets 6~24 random ingredients and raises Extra Tasty rate (+1%~+5%).",
       maxLevel: 7,
       values: [6, 8, 11, 14, 17, 21, 24],
-      specialNote: "赫拉克羅斯專屬複合效果：同時提供食材獲取S（6~24個）與料理成功S大成功機率疊加（+1%, +2%, +2%, +3%, +3%, +4%, +5%），直到大成功為止。",
+      specialNote: "赫拉克羅斯專屬複合效果：同時提供食材獲取S（6~24個）與料理成功S漂亮成功機率疊加（+1%, +2%, +2%, +3%, +3%, +4%, +5%），直到漂亮成功為止。",
       specialNote_en: "Heracross signature dual effect: Grants 6~24 ingredients and stacks Extra Tasty rate (+1%~+5%) until Extra Tasty triggers.",
       unit: " 個食材",
       unit_en: " Ingredients"
@@ -597,11 +598,11 @@
       icon: "",
       category: "ingredient",
       catName: "食材與料理",
-      desc: "同時發動「料理強化S」與「料理成功S」兩種效果：擴大下次料理時鍋子的容量上限（7~31個），並稍微提升下次料理漂亮成功（大成功）的機率（+1%~+5%）。",
+      desc: "同時發動「料理強化S」與「料理成功S」兩種效果：擴大下次料理時鍋子的容量上限（7~31個），並稍微提升下次料理漂亮成功的機率（+1%~+5%）。",
       desc_en: "Combines Cooking Power-Up S and Tasty Chance S: expands cooking pot size (+7~31) and slightly raises Extra Tasty rate of next dish (+1%~+5%).",
       maxLevel: 7,
       values: [7, 10, 12, 17, 22, 27, 31],
-      specialNote: "夢妖魔專屬複合技能：同時發動料理強化S擴鍋（+7, +10, +12, +17, +22, +27, +31）與料理成功S大成功率提升（+1%, +2%, +2%, +3%, +3%, +4%, +5%），已提升的機率在料理漂亮成功或移動營地後重置。",
+      specialNote: "夢妖魔專屬複合技能：同時發動料理強化S擴鍋（+7, +10, +12, +17, +22, +27, +31）與料理成功S漂亮成功率提升（+1%, +2%, +2%, +3%, +3%, +4%, +5%），已提升的機率在料理漂亮成功或移動營地後重置。",
       specialNote_en: "Mismagius signature: Expands pot capacity (+7~31) and stacks Extra Tasty rate (+1%~+5%) until Extra Tasty or camp move.",
       unit: " 個容量",
       unit_en: " Pot Space"
@@ -694,11 +695,11 @@
       category: "special",
       catName: "神獸與特殊",
       desc: "增加卡比獸能量，並在營地展開「樹果領域」，期間透過芒芒果（超能力屬性）獲得的能量提升。",
-      desc_en: "Increases Snorlax Strength and deploys a Berry Field, boosting energy gained from Mago Berries.",
+      desc_en: "Increases Snorlax Strength and deploys a Berry Zone, boosting energy gained from Mago Berries.",
       maxLevel: 6,
-      values: [2640, 3753, 5178, 7149, 9870, 13638],
+      values: [1408, 2002, 2762, 3813, 5264, 7274],
       specialNote: "超夢專屬：能量增益 + 營地樹果領域（超能力屬性芒芒果能量倍率提升）。",
-      specialNote_en: "Mewtwo signature: Strength gain + deploys Berry Field (boosts Mago Berry power).",
+      specialNote_en: "Mewtwo signature: Strength gain + deploys Berry Zone (boosts Mago Berry power).",
       unit: " 能量",
       unit_en: " Strength"
     }
@@ -779,16 +780,16 @@
       category: "全隊活力",
       category_en: "Team Recovery",
       skills: [
-        { name: "活力恢復獎勵", color: "gold", val: "全隊 1.12x", val_en: "Team 1.12x" }
+        { name: "活力回復獎勵", color: "gold", val: "全隊 1.14x", val_en: "Team 1.14x" }
       ],
-      desc: "全隊睡眠活力恢復1.12x",
-      desc_en: "Team sleep energy 1.12x"
+      desc: "全隊睡眠活力回復1.14x,自己上限105",
+      desc_en: "Team sleep energy 1.14x, self cap 105"
     },
     {
       category: "全隊經驗",
       category_en: "Team EXP",
       skills: [
-        { name: "睡眠 EXP 獎勵", color: "gold", val: "全隊 +14%", val_en: "Team +14%" }
+        { name: "睡眠EXP獎勵", color: "gold", val: "全隊 +14%", val_en: "Team +14%" }
       ],
       desc: "全隊睡眠EXP+14%",
       desc_en: "Team sleep EXP +14%"
@@ -797,10 +798,10 @@
       category: "研究經驗",
       category_en: "Research EXP",
       skills: [
-        { name: "研究 EXP 獎勵", color: "gold", val: "個人 +6%", val_en: "Self +6%" }
+        { name: "研究EXP獎勵", color: "gold", val: "個人 +9%", val_en: "Self +9%" }
       ],
-      desc: "研究EXP+6%",
-      desc_en: "Research EXP +6%"
+      desc: "研究EXP+9%",
+      desc_en: "Research EXP +9%"
     },
     {
       category: "夢之碎片",
@@ -963,7 +964,7 @@
   const HELPING_SPEED_MATRIX = [
     {
       subskills: [
-        { name: "幫手獎勵滿配(35%封頂)", name_en: "Help Bonus Team Cap (35%)", color: "gold" }
+        { name: "幫手獎勵滿配(35%封頂)", name_en: "Helping Bonus Team Cap (35%)", color: "gold" }
       ],
       nature: "▲ 幫忙速度上升",
       nature_en: "▲ Speed Up",
@@ -981,7 +982,7 @@
       subskills: [
         { name: "幫忙速度M", name_en: "Speed M", color: "blue" },
         { name: "幫忙速度S", name_en: "Speed S", color: "white" },
-        { name: "幫手獎勵", name_en: "Help Bonus", color: "gold" }
+        { name: "幫手獎勵", name_en: "Helping Bonus", color: "gold" }
       ],
       nature: "▲ 幫忙速度上升",
       nature_en: "▲ Speed Up",
@@ -1282,22 +1283,22 @@
   const BERRY_VALUES_DATA = [
     { id: 'pamtre', name: '椰木果', type: '飛行', energy: 24, icon: 'https://www.serebii.net/pokemonsleep/berries/pamtreberry.png' },
     { id: 'lum',    name: '木子果', type: '蟲',   energy: 24, icon: 'https://www.serebii.net/pokemonsleep/berries/lumberry.png' },
-    { id: 'grepa',  name: '異奇果', type: '電',   energy: 25, icon: 'https://www.serebii.net/pokemonsleep/berries/grepaberry.png' },
-    { id: 'bluk',   name: '檬果',   type: '幽靈', energy: 26, icon: 'https://www.serebii.net/pokemonsleep/berries/blukberry.png' },
+    { id: 'grepa',  name: '萄葡果', type: '電',   energy: 25, icon: 'https://www.serebii.net/pokemonsleep/berries/grepaberry.png' },
+    { id: 'bluk',   name: '墨莓果',   type: '幽靈', energy: 26, icon: 'https://www.serebii.net/pokemonsleep/berries/blukberry.png' },
     { id: 'pecha',  name: '桃桃果', type: '妖精', energy: 26, icon: 'https://www.serebii.net/pokemonsleep/berries/pechaberry.png' },
-    { id: 'mago',   name: '芒念果', type: '超能', energy: 26, icon: 'https://www.serebii.net/pokemonsleep/berries/magoberry.png' },
+    { id: 'mago',   name: '芒芒果', type: '超能', energy: 26, icon: 'https://www.serebii.net/pokemonsleep/berries/magoberry.png' },
     { id: 'leppa',  name: '蘋野果', type: '火',   energy: 27, icon: 'https://www.serebii.net/pokemonsleep/berries/leppaberry.png' },
     { id: 'cheri',  name: '櫻子果', type: '格鬥', energy: 27, icon: 'https://www.serebii.net/pokemonsleep/berries/cheriberry.png' },
     { id: 'persim', name: '柿仔果', type: '一般', energy: 28, icon: 'https://www.serebii.net/pokemonsleep/berries/persimberry.png' },
     { id: 'figy',   name: '勿花果', type: '地面', energy: 29, icon: 'https://www.serebii.net/pokemonsleep/berries/figyberry.png' },
     { id: 'sitrus', name: '文柚果', type: '岩石', energy: 30, icon: 'https://www.serebii.net/pokemonsleep/berries/sitrusberry.png' },
-    { id: 'durin',  name: '榴石果', type: '草',   energy: 30, icon: 'https://www.serebii.net/pokemonsleep/berries/durinberry.png' },
+    { id: 'durin',  name: '金枕果', type: '草',   energy: 30, icon: 'https://www.serebii.net/pokemonsleep/berries/durinberry.png' },
     { id: 'oran',   name: '橙橙果', type: '水',   energy: 31, icon: 'https://www.serebii.net/pokemonsleep/berries/oranberry.png' },
-    { id: 'wiki',   name: '芭拉果', type: '惡',   energy: 31, icon: 'https://www.serebii.net/pokemonsleep/berries/wikiberry.png' },
+    { id: 'wiki',   name: '異奇果', type: '惡',   energy: 31, icon: 'https://www.serebii.net/pokemonsleep/berries/wikiberry.png' },
     { id: 'chesto', name: '零餘果', type: '毒',   energy: 32, icon: 'https://www.serebii.net/pokemonsleep/berries/chestoberry.png' },
-    { id: 'rawst',  name: '生薑果', type: '冰',   energy: 32, icon: 'https://www.serebii.net/pokemonsleep/berries/rawstberry.png' },
+    { id: 'rawst',  name: '莓莓果', type: '冰',   energy: 32, icon: 'https://www.serebii.net/pokemonsleep/berries/rawstberry.png' },
     { id: 'belue',  name: '靛莓果', type: '鋼',   energy: 33, icon: 'https://www.serebii.net/pokemonsleep/berries/belueberry.png' },
-    { id: 'yache',  name: '巧可果', type: '龍',   energy: 35, icon: 'https://www.serebii.net/pokemonsleep/berries/yacheberry.png' }
+    { id: 'yache',  name: '番荔果', type: '龍',   energy: 35, icon: 'https://www.serebii.net/pokemonsleep/berries/yacheberry.png' }
   ];
 
   const INGREDIENT_VALUES_DATA = [
@@ -2310,7 +2311,7 @@
 
   const ING_SELECT_SKILL_NAMES = new Set([
     '食材精選S', '食材精選', '超幸運', '怪力鉗',
-    'Ingredient Selection S', 'Super Luck', 'Hyper Cutter'
+    'Ingredient Draw S', 'Super Luck', 'Hyper Cutter'
   ]);
 
   const ING_SELECT_POKEMON_FALLBACK = new Set([
@@ -2399,7 +2400,7 @@
     "雷公": "技能", "炎帝": "技能", "水君": "技能", "幼基拉斯": "食材", "沙基拉斯": "食材", "班基拉斯": "食材",
     "木守宮": "技能", "森林蜥蜴": "技能", "蜥蜴王": "技能", "火稚雞": "樹果", "力壯雞": "樹果", "火焰雞": "樹果",
     "水躍魚": "樹果", "沼躍魚": "樹果", "巨沼怪": "樹果",
-    "拉魯拉絲": "技能", "奇鲁莉安": "技能", "奇魯莉安": "技能", "沙奈朵": "技能", "艾路雷朵": "技能",
+    "拉魯拉絲": "技能", "奇魯莉安": "技能", "奇鲁莉安": "技能", "沙奈朵": "技能", "艾路雷朵": "技能",
     "懶人獺": "樹果", "過動猿": "樹果", "請假王": "樹果", "勾魂眼": "技能",
     "大嘴娃": "食材", "可可多拉": "食材", "可多拉": "食材", "波士可多拉": "食材",
     "正電拍拍": "技能", "負電拍拍": "技能", "溶食獸": "技能", "吞食獸": "技能",
@@ -2413,14 +2414,14 @@
     "小貓怪": "食材", "勒克貓": "食材", "倫琴貓": "食材",
     "飄飄球": "技能", "隨風球": "技能", "花岩怪": "食材",
     "利歐路": "技能", "利歐路（佳節）": "技能", "路卡利歐": "技能", "不良蛙": "食材", "毒骷蛙": "食材",
-    "雪笠怪": "食材", "暴雪王": "食材", "雪吞蟲": "技能", "雪绒蛾": "技能", "雪絨蛾": "技能", "克雷色利亞": "技能", "達克萊伊": "全部",
+    "雪笠怪": "食材", "暴雪王": "食材", "雪吞蟲": "技能", "雪絨蛾": "技能", "雪绒蛾": "技能", "克雷色利亞": "技能", "達克萊伊": "全部",
     "食夢夢": "樹果", "夢夢蝕": "樹果", "石居蟹": "技能", "岩殿居蟹": "技能",
     "毛頭小鷹": "技能", "勇士雄鷹": "技能", "寶寶暴龍": "樹果", "怪顎龍": "樹果",
     "摔角鷹人": "技能", "咚咚鼠": "技能",
     "南瓜精": "食材", "南瓜怪人": "食材", "嗡蝠": "技能", "音波龍": "技能",
     "強顎雞母蟲": "食材", "蟲電寶": "食材", "鍬農炮蟲": "食材",
     "萌虻": "食材", "蝶結萌虻": "食材", "童偶熊": "食材", "穿著熊": "食材", "花療環環": "食材",
-    "托戈德瑪爾": "技能", "謎擬Q": "技能", "老翁龍": "食材", "古月鳥": "食材",
+    "托戈德瑪爾": "技能", "謎擬Ｑ": "技能", "老翁龍": "食材", "古月鳥": "食材",
     "毒電嬰": "技能", "顫弦蠑螈": "技能", "顫弦蠑螈（高調的樣子）": "技能", "顫弦蠑螈（低調的樣子）": "技能",
     "新葉喵": "食材", "蒂蕾喵": "食材", "魔幻假面喵": "食材",
     "呆火鱷": "食材", "炙燙鱷": "食材", "骨紋巨聲鱷": "食材",
@@ -2497,26 +2498,26 @@
     const p208 = map['id:208'];
     if (p208) {
       map['cn:大鋼蛇'] = p208;
-      map['cn:大綱蛇'] = p208;
+      map['cn:大鋼蛇'] = p208;
     }
     const p281 = map['id:281'];
     if (p281) {
       map['cn:奇魯莉安'] = p281;
-      map['cn:奇鲁莉安'] = p281;
+      map['cn:奇魯莉安'] = p281;
     }
     const p7006 = map['id:7006'];
     if (p7006) {
-      map['en:Alolan Vulpix'] = p7006;
+      map['en:Vulpix(Alolan)'] = p7006;
       map['en:alolan vulpix'] = p7006;
     }
     const p7007 = map['id:7007'];
     if (p7007) {
-      map['en:Alolan Ninetales'] = p7007;
+      map['en:Ninetales(Alolan)'] = p7007;
       map['en:alolan ninetales'] = p7007;
     }
     const p7054 = map['id:7054'];
     if (p7054) {
-      map['en:Paldean Wooper'] = p7054;
+      map['en:Wooper(Paldean)'] = p7054;
       map['en:paldean wooper'] = p7054;
     }
     const p849 = map['id:849'];
@@ -2556,7 +2557,7 @@
     // 1. 若全域寶可夢資料庫（window.POKEMON_DATA / allPokemons）已載入，優先使用官方資料集
     if (pkmDataLen > 0) {
       const idx = _getWikiPkmIndex(livePkmArr);
-      const match = idx['cn:' + pkmName] || idx['cn:' + clean] || idx['cn:' + pkmName.replace('大綱蛇', '大鋼蛇')] || idx['cn:' + pkmName.replace('大鋼蛇', '大綱蛇')] || idx['en:' + pkmName];
+      const match = idx['cn:' + pkmName] || idx['cn:' + clean] || idx['cn:' + pkmName.replace('大鋼蛇', '大鋼蛇')] || idx['cn:' + pkmName.replace('大鋼蛇', '大鋼蛇')] || idx['en:' + pkmName];
       if (match && match.specialty) {
         _ladderSpecCache[pkmName] = match.specialty;
         return match.specialty;
@@ -2565,7 +2566,7 @@
     // 2. 本地字典速查
     if (POKEMON_SPECIALTY_MAP[pkmName]) res = POKEMON_SPECIALTY_MAP[pkmName];
     else if (POKEMON_SPECIALTY_MAP[clean]) res = POKEMON_SPECIALTY_MAP[clean];
-    else if (clean === '大綱蛇' || clean === '大鋼蛇') res = '樹果';
+    else if (clean === '大鋼蛇' || clean === '大鋼蛇') res = '樹果';
     _ladderSpecCache[pkmName] = res;
     return res;
   }
@@ -5463,7 +5464,7 @@
             { name: "鐵甲蛹", name_en: "Metapod", type: "蟲", s1: "Basic 1", s2: "Basic 5", s3: "Great 3", s4: "Great 4" }, { name: "巴大蝶", name_en: "Butterfree", type: "蟲", s1: "Great 2", s2: "Great 5", s3: "Ultra 4", s4: "Ultra 5" },
             { name: "凱羅斯", name_en: "Pinsir", type: "蟲", s1: "Great 2", s2: "Great 4", s3: "Ultra 3", s4: "Ultra 4" }, { name: "菊草葉", name_en: "Chikorita", type: "草", s1: "Basic 1", s2: "Basic 5", s3: "Great 2", s4: "Great 3" },
             { name: "月桂葉", name_en: "Bayleef", type: "草", s1: "Basic 5", s2: "Great 2", s3: "Great 5", s4: "Ultra 1" }, { name: "大竺葵", name_en: "Meganium", type: "草", s1: "Great 4", s2: "Ultra 1", s3: "Master 1", s4: "Master 2" },
-            { name: "烏波 (帕底亞的樣子)", name_en: "Paldean Wooper", type: "毒", s1: "Basic 5", s2: "Great 2", s3: "Ultra 2", s4: "Ultra 3" }, { name: "月亮伊布", name_en: "Umbreon", type: "惡", s1: "Great 3", s2: "Ultra 1", s3: "Ultra 5", s4: "Master 2" },
+            { name: "烏波 (帕底亞的樣子)", name_en: "Wooper(Paldean)", type: "毒", s1: "Basic 5", s2: "Great 2", s3: "Ultra 2", s4: "Ultra 3" }, { name: "月亮伊布", name_en: "Umbreon", type: "惡", s1: "Great 3", s2: "Ultra 1", s3: "Ultra 5", s4: "Master 2" },
             { name: "黑暗鴉", name_en: "Murkrow", type: "惡", s1: "Great 1", s2: "Ultra 1", s3: "Ultra 5", s4: "Master 4" }, { name: "夢妖", name_en: "Misdreavus", type: "幽靈", s1: "Great 1", s2: "Ultra 2", s3: "Master 1", s4: "-" },
             { name: "壺壺", name_en: "Shuckle", type: "蟲", s1: "Great 3", s2: "Ultra 4", s3: "Master 9", s4: "Master 10" }, { name: "赫拉克羅斯", name_en: "Heracross", type: "蟲", s1: "Great 2", s2: "Great 4", s3: "Ultra 3", s4: "Ultra 4" },
             { name: "狃拉", name_en: "Sneasel", type: "惡", s1: "Great 1", s2: "Ultra 1", s3: "Ultra 5", s4: "Master 4" }, { name: "信使鳥", name_en: "Delibird", type: "飛行", s1: "Great 3", s2: "Ultra 1", s3: "Ultra 5", s4: "Master 1" },
@@ -5481,12 +5482,12 @@
             { name: "葉伊布", name_en: "Leafeon", type: "草", s1: "Great 3", s2: "Ultra 1", s3: "Ultra 5", s4: "Master 2" }, { name: "哎呀球菇", name_en: "Foongus", type: "毒", s1: "Basic 1", s2: "Great 2", s3: "Ultra 3", s4: "Ultra 4" },
             { name: "敗露球菇", name_en: "Amoonguss", type: "毒", s1: "Great 3", s2: "Ultra 2", s3: "Master 4", s4: "Master 7" }, { name: "南瓜精", name_en: "Pumpkaboo", type: "幽靈", s1: "Basic 1", s2: "Great 2", s3: "Ultra 3", s4: "Master 1" },
             { name: "南瓜怪人", name_en: "Gourgeist", type: "幽靈", s1: "Ultra 1", s2: "Ultra 5", s3: "Master 7", s4: "Master 9" }, { name: "嗡蝠", name_en: "Noibat", type: "龍", s1: "Basic 1", s2: "Great 2", s3: "Ultra 2", s4: "Ultra 4" },
-            { name: "音波龍", name_en: "Noivern", type: "龍", s1: "Great 3", s2: "Ultra 2", s3: "Master 3", s4: "Master 6" }, { name: "謎擬Q", name_en: "Mimikyu", type: "幽靈", s1: "Great 3", s2: "Ultra 3", s3: "Master 8", s4: "Master 9" },
+            { name: "音波龍", name_en: "Noivern", type: "龍", s1: "Great 3", s2: "Ultra 2", s3: "Master 3", s4: "Master 6" }, { name: "謎擬Ｑ", name_en: "Mimikyu", type: "幽靈", s1: "Great 3", s2: "Ultra 3", s3: "Master 8", s4: "Master 9" },
             { name: "老翁龍", name_en: "Drampa", type: "龍", s1: "Great 3", s2: "Ultra 4", s3: "Master 8", s4: "Master 11" }, { name: "顫弦蠑螈 (高調的樣子)", name_en: "Toxtricity Amped Form", type: "毒", s1: "Ultra 1", s2: "Master 1", s3: "Master 9", s4: "Master 11" },
             { name: "顫弦蠑螈 (低調的樣子)", name_en: "Toxtricity Low Key Form", type: "毒", s1: "Ultra 1", s2: "Master 1", s3: "Master 9", s4: "Master 11" }, { name: "新葉喵", name_en: "Sprigatito", type: "草", s1: "Basic 1", s2: "Great 3", s3: "Ultra 2", s4: "Ultra 3" },
             { name: "蒂蕾喵", name_en: "Floragato", type: "草", s1: "Basic 5", s2: "Great 5", s3: "Ultra 5", s4: "Master 1" }, { name: "魔幻假面喵", name_en: "Meowscarada", type: "惡", s1: "Ultra 1", s2: "Ultra 5", s3: "Master 8", s4: "Master 10" },
             { name: "骨紋巨聲鱷", name_en: "Skeledirge", type: "幽靈", s1: "Ultra 1", s2: "Ultra 5", s3: "Master 8", s4: "Master 10" }, { name: "土王", name_en: "Clodsire", type: "毒", s1: "Great 3", s2: "Ultra 1", s3: "Master 3", s4: "Master 4" },
-            { name: "雪吞蟲", name_en: "Snom", type: "冰", s1: "Basic 1", s2: "Great 3", s3: "Ultra 4", s4: "Master 1" }, { name: "雪绒蛾", name_en: "Frosmoth", type: "冰", s1: "Ultra 1", s2: "Master 3", s3: "Master 11", s4: "Master 12" },
+            { name: "雪吞蟲", name_en: "Snom", type: "冰", s1: "Basic 1", s2: "Great 3", s3: "Ultra 4", s4: "Master 1" }, { name: "雪絨蛾", name_en: "Frosmoth", type: "冰", s1: "Ultra 1", s2: "Master 3", s3: "Master 11", s4: "Master 12" },
           ],
           snoozing: [
             { name: "小火龍", name_en: "Charmander", type: "火", s1: "Basic 1", s2: "Basic 5", s3: "Great 2", s4: "Great 3" }, { name: "火恐龍", name_en: "Charmeleon", type: "火", s1: "Basic 5", s2: "Great 2", s3: "Great 5", s4: "Ultra 1" },
@@ -5506,7 +5507,7 @@
             { name: "太陽伊布", name_en: "Espeon", type: "超能力", s1: "Great 3", s2: "Ultra 1", s3: "Ultra 5", s4: "Master 2" }, { name: "幸福蛋", name_en: "Blissey", type: "一般", s1: "Ultra 2", s2: "Master 2", s3: "Master 10", s4: "Master 12" },
             { name: "雷公", name_en: "Raikou", type: "電", s1: "Ultra 3", s2: "Master 6", s3: "Master 14", s4: "-" }, { name: "炎帝", name_en: "Entei", type: "火", s1: "Ultra 4", s2: "Master 7", s3: "Master 15", s4: "-" },
             { name: "火稚雞", name_en: "Torchic", type: "火", s1: "Basic 1", s2: "Great 3", s3: "Ultra 2", s4: "Ultra 3" }, { name: "拉魯拉絲", name_en: "Ralts", type: "超能力", s1: "Basic 1", s2: "Great 3", s3: "Great 4", s4: "Great 5" },
-            { name: "奇鲁莉安", name_en: "Kirlia", type: "超能力", s1: "Basic 5", s2: "Great 4", s3: "Ultra 3", s4: "Ultra 4" }, { name: "沙奈朵", name_en: "Gardevoir", type: "超能力", s1: "Great 5", s2: "Ultra 3", s3: "Master 3", s4: "Master 4" },
+            { name: "奇魯莉安", name_en: "Kirlia", type: "超能力", s1: "Basic 5", s2: "Great 4", s3: "Ultra 3", s4: "Ultra 4" }, { name: "沙奈朵", name_en: "Gardevoir", type: "超能力", s1: "Great 5", s2: "Ultra 3", s3: "Master 3", s4: "Master 4" },
             { name: "懶人獺", name_en: "Slakoth", type: "一般", s1: "Basic 1", s2: "Basic 1", s3: "Great 2", s4: "Ultra 1" }, { name: "請假王", name_en: "Slaking", type: "一般", s1: "Great 5", s2: "Ultra 3", s3: "Master 3", s4: "Master 5" },
             { name: "正電拍拍", name_en: "Plusle", type: "電", s1: "Ultra 1", s2: "Ultra 4", s3: "Master 4", s4: "Master 5" }, { name: "負電拍拍", name_en: "Minun", type: "電", s1: "Ultra 1", s2: "Ultra 4", s3: "Master 4", s4: "Master 5" },
             { name: "小火焰猴", name_en: "Chimchar", type: "火", s1: "Basic 1", s2: "Great 3", s3: "Ultra 3", s4: "Ultra 4" }, { name: "克雷色利亞", name_en: "Cresselia", type: "超能力", s1: "Ultra 4", s2: "Master 8", s3: "Master 16", s4: "-" },
@@ -5519,13 +5520,13 @@
             { name: "布土撥", name_en: "Pawmo", type: "電", s1: "Great 1", s2: "Great 4", s3: "Ultra 5", s4: "Master 2" }, { name: "巴布土撥", name_en: "Pawmot", type: "電", s1: "Ultra 2", s2: "Master 2", s3: "Master 10", s4: "Master 13" },
             { name: "小鍛匠", name_en: "Tinkatink", type: "妖精", s1: "Basic 1", s2: "Great 1", s3: "Ultra 2", s4: "Ultra 4" }, { name: "巧鍛匠", name_en: "Tinkatuff", type: "妖精", s1: "Great 2", s2: "Ultra 1", s3: "Master 2", s4: "Master 4" },
             { name: "巨鍛匠", name_en: "Tinkaton", type: "妖精", s1: "Ultra 2", s2: "Master 1", s3: "Master 10", s4: "-" },
-            { name: "卡蒂狗 (洗翠的樣子)", name_en: "Hisuian Growlithe", type: "岩石", s1: "Basic 1", s2: "Great 3", s3: "Ultra 4", s4: "Master 1" }, { name: "風速狗 (洗翠的樣子)", name_en: "Hisuian Arcanine", type: "岩石", s1: "Ultra 1", s2: "Master 3", s3: "Master 11", s4: "Master 12" },
+            { name: "卡蒂狗 (洗翠的樣子)", name_en: "Growlithe(Hisuian)", type: "岩石", s1: "Basic 1", s2: "Great 3", s3: "Ultra 4", s4: "Master 1" }, { name: "風速狗 (洗翠的樣子)", name_en: "Arcanine(Hisuian)", type: "岩石", s1: "Ultra 1", s2: "Master 3", s3: "Master 11", s4: "Master 12" },
           ],
           slumbering: [
             { name: "傑尼龜", name_en: "Squirtle", type: "水", s1: "Basic 1", s2: "Basic 5", s3: "Great 2", s4: "Great 3" }, { name: "卡咪龜", name_en: "Wartortle", type: "水", s1: "Basic 5", s2: "Great 2", s3: "Great 5", s4: "Ultra 1" },
             { name: "水箭龜", name_en: "Blastoise", type: "水", s1: "Great 4", s2: "Ultra 1", s3: "Master 1", s4: "Master 2" }, { name: "穿山鼠", name_en: "Sandshrew", type: "地面", s1: "Basic 1", s2: "Great 2", s3: "Ultra 3", s4: "Ultra 4" },
-            { name: "穿山王", name_en: "Sandslash", type: "地面", s1: "Great 3", s2: "Ultra 2", s3: "Master 3", s4: "Master 7" }, { name: "六尾 (阿羅拉的樣子)", name_en: "Alolan Vulpix", type: "冰", s1: "Basic 1", s2: "Great 2", s3: "Great 5", s4: "Ultra 1" },
-            { name: "九尾 (阿羅拉的樣子)", name_en: "Alolan Ninetales", type: "冰", s1: "Ultra 2", s2: "Master 2", s3: "Master 10", s4: "Master 13" }, { name: "小磁怪", name_en: "Magnemite", type: "鋼", s1: "Basic 1", s2: "Basic 1", s3: "Great 2", s4: "-" },
+            { name: "穿山王", name_en: "Sandslash", type: "地面", s1: "Great 3", s2: "Ultra 2", s3: "Master 3", s4: "Master 7" }, { name: "六尾 (阿羅拉的樣子)", name_en: "Vulpix(Alolan)", type: "冰", s1: "Basic 1", s2: "Great 2", s3: "Great 5", s4: "Ultra 1" },
+            { name: "九尾 (阿羅拉的樣子)", name_en: "Ninetales(Alolan)", type: "冰", s1: "Ultra 2", s2: "Master 2", s3: "Master 10", s4: "Master 13" }, { name: "小磁怪", name_en: "Magnemite", type: "鋼", s1: "Basic 1", s2: "Basic 1", s3: "Great 2", s4: "-" },
             { name: "三合一磁怪", name_en: "Magneton", type: "鋼", s1: "Basic 5", s2: "Great 2", s3: "Great 5", s4: "-" }, { name: "大蔥鴨", name_en: "Farfetch'd", type: "飛行", s1: "Great 3", s2: "Ultra 4", s3: "Master 8", s4: "Master 10" },
             { name: "嘟嘟", name_en: "Doduo", type: "飛行", s1: "Basic 1", s2: "Basic 1", s3: "Great 1", s4: "Great 2" }, { name: "嘟嘟利", name_en: "Dodrio", type: "飛行", s1: "Basic 1", s2: "Great 1", s3: "Great 4", s4: "Great 5" },
             { name: "大岩蛇", name_en: "Onix", type: "岩石", s1: "Great 2", s2: "Great 4", s3: "Ultra 4", s4: "-" }, { name: "卡拉卡拉", name_en: "Cubone", type: "地面", s1: "Basic 1", s2: "Basic 1", s3: "Great 2", s4: "Great 3" },
@@ -5533,7 +5534,7 @@
             { name: "小鋸鱷", name_en: "Totodile", type: "水", s1: "Basic 1", s2: "Basic 5", s3: "Great 2", s4: "Great 3" }, { name: "藍鱷", name_en: "Croconaw", type: "水", s1: "Basic 5", s2: "Great 2", s3: "Great 5", s4: "Ultra 1" },
             { name: "大力鱷", name_en: "Feraligatr", type: "水", s1: "Great 4", s2: "Ultra 1", s3: "Master 1", s4: "Master 2" }, { name: "皮丘", name_en: "Pichu", type: "電", s1: "Basic 1", s2: "Basic 1", s3: "Great 1", s4: "Great 2" },
             { name: "皮寶寶", name_en: "Cleffa", type: "妖精", s1: "Basic 1", s2: "Basic 5", s3: "Great 2", s4: "Great 3" }, { name: "樹才怪", name_en: "Sudowoodo", type: "岩石", s1: "Basic 1", s2: "Basic 5", s3: "Great 3", s4: "Ultra 1" },
-            { name: "大綱蛇", name_en: "Steelix", type: "鋼", s1: "Ultra 2", s2: "Ultra 5", s3: "Master 6", s4: "-" }, { name: "水君", name_en: "Suicune", type: "水", s1: "Ultra 4", s2: "Master 7", s3: "Master 15", s4: "-" },
+            { name: "大鋼蛇", name_en: "Steelix", type: "鋼", s1: "Ultra 2", s2: "Ultra 5", s3: "Master 6", s4: "-" }, { name: "水君", name_en: "Suicune", type: "水", s1: "Ultra 4", s2: "Master 7", s3: "Master 15", s4: "-" },
             { name: "幼基拉斯", name_en: "Larvitar", type: "岩石", s1: "Basic 1", s2: "Basic 5", s3: "Great 3", s4: "Great 4" }, { name: "沙基拉斯", name_en: "Pupitar", type: "岩石", s1: "Basic 5", s2: "Great 2", s3: "Ultra 1", s4: "Ultra 2" },
             { name: "力壯雞", name_en: "Combusken", type: "格鬥", s1: "Basic 5", s2: "Great 5", s3: "Ultra 5", s4: "Master 1" }, { name: "火焰雞", name_en: "Blaziken", type: "格鬥", s1: "Ultra 2", s2: "Master 1", s3: "Master 10", s4: "Master 11" },
             { name: "水躍魚", name_en: "Mudkip", type: "水", s1: "Basic 1", s2: "Great 3", s3: "Ultra 2", s4: "Ultra 3" }, { name: "沼躍魚", name_en: "Marshtomp", type: "地面", s1: "Basic 5", s2: "Great 5", s3: "Ultra 5", s4: "Master 1" },
@@ -5604,7 +5605,7 @@
             { name: "蝶結萌虻", name_en: "Ribombee", type: "妖精", s1: "Great 3", s2: "Ultra 2", s3: "Master 2", s4: "Master 5" }, { name: "花療環環", name_en: "Comfey", type: "妖精", s1: "Great 2", s2: "Ultra 1", s3: "Ultra 5", s4: "Master 1" },
             { name: "小鍛匠", name_en: "Tinkatink", type: "妖精", s1: "Basic 1", s2: "Great 1", s3: "Ultra 2", s4: "Ultra 3" }, { name: "巧鍛匠", name_en: "Tinkatuff", type: "妖精", s1: "Great 2", s2: "Great 5", s3: "Master 1", s4: "Master 3" },
             { name: "巨鍛匠", name_en: "Tinkaton", type: "妖精", s1: "Ultra 2", s2: "Ultra 5", s3: "Master 8", s4: "-" },
-            { name: "卡蒂狗 (洗翠的樣子)", name_en: "Hisuian Growlithe", type: "岩石", s1: "Basic 1", s2: "Great 3", s3: "Ultra 4", s4: "Ultra 5" }, { name: "風速狗 (洗翠的樣子)", name_en: "Hisuian Arcanine", type: "岩石", s1: "Ultra 1", s2: "Master 2", s3: "Master 9", s4: "Master 10" },
+            { name: "卡蒂狗 (洗翠的樣子)", name_en: "Growlithe(Hisuian)", type: "岩石", s1: "Basic 1", s2: "Great 3", s3: "Ultra 4", s4: "Ultra 5" }, { name: "風速狗 (洗翠的樣子)", name_en: "Arcanine(Hisuian)", type: "岩石", s1: "Ultra 1", s2: "Master 2", s3: "Master 9", s4: "Master 10" },
           ],
           slumbering: [
             { name: "傑尼龜", name_en: "Squirtle", type: "水", s1: "Basic 1", s2: "Basic 5", s3: "Great 2", s4: "Great 3" }, { name: "卡咪龜", name_en: "Wartortle", type: "水", s1: "Basic 5", s2: "Great 2", s3: "Great 5", s4: "Ultra 1" },
@@ -5646,7 +5647,7 @@
       spawns: {
         dozing: [
           { name: "鬼斯", name_en: "Gastly", type: "幽靈", s1: "Basic 1", s2: "Basic 1", s3: "Great 2", s4: "-" }, { name: "鬼斯通", name_en: "Haunter", type: "幽靈", s1: "Basic 5", s2: "Great 4", s3: "Ultra 5", s4: "-" },
-          { name: "耿鬼", name_en: "Gengar", type: "幽靈", s1: "Ultra 5", s2: "Master 4", s3: "Master 10", s4: "Master 5" }, { name: "烏波 (帕底亞的樣子)", name_en: "Paldean Wooper", type: "毒", s1: "Basic 3", s2: "Great 2", s3: "Ultra 3", s4: "Great 3" },
+          { name: "耿鬼", name_en: "Gengar", type: "幽靈", s1: "Ultra 5", s2: "Master 4", s3: "Master 10", s4: "Master 5" }, { name: "烏波 (帕底亞的樣子)", name_en: "Wooper(Paldean)", type: "毒", s1: "Basic 3", s2: "Great 2", s3: "Ultra 3", s4: "Great 3" },
           { name: "月亮伊布", name_en: "Umbreon", type: "惡", s1: "Master 1", s2: "Master 5", s3: "Master 11", s4: "Master 6" }, { name: "壺壺", name_en: "Shuckle", type: "蟲", s1: "Ultra 5", s2: "Master 4", s3: "Master 10", s4: "Master 5" },
           { name: "戴魯比", name_en: "Houndour", type: "惡", s1: "Basic 1", s2: "Basic 2", s3: "Great 3", s4: "Great 1" }, { name: "黑魯加", name_en: "Houndoom", type: "惡", s1: "Basic 4", s2: "Great 3", s3: "Ultra 4", s4: "Ultra 1" },
           { name: "班基拉斯", name_en: "Tyranitar", type: "惡", s1: "Master 6", s2: "Master 10", s3: "Master 16", s4: "Master 11" }, { name: "勾魂眼", name_en: "Sableye", type: "惡", s1: "Great 2", s2: "Ultra 1", s3: "Master 2", s4: "Ultra 2" },
@@ -5665,14 +5666,14 @@
           { name: "火岩鼠", name_en: "Quilava", type: "火", s1: "Basic 5", s2: "Great 4", s3: "Ultra 5", s4: "Great 5" }, { name: "火爆獸", name_en: "Typhlosion", type: "火", s1: "Master 1", s2: "Master 5", s3: "Master 11", s4: "Master 6" },
           { name: "炎帝", name_en: "Entei", type: "火", s1: "Master 5", s2: "Master 9", s3: "Master 15", s4: "-" }, { name: "呆火鱷", name_en: "Fuecoco", type: "火", s1: "Basic 2", s2: "Great 1", s3: "Ultra 2", s4: "Ultra 1" },
           { name: "炙燙鱷", name_en: "Crocalor", type: "火", s1: "Great 3", s2: "Ultra 2", s3: "Master 3", s4: "Master 1" }, { name: "小火焰猴", name_en: "Chimchar", type: "火", s1: "Basic 2", s2: "Great 1", s3: "Ultra 2", s4: "Great 2" },
-          { name: "卡蒂狗 (洗翠的樣子)", name_en: "Hisuian Growlithe", type: "岩石", s1: "Basic 3", s2: "Great 2", s3: "Ultra 3", s4: "Ultra 1" }, { name: "風速狗 (洗翠的樣子)", name_en: "Hisuian Arcanine", type: "岩石", s1: "Master 4", s2: "Master 8", s3: "Master 14", s4: "Master 9" },
+          { name: "卡蒂狗 (洗翠的樣子)", name_en: "Growlithe(Hisuian)", type: "岩石", s1: "Basic 3", s2: "Great 2", s3: "Ultra 3", s4: "Ultra 1" }, { name: "風速狗 (洗翠的樣子)", name_en: "Arcanine(Hisuian)", type: "岩石", s1: "Master 4", s2: "Master 8", s3: "Master 14", s4: "Master 9" },
         ],
         slumbering: [
           { name: "穿山鼠", name_en: "Sandshrew", type: "地面", s1: "Basic 2", s2: "Great 1", s3: "Ultra 2", s4: "Great 1" }, { name: "穿山王", name_en: "Sandslash", type: "地面", s1: "Great 5", s2: "Ultra 4", s3: "Master 5", s4: "Master 1" },
           { name: "小拳石", name_en: "Geodude", type: "岩石", s1: "Basic 1", s2: "Basic 1", s3: "Great 2", s4: "Great 1" }, { name: "隆隆石", name_en: "Graveler", type: "岩石", s1: "Basic 4", s2: "Great 3", s3: "Ultra 4", s4: "Ultra 1" },
           { name: "隆隆岩", name_en: "Golem", type: "岩石", s1: "Ultra 5", s2: "Master 4", s3: "Master 10", s4: "Master 5" }, { name: "大岩蛇", name_en: "Onix", type: "岩石", s1: "Great 2", s2: "Ultra 1", s3: "Master 2", s4: "-" },
           { name: "卡拉卡拉", name_en: "Cubone", type: "地面", s1: "Basic 1", s2: "Basic 1", s3: "Great 2", s4: "Great 1" }, { name: "嘎啦嘎啦", name_en: "Marowak", type: "地面", s1: "Basic 3", s2: "Great 2", s3: "Ultra 3", s4: "Great 3" },
-          { name: "皮寶寶", name_en: "Cleffa", type: "妖精", s1: "Basic 1", s2: "Basic 2", s3: "Great 3", s4: "Ultra 1" }, { name: "大綱蛇", name_en: "Steelix", type: "鋼", s1: "Master 2", s2: "Master 6", s3: "Master 12", s4: "-" },
+          { name: "皮寶寶", name_en: "Cleffa", type: "妖精", s1: "Basic 1", s2: "Basic 2", s3: "Great 3", s4: "Ultra 1" }, { name: "大鋼蛇", name_en: "Steelix", type: "鋼", s1: "Master 2", s2: "Master 6", s3: "Master 12", s4: "-" },
           { name: "幼基拉斯", name_en: "Larvitar", type: "岩石", s1: "Basic 1", s2: "Basic 4", s3: "Great 5", s4: "Great 1" }, { name: "沙基拉斯", name_en: "Pupitar", type: "岩石", s1: "Great 1", s2: "Great 5", s3: "Master 1", s4: "Ultra 1" },
           { name: "水躍魚", name_en: "Mudkip", type: "水", s1: "Basic 2", s2: "Great 1", s3: "Ultra 2", s4: "Great 2" }, { name: "沼躍魚", name_en: "Marshtomp", type: "地面", s1: "Great 3", s2: "Ultra 2", s3: "Master 3", s4: "Ultra 3" },
           { name: "巨沼怪", name_en: "Swampert", type: "地面", s1: "Master 3", s2: "Master 7", s3: "Master 13", s4: "Master 8" }, { name: "大顎蟻", name_en: "Trapinch", type: "地面", s1: "Basic 3", s2: "Great 2", s3: "Ultra 3", s4: "Great 3" },
@@ -5695,7 +5696,7 @@
       unlockGoalText_en: "150 Sleep Styles",
       snorlaxMultiplier: "2.0x",
       berriesMode: "fixed",
-      favoriteBerries: ["柿仔果","生薑果","芭拉果"],
+      favoriteBerries: ["柿仔果","莓莓果","異奇果"],
       favoriteTypes: ["一般","冰","惡"],
       hasExpertMode: false,
       snorlaxEnergyTiers: [{ rank: "Basic 1", energy: 0 }, { rank: "Great 1", energy: 78645 }, { rank: "Ultra 1", energy: 266344 }, { rank: "Master 1", energy: 557907 }, { rank: "Master 5", energy: 914159 }, { rank: "Master 10", energy: 1600296 }, { rank: "Master 15", energy: 2705329 }, { rank: "Master 20", energy: 4706403 }],
@@ -5711,7 +5712,7 @@
           { name: "烏鴉頭頭", name_en: "Honchkrow", type: "惡", s1: "Master 2", s2: "Master 6", s3: "Master 12", s4: "Master 7" }, { name: "花岩怪", name_en: "Spiritomb", type: "惡", s1: "Ultra 4", s2: "Master 3", s3: "Master 9", s4: "Master 4" },
           { name: "瑪狃拉", name_en: "Weavile", type: "惡", s1: "Master 2", s2: "Master 6", s3: "Master 12", s4: "Master 7" }, { name: "夢妖", name_en: "Misdreavus", type: "幽靈", s1: "Great 2", s2: "Ultra 1", s3: "Master 2", s4: "-" },
           { name: "夢妖魔", name_en: "Mismagius", type: "幽靈", s1: "Master 3", s2: "Master 7", s3: "Master 13", s4: "-" },
-          { name: "雪吞蟲", name_en: "Snom", type: "冰", s1: "Basic 2", s2: "Great 1", s3: "Ultra 2", s4: "Great 2" }, { name: "雪绒蛾", name_en: "Frosmoth", type: "冰", s1: "Master 3", s2: "Master 7", s3: "Master 13", s4: "Master 8" },
+          { name: "雪吞蟲", name_en: "Snom", type: "冰", s1: "Basic 2", s2: "Great 1", s3: "Ultra 2", s4: "Great 2" }, { name: "雪絨蛾", name_en: "Frosmoth", type: "冰", s1: "Master 3", s2: "Master 7", s3: "Master 13", s4: "Master 8" },
         ],
         snoozing: [
           { name: "小拉達", name_en: "Rattata", type: "一般", s1: "Basic 1", s2: "Basic 1", s3: "Great 1", s4: "Great 1" }, { name: "拉達", name_en: "Raticate", type: "一般", s1: "Basic 4", s2: "Great 3", s3: "Ultra 4", s4: "Great 4" },
@@ -5722,10 +5723,10 @@
           { name: "懶人獺", name_en: "Slakoth", type: "一般", s1: "Basic 1", s2: "Basic 1", s3: "Great 2", s4: "Ultra 1" }, { name: "請假王", name_en: "Slaking", type: "一般", s1: "Master 2", s2: "Master 6", s3: "Master 12", s4: "Master 7" },
           { name: "克雷色利亞", name_en: "Cresselia", type: "超能力", s1: "Master 4", s2: "Master 8", s3: "Master 14", s4: "-" }, { name: "布撥", name_en: "Pawmi", type: "電", s1: "Basic 1", s2: "Basic 5", s3: "Ultra 1", s4: "Great 1" },
           { name: "布土撥", name_en: "Pawmo", type: "電", s1: "Great 2", s2: "Ultra 1", s3: "Master 2", s4: "Ultra 2" }, { name: "巴布土撥", name_en: "Pawmot", type: "電", s1: "Master 4", s2: "Master 8", s3: "Master 14", s4: "Master 9" },
-          { name: "卡蒂狗 (洗翠的樣子)", name_en: "Hisuian Growlithe", type: "岩石", s1: "Basic 2", s2: "Great 1", s3: "Ultra 2", s4: "Ultra 1" }, { name: "風速狗 (洗翠的樣子)", name_en: "Hisuian Arcanine", type: "岩石", s1: "Master 3", s2: "Master 7", s3: "Master 13", s4: "Master 8" },
+          { name: "卡蒂狗 (洗翠的樣子)", name_en: "Growlithe(Hisuian)", type: "岩石", s1: "Basic 2", s2: "Great 1", s3: "Ultra 2", s4: "Ultra 1" }, { name: "風速狗 (洗翠的樣子)", name_en: "Arcanine(Hisuian)", type: "岩石", s1: "Master 3", s2: "Master 7", s3: "Master 13", s4: "Master 8" },
         ],
         slumbering: [
-          { name: "六尾 (阿羅拉的樣子)", name_en: "Alolan Vulpix", type: "冰", s1: "Basic 2", s2: "Great 1", s3: "Ultra 2", s4: "Great 2" }, { name: "九尾 (阿羅拉的樣子)", name_en: "Alolan Ninetales", type: "冰", s1: "Master 2", s2: "Master 6", s3: "Master 12", s4: "Master 7" },
+          { name: "六尾 (阿羅拉的樣子)", name_en: "Vulpix(Alolan)", type: "冰", s1: "Basic 2", s2: "Great 1", s3: "Ultra 2", s4: "Great 2" }, { name: "九尾 (阿羅拉的樣子)", name_en: "Ninetales(Alolan)", type: "冰", s1: "Master 2", s2: "Master 6", s3: "Master 12", s4: "Master 7" },
           { name: "皮寶寶", name_en: "Cleffa", type: "妖精", s1: "Basic 1", s2: "Basic 1", s3: "Great 2", s4: "Ultra 1" }, { name: "青綿鳥", name_en: "Swablu", type: "飛行", s1: "Basic 1", s2: "Basic 1", s3: "Great 1", s4: "Great 1" },
           { name: "海豹球", name_en: "Spheal", type: "冰", s1: "Basic 1", s2: "Basic 1", s3: "Great 1", s4: "Great 1" }, { name: "海魔獅", name_en: "Sealeo", type: "冰", s1: "Basic 2", s2: "Great 1", s3: "Ultra 2", s4: "Ultra 1" },
           { name: "帝牙海獅", name_en: "Walrein", type: "冰", s1: "Ultra 2", s2: "Master 1", s3: "Master 7", s4: "Master 2" }, { name: "小福蛋", name_en: "Happiny", type: "一般", s1: "Basic 1", s2: "Basic 5", s3: "Ultra 1", s4: "Great 1" },
@@ -5750,7 +5751,7 @@
       unlockGoalText_en: "240 Sleep Styles",
       snorlaxMultiplier: "2.65x",
       berriesMode: "fixed",
-      favoriteBerries: ["榴石果","櫻子果","芒念果"],
+      favoriteBerries: ["金枕果","櫻子果","芒芒果"],
       favoriteTypes: ["草","格鬥","超能"],
       hasExpertMode: false,
       snorlaxEnergyTiers: [{ rank: "Basic 1", energy: 0 }, { rank: "Great 1", energy: 97031 }, { rank: "Ultra 1", energy: 328610 }, { rank: "Master 1", energy: 675330 }, { rank: "Master 5", energy: 1075709 }, { rank: "Master 10", energy: 1825483 }, { rank: "Master 15", energy: 2925574 }, { rank: "Master 20", energy: 5193272 }],
@@ -5778,7 +5779,7 @@
           { name: "百變怪", name_en: "Ditto", type: "一般", s1: "Basic 4", s2: "Great 3", s3: "-", s4: "Great 4" }, { name: "波克基古", name_en: "Togetic", type: "妖精", s1: "Basic 3", s2: "Great 2", s3: "Ultra 3", s4: "Great 3" },
           { name: "天然雀", name_en: "Natu", type: "超能力", s1: "Basic 1", s2: "Basic 4", s3: "Great 5", s4: "Basic 5" }, { name: "太陽伊布", name_en: "Espeon", type: "超能力", s1: "Ultra 4", s2: "Master 3", s3: "Master 9", s4: "Master 4" },
           { name: "果然翁", name_en: "Wobbuffet", type: "超能力", s1: "Basic 1", s2: "Basic 2", s3: "Great 3", s4: "Ultra 1" }, { name: "火稚雞", name_en: "Torchic", type: "火", s1: "Basic 1", s2: "Basic 4", s3: "Great 5", s4: "Basic 5" },
-          { name: "拉魯拉絲", name_en: "Ralts", type: "超能力", s1: "Basic 1", s2: "Basic 2", s3: "Great 3", s4: "Great 1" }, { name: "奇鲁莉安", name_en: "Kirlia", type: "超能力", s1: "Basic 5", s2: "Great 4", s3: "Ultra 5", s4: "Ultra 1" },
+          { name: "拉魯拉絲", name_en: "Ralts", type: "超能力", s1: "Basic 1", s2: "Basic 2", s3: "Great 3", s4: "Great 1" }, { name: "奇魯莉安", name_en: "Kirlia", type: "超能力", s1: "Basic 5", s2: "Great 4", s3: "Ultra 5", s4: "Ultra 1" },
           { name: "沙奈朵", name_en: "Gardevoir", type: "超能力", s1: "Master 1", s2: "Master 5", s3: "Master 11", s4: "Master 6" }, { name: "克雷色利亞", name_en: "Cresselia", type: "超能力", s1: "Master 3", s2: "Master 7", s3: "Master 13", s4: "-" },
           { name: "食夢夢", name_en: "Munna", type: "超能力", s1: "Basic 1", s2: "Basic 4", s3: "Great 5", s4: "-" }, { name: "夢夢蝕", name_en: "Musharna", type: "超能力", s1: "Master 1", s2: "Master 5", s3: "Master 11", s4: "-" },
           { name: "咚咚鼠", name_en: "Dedenne", type: "電", s1: "Great 1", s2: "Great 5", s3: "Master 1", s4: "Ultra 1" },
@@ -5807,7 +5808,7 @@
       unlockGoalText_en: "340 Sleep Styles",
       snorlaxMultiplier: "3.4x",
       berriesMode: "fixed",
-      favoriteBerries: ["異奇果","檬果","靛莓果"],
+      favoriteBerries: ["萄葡果","墨莓果","靛莓果"],
       favoriteTypes: ["電","幽靈","鋼"],
       hasExpertMode: false,
       snorlaxEnergyTiers: [{ rank: "Basic 1", energy: 0 }, { rank: "Great 1", energy: 151061 }, { rank: "Ultra 1", energy: 511595 }, { rank: "Master 1", energy: 1038306 }, { rank: "Master 5", energy: 1582395 }, { rank: "Master 10", energy: 2476059 }, { rank: "Master 15", energy: 3744954 }, { rank: "Master 20", energy: 6674166 }],
@@ -5823,7 +5824,7 @@
           { name: "隨風球", name_en: "Drifblim", type: "幽靈", s1: "Ultra 2", s2: "Master 1", s3: "Master 7", s4: "-" }, { name: "烏鴉頭頭", name_en: "Honchkrow", type: "惡", s1: "Ultra 5", s2: "Master 4", s3: "Master 10", s4: "Master 5" },
           { name: "南瓜精", name_en: "Pumpkaboo", type: "幽靈", s1: "Basic 1", s2: "Basic 3", s3: "Great 4", s4: "Master 1" }, { name: "南瓜怪人", name_en: "Gourgeist", type: "幽靈", s1: "Ultra 5", s2: "Master 4", s3: "Master 10", s4: "Master 5" },
           { name: "強顎雞母蟲", name_en: "Grubbin", type: "蟲", s1: "Basic 1", s2: "Basic 4", s3: "Great 5", s4: "Basic 5" }, { name: "蟲電寶", name_en: "Charjabug", type: "蟲", s1: "Great 1", s2: "Great 5", s3: "Master 1", s4: "Ultra 1" },
-          { name: "鍬農炮蟲", name_en: "Vikavolt", type: "蟲", s1: "Master 4", s2: "Master 8", s3: "Master 14", s4: "Master 9" }, { name: "謎擬Q", name_en: "Mimikyu", type: "幽靈", s1: "Great 5", s2: "Ultra 4", s3: "Master 5", s4: "Ultra 5" },
+          { name: "鍬農炮蟲", name_en: "Vikavolt", type: "蟲", s1: "Master 4", s2: "Master 8", s3: "Master 14", s4: "Master 9" }, { name: "謎擬Ｑ", name_en: "Mimikyu", type: "幽靈", s1: "Great 5", s2: "Ultra 4", s3: "Master 5", s4: "Ultra 5" },
           { name: "夢妖", name_en: "Misdreavus", type: "幽靈", s1: "Basic 5", s2: "Great 4", s3: "Ultra 5", s4: "-" }, { name: "夢妖魔", name_en: "Mismagius", type: "幽靈", s1: "Master 1", s2: "Master 5", s3: "Master 11", s4: "-" },
         ],
         snoozing: [
@@ -5841,7 +5842,7 @@
         slumbering: [
           { name: "小磁怪", name_en: "Magnemite", type: "鋼", s1: "Basic 1", s2: "Basic 1", s3: "Basic 4", s4: "-" }, { name: "三合一磁怪", name_en: "Magneton", type: "鋼", s1: "Basic 1", s2: "Basic 4", s3: "Great 5", s4: "-" },
           { name: "皮丘", name_en: "Pichu", type: "電", s1: "Basic 1", s2: "Basic 1", s3: "Basic 4", s4: "Great 1" }, { name: "皮寶寶", name_en: "Cleffa", type: "妖精", s1: "Basic 1", s2: "Basic 1", s3: "Basic 5", s4: "Ultra 1" },
-          { name: "大綱蛇", name_en: "Steelix", type: "鋼", s1: "Ultra 4", s2: "Master 3", s3: "-", s4: "-" }, { name: "大嘴娃", name_en: "Mawile", type: "鋼", s1: "Ultra 1", s2: "Ultra 5", s3: "Master 6", s4: "Master 1" },
+          { name: "大鋼蛇", name_en: "Steelix", type: "鋼", s1: "Ultra 4", s2: "Master 3", s3: "-", s4: "-" }, { name: "大嘴娃", name_en: "Mawile", type: "鋼", s1: "Ultra 1", s2: "Ultra 5", s3: "Master 6", s4: "Master 1" },
           { name: "可可多拉", name_en: "Aron", type: "鋼", s1: "Basic 1", s2: "Basic 4", s3: "Great 5", s4: "Basic 5" }, { name: "可多拉", name_en: "Lairon", type: "鋼", s1: "Great 1", s2: "Great 5", s3: "Master 1", s4: "Ultra 1" },
           { name: "波士可多拉", name_en: "Aggron", type: "鋼", s1: "Master 3", s2: "Master 7", s3: "Master 13", s4: "Master 8" }, { name: "自爆磁怪", name_en: "Magnezone", type: "鋼", s1: "Ultra 5", s2: "Master 4", s3: "Master 10", s4: "-" },
           { name: "托戈德瑪爾", name_en: "Togedemaru", type: "鋼", s1: "Ultra 2", s2: "Master 1", s3: "Master 7", s4: "Master 2" }, { name: "毒電嬰", name_en: "Toxel", type: "毒", s1: "Basic 1", s2: "Basic 3", s3: "Great 4", s4: "Basic 4" },
@@ -5861,7 +5862,7 @@
       unlockGoalText_en: "450 Sleep Styles",
       snorlaxMultiplier: "4.2x",
       berriesMode: "fixed",
-      favoriteBerries: ["零餘果","木子果","巧可果"],
+      favoriteBerries: ["零餘果","木子果","番荔果"],
       favoriteTypes: ["毒","蟲","龍"],
       hasExpertMode: false,
       snorlaxEnergyTiers: [{ rank: "Basic 1", energy: 0 }, { rank: "Great 1", energy: 198585 }, { rank: "Ultra 1", energy: 654607 }, { rank: "Master 1", energy: 1325740 }, { rank: "Master 5", energy: 2015408 }, { rank: "Master 10", energy: 3179971 }, { rank: "Master 15", energy: 4815792 }, { rank: "Master 20", energy: 8528976 }],
@@ -5940,7 +5941,7 @@
           { name: "鬼斯", name_en: "Gastly", type: "幽靈", s1: "Basic 1", s2: "Basic 5", s3: "-", s4: "-" }, { name: "鬼斯通", name_en: "Haunter", type: "幽靈", s1: "Great 4", s2: "Ultra 3", s3: "-", s4: "-" },
           { name: "凱羅斯", name_en: "Pinsir", type: "蟲", s1: "Ultra 2", s2: "Master 1", s3: "Master 7", s4: "Master 2" }, { name: "菊草葉", name_en: "Chikorita", type: "草", s1: "Basic 2", s2: "Great 1", s3: "-", s4: "Great 2" },
           { name: "月桂葉", name_en: "Bayleef", type: "草", s1: "Great 4", s2: "Ultra 3", s3: "-", s4: "Ultra 4" }, { name: "大竺葵", name_en: "Meganium", type: "草", s1: "Master 5", s2: "Master 9", s3: "Master 15", s4: "Master 10" },
-          { name: "烏波 (帕底亞的樣子)", name_en: "Paldean Wooper", type: "毒", s1: "Great 2", s2: "Ultra 1", s3: "-", s4: "Master 1" }, { name: "月亮伊布", name_en: "Umbreon", type: "惡", s1: "Master 5", s2: "Master 9", s3: "-", s4: "Master 10" },
+          { name: "烏波 (帕底亞的樣子)", name_en: "Wooper(Paldean)", type: "毒", s1: "Great 2", s2: "Ultra 1", s3: "-", s4: "Master 1" }, { name: "月亮伊布", name_en: "Umbreon", type: "惡", s1: "Master 5", s2: "Master 9", s3: "-", s4: "Master 10" },
           { name: "黑暗鴉", name_en: "Murkrow", type: "惡", s1: "Ultra 1", s2: "Ultra 5", s3: "-", s4: "Master 1" }, { name: "壺壺", name_en: "Shuckle", type: "蟲", s1: "Master 4", s2: "Master 8", s3: "-", s4: "Master 9" },
           { name: "赫拉克羅斯", name_en: "Heracross", type: "蟲", s1: "Ultra 2", s2: "Master 1", s3: "Master 7", s4: "Master 2" }, { name: "狃拉", name_en: "Sneasel", type: "惡", s1: "Ultra 1", s2: "Ultra 5", s3: "-", s4: "Master 1" },
           { name: "信使鳥", name_en: "Delibird", type: "飛行", s1: "Ultra 3", s2: "Master 2", s3: "Master 8", s4: "Master 3" }, { name: "戴魯比", name_en: "Houndour", type: "惡", s1: "Basic 2", s2: "Great 1", s3: "-", s4: "Great 2" },
@@ -5955,14 +5956,14 @@
           { name: "瑪狃拉", name_en: "Weavile", type: "惡", s1: "Master 7", s2: "Master 11", s3: "-", s4: "Master 12" }, { name: "葉伊布", name_en: "Leafeon", type: "草", s1: "Master 5", s2: "Master 9", s3: "-", s4: "Master 10" },
           { name: "南瓜精", name_en: "Pumpkaboo", type: "幽靈", s1: "Great 1", s2: "Great 5", s3: "-", s4: "Master 1" }, { name: "南瓜怪人", name_en: "Gourgeist", type: "幽靈", s1: "Master 7", s2: "Master 11", s3: "-", s4: "Master 12" },
           { name: "嗡蝠", name_en: "Noibat", type: "龍", s1: "Great 1", s2: "Great 5", s3: "-", s4: "Ultra 1" }, { name: "音波龍", name_en: "Noivern", type: "龍", s1: "Ultra 4", s2: "Master 3", s3: "-", s4: "Master 4" },
-          { name: "謎擬Q", name_en: "Mimikyu", type: "幽靈", s1: "Master 2", s2: "Master 6", s3: "-", s4: "Master 7" }, { name: "老翁龍", name_en: "Drampa", type: "龍", s1: "Master 4", s2: "Master 8", s3: "-", s4: "Master 9" },
+          { name: "謎擬Ｑ", name_en: "Mimikyu", type: "幽靈", s1: "Master 2", s2: "Master 6", s3: "-", s4: "Master 7" }, { name: "老翁龍", name_en: "Drampa", type: "龍", s1: "Master 4", s2: "Master 8", s3: "-", s4: "Master 9" },
           { name: "顫弦蠑螈 (高調的樣子)", name_en: "Toxtricity Amped Form", type: "毒", s1: "Master 7", s2: "Master 11", s3: "-", s4: "Master 12" }, { name: "顫弦蠑螈 (低調的樣子)", name_en: "Toxtricity Low Key Form", type: "毒", s1: "Master 7", s2: "Master 11", s3: "-", s4: "Master 12" },
           { name: "新葉喵", name_en: "Sprigatito", type: "草", s1: "Great 1", s2: "Great 5", s3: "-", s4: "Ultra 1" }, { name: "蒂蕾喵", name_en: "Floragato", type: "草", s1: "Ultra 2", s2: "Master 1", s3: "-", s4: "Master 2" },
           { name: "魔幻假面喵", name_en: "Meowscarada", type: "惡", s1: "Master 7", s2: "Master 11", s3: "-", s4: "Master 12" }, { name: "土王", name_en: "Clodsire", type: "毒", s1: "Master 2", s2: "Master 6", s3: "-", s4: "Master 7" },
           { name: "哎呀球菇", name_en: "Foongus", type: "毒", s1: "Great 1", s2: "Great 5", s3: "-", s4: "Ultra 1" }, { name: "敗露球菇", name_en: "Amoonguss", type: "毒", s1: "Ultra 4", s2: "Master 3", s3: "-", s4: "Master 4" },
           { name: "夢妖", name_en: "Misdreavus", type: "幽靈", s1: "Ultra 2", s2: "Master 1", s3: "-", s4: "-" }, { name: "夢妖魔", name_en: "Mismagius", type: "幽靈", s1: "Master 8", s2: "Master 12", s3: "-", s4: "-" },
           { name: "草苗龜", name_en: "Turtwig", type: "草", s1: "Great 1", s2: "Great 5", s3: "-", s4: "Ultra 1" }, { name: "樹林龜", name_en: "Grotle", type: "草", s1: "Ultra 2", s2: "Master 1", s3: "-", s4: "Master 2" },
-          { name: "雪吞蟲", name_en: "Snom", type: "冰", s1: "Great 2", s2: "Ultra 1", s3: "-", s4: "Ultra 2" }, { name: "雪绒蛾", name_en: "Frosmoth", type: "冰", s1: "Master 8", s2: "Master 12", s3: "-", s4: "Master 13" },
+          { name: "雪吞蟲", name_en: "Snom", type: "冰", s1: "Great 2", s2: "Ultra 1", s3: "-", s4: "Ultra 2" }, { name: "雪絨蛾", name_en: "Frosmoth", type: "冰", s1: "Master 8", s2: "Master 12", s3: "-", s4: "Master 13" },
         ],
         snoozing: [
           { name: "小火龍", name_en: "Charmander", type: "火", s1: "Basic 2", s2: "Great 1", s3: "-", s4: "Great 2" }, { name: "火恐龍", name_en: "Charmeleon", type: "火", s1: "Great 4", s2: "Ultra 3", s3: "-", s4: "Ultra 4" },
@@ -5996,7 +5997,7 @@
           { name: "巧鍛匠", name_en: "Tinkatuff", type: "妖精", s1: "Ultra 2", s2: "Master 1", s3: "-", s4: "Master 2" }, { name: "巨鍛匠", name_en: "Tinkaton", type: "妖精", s1: "Master 7", s2: "Master 11", s3: "-", s4: "-" },
           { name: "超夢", name_en: "Mewtwo", type: "超能力", s1: "Master 10", s2: "Master 14", s3: "Master 20", s4: "-" }, { name: "小火焰猴", name_en: "Chimchar", type: "火", s1: "Great 1", s2: "Great 5", s3: "-", s4: "Ultra 1" },
           { name: "木棉球", name_en: "Cottonee", type: "妖精", s1: "Great 2", s2: "Ultra 1", s3: "-", s4: "Ultra 2" }, { name: "風妖精", name_en: "Whimsicott", type: "妖精", s1: "Master 8", s2: "Master 12", s3: "-", s4: "Master 13" },
-          { name: "卡蒂狗 (洗翠的樣子)", name_en: "Hisuian Growlithe", type: "岩石", s1: "Great 2", s2: "Ultra 1", s3: "-", s4: "Ultra 2" }, { name: "風速狗 (洗翠的樣子)", name_en: "Hisuian Arcanine", type: "岩石", s1: "Master 8", s2: "Master 12", s3: "-", s4: "Master 13" },
+          { name: "卡蒂狗 (洗翠的樣子)", name_en: "Growlithe(Hisuian)", type: "岩石", s1: "Great 2", s2: "Ultra 1", s3: "-", s4: "Ultra 2" }, { name: "風速狗 (洗翠的樣子)", name_en: "Arcanine(Hisuian)", type: "岩石", s1: "Master 8", s2: "Master 12", s3: "-", s4: "Master 13" },
         ],
         slumbering: [
           { name: "傑尼龜", name_en: "Squirtle", type: "水", s1: "Basic 2", s2: "Great 1", s3: "-", s4: "Great 2" }, { name: "卡咪龜", name_en: "Wartortle", type: "水", s1: "Great 4", s2: "Ultra 3", s3: "-", s4: "Ultra 4" },
@@ -6288,21 +6289,21 @@
     "小拉達": "019", "Rattata": "019", "rattata": "019", "拉達": "020", "Raticate": "020", "raticate": "020",
     "阿柏蛇": "023", "Ekans": "023", "ekans": "023", "阿柏怪": "024", "Arbok": "024", "arbok": "024",
     "皮丘": "172", "Pichu": "172", "pichu": "172", "皮卡丘": "025", "Pikachu": "025", "pikachu": "025",
-    "皮卡丘（萬聖節）": "025-halloween", "皮卡丘 (萬聖節)": "025-halloween", "Pikachu (Halloween)": "025-halloween", "pikachu (halloween)": "025-halloween", "皮卡丘（佳節）": "025-holiday", "皮卡丘 (佳節)": "025-holiday",
-    "Pikachu (Holiday)": "025-holiday", "pikachu (holiday)": "025-holiday", "皮卡丘（船長）": "025-captain", "皮卡丘 (船長)": "025-captain", "Pikachu (Captain)": "025-captain", "pikachu (captain)": "025-captain",
+    "皮卡丘（萬聖節）": "025-halloween", "皮卡丘 (萬聖節)": "025-halloween", "Pikachu (Halloween)": "025-halloween", "Pikachu(Halloween)": "025-halloween", "pikachu (halloween)": "025-halloween", "pikachu(halloween)": "025-halloween", "皮卡丘（佳節）": "025-holiday", "皮卡丘 (佳節)": "025-holiday",
+    "Pikachu (Holiday)": "025-holiday", "Pikachu(Holiday)": "025-holiday", "pikachu (holiday)": "025-holiday", "pikachu(holiday)": "025-holiday", "皮卡丘（船長）": "025-captain", "皮卡丘 (船長)": "025-captain", "Pikachu (Captain)": "025-captain", "Pikachu(Captain)": "025-captain", "pikachu (captain)": "025-captain", "pikachu(captain)": "025-captain",
     "雷丘": "026", "Raichu": "026", "raichu": "026", "穿山鼠": "027", "Sandshrew": "027", "sandshrew": "027",
     "穿山王": "028", "Sandslash": "028", "sandslash": "028", "皮寶寶": "173", "Cleffa": "173", "cleffa": "173",
     "皮皮": "035", "Clefairy": "035", "clefairy": "035", "皮可西": "036", "Clefable": "036", "clefable": "036",
-    "六尾": "037", "Vulpix": "037", "vulpix": "037", "六尾（阿羅拉的樣子）": "037-alolanvulpix", "六尾 (阿羅拉的樣子)": "037-alolanvulpix", "Vulpix (Alolan Form)": "037-alolanvulpix",
+    "六尾": "037", "Vulpix": "037", "vulpix": "037", "六尾（阿羅拉的樣子）": "037-alolanvulpix", "六尾 (阿羅拉的樣子)": "037-alolanvulpix", "Vulpix(Alolan)": "037-alolanvulpix", "Alolan Vulpix": "037-alolanvulpix",
     "vulpix (alolan form)": "037-alolanvulpix", "九尾": "038", "Ninetales": "038", "ninetales": "038", "九尾（阿羅拉的樣子）": "038-alolanninetales", "九尾 (阿羅拉的樣子)": "038-alolanninetales",
-    "Ninetales (Alolan Form)": "038-alolanninetales", "ninetales (alolan form)": "038-alolanninetales", "寶寶丁": "174", "Igglybuff": "174", "igglybuff": "174", "胖丁": "039",
+    "Ninetales(Alolan)": "038-alolanninetales", "Alolan Ninetales": "038-alolanninetales", "ninetales (alolan form)": "038-alolanninetales", "寶寶丁": "174", "Igglybuff": "174", "igglybuff": "174", "胖丁": "039",
     "Jigglypuff": "039", "jigglypuff": "039", "胖可丁": "040", "Wigglytuff": "040", "wigglytuff": "040", "地鼠": "050",
     "Diglett": "050", "diglett": "050", "三地鼠": "051", "Dugtrio": "051", "dugtrio": "051", "喵喵": "052",
     "Meowth": "052", "meowth": "052", "貓老大": "053", "Persian": "053", "persian": "053", "可達鴨": "054",
     "Psyduck": "054", "psyduck": "054", "哥達鴨": "055", "Golduck": "055", "golduck": "055", "猴怪": "056",
     "Mankey": "056", "mankey": "056", "火爆猴": "057", "Primeape": "057", "primeape": "057", "卡蒂狗": "058",
-    "Growlithe": "058", "growlithe": "058", "卡蒂狗（洗翠的樣子）": "058-hisuiangrowlithe", "卡蒂狗 (洗翠的樣子)": "058-hisuiangrowlithe", "Growlithe (Hisuian Form)": "058-hisuiangrowlithe", "growlithe (hisuian form)": "058-hisuiangrowlithe", "Hisuian Growlithe": "058-hisuiangrowlithe", "hisuian growlithe": "058-hisuiangrowlithe",
-    "風速狗": "059", "Arcanine": "059", "arcanine": "059", "風速狗（洗翠的樣子）": "059-hisuianarcanine", "風速狗 (洗翠的樣子)": "059-hisuianarcanine", "Arcanine (Hisuian Form)": "059-hisuianarcanine", "arcanine (hisuian form)": "059-hisuianarcanine", "Hisuian Arcanine": "059-hisuianarcanine", "hisuian arcanine": "059-hisuianarcanine", "喇叭芽": "069",
+    "Growlithe": "058", "growlithe": "058", "卡蒂狗（洗翠的樣子）": "058-hisuiangrowlithe", "卡蒂狗 (洗翠的樣子)": "058-hisuiangrowlithe", "Growlithe(Hisuian)": "058-hisuiangrowlithe", "growlithe (hisuian form)": "058-hisuiangrowlithe", "Hisuian Growlithe": "058-hisuiangrowlithe", "hisuian growlithe": "058-hisuiangrowlithe",
+    "風速狗": "059", "Arcanine": "059", "arcanine": "059", "風速狗（洗翠的樣子）": "059-hisuianarcanine", "風速狗 (洗翠的樣子)": "059-hisuianarcanine", "Arcanine(Hisuian)": "059-hisuianarcanine", "arcanine (hisuian form)": "059-hisuianarcanine", "Hisuian Arcanine": "059-hisuianarcanine", "hisuian arcanine": "059-hisuianarcanine", "喇叭芽": "069",
     "Bellsprout": "069", "bellsprout": "069", "口呆花": "070", "Weepinbell": "070", "weepinbell": "070", "大食花": "071",
     "Victreebel": "071", "victreebel": "071", "小拳石": "074", "Geodude": "074", "geodude": "074", "隆隆石": "075",
     "Graveler": "075", "graveler": "075", "隆隆岩": "076", "Golem": "076", "golem": "076", "呆呆獸": "079",
@@ -6312,14 +6313,14 @@
     "Farfetch'd": "083", "farfetch'd": "083", "嘟嘟": "084", "Doduo": "084", "doduo": "084", "嘟嘟利": "085",
     "Dodrio": "085", "dodrio": "085", "鬼斯": "092", "Gastly": "092", "gastly": "092", "鬼斯通": "093",
     "Haunter": "093", "haunter": "093", "耿鬼": "094", "Gengar": "094", "gengar": "094", "大岩蛇": "095",
-    "Onix": "095", "onix": "095", "大綱蛇": "208", "Steelix": "208", "steelix": "208", "卡拉卡拉": "104",
+    "Onix": "095", "onix": "095", "大鋼蛇": "208", "大綱蛇": "208", "Steelix": "208", "steelix": "208", "卡拉卡拉": "104",
     "Cubone": "104", "cubone": "104", "嘎啦嘎啦": "105", "Marowak": "105", "marowak": "105", "小福蛋": "440",
     "Happiny": "440", "happiny": "440", "吉利蛋": "113", "Chansey": "113", "chansey": "113", "幸福蛋": "242",
     "Blissey": "242", "blissey": "242", "袋獸": "115", "Kangaskhan": "115", "kangaskhan": "115", "魔尼尼": "439",
     "Mime Jr.": "439", "mime jr.": "439", "魔牆人偶": "122", "Mr. Mime": "122", "mr. mime": "122", "凱羅斯": "127",
     "Pinsir": "127", "pinsir": "127", "百變怪": "132", "Ditto": "132", "ditto": "132", "伊布": "133",
-    "Eevee": "133", "eevee": "133", "伊布（佳節）": "133-holiday", "伊布 (佳節)": "133-holiday", "Eevee (Holiday)": "133-holiday", "eevee (holiday)": "133-holiday",
-    "伊布（萬聖節）": "133-halloween", "伊布 (萬聖節)": "133-halloween", "Eevee (Halloween)": "133-halloween", "eevee (halloween)": "133-halloween", "水伊布": "134", "Vaporeon": "134",
+    "Eevee": "133", "eevee": "133", "伊布（佳節）": "133-holiday", "伊布 (佳節)": "133-holiday", "Eevee (Holiday)": "133-holiday", "Eevee(Holiday)": "133-holiday", "eevee (holiday)": "133-holiday", "eevee(holiday)": "133-holiday",
+    "伊布（萬聖節）": "133-halloween", "伊布 (萬聖節)": "133-halloween", "Eevee (Halloween)": "133-halloween", "Eevee(Halloween)": "133-halloween", "eevee (halloween)": "133-halloween", "eevee(halloween)": "133-halloween", "水伊布": "134", "Vaporeon": "134",
     "vaporeon": "134", "雷伊布": "135", "Jolteon": "135", "jolteon": "135", "火伊布": "136", "Flareon": "136",
     "flareon": "136", "太陽伊布": "196", "Espeon": "196", "espeon": "196", "月亮伊布": "197", "Umbreon": "197",
     "umbreon": "197", "葉伊布": "470", "Leafeon": "470", "leafeon": "470", "冰伊布": "471", "Glaceon": "471",
@@ -6336,7 +6337,7 @@
     "xatu": "178", "咩利羊": "179", "Mareep": "179", "mareep": "179", "茸茸羊": "180", "Flaaffy": "180",
     "flaaffy": "180", "電龍": "181", "Ampharos": "181", "ampharos": "181", "盆才怪": "438", "Bonsly": "438",
     "bonsly": "438", "樹才怪": "185", "Sudowoodo": "185", "sudowoodo": "185", "烏波": "194", "Wooper": "194",
-    "wooper": "194", "烏波（帕底亞的樣子）": "194-paldeanwooper", "烏波 (帕底亞的樣子)": "194-paldeanwooper", "Wooper (Paldea Form)": "194-paldeanwooper", "wooper (paldea form)": "194-paldeanwooper", "沼王": "195",
+    "wooper": "194", "烏波（帕底亞的樣子）": "194-paldeanwooper", "烏波 (帕底亞的樣子)": "194-paldeanwooper", "Wooper(Paldean)": "194-paldeanwooper", "Paldean Wooper": "194-paldeanwooper", "paldean wooper": "194-paldeanwooper", "wooper (paldea form)": "194-paldeanwooper", "wooper (paldean form)": "194-paldeanwooper", "沼王": "195",
     "Quagsire": "195", "quagsire": "195", "土王": "980", "Clodsire": "980", "clodsire": "980", "黑暗鴉": "198",
     "Murkrow": "198", "murkrow": "198", "烏鴉頭頭": "430", "Honchkrow": "430", "honchkrow": "430", "小果然": "360",
     "Wynaut": "360", "wynaut": "360", "果然翁": "202", "Wobbuffet": "202", "wobbuffet": "202", "夢妖": "200",
@@ -6352,7 +6353,7 @@
     "Torchic": "255", "torchic": "255", "力壯雞": "256", "Combusken": "256", "combusken": "256", "火焰雞": "257",
     "Blaziken": "257", "blaziken": "257", "水躍魚": "258", "Mudkip": "258", "mudkip": "258", "沼躍魚": "259",
     "Marshtomp": "259", "marshtomp": "259", "巨沼怪": "260", "Swampert": "260", "swampert": "260", "拉魯拉絲": "280",
-    "Ralts": "280", "ralts": "280", "奇鲁莉安": "281", "Kirlia": "281", "kirlia": "281", "沙奈朵": "282",
+    "Ralts": "280", "ralts": "280", "奇魯莉安": "281", "奇鲁莉安": "281", "Kirlia": "281", "kirlia": "281", "沙奈朵": "282",
     "Gardevoir": "282", "gardevoir": "282", "艾路雷朵": "475", "Gallade": "475", "gallade": "475", "懶人獺": "287",
     "Slakoth": "287", "slakoth": "287", "過動猿": "288", "Vigoroth": "288", "vigoroth": "288", "請假王": "289",
     "Slaking": "289", "slaking": "289", "勾魂眼": "302", "Sableye": "302", "sableye": "302", "大嘴娃": "303",
@@ -6364,7 +6365,7 @@
     "Flygon": "330", "flygon": "330", "青綿鳥": "333", "Swablu": "333", "swablu": "333", "七夕青鳥": "334",
     "Altaria": "334", "altaria": "334", "怨影娃娃": "353", "Shuppet": "353", "shuppet": "353", "詛咒娃娃": "354",
     "Banette": "354", "banette": "354", "阿勃梭魯": "359", "Absol": "359", "absol": "359", "海豹球": "363",
-    "Spheal": "363", "spheal": "363", "海豹球（佳節）": "363-holiday", "海豹球 (佳節)": "363-holiday", "Spheal (Holiday)": "363-holiday", "spheal (holiday)": "363-holiday",
+    "Spheal": "363", "spheal": "363", "海豹球（佳節）": "363-holiday", "海豹球 (佳節)": "363-holiday", "Spheal (Holiday)": "363-holiday", "Spheal(Holiday)": "363-holiday", "spheal (holiday)": "363-holiday", "spheal(holiday)": "363-holiday",
     "海魔獅": "364", "Sealeo": "364", "sealeo": "364", "帝牙海獅": "365", "Walrein": "365", "walrein": "365",
     "寶貝龍": "371", "Bagon": "371", "bagon": "371", "甲殼龍": "372", "Shelgon": "372", "shelgon": "372",
     "暴飛龍": "373", "Salamence": "373", "salamence": "373", "拉帝亞斯": "380", "Latias": "380", "latias": "380",
@@ -6379,8 +6380,8 @@
     "利歐路": "447", "Riolu": "447", "riolu": "447", "路卡利歐": "448", "Lucario": "448", "lucario": "448",
     "不良蛙": "453", "Croagunk": "453", "croagunk": "453", "毒骷蛙": "454", "Toxicroak": "454", "toxicroak": "454",
     "雪笠怪": "459", "Snover": "459", "snover": "459", "暴雪王": "460", "Abomasnow": "460", "abomasnow": "460",
-    "雪吞蟲": "872", "Snom": "872", "snom": "872", "雪绒蛾": "873", "雪絨蛾": "873", "Frosmoth": "873", "frosmoth": "873",
-    "利歐路（佳節）": "447-holiday", "利歐路 (佳節)": "447-holiday", "Riolu (Holiday)": "447-holiday", "riolu (holiday)": "447-holiday",
+    "雪吞蟲": "872", "Snom": "872", "snom": "872", "雪絨蛾": "873", "雪绒蛾": "873", "Frosmoth": "873", "frosmoth": "873",
+    "利歐路（佳節）": "447-holiday", "利歐路 (佳節)": "447-holiday", "Riolu (Holiday)": "447-holiday", "Riolu(Holiday)": "447-holiday", "riolu (holiday)": "447-holiday", "riolu(holiday)": "447-holiday",
     "克雷色利亞": "488", "Cresselia": "488", "cresselia": "488", "達克萊伊": "491", "Darkrai": "491", "darkrai": "491",
     "食夢夢": "517", "Munna": "517", "munna": "517", "夢夢蝕": "518", "Musharna": "518", "musharna": "518",
     "木棉球": "546", "Cottonee": "546", "cottonee": "546", "風妖精": "547", "Whimsicott": "547", "whimsicott": "547",
@@ -6389,21 +6390,21 @@
     "毛頭小鷹": "627", "Rufflet": "627", "rufflet": "627", "勇士雄鷹": "628", "Braviary": "628", "braviary": "628",
     "寶寶暴龍": "696", "Tyrunt": "696", "tyrunt": "696", "怪顎龍": "697", "Tyrantrum": "697", "tyrantrum": "697",
     "摔角鷹人": "701", "Hawlucha": "701", "hawlucha": "701", "咚咚鼠": "702", "Dedenne": "702", "dedenne": "702",
-    "南瓜精 (小顆種)": "710", "南瓜精（小顆種）": "710", "Pumpkaboo (Small Variety)": "710", "pumpkaboo (small variety)": "710", "南瓜精 (中顆種)": "710", "南瓜精（中顆種）": "710",
-    "Pumpkaboo (Medium Variety)": "710", "pumpkaboo (medium variety)": "710", "南瓜精 (大顆種)": "710", "南瓜精（大顆種）": "710", "Pumpkaboo (Large Variety)": "710", "pumpkaboo (large variety)": "710",
-    "南瓜精 (巨顆種)": "710", "南瓜精（巨顆種）": "710", "Pumpkaboo (Jumbo Variety)": "710", "pumpkaboo (jumbo variety)": "710", "南瓜怪人 (小顆種)": "711", "南瓜怪人（小顆種）": "711",
-    "Gourgeist (Small Variety)": "711", "gourgeist (small variety)": "711", "南瓜怪人 (中顆種)": "711", "南瓜怪人（中顆種）": "711", "Gourgeist (Medium Variety)": "711", "gourgeist (medium variety)": "711",
-    "南瓜怪人 (大顆種)": "711", "南瓜怪人（大顆種）": "711", "Gourgeist (Large Variety)": "711", "gourgeist (large variety)": "711", "南瓜怪人 (巨顆種)": "711", "南瓜怪人（巨顆種）": "711",
-    "Gourgeist (Jumbo Variety)": "711", "gourgeist (jumbo variety)": "711", "嗡蝠": "714", "Noibat": "714", "noibat": "714", "音波龍": "715",
+    "南瓜精 (小顆種)": "710", "南瓜精（小顆種）": "710", "Pumpkaboo (Small Variety)": "710", "Pumpkaboo(Small)": "710", "pumpkaboo (small variety)": "710", "pumpkaboo(small)": "710", "南瓜精 (中顆種)": "710", "南瓜精（中顆種）": "710",
+    "Pumpkaboo (Medium Variety)": "710", "Pumpkaboo(Medium)": "710", "pumpkaboo (medium variety)": "710", "pumpkaboo(medium)": "710", "南瓜精 (大顆種)": "710", "南瓜精（大顆種）": "710", "Pumpkaboo (Large Variety)": "710", "Pumpkaboo(Large)": "710", "pumpkaboo (large variety)": "710", "pumpkaboo(large)": "710",
+    "南瓜精 (巨顆種)": "710", "南瓜精（巨顆種）": "710", "Pumpkaboo (Jumbo Variety)": "710", "Pumpkaboo(Jumbo)": "710", "pumpkaboo (jumbo variety)": "710", "pumpkaboo(jumbo)": "710", "南瓜怪人 (小顆種)": "711", "南瓜怪人（小顆種）": "711",
+    "Gourgeist (Small Variety)": "711", "Gourgeist(Small)": "711", "gourgeist (small variety)": "711", "gourgeist(small)": "711", "南瓜怪人 (中顆種)": "711", "南瓜怪人（中顆種）": "711", "Gourgeist (Medium Variety)": "711", "Gourgeist(Medium)": "711", "gourgeist (medium variety)": "711", "gourgeist(medium)": "711",
+    "南瓜怪人 (大顆種)": "711", "南瓜怪人（大顆種）": "711", "Gourgeist (Large Variety)": "711", "Gourgeist(Large)": "711", "gourgeist (large variety)": "711", "gourgeist(large)": "711", "南瓜怪人 (巨顆種)": "711", "南瓜怪人（巨顆種）": "711",
+    "Gourgeist (Jumbo Variety)": "711", "Gourgeist(Jumbo)": "711", "gourgeist (jumbo variety)": "711", "gourgeist(jumbo)": "711", "嗡蝠": "714", "Noibat": "714", "noibat": "714", "音波龍": "715",
     "Noivern": "715", "noivern": "715", "強顎雞母蟲": "736", "Grubbin": "736", "grubbin": "736", "蟲電寶": "737",
     "Charjabug": "737", "charjabug": "737", "鍬農炮蟲": "738", "Vikavolt": "738", "vikavolt": "738", "萌虻": "742",
     "Cutiefly": "742", "cutiefly": "742", "蝶結萌虻": "743", "Ribombee": "743", "ribombee": "743", "童偶熊": "759",
     "Stufful": "759", "stufful": "759", "穿著熊": "760", "Bewear": "760", "bewear": "760", "花療環環": "764",
-    "Comfey": "764", "comfey": "764", "托戈德瑪爾": "777", "Togedemaru": "777", "togedemaru": "777", "謎擬Q": "778",
+    "Comfey": "764", "comfey": "764", "托戈德瑪爾": "777", "Togedemaru": "777", "togedemaru": "777", "謎擬Ｑ": "778", "謎擬Q": "778",
     "Mimikyu": "778", "mimikyu": "778", "老翁龍": "780", "Drampa": "780", "drampa": "780", "古月鳥": "845",
     "Cramorant": "845", "cramorant": "845", "毒電嬰": "848", "Toxel": "848", "toxel": "848", "顫弦蠑螈（高調的樣子）": "849",
-    "顫弦蠑螈 (高調的樣子)": "849", "Toxtricity (Amped Form)": "849", "toxtricity (amped form)": "849", "顫弦蠑螈（低調的樣子）": "849-toxtricitylowkeyform", "顫弦蠑螈 (低調的樣子)": "849-toxtricitylowkeyform", "Toxtricity (Low Key Form)": "849-toxtricitylowkeyform",
-    "toxtricity (low key form)": "849-toxtricitylowkeyform", "新葉喵": "906", "Sprigatito": "906", "sprigatito": "906", "蒂蕾喵": "907", "Floragato": "907",
+    "顫弦蠑螈 (高調的樣子)": "849", "Toxtricity (Amped Form)": "849", "Toxtricity(Amped)": "849", "toxtricity (amped form)": "849", "toxtricity(amped)": "849", "顫弦蠑螈（低調的樣子）": "849-toxtricitylowkeyform", "顫弦蠑螈 (低調的樣子)": "849-toxtricitylowkeyform", "Toxtricity (Low Key Form)": "849-toxtricitylowkeyform", "Toxtricity(Low Key)": "849-toxtricitylowkeyform",
+    "toxtricity (low key form)": "849-toxtricitylowkeyform", "toxtricity(low key)": "849-toxtricitylowkeyform", "新葉喵": "906", "Sprigatito": "906", "sprigatito": "906", "蒂蕾喵": "907", "Floragato": "907",
     "floragato": "907", "魔幻假面喵": "908", "Meowscarada": "908", "meowscarada": "908", "呆火鱷": "909", "Fuecoco": "909",
     "fuecoco": "909", "炙燙鱷": "910", "Crocalor": "910", "crocalor": "910", "骨紋巨聲鱷": "911", "Skeledirge": "911",
     "skeledirge": "911", "潤水鴨": "912", "Quaxly": "912", "quaxly": "912", "湧躍鴨": "913", "Quaxwell": "913",
@@ -6412,7 +6413,7 @@
     "pawmot": "923", "小鍛匠": "957", "Tinkatink": "957", "tinkatink": "957", "巧鍛匠": "958", "Tinkatuff": "958",
     "tinkatuff": "958", "巨鍛匠": "959", "Tinkaton": "959", "tinkaton": "959", "走鯨": "974", "Cetoddle": "974",
     "cetoddle": "974", "浩大鯨": "975", "Cetitan": "975", "cetitan": "975", "南瓜精": "710", "Pumpkaboo": "710",
-    "pumpkaboo": "710", "南瓜怪人": "711", "Gourgeist": "711", "gourgeist": "711", "大鋼蛇": "208", "奇魯莉安": "281"
+    "pumpkaboo": "710", "南瓜怪人": "711", "Gourgeist": "711", "gourgeist": "711"
   };
 
   function getActiveIslandSpawns(island, isExpert) {
@@ -9018,18 +9019,18 @@
     {"id":"23","formatted_no":"023","name_cn":"阿柏蛇","name_en":"Ekans","name_jp":"アーボ","specialty":"樹果","interval":"01:23:20","skill_rate":"3.30%","main_skill":"活力填充S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/023.png"},
     {"id":"24","formatted_no":"024","name_cn":"阿柏怪","name_en":"Arbok","name_jp":"アーボック","specialty":"樹果","interval":"00:56:40","skill_rate":"5.70%","main_skill":"活力填充S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/024.png"},
     {"id":"25","formatted_no":"025","name_cn":"皮卡丘","name_en":"Pikachu","name_jp":"ピカチュウ","specialty":"樹果","interval":"00:45:00","skill_rate":"2.10%","main_skill":"能量填充S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/025.png"},
-    {"id":"9001","formatted_no":"9001","name_cn":"皮卡丘（萬聖節）","name_en":"Pikachu (Halloween)","name_jp":"ピカチュウ (ハロウィン)","specialty":"樹果","interval":"00:41:40","skill_rate":"2.80%","main_skill":"能量填充S（隨機）","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/025-halloween.png"},
-    {"id":"9002","formatted_no":"9002","name_cn":"皮卡丘（佳節）","name_en":"Pikachu (Holiday)","name_jp":"ピカチュウ (ホリデー)","specialty":"技能","interval":"00:41:40","skill_rate":"4.20%","main_skill":"夢之碎片獲取S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/025-holiday.png"},
-    {"id":"9007","formatted_no":"9007","name_cn":"皮卡丘（船長）","name_en":"Pikachu (Captain)","name_jp":"ピカチュウ (キャプテン)","specialty":"樹果","interval":"00:41:40","skill_rate":"1.80%","main_skill":"食材獲取S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/025-captain.png"},
+    {"id":"9001","formatted_no":"9001","name_cn":"皮卡丘（萬聖節）","name_en":"Pikachu(Halloween)","name_jp":"ピカチュウ (ハロウィン)","specialty":"樹果","interval":"00:41:40","skill_rate":"2.80%","main_skill":"能量填充S（隨機）","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/025-halloween.png"},
+    {"id":"9002","formatted_no":"9002","name_cn":"皮卡丘（佳節）","name_en":"Pikachu(Holiday)","name_jp":"ピカチュウ (ホリデー)","specialty":"技能","interval":"00:41:40","skill_rate":"4.20%","main_skill":"夢之碎片獲取S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/025-holiday.png"},
+    {"id":"9007","formatted_no":"9007","name_cn":"皮卡丘（船長）","name_en":"Pikachu(Captain)","name_jp":"ピカチュウ (キャプテン)","specialty":"樹果","interval":"00:41:40","skill_rate":"1.80%","main_skill":"食材獲取S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/025-captain.png"},
     {"id":"26","formatted_no":"026","name_cn":"雷丘","name_en":"Raichu","name_jp":"ライチュウ","specialty":"樹果","interval":"00:36:40","skill_rate":"3.20%","main_skill":"能量填充S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/026.png"},
     {"id":"27","formatted_no":"027","name_cn":"穿山鼠","name_en":"Sandshrew","name_jp":"サンド","specialty":"技能","interval":"01:28:20","skill_rate":"4.60%","main_skill":"食材精選S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/027.png"},
     {"id":"28","formatted_no":"028","name_cn":"穿山王","name_en":"Sandslash","name_jp":"サンドパン","specialty":"技能","interval":"00:46:40","skill_rate":"4.30%","main_skill":"食材精選S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/028.png"},
     {"id":"35","formatted_no":"035","name_cn":"皮皮","name_en":"Clefairy","name_jp":"ピッピ","specialty":"樹果","interval":"01:06:40","skill_rate":"4.00%","main_skill":"揮指","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/035.png"},
     {"id":"36","formatted_no":"036","name_cn":"皮可西","name_en":"Clefable","name_jp":"ピクシー","specialty":"樹果","interval":"00:46:40","skill_rate":"3.60%","main_skill":"揮指","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/036.png"},
     {"id":"37","formatted_no":"037","name_cn":"六尾","name_en":"Vulpix","name_jp":"ロコン","specialty":"樹果","interval":"01:18:20","skill_rate":"3.20%","main_skill":"活力療癒S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/037.png"},
-    {"id":"7006","formatted_no":"7006","name_cn":"六尾（阿羅拉的樣子）","name_en":"Vulpix (Alolan Form)","name_jp":"ロコン (アローラのすがた)","specialty":"樹果","interval":"01:33:20","skill_rate":"2.80%","main_skill":"幫手支援S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/037-alolanvulpix.png"},
+    {"id":"7006","formatted_no":"7006","name_cn":"六尾（阿羅拉的樣子）","name_en":"Vulpix(Alolan)","name_jp":"ロコン (アローラのすがた)","specialty":"樹果","interval":"01:33:20","skill_rate":"2.80%","main_skill":"幫手支援S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/037-alolanvulpix.png"},
     {"id":"38","formatted_no":"038","name_cn":"九尾","name_en":"Ninetales","name_jp":"キュウコン","specialty":"樹果","interval":"00:43:20","skill_rate":"2.90%","main_skill":"活力療癒S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/038.png"},
-    {"id":"7007","formatted_no":"7007","name_cn":"九尾（阿羅拉的樣子）","name_en":"Ninetales (Alolan Form)","name_jp":"キュウコン (アローラのすがた)","specialty":"樹果","interval":"00:48:20","skill_rate":"2.80%","main_skill":"幫手支援S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/038-alolanninetales.png"},
+    {"id":"7007","formatted_no":"7007","name_cn":"九尾（阿羅拉的樣子）","name_en":"Ninetales(Alolan)","name_jp":"キュウコン (アローラのすがた)","specialty":"樹果","interval":"00:48:20","skill_rate":"2.80%","main_skill":"幫手支援S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/038-alolanninetales.png"},
     {"id":"39","formatted_no":"039","name_cn":"胖丁","name_en":"Jigglypuff","name_jp":"プリン","specialty":"技能","interval":"01:05:00","skill_rate":"4.30%","main_skill":"活力全體療癒S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/039.png"},
     {"id":"40","formatted_no":"040","name_cn":"胖可丁","name_en":"Wigglytuff","name_jp":"プクリン","specialty":"技能","interval":"00:48:20","skill_rate":"4.00%","main_skill":"活力全體療癒S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/040.png"},
     {"id":"50","formatted_no":"050","name_cn":"地鼠","name_en":"Diglett","name_jp":"ディグダ","specialty":"食材","interval":"01:11:40","skill_rate":"2.10%","main_skill":"能量填充S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/050.png"},
@@ -9041,9 +9042,9 @@
     {"id":"56","formatted_no":"056","name_cn":"猴怪","name_en":"Mankey","name_jp":"マンキー","specialty":"樹果","interval":"01:10:00","skill_rate":"2.20%","main_skill":"能量填充S（隨機）","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/056.png"},
     {"id":"57","formatted_no":"057","name_cn":"火爆猴","name_en":"Primeape","name_jp":"オコリザル","specialty":"樹果","interval":"00:46:40","skill_rate":"2.40%","main_skill":"能量填充S（隨機）","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/057.png"},
     {"id":"58","formatted_no":"058","name_cn":"卡蒂狗","name_en":"Growlithe","name_jp":"ガーディ","specialty":"技能","interval":"01:11:40","skill_rate":"5.00%","main_skill":"幫手支援S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/058.png"},
-    {"id":"7045","formatted_no":"7045","name_cn":"卡蒂狗（洗翠的樣子）","name_en":"Growlithe (Hisuian Form)","name_jp":"ガーディ (ヒスイのすがた)","specialty":"技能","interval":"01:13:20","skill_rate":"4.90%","main_skill":"幫手照應S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/058-hisuiangrowlithe.png"},
+    {"id":"7045","formatted_no":"7045","name_cn":"卡蒂狗（洗翠的樣子）","name_en":"Growlithe(Hisuian)","name_jp":"ガーディ (ヒスイのすがた)","specialty":"技能","interval":"01:13:20","skill_rate":"4.90%","main_skill":"幫手照應S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/058-hisuiangrowlithe.png"},
     {"id":"59","formatted_no":"059","name_cn":"風速狗","name_en":"Arcanine","name_jp":"ウインディ","specialty":"技能","interval":"00:41:40","skill_rate":"4.90%","main_skill":"幫手支援S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/059.png"},
-    {"id":"7046","formatted_no":"7046","name_cn":"風速狗（洗翠的樣子）","name_en":"Arcanine (Hisuian Form)","name_jp":"ウインディ (ヒスイのすがた)","specialty":"技能","interval":"00:43:20","skill_rate":"5.10%","main_skill":"幫手照應S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/059-hisuianarcanine.png"},
+    {"id":"7046","formatted_no":"7046","name_cn":"風速狗（洗翠的樣子）","name_en":"Arcanine(Hisuian)","name_jp":"ウインディ (ヒスイのすがた)","specialty":"技能","interval":"00:43:20","skill_rate":"5.10%","main_skill":"幫手照應S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/059-hisuianarcanine.png"},
     {"id":"69","formatted_no":"069","name_cn":"喇叭芽","name_en":"Bellsprout","name_jp":"マダツボミ","specialty":"食材","interval":"01:26:40","skill_rate":"3.90%","main_skill":"活力填充S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/069.png"},
     {"id":"70","formatted_no":"070","name_cn":"口呆花","name_en":"Weepinbell","name_jp":"ウツドン","specialty":"食材","interval":"01:03:20","skill_rate":"4.00%","main_skill":"活力填充S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/070.png"},
     {"id":"71","formatted_no":"071","name_cn":"大食花","name_en":"Victreebel","name_jp":"ウツボット","specialty":"食材","interval":"00:46:40","skill_rate":"3.90%","main_skill":"活力填充S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/071.png"},
@@ -9069,8 +9070,8 @@
     {"id":"127","formatted_no":"127","name_cn":"凱羅斯","name_en":"Pinsir","name_jp":"カイロス","specialty":"食材","interval":"00:40:00","skill_rate":"3.10%","main_skill":"能量填充M","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/127.png"},
     {"id":"132","formatted_no":"132","name_cn":"百變怪","name_en":"Ditto","name_jp":"メタモン","specialty":"食材","interval":"00:58:20","skill_rate":"3.60%","main_skill":"變身","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/132.png"},
     {"id":"133","formatted_no":"133","name_cn":"伊布","name_en":"Eevee","name_jp":"イーブイ","specialty":"技能","interval":"01:01:40","skill_rate":"5.50%","main_skill":"食材獲取S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/133.png"},
-    {"id":"9004","formatted_no":"9004","name_cn":"伊布（佳節）","name_en":"Eevee (Holiday)","name_jp":"イーブイ (ホリデー)","specialty":"樹果","interval":"00:51:40","skill_rate":"3.20%","main_skill":"夢之碎片獲取S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/133-holiday.png"},
-    {"id":"9005","formatted_no":"9005","name_cn":"伊布（萬聖節）","name_en":"Eevee (Halloween)","name_jp":"イーブイ (ハロウィン)","specialty":"技能","interval":"00:53:20","skill_rate":"4.60%","main_skill":"食材獲取S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/133-halloween.png"},
+    {"id":"9004","formatted_no":"9004","name_cn":"伊布（佳節）","name_en":"Eevee(Holiday)","name_jp":"イーブイ (ホリデー)","specialty":"樹果","interval":"00:51:40","skill_rate":"3.20%","main_skill":"夢之碎片獲取S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/133-holiday.png"},
+    {"id":"9005","formatted_no":"9005","name_cn":"伊布（萬聖節）","name_en":"Eevee(Halloween)","name_jp":"イーブイ (ハロウィン)","specialty":"技能","interval":"00:53:20","skill_rate":"4.60%","main_skill":"食材獲取S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/133-halloween.png"},
     {"id":"134","formatted_no":"134","name_cn":"水伊布","name_en":"Vaporeon","name_jp":"シャワーズ","specialty":"技能","interval":"00:51:40","skill_rate":"6.10%","main_skill":"食材獲取S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/134.png"},
     {"id":"135","formatted_no":"135","name_cn":"雷伊布","name_en":"Jolteon","name_jp":"サンダース","specialty":"技能","interval":"00:36:40","skill_rate":"3.90%","main_skill":"幫手支援S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/135.png"},
     {"id":"136","formatted_no":"136","name_cn":"火伊布","name_en":"Flareon","name_jp":"ブースター","specialty":"技能","interval":"00:45:00","skill_rate":"5.20%","main_skill":"料理強化S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/136.png"},
@@ -9100,7 +9101,7 @@
     {"id":"181","formatted_no":"181","name_cn":"電龍","name_en":"Ampharos","name_jp":"デンリュウ","specialty":"技能","interval":"00:41:40","skill_rate":"4.70%","main_skill":"能量填充M","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/181.png"},
     {"id":"185","formatted_no":"185","name_cn":"樹才怪","name_en":"Sudowoodo","name_jp":"ウソッキー","specialty":"技能","interval":"01:06:40","skill_rate":"7.20%","main_skill":"能量填充M","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/185.png"},
     {"id":"194","formatted_no":"194","name_cn":"烏波","name_en":"Wooper","name_jp":"ウパー","specialty":"食材","interval":"01:38:20","skill_rate":"3.80%","main_skill":"活力填充S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/194.png"},
-    {"id":"7054","formatted_no":"7054","name_cn":"烏波（帕底亞的樣子）","name_en":"Wooper (Paldea Form)","name_jp":"ウパー  (パルデアのすがた)","specialty":"食材","interval":"01:46:40","skill_rate":"5.60%","main_skill":"活力填充S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/194-paldeanwooper.png"},
+    {"id":"7054","formatted_no":"7054","name_cn":"烏波（帕底亞的樣子）","name_en":"Wooper(Paldean)","name_jp":"ウパー  (パルデアのすがた)","specialty":"食材","interval":"01:46:40","skill_rate":"5.60%","main_skill":"活力填充S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/194-paldeanwooper.png"},
     {"id":"195","formatted_no":"195","name_cn":"沼王","name_en":"Quagsire","name_jp":"ヌオー","specialty":"食材","interval":"00:56:40","skill_rate":"3.20%","main_skill":"活力填充S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/195.png"},
     {"id":"196","formatted_no":"196","name_cn":"太陽伊布","name_en":"Espeon","name_jp":"エーフィ","specialty":"技能","interval":"00:40:00","skill_rate":"4.40%","main_skill":"能量填充M","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/196.png"},
     {"id":"197","formatted_no":"197","name_cn":"月亮伊布","name_en":"Umbreon","name_jp":"ブラッキー","specialty":"技能","interval":"00:53:20","skill_rate":"10.10%","main_skill":"月光","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/197.png"},
@@ -9108,7 +9109,7 @@
     {"id":"199","formatted_no":"199","name_cn":"呆呆王","name_en":"Slowking","name_jp":"ヤドキング","specialty":"技能","interval":"00:56:40","skill_rate":"8.70%","main_skill":"活力療癒S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/199.png"},
     {"id":"200","formatted_no":"200","name_cn":"夢妖","name_en":"Misdreavus","name_jp":"ムウマ","specialty":"技能","interval":"00:46:40","skill_rate":"4.70%","main_skill":"料理強化S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/200.png"},
     {"id":"202","formatted_no":"202","name_cn":"果然翁","name_en":"Wobbuffet","name_jp":"ソーナンス","specialty":"技能","interval":"00:58:20","skill_rate":"8.20%","main_skill":"活力療癒S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/202.png"},
-    {"id":"208","formatted_no":"208","name_cn":"大綱蛇","name_en":"Steelix","name_jp":"ハガネール","specialty":"樹果","interval":"00:50:00","skill_rate":"3.20%","main_skill":"食材獲取S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/208.png"},
+    {"id":"208","formatted_no":"208","name_cn":"大鋼蛇","name_en":"Steelix","name_jp":"ハガネール","specialty":"樹果","interval":"00:50:00","skill_rate":"3.20%","main_skill":"食材獲取S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/208.png"},
     {"id":"213","formatted_no":"213","name_cn":"壺壺","name_en":"Shuckle","name_jp":"ツボツボ","specialty":"技能","interval":"01:00:00","skill_rate":"5.90%","main_skill":"樹果汁","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/213.png"},
     {"id":"214","formatted_no":"214","name_cn":"赫拉克羅斯","name_en":"Heracross","name_jp":"ヘラクロス","specialty":"技能","interval":"00:38:20","skill_rate":"4.70%","main_skill":"健美","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/214.png"},
     {"id":"215","formatted_no":"215","name_cn":"狃拉","name_en":"Sneasel","name_jp":"ニューラ","specialty":"樹果","interval":"00:53:20","skill_rate":"1.90%","main_skill":"料理成功S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/215.png"},
@@ -9132,7 +9133,7 @@
     {"id":"259","formatted_no":"259","name_cn":"沼躍魚","name_en":"Marshtomp","name_jp":"ヌマクロー","specialty":"樹果","interval":"00:58:20","skill_rate":"2.70%","main_skill":"料理成功S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/259.png"},
     {"id":"260","formatted_no":"260","name_cn":"巨沼怪","name_en":"Swampert","name_jp":"ラグラージ","specialty":"樹果","interval":"00:46:40","skill_rate":"3.40%","main_skill":"料理成功S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/260.png"},
     {"id":"280","formatted_no":"280","name_cn":"拉魯拉絲","name_en":"Ralts","name_jp":"ラルトス","specialty":"技能","interval":"01:20:00","skill_rate":"4.30%","main_skill":"活力全體療癒S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/280.png"},
-    {"id":"281","formatted_no":"281","name_cn":"奇鲁莉安","name_en":"Kirlia","name_jp":"キルリア","specialty":"技能","interval":"00:58:20","skill_rate":"4.30%","main_skill":"活力全體療癒S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/281.png"},
+    {"id":"281","formatted_no":"281","name_cn":"奇魯莉安","name_en":"Kirlia","name_jp":"キルリア","specialty":"技能","interval":"00:58:20","skill_rate":"4.30%","main_skill":"活力全體療癒S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/281.png"},
     {"id":"282","formatted_no":"282","name_cn":"沙奈朵","name_en":"Gardevoir","name_jp":"サーナイト","specialty":"技能","interval":"00:40:00","skill_rate":"4.20%","main_skill":"活力全體療癒S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/282.png"},
     {"id":"287","formatted_no":"287","name_cn":"懶人獺","name_en":"Slakoth","name_jp":"ナマケロ","specialty":"樹果","interval":"01:21:40","skill_rate":"1.90%","main_skill":"食材獲取S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/287.png"},
     {"id":"288","formatted_no":"288","name_cn":"過動猿","name_en":"Vigoroth","name_jp":"ヤルキモノ","specialty":"樹果","interval":"00:53:20","skill_rate":"1.50%","main_skill":"食材獲取S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/288.png"},
@@ -9156,7 +9157,7 @@
     {"id":"359","formatted_no":"359","name_cn":"阿勃梭魯","name_en":"Absol","name_jp":"アブソル","specialty":"食材","interval":"00:49:10","skill_rate":"3.80%","main_skill":"能量填充M","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/359.png"},
     {"id":"360","formatted_no":"360","name_cn":"小果然","name_en":"Wynaut","name_jp":"ソーナノ","specialty":"技能","interval":"01:36:40","skill_rate":"7.40%","main_skill":"活力療癒S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/360.png"},
     {"id":"363","formatted_no":"363","name_cn":"海豹球","name_en":"Spheal","name_jp":"タマザラシ","specialty":"樹果","interval":"01:33:20","skill_rate":"2.30%","main_skill":"食材獲取S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/363.png"},
-    {"id":"9006","formatted_no":"9006","name_cn":"海豹球（佳節）","name_en":"Spheal (Holiday)","name_jp":"タマザラシ (ホリデー)","specialty":"技能","interval":"00:55:00","skill_rate":"5.00%","main_skill":"料理成功S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/363-holiday.png"},
+    {"id":"9006","formatted_no":"9006","name_cn":"海豹球（佳節）","name_en":"Spheal(Holiday)","name_jp":"タマザラシ (ホリデー)","specialty":"技能","interval":"00:55:00","skill_rate":"5.00%","main_skill":"料理成功S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/363-holiday.png"},
     {"id":"364","formatted_no":"364","name_cn":"海魔獅","name_en":"Sealeo","name_jp":"トドグラー","specialty":"樹果","interval":"01:06:40","skill_rate":"2.10%","main_skill":"食材獲取S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/364.png"},
     {"id":"365","formatted_no":"365","name_cn":"帝牙海獅","name_en":"Walrein","name_jp":"トドゼルガ","specialty":"樹果","interval":"00:50:00","skill_rate":"2.20%","main_skill":"食材獲取S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/365.png"},
     {"id":"371","formatted_no":"371","name_cn":"寶貝龍","name_en":"Bagon","name_jp":"タツベイ","specialty":"樹果","interval":"01:28:20","skill_rate":"2.70%","main_skill":"料理強化S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/371.png"},
@@ -9185,7 +9186,7 @@
     {"id":"440","formatted_no":"440","name_cn":"小福蛋","name_en":"Happiny","name_jp":"ピンプク","specialty":"食材","interval":"01:30:00","skill_rate":"1.30%","main_skill":"活力全體療癒S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/440.png"},
     {"id":"442","formatted_no":"442","name_cn":"花岩怪","name_en":"Spiritomb","name_jp":"ミカルゲ","specialty":"食材","interval":"00:58:20","skill_rate":"3.60%","main_skill":"幫手支援S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/442.png"},
     {"id":"447","formatted_no":"447","name_cn":"利歐路","name_en":"Riolu","name_jp":"リオル","specialty":"技能","interval":"01:10:00","skill_rate":"3.80%","main_skill":"夢之碎片獲取S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/447.png"},
-    {"id":"9008","formatted_no":"9008","name_cn":"利歐路（佳節）","name_en":"Riolu (Holiday)","name_jp":"リオル (ホリデー)","specialty":"技能","interval":"00:48:20","skill_rate":"4.50%","main_skill":"幫手照應S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/447-holiday.png"},
+    {"id":"9008","formatted_no":"9008","name_cn":"利歐路（佳節）","name_en":"Riolu(Holiday)","name_jp":"リオル (ホリデー)","specialty":"技能","interval":"00:48:20","skill_rate":"4.50%","main_skill":"幫手照應S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/447-holiday.png"},
     {"id":"448","formatted_no":"448","name_cn":"路卡利歐","name_en":"Lucario","name_jp":"ルカリオ","specialty":"技能","interval":"00:43:20","skill_rate":"5.10%","main_skill":"波導彈","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/448.png"},
     {"id":"453","formatted_no":"453","name_cn":"不良蛙","name_en":"Croagunk","name_jp":"グレッグル","specialty":"食材","interval":"01:33:20","skill_rate":"4.20%","main_skill":"能量填充S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/453.png"},
     {"id":"454","formatted_no":"454","name_cn":"毒骷蛙","name_en":"Toxicroak","name_jp":"ドクロッグ","specialty":"食材","interval":"00:56:40","skill_rate":"4.30%","main_skill":"能量填充S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/454.png"},
@@ -9214,14 +9215,14 @@
     {"id":"700","formatted_no":"700","name_cn":"仙子伊布","name_en":"Sylveon","name_jp":"ニンフィア","specialty":"技能","interval":"00:43:20","skill_rate":"4.00%","main_skill":"活力全體療癒S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/700.png"},
     {"id":"701","formatted_no":"701","name_cn":"摔角鷹人","name_en":"Hawlucha","name_jp":"ルチャブル","specialty":"技能","interval":"00:40:00","skill_rate":"5.20%","main_skill":"食材精選S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/701.png"},
     {"id":"702","formatted_no":"702","name_cn":"咚咚鼠","name_en":"Dedenne","name_jp":"デデンネ","specialty":"技能","interval":"00:41:40","skill_rate":"4.50%","main_skill":"料理成功S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/702.png"},
-    {"id":"710","formatted_no":"710","name_cn":"南瓜精 (小顆種)","name_en":"Pumpkaboo (Small Variety)","name_jp":"バケッチャ (こだましゅ)","specialty":"食材","interval":"01:28:20","skill_rate":"4.90%","main_skill":"能量填充S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/710.png"},
-    {"id":"710","formatted_no":"710","name_cn":"南瓜精 (中顆種)","name_en":"Pumpkaboo (Medium Variety)","name_jp":"バケッチャ (ちゅうだましゅ)","specialty":"食材","interval":"01:30:00","skill_rate":"4.90%","main_skill":"能量填充S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/710.png"},
-    {"id":"710","formatted_no":"710","name_cn":"南瓜精 (大顆種)","name_en":"Pumpkaboo (Large Variety)","name_jp":"バケッチャ (おおだましゅ)","specialty":"食材","interval":"01:31:40","skill_rate":"4.90%","main_skill":"能量填充S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/710.png"},
-    {"id":"710","formatted_no":"710","name_cn":"南瓜精 (巨顆種)","name_en":"Pumpkaboo (Jumbo Variety)","name_jp":"バケッチャ (ギガだましゅ)","specialty":"食材","interval":"01:33:20","skill_rate":"4.90%","main_skill":"能量填充S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/710.png"},
-    {"id":"711","formatted_no":"711","name_cn":"南瓜怪人 (小顆種)","name_en":"Gourgeist (Small Variety)","name_jp":"パンプジン (こだましゅ)","specialty":"食材","interval":"00:51:40","skill_rate":"4.90%","main_skill":"能量填充S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/711.png"},
-    {"id":"711","formatted_no":"711","name_cn":"南瓜怪人 (中顆種)","name_en":"Gourgeist (Medium Variety)","name_jp":"パンプジン (ちゅうだましゅ)","specialty":"食材","interval":"00:53:20","skill_rate":"4.90%","main_skill":"能量填充S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/711.png"},
-    {"id":"711","formatted_no":"711","name_cn":"南瓜怪人 (大顆種)","name_en":"Gourgeist (Large Variety)","name_jp":"パンプジン (おおだましゅ)","specialty":"食材","interval":"00:55:00","skill_rate":"4.90%","main_skill":"能量填充S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/711.png"},
-    {"id":"711","formatted_no":"711","name_cn":"南瓜怪人 (巨顆種)","name_en":"Gourgeist (Jumbo Variety)","name_jp":"パンプジン (ギガだましゅ)","specialty":"食材","interval":"00:56:40","skill_rate":"4.90%","main_skill":"能量填充S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/711.png"},
+    {"id":"710","formatted_no":"710","name_cn":"南瓜精 (小顆種)","name_en":"Pumpkaboo(Small)","name_jp":"バケッチャ (こだましゅ)","specialty":"食材","interval":"01:28:20","skill_rate":"4.90%","main_skill":"能量填充S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/710.png"},
+    {"id":"710","formatted_no":"710","name_cn":"南瓜精 (中顆種)","name_en":"Pumpkaboo(Medium)","name_jp":"バケッチャ (ちゅうだましゅ)","specialty":"食材","interval":"01:30:00","skill_rate":"4.90%","main_skill":"能量填充S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/710.png"},
+    {"id":"710","formatted_no":"710","name_cn":"南瓜精 (大顆種)","name_en":"Pumpkaboo(Large)","name_jp":"バケッチャ (おおだましゅ)","specialty":"食材","interval":"01:31:40","skill_rate":"4.90%","main_skill":"能量填充S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/710.png"},
+    {"id":"710","formatted_no":"710","name_cn":"南瓜精 (巨顆種)","name_en":"Pumpkaboo(Jumbo)","name_jp":"バケッチャ (ギガだましゅ)","specialty":"食材","interval":"01:33:20","skill_rate":"4.90%","main_skill":"能量填充S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/710.png"},
+    {"id":"711","formatted_no":"711","name_cn":"南瓜怪人 (小顆種)","name_en":"Gourgeist(Small)","name_jp":"パンプジン (こだましゅ)","specialty":"食材","interval":"00:51:40","skill_rate":"4.90%","main_skill":"能量填充S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/711.png"},
+    {"id":"711","formatted_no":"711","name_cn":"南瓜怪人 (中顆種)","name_en":"Gourgeist(Medium)","name_jp":"パンプジン (ちゅうだましゅ)","specialty":"食材","interval":"00:53:20","skill_rate":"4.90%","main_skill":"能量填充S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/711.png"},
+    {"id":"711","formatted_no":"711","name_cn":"南瓜怪人 (大顆種)","name_en":"Gourgeist(Large)","name_jp":"パンプジン (おおだましゅ)","specialty":"食材","interval":"00:55:00","skill_rate":"4.90%","main_skill":"能量填充S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/711.png"},
+    {"id":"711","formatted_no":"711","name_cn":"南瓜怪人 (巨顆種)","name_en":"Gourgeist(Jumbo)","name_jp":"パンプジン (ギガだましゅ)","specialty":"食材","interval":"00:56:40","skill_rate":"4.90%","main_skill":"能量填充S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/711.png"},
     {"id":"714","formatted_no":"714","name_cn":"嗡蝠","name_en":"Noibat","name_jp":"オンバット","specialty":"技能","interval":"01:25:00","skill_rate":"4.80%","main_skill":"能量填充M","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/714.png"},
     {"id":"715","formatted_no":"715","name_cn":"音波龍","name_en":"Noivern","name_jp":"オンバーン","specialty":"技能","interval":"00:45:00","skill_rate":"4.80%","main_skill":"能量填充M","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/715.png"},
     {"id":"736","formatted_no":"736","name_cn":"強顎雞母蟲","name_en":"Grubbin","name_jp":"アゴジムシ","specialty":"食材","interval":"01:16:40","skill_rate":"2.90%","main_skill":"能量填充S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/736.png"},
@@ -9233,14 +9234,14 @@
     {"id":"760","formatted_no":"760","name_cn":"穿著熊","name_en":"Bewear","name_jp":"キテルグマ","specialty":"食材","interval":"00:46:40","skill_rate":"1.30%","main_skill":"能量填充S（隨機）","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/760.png"},
     {"id":"764","formatted_no":"764","name_cn":"花療環環","name_en":"Comfey","name_jp":"キュワワー","specialty":"食材","interval":"00:41:40","skill_rate":"3.50%","main_skill":"活力療癒S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/764.png"},
     {"id":"777","formatted_no":"777","name_cn":"托戈德瑪爾","name_en":"Togedemaru","name_jp":"トゲデマル","specialty":"技能","interval":"00:45:00","skill_rate":"5.40%","main_skill":"蹭蹭臉頰","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/777.png"},
-    {"id":"778","formatted_no":"778","name_cn":"謎擬Q","name_en":"Mimikyu","name_jp":"ミミッキュ","specialty":"技能","interval":"00:41:40","skill_rate":"3.50%","main_skill":"畫皮","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/778.png"},
+    {"id":"778","formatted_no":"778","name_cn":"謎擬Ｑ","name_en":"Mimikyu","name_jp":"ミミッキュ","specialty":"技能","interval":"00:41:40","skill_rate":"3.50%","main_skill":"畫皮","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/778.png"},
     {"id":"780","formatted_no":"780","name_cn":"老翁龍","name_en":"Drampa","name_jp":"ジジーロン","specialty":"食材","interval":"00:58:20","skill_rate":"4.60%","main_skill":"料理成功S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/780.png"},
     {"id":"845","formatted_no":"845","name_cn":"古月鳥","name_en":"Cramorant","name_jp":"ウッウ","specialty":"食材","interval":"00:45:00","skill_rate":"3.90%","main_skill":"料理成功S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/845.png"},
     {"id":"848","formatted_no":"848","name_cn":"毒電嬰","name_en":"Toxel","name_jp":"エレズン","specialty":"技能","interval":"01:33:20","skill_rate":"4.80%","main_skill":"食材獲取S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/848.png"},
-    {"id":"849","formatted_no":"849","name_cn":"顫弦蠑螈（高調的樣子）","name_en":"Toxtricity (Amped Form)","name_jp":"ストリンダー (ハイなすがた)","specialty":"技能","interval":"00:51:40","skill_rate":"6.40%","main_skill":"正電","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/849.png"},
-    {"id":"8001","formatted_no":"8001","name_cn":"顫弦蠑螈（低調的樣子）","name_en":"Toxtricity (Low Key Form)","name_jp":"ストリンダー (ローなすがた)","specialty":"技能","interval":"00:51:40","skill_rate":"6.40%","main_skill":"負電","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/849-toxtricitylowkeyform.png"},
+    {"id":"849","formatted_no":"849","name_cn":"顫弦蠑螈（高調的樣子）","name_en":"Toxtricity(Amped)","name_jp":"ストリンダー (ハイなすがた)","specialty":"技能","interval":"00:51:40","skill_rate":"6.40%","main_skill":"正電","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/849.png"},
+    {"id":"8001","formatted_no":"8001","name_cn":"顫弦蠑螈（低調的樣子）","name_en":"Toxtricity(Low Key)","name_jp":"ストリンダー (ローなすがた)","specialty":"技能","interval":"00:51:40","skill_rate":"6.40%","main_skill":"負電","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/849-toxtricitylowkeyform.png"},
     {"id":"872","formatted_no":"872","name_cn":"雪吞蟲","name_en":"Snom","name_jp":"ユキハミ","specialty":"技能","interval":"01:36:40","skill_rate":"4.60%","main_skill":"活力全體療癒S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/872.png"},
-    {"id":"873","formatted_no":"873","name_cn":"雪绒蛾","name_en":"Frosmoth","name_jp":"モスノウ","specialty":"技能","interval":"00:51:40","skill_rate":"5.10%","main_skill":"活力全體療癒S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/873.png"},
+    {"id":"873","formatted_no":"873","name_cn":"雪絨蛾","name_en":"Frosmoth","name_jp":"モスノウ","specialty":"技能","interval":"00:51:40","skill_rate":"5.10%","main_skill":"活力全體療癒S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/873.png"},
     {"id":"906","formatted_no":"906","name_cn":"新葉喵","name_en":"Sprigatito","name_jp":"ニャオハ","specialty":"食材","interval":"01:16:40","skill_rate":"2.30%","main_skill":"料理強化S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/906.png"},
     {"id":"907","formatted_no":"907","name_cn":"蒂蕾喵","name_en":"Floragato","name_jp":"ニャローテ","specialty":"食材","interval":"00:58:20","skill_rate":"2.30%","main_skill":"料理強化S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/907.png"},
     {"id":"908","formatted_no":"908","name_cn":"魔幻假面喵","name_en":"Meowscarada","name_jp":"マスカーニャ","specialty":"食材","interval":"00:43:20","skill_rate":"2.20%","main_skill":"料理強化S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/908.png"},
@@ -9264,7 +9265,7 @@
   const EXCLUDED_SKILL_NAMES = [
     '揮指', '模仿', '變身', '十項全能', '技能複製',
     '挥指', '变身', '十项全能', '技能复制',
-    'Metronome', 'Mimic', 'Transform', 'All-Rounder', 'Skill Copy', 'Finger Wag'
+    'Metronome', 'Mimic', 'Transform', 'Versatile', 'All-Rounder', 'Skill Copy'
   ];
 
   function isExcludedSkill(skillName) {
@@ -9284,7 +9285,7 @@
       id: 'charge_energy',
       name: '能量填充',
       name_cn: '能量填充',
-      name_en: 'Charge Strength',
+      name_en: 'Charge Str.',
       desc: '增加卡比獸的能量',
       desc_cn: '增加卡比獸的能量',
       desc_en: 'Increases Snorlax Strength',
@@ -9333,8 +9334,8 @@
       name: '料理成功',
       name_cn: '料理成功',
       name_en: 'Tasty Chance',
-      desc: '提升下一次料理大成功的機率',
-      desc_cn: '提升下一次料理大成功的機率',
+      desc: '提升下一次料理漂亮成功的機率',
+      desc_cn: '提升下一次料理漂亮成功的機率',
       desc_en: 'Boosts extra tasty chance for next dish',
       color: '#8b5cf6',
       bgColor: 'rgba(139, 92, 246, 0.15)',
@@ -9405,7 +9406,7 @@
     '波導彈': ['charge_energy', 'dream_shards'],
     'Aura Sphere': ['charge_energy', 'dream_shards'],
     '新月祈禱': ['energy_all', 'berry_burst'],
-    'Lunar Prayer': ['energy_all', 'berry_burst'],
+    'Lunar Blessing': ['energy_all', 'berry_burst'],
     '超幸運': ['ingredient', 'dream_shards'],
     'Super Luck': ['ingredient', 'dream_shards'],
     // 官方專屬單軌主技能映射（僅歸屬實際具備之單一主技能軌道）
@@ -9456,7 +9457,7 @@
     if (sLower.includes('helper boost') || sLower.includes('extra helpful') || sLower.includes('helper speed') || sLower.includes('skillful help') || s.includes('幫手支援') || s.includes('幫手加速') || s.includes('幫手照應') || s.includes('帮手照应') || s.includes('幫手獎勵') || s.includes('幫手') || s.includes('帮手') || s.includes('傳說降臨') || s.includes('传说降临')) return ['helper_boost'];
     if (sLower.includes('dream shard') || s.includes('夢之碎片') || s.includes('梦之碎片') || s.includes('碎片獲取') || s.includes('碎片获取')) return ['dream_shards'];
     if (sLower.includes('ingredient magnet') || sLower.includes('ingredient draw') || sLower.includes('ingredient selection') || sLower.includes('ingr. selection') || sLower.includes('random ingredients') || s.includes('食材獲取') || s.includes('食材精選') || s.includes('食材精选') || s.includes('食材隨機') || s.includes('食材随机')) return ['ingredient'];
-    if (sLower.includes('berry burst') || s.includes('樹果遽增') || s.includes('树果遽增') || s.includes('樹果擴增') || s.includes('树果扩增')) return ['berry_burst'];
+    if (sLower.includes('berry burst') || s.includes('樹果遽增') || s.includes('树果遽增') || s.includes('樹果遽增') || s.includes('树果扩增')) return ['berry_burst'];
 
     return [];
   }
@@ -9514,7 +9515,7 @@
         subLabel = _tSkillLadder('能量+夢碎', 'Strength+Shards');
       } else if (s.includes('精神擊破') || s.includes('精神击破') || sLower.includes('psystrike')) {
         subKey = 'strength_field';
-        subLabel = _tSkillLadder('能量+樹果領域', 'Strength+Berry Field');
+        subLabel = _tSkillLadder('能量+樹果領域', 'Strength+Berry Zone');
       } else if (s.includes('夢魘') || s.includes('梦魇') || sLower.includes('bad dreams') || sLower.includes('nightmare')) {
         subKey = 'nightmare';
         subLabel = _tSkillLadder('高倍能量', 'High Strength');
@@ -9553,7 +9554,7 @@
         subLabel = _tSkillLadder('大成功+食材獲取', 'Tasty+Ingr. Magnet');
       } else {
         subKey = 'tasty_chance';
-        subLabel = _tSkillLadder('大成功機率', 'Tasty Chance');
+        subLabel = _tSkillLadder('漂亮成功機率', 'Tasty Chance');
       }
     } else if (trackId === 'helper_boost') {
       if (s.includes('幫手加速') || s.includes('帮手加速') || sLower.includes('helper speed') || sLower.includes('helper boost')) {
@@ -11694,12 +11695,12 @@
     dream_cluster_s: { val: 'S', unitKey: 'wiki.ui_unit_cluster', unitFb: '塊', lblKey: 'wiki.ui_lbl_dream_shards', lblFb: '夢之碎片', type: 'shard' },
     dream_cluster_m: { val: 'M', unitKey: 'wiki.ui_unit_cluster', unitFb: '塊', lblKey: 'wiki.ui_lbl_dream_shards', lblFb: '夢之碎片', type: 'shard' },
     dream_cluster_l: { val: 'L', unitKey: 'wiki.ui_unit_cluster', unitFb: '塊', lblKey: 'wiki.ui_lbl_dream_shards', lblFb: '夢之碎片', type: 'shard' },
-    energy_pillow: { val: '+50', unitKey: 'wiki.ui_unit_energy_lbl', unitFb: '活力', lblKey: 'wiki.ui_lbl_energy_restore', lblFb: '活力恢復', type: 'energy' },
+    energy_pillow: { val: '+50', unitKey: 'wiki.ui_unit_energy_lbl', unitFb: '活力', lblKey: 'wiki.ui_lbl_energy_restore', lblFb: '活力回復', type: 'energy' },
     helper_whistle: { val: '3 hrs', unit: '', lblKey: 'wiki.ui_lbl_help_yield', lblFb: '幫手即時產出', type: 'whistle' },
-    good_camp_ticket: { val: '+50%', unit: 'Pot', lblKey: 'wiki.ui_lbl_pot_speed', lblFb: '鍋容量與幫手速度', type: 'camp' },
+    good_camp_ticket: { val: '+50%', unit: 'Pot', lblKey: 'wiki.ui_lbl_pot_speed', lblFb: '鍋容量與幫忙速度', type: 'camp' },
     ingredient_ticket_s: { val: '+10', unitKey: 'wiki.ui_unit_ings', unitFb: '個', lblKey: 'wiki.ui_lbl_random_ings', lblFb: '隨機食材', type: 'ticket' },
     ingredient_ticket_m: { val: '+30', unitKey: 'wiki.ui_unit_ings', unitFb: '個', lblKey: 'wiki.ui_lbl_random_ings', lblFb: '隨機食材', type: 'ticket' },
-    e_zzz_travel_ticket: { valKey: 'wiki.ui_val_move', valFb: '轉移', unit: '', lblKey: 'wiki.ui_lbl_relocate', lblFb: '重新選點', type: 'ticket' }
+    e_zzz_travel_ticket: { valKey: 'wiki.ui_val_move', valFb: '+450', unit: '', lblKey: 'wiki.ui_lbl_relocate', lblFb: '放鬆組合', type: 'ticket' }
   };
 
   function getItemHighlightStat(item) {

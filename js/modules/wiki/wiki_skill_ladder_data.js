@@ -20,18 +20,18 @@
     {"id":"23","formatted_no":"023","name_cn":"阿柏蛇","name_en":"Ekans","name_jp":"アーボ","specialty":"樹果","interval":"01:23:20","skill_rate":"3.30%","main_skill":"活力填充S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/023.png"},
     {"id":"24","formatted_no":"024","name_cn":"阿柏怪","name_en":"Arbok","name_jp":"アーボック","specialty":"樹果","interval":"00:56:40","skill_rate":"5.70%","main_skill":"活力填充S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/024.png"},
     {"id":"25","formatted_no":"025","name_cn":"皮卡丘","name_en":"Pikachu","name_jp":"ピカチュウ","specialty":"樹果","interval":"00:45:00","skill_rate":"2.10%","main_skill":"能量填充S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/025.png"},
-    {"id":"9001","formatted_no":"9001","name_cn":"皮卡丘（萬聖節）","name_en":"Pikachu (Halloween)","name_jp":"ピカチュウ (ハロウィン)","specialty":"樹果","interval":"00:41:40","skill_rate":"2.80%","main_skill":"能量填充S（隨機）","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/025-halloween.png"},
-    {"id":"9002","formatted_no":"9002","name_cn":"皮卡丘（佳節）","name_en":"Pikachu (Holiday)","name_jp":"ピカチュウ (ホリデー)","specialty":"技能","interval":"00:41:40","skill_rate":"4.20%","main_skill":"夢之碎片獲取S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/025-holiday.png"},
-    {"id":"9007","formatted_no":"9007","name_cn":"皮卡丘（船長）","name_en":"Pikachu (Captain)","name_jp":"ピカチュウ (キャプテン)","specialty":"樹果","interval":"00:41:40","skill_rate":"1.80%","main_skill":"食材獲取S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/025-captain.png"},
+    {"id":"9001","formatted_no":"9001","name_cn":"皮卡丘（萬聖節）","name_en":"Pikachu(Halloween)","name_jp":"ピカチュウ (ハロウィン)","specialty":"樹果","interval":"00:41:40","skill_rate":"2.80%","main_skill":"能量填充S（隨機）","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/025-halloween.png"},
+    {"id":"9002","formatted_no":"9002","name_cn":"皮卡丘（佳節）","name_en":"Pikachu(Holiday)","name_jp":"ピカチュウ (ホリデー)","specialty":"技能","interval":"00:41:40","skill_rate":"4.20%","main_skill":"夢之碎片獲取S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/025-holiday.png"},
+    {"id":"9007","formatted_no":"9007","name_cn":"皮卡丘（船長）","name_en":"Pikachu(Captain)","name_jp":"ピカチュウ (キャプテン)","specialty":"樹果","interval":"00:41:40","skill_rate":"1.80%","main_skill":"食材獲取S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/025-captain.png"},
     {"id":"26","formatted_no":"026","name_cn":"雷丘","name_en":"Raichu","name_jp":"ライチュウ","specialty":"樹果","interval":"00:36:40","skill_rate":"3.20%","main_skill":"能量填充S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/026.png"},
     {"id":"27","formatted_no":"027","name_cn":"穿山鼠","name_en":"Sandshrew","name_jp":"サンド","specialty":"技能","interval":"01:28:20","skill_rate":"4.60%","main_skill":"食材精選S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/027.png"},
     {"id":"28","formatted_no":"028","name_cn":"穿山王","name_en":"Sandslash","name_jp":"サンドパン","specialty":"技能","interval":"00:46:40","skill_rate":"4.30%","main_skill":"食材精選S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/028.png"},
     {"id":"35","formatted_no":"035","name_cn":"皮皮","name_en":"Clefairy","name_jp":"ピッピ","specialty":"樹果","interval":"01:06:40","skill_rate":"4.00%","main_skill":"揮指","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/035.png"},
     {"id":"36","formatted_no":"036","name_cn":"皮可西","name_en":"Clefable","name_jp":"ピクシー","specialty":"樹果","interval":"00:46:40","skill_rate":"3.60%","main_skill":"揮指","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/036.png"},
     {"id":"37","formatted_no":"037","name_cn":"六尾","name_en":"Vulpix","name_jp":"ロコン","specialty":"樹果","interval":"01:18:20","skill_rate":"3.20%","main_skill":"活力療癒S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/037.png"},
-    {"id":"7006","formatted_no":"7006","name_cn":"六尾（阿羅拉的樣子）","name_en":"Vulpix (Alolan Form)","name_jp":"ロコン (アローラのすがた)","specialty":"樹果","interval":"01:33:20","skill_rate":"2.80%","main_skill":"幫手支援S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/037-alolanvulpix.png"},
+    {"id":"7006","formatted_no":"7006","name_cn":"六尾（阿羅拉的樣子）","name_en":"Vulpix(Alolan)","name_jp":"ロコン (アローラのすがた)","specialty":"樹果","interval":"01:33:20","skill_rate":"2.80%","main_skill":"幫手支援S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/037-alolanvulpix.png"},
     {"id":"38","formatted_no":"038","name_cn":"九尾","name_en":"Ninetales","name_jp":"キュウコン","specialty":"樹果","interval":"00:43:20","skill_rate":"2.90%","main_skill":"活力療癒S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/038.png"},
-    {"id":"7007","formatted_no":"7007","name_cn":"九尾（阿羅拉的樣子）","name_en":"Ninetales (Alolan Form)","name_jp":"キュウコン (アローラのすがた)","specialty":"樹果","interval":"00:48:20","skill_rate":"2.80%","main_skill":"幫手支援S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/038-alolanninetales.png"},
+    {"id":"7007","formatted_no":"7007","name_cn":"九尾（阿羅拉的樣子）","name_en":"Ninetales(Alolan)","name_jp":"キュウコン (アローラのすがた)","specialty":"樹果","interval":"00:48:20","skill_rate":"2.80%","main_skill":"幫手支援S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/038-alolanninetales.png"},
     {"id":"39","formatted_no":"039","name_cn":"胖丁","name_en":"Jigglypuff","name_jp":"プリン","specialty":"技能","interval":"01:05:00","skill_rate":"4.30%","main_skill":"活力全體療癒S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/039.png"},
     {"id":"40","formatted_no":"040","name_cn":"胖可丁","name_en":"Wigglytuff","name_jp":"プクリン","specialty":"技能","interval":"00:48:20","skill_rate":"4.00%","main_skill":"活力全體療癒S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/040.png"},
     {"id":"50","formatted_no":"050","name_cn":"地鼠","name_en":"Diglett","name_jp":"ディグダ","specialty":"食材","interval":"01:11:40","skill_rate":"2.10%","main_skill":"能量填充S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/050.png"},
@@ -43,9 +43,9 @@
     {"id":"56","formatted_no":"056","name_cn":"猴怪","name_en":"Mankey","name_jp":"マンキー","specialty":"樹果","interval":"01:10:00","skill_rate":"2.20%","main_skill":"能量填充S（隨機）","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/056.png"},
     {"id":"57","formatted_no":"057","name_cn":"火爆猴","name_en":"Primeape","name_jp":"オコリザル","specialty":"樹果","interval":"00:46:40","skill_rate":"2.40%","main_skill":"能量填充S（隨機）","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/057.png"},
     {"id":"58","formatted_no":"058","name_cn":"卡蒂狗","name_en":"Growlithe","name_jp":"ガーディ","specialty":"技能","interval":"01:11:40","skill_rate":"5.00%","main_skill":"幫手支援S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/058.png"},
-    {"id":"7045","formatted_no":"7045","name_cn":"卡蒂狗（洗翠的樣子）","name_en":"Growlithe (Hisuian Form)","name_jp":"ガーディ (ヒスイのすがた)","specialty":"技能","interval":"01:13:20","skill_rate":"4.90%","main_skill":"幫手照應S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/058-hisuiangrowlithe.png"},
+    {"id":"7045","formatted_no":"7045","name_cn":"卡蒂狗（洗翠的樣子）","name_en":"Growlithe(Hisuian)","name_jp":"ガーディ (ヒスイのすがた)","specialty":"技能","interval":"01:13:20","skill_rate":"4.90%","main_skill":"幫手照應S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/058-hisuiangrowlithe.png"},
     {"id":"59","formatted_no":"059","name_cn":"風速狗","name_en":"Arcanine","name_jp":"ウインディ","specialty":"技能","interval":"00:41:40","skill_rate":"4.90%","main_skill":"幫手支援S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/059.png"},
-    {"id":"7046","formatted_no":"7046","name_cn":"風速狗（洗翠的樣子）","name_en":"Arcanine (Hisuian Form)","name_jp":"ウインディ (ヒスイのすがた)","specialty":"技能","interval":"00:43:20","skill_rate":"5.10%","main_skill":"幫手照應S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/059-hisuianarcanine.png"},
+    {"id":"7046","formatted_no":"7046","name_cn":"風速狗（洗翠的樣子）","name_en":"Arcanine(Hisuian)","name_jp":"ウインディ (ヒスイのすがた)","specialty":"技能","interval":"00:43:20","skill_rate":"5.10%","main_skill":"幫手照應S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/059-hisuianarcanine.png"},
     {"id":"69","formatted_no":"069","name_cn":"喇叭芽","name_en":"Bellsprout","name_jp":"マダツボミ","specialty":"食材","interval":"01:26:40","skill_rate":"3.90%","main_skill":"活力填充S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/069.png"},
     {"id":"70","formatted_no":"070","name_cn":"口呆花","name_en":"Weepinbell","name_jp":"ウツドン","specialty":"食材","interval":"01:03:20","skill_rate":"4.00%","main_skill":"活力填充S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/070.png"},
     {"id":"71","formatted_no":"071","name_cn":"大食花","name_en":"Victreebel","name_jp":"ウツボット","specialty":"食材","interval":"00:46:40","skill_rate":"3.90%","main_skill":"活力填充S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/071.png"},
@@ -71,8 +71,8 @@
     {"id":"127","formatted_no":"127","name_cn":"凱羅斯","name_en":"Pinsir","name_jp":"カイロス","specialty":"食材","interval":"00:40:00","skill_rate":"3.10%","main_skill":"能量填充M","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/127.png"},
     {"id":"132","formatted_no":"132","name_cn":"百變怪","name_en":"Ditto","name_jp":"メタモン","specialty":"食材","interval":"00:58:20","skill_rate":"3.60%","main_skill":"變身","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/132.png"},
     {"id":"133","formatted_no":"133","name_cn":"伊布","name_en":"Eevee","name_jp":"イーブイ","specialty":"技能","interval":"01:01:40","skill_rate":"5.50%","main_skill":"食材獲取S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/133.png"},
-    {"id":"9004","formatted_no":"9004","name_cn":"伊布（佳節）","name_en":"Eevee (Holiday)","name_jp":"イーブイ (ホリデー)","specialty":"樹果","interval":"00:51:40","skill_rate":"3.20%","main_skill":"夢之碎片獲取S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/133-holiday.png"},
-    {"id":"9005","formatted_no":"9005","name_cn":"伊布（萬聖節）","name_en":"Eevee (Halloween)","name_jp":"イーブイ (ハロウィン)","specialty":"技能","interval":"00:53:20","skill_rate":"4.60%","main_skill":"食材獲取S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/133-halloween.png"},
+    {"id":"9004","formatted_no":"9004","name_cn":"伊布（佳節）","name_en":"Eevee(Holiday)","name_jp":"イーブイ (ホリデー)","specialty":"樹果","interval":"00:51:40","skill_rate":"3.20%","main_skill":"夢之碎片獲取S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/133-holiday.png"},
+    {"id":"9005","formatted_no":"9005","name_cn":"伊布（萬聖節）","name_en":"Eevee(Halloween)","name_jp":"イーブイ (ハロウィン)","specialty":"技能","interval":"00:53:20","skill_rate":"4.60%","main_skill":"食材獲取S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/133-halloween.png"},
     {"id":"134","formatted_no":"134","name_cn":"水伊布","name_en":"Vaporeon","name_jp":"シャワーズ","specialty":"技能","interval":"00:51:40","skill_rate":"6.10%","main_skill":"食材獲取S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/134.png"},
     {"id":"135","formatted_no":"135","name_cn":"雷伊布","name_en":"Jolteon","name_jp":"サンダース","specialty":"技能","interval":"00:36:40","skill_rate":"3.90%","main_skill":"幫手支援S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/135.png"},
     {"id":"136","formatted_no":"136","name_cn":"火伊布","name_en":"Flareon","name_jp":"ブースター","specialty":"技能","interval":"00:45:00","skill_rate":"5.20%","main_skill":"料理強化S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/136.png"},
@@ -102,7 +102,7 @@
     {"id":"181","formatted_no":"181","name_cn":"電龍","name_en":"Ampharos","name_jp":"デンリュウ","specialty":"技能","interval":"00:41:40","skill_rate":"4.70%","main_skill":"能量填充M","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/181.png"},
     {"id":"185","formatted_no":"185","name_cn":"樹才怪","name_en":"Sudowoodo","name_jp":"ウソッキー","specialty":"技能","interval":"01:06:40","skill_rate":"7.20%","main_skill":"能量填充M","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/185.png"},
     {"id":"194","formatted_no":"194","name_cn":"烏波","name_en":"Wooper","name_jp":"ウパー","specialty":"食材","interval":"01:38:20","skill_rate":"3.80%","main_skill":"活力填充S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/194.png"},
-    {"id":"7054","formatted_no":"7054","name_cn":"烏波（帕底亞的樣子）","name_en":"Wooper (Paldea Form)","name_jp":"ウパー  (パルデアのすがた)","specialty":"食材","interval":"01:46:40","skill_rate":"5.60%","main_skill":"活力填充S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/194-paldeanwooper.png"},
+    {"id":"7054","formatted_no":"7054","name_cn":"烏波（帕底亞的樣子）","name_en":"Wooper(Paldean)","name_jp":"ウパー  (パルデアのすがた)","specialty":"食材","interval":"01:46:40","skill_rate":"5.60%","main_skill":"活力填充S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/194-paldeanwooper.png"},
     {"id":"195","formatted_no":"195","name_cn":"沼王","name_en":"Quagsire","name_jp":"ヌオー","specialty":"食材","interval":"00:56:40","skill_rate":"3.20%","main_skill":"活力填充S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/195.png"},
     {"id":"196","formatted_no":"196","name_cn":"太陽伊布","name_en":"Espeon","name_jp":"エーフィ","specialty":"技能","interval":"00:40:00","skill_rate":"4.40%","main_skill":"能量填充M","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/196.png"},
     {"id":"197","formatted_no":"197","name_cn":"月亮伊布","name_en":"Umbreon","name_jp":"ブラッキー","specialty":"技能","interval":"00:53:20","skill_rate":"10.10%","main_skill":"月光","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/197.png"},
@@ -110,7 +110,7 @@
     {"id":"199","formatted_no":"199","name_cn":"呆呆王","name_en":"Slowking","name_jp":"ヤドキング","specialty":"技能","interval":"00:56:40","skill_rate":"8.70%","main_skill":"活力療癒S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/199.png"},
     {"id":"200","formatted_no":"200","name_cn":"夢妖","name_en":"Misdreavus","name_jp":"ムウマ","specialty":"技能","interval":"00:46:40","skill_rate":"4.70%","main_skill":"料理強化S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/200.png"},
     {"id":"202","formatted_no":"202","name_cn":"果然翁","name_en":"Wobbuffet","name_jp":"ソーナンス","specialty":"技能","interval":"00:58:20","skill_rate":"8.20%","main_skill":"活力療癒S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/202.png"},
-    {"id":"208","formatted_no":"208","name_cn":"大綱蛇","name_en":"Steelix","name_jp":"ハガネール","specialty":"樹果","interval":"00:50:00","skill_rate":"3.20%","main_skill":"食材獲取S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/208.png"},
+    {"id":"208","formatted_no":"208","name_cn":"大鋼蛇","name_en":"Steelix","name_jp":"ハガネール","specialty":"樹果","interval":"00:50:00","skill_rate":"3.20%","main_skill":"食材獲取S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/208.png"},
     {"id":"213","formatted_no":"213","name_cn":"壺壺","name_en":"Shuckle","name_jp":"ツボツボ","specialty":"技能","interval":"01:00:00","skill_rate":"5.90%","main_skill":"樹果汁","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/213.png"},
     {"id":"214","formatted_no":"214","name_cn":"赫拉克羅斯","name_en":"Heracross","name_jp":"ヘラクロス","specialty":"技能","interval":"00:38:20","skill_rate":"4.70%","main_skill":"健美","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/214.png"},
     {"id":"215","formatted_no":"215","name_cn":"狃拉","name_en":"Sneasel","name_jp":"ニューラ","specialty":"樹果","interval":"00:53:20","skill_rate":"1.90%","main_skill":"料理成功S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/215.png"},
@@ -134,7 +134,7 @@
     {"id":"259","formatted_no":"259","name_cn":"沼躍魚","name_en":"Marshtomp","name_jp":"ヌマクロー","specialty":"樹果","interval":"00:58:20","skill_rate":"2.70%","main_skill":"料理成功S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/259.png"},
     {"id":"260","formatted_no":"260","name_cn":"巨沼怪","name_en":"Swampert","name_jp":"ラグラージ","specialty":"樹果","interval":"00:46:40","skill_rate":"3.40%","main_skill":"料理成功S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/260.png"},
     {"id":"280","formatted_no":"280","name_cn":"拉魯拉絲","name_en":"Ralts","name_jp":"ラルトス","specialty":"技能","interval":"01:20:00","skill_rate":"4.30%","main_skill":"活力全體療癒S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/280.png"},
-    {"id":"281","formatted_no":"281","name_cn":"奇鲁莉安","name_en":"Kirlia","name_jp":"キルリア","specialty":"技能","interval":"00:58:20","skill_rate":"4.30%","main_skill":"活力全體療癒S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/281.png"},
+    {"id":"281","formatted_no":"281","name_cn":"奇魯莉安","name_en":"Kirlia","name_jp":"キルリア","specialty":"技能","interval":"00:58:20","skill_rate":"4.30%","main_skill":"活力全體療癒S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/281.png"},
     {"id":"282","formatted_no":"282","name_cn":"沙奈朵","name_en":"Gardevoir","name_jp":"サーナイト","specialty":"技能","interval":"00:40:00","skill_rate":"4.20%","main_skill":"活力全體療癒S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/282.png"},
     {"id":"287","formatted_no":"287","name_cn":"懶人獺","name_en":"Slakoth","name_jp":"ナマケロ","specialty":"樹果","interval":"01:21:40","skill_rate":"1.90%","main_skill":"食材獲取S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/287.png"},
     {"id":"288","formatted_no":"288","name_cn":"過動猿","name_en":"Vigoroth","name_jp":"ヤルキモノ","specialty":"樹果","interval":"00:53:20","skill_rate":"1.50%","main_skill":"食材獲取S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/288.png"},
@@ -158,7 +158,7 @@
     {"id":"359","formatted_no":"359","name_cn":"阿勃梭魯","name_en":"Absol","name_jp":"アブソル","specialty":"食材","interval":"00:49:10","skill_rate":"3.80%","main_skill":"能量填充M","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/359.png"},
     {"id":"360","formatted_no":"360","name_cn":"小果然","name_en":"Wynaut","name_jp":"ソーナノ","specialty":"技能","interval":"01:36:40","skill_rate":"7.40%","main_skill":"活力療癒S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/360.png"},
     {"id":"363","formatted_no":"363","name_cn":"海豹球","name_en":"Spheal","name_jp":"タマザラシ","specialty":"樹果","interval":"01:33:20","skill_rate":"2.30%","main_skill":"食材獲取S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/363.png"},
-    {"id":"9006","formatted_no":"9006","name_cn":"海豹球（佳節）","name_en":"Spheal (Holiday)","name_jp":"タマザラシ (ホリデー)","specialty":"技能","interval":"00:55:00","skill_rate":"5.00%","main_skill":"料理成功S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/363-holiday.png"},
+    {"id":"9006","formatted_no":"9006","name_cn":"海豹球（佳節）","name_en":"Spheal(Holiday)","name_jp":"タマザラシ (ホリデー)","specialty":"技能","interval":"00:55:00","skill_rate":"5.00%","main_skill":"料理成功S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/363-holiday.png"},
     {"id":"364","formatted_no":"364","name_cn":"海魔獅","name_en":"Sealeo","name_jp":"トドグラー","specialty":"樹果","interval":"01:06:40","skill_rate":"2.10%","main_skill":"食材獲取S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/364.png"},
     {"id":"365","formatted_no":"365","name_cn":"帝牙海獅","name_en":"Walrein","name_jp":"トドゼルガ","specialty":"樹果","interval":"00:50:00","skill_rate":"2.20%","main_skill":"食材獲取S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/365.png"},
     {"id":"371","formatted_no":"371","name_cn":"寶貝龍","name_en":"Bagon","name_jp":"タツベイ","specialty":"樹果","interval":"01:28:20","skill_rate":"2.70%","main_skill":"料理強化S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/371.png"},
@@ -187,7 +187,7 @@
     {"id":"440","formatted_no":"440","name_cn":"小福蛋","name_en":"Happiny","name_jp":"ピンプク","specialty":"食材","interval":"01:30:00","skill_rate":"1.30%","main_skill":"活力全體療癒S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/440.png"},
     {"id":"442","formatted_no":"442","name_cn":"花岩怪","name_en":"Spiritomb","name_jp":"ミカルゲ","specialty":"食材","interval":"00:58:20","skill_rate":"3.60%","main_skill":"幫手支援S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/442.png"},
     {"id":"447","formatted_no":"447","name_cn":"利歐路","name_en":"Riolu","name_jp":"リオル","specialty":"技能","interval":"01:10:00","skill_rate":"3.80%","main_skill":"夢之碎片獲取S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/447.png"},
-    {"id":"9008","formatted_no":"9008","name_cn":"利歐路（佳節）","name_en":"Riolu (Holiday)","name_jp":"リオル (ホリデー)","specialty":"技能","interval":"00:48:20","skill_rate":"4.50%","main_skill":"幫手照應S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/447-holiday.png"},
+    {"id":"9008","formatted_no":"9008","name_cn":"利歐路（佳節）","name_en":"Riolu(Holiday)","name_jp":"リオル (ホリデー)","specialty":"技能","interval":"00:48:20","skill_rate":"4.50%","main_skill":"幫手照應S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/447-holiday.png"},
     {"id":"448","formatted_no":"448","name_cn":"路卡利歐","name_en":"Lucario","name_jp":"ルカリオ","specialty":"技能","interval":"00:43:20","skill_rate":"5.10%","main_skill":"波導彈","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/448.png"},
     {"id":"453","formatted_no":"453","name_cn":"不良蛙","name_en":"Croagunk","name_jp":"グレッグル","specialty":"食材","interval":"01:33:20","skill_rate":"4.20%","main_skill":"能量填充S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/453.png"},
     {"id":"454","formatted_no":"454","name_cn":"毒骷蛙","name_en":"Toxicroak","name_jp":"ドクロッグ","specialty":"食材","interval":"00:56:40","skill_rate":"4.30%","main_skill":"能量填充S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/454.png"},
@@ -216,14 +216,14 @@
     {"id":"700","formatted_no":"700","name_cn":"仙子伊布","name_en":"Sylveon","name_jp":"ニンフィア","specialty":"技能","interval":"00:43:20","skill_rate":"4.00%","main_skill":"活力全體療癒S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/700.png"},
     {"id":"701","formatted_no":"701","name_cn":"摔角鷹人","name_en":"Hawlucha","name_jp":"ルチャブル","specialty":"技能","interval":"00:40:00","skill_rate":"5.20%","main_skill":"食材精選S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/701.png"},
     {"id":"702","formatted_no":"702","name_cn":"咚咚鼠","name_en":"Dedenne","name_jp":"デデンネ","specialty":"技能","interval":"00:41:40","skill_rate":"4.50%","main_skill":"料理成功S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/702.png"},
-    {"id":"710","formatted_no":"710","name_cn":"南瓜精 (小顆種)","name_en":"Pumpkaboo (Small Variety)","name_jp":"バケッチャ (こだましゅ)","specialty":"食材","interval":"01:28:20","skill_rate":"4.90%","main_skill":"能量填充S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/710.png"},
-    {"id":"710","formatted_no":"710","name_cn":"南瓜精 (中顆種)","name_en":"Pumpkaboo (Medium Variety)","name_jp":"バケッチャ (ちゅうだましゅ)","specialty":"食材","interval":"01:30:00","skill_rate":"4.90%","main_skill":"能量填充S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/710.png"},
-    {"id":"710","formatted_no":"710","name_cn":"南瓜精 (大顆種)","name_en":"Pumpkaboo (Large Variety)","name_jp":"バケッチャ (おおだましゅ)","specialty":"食材","interval":"01:31:40","skill_rate":"4.90%","main_skill":"能量填充S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/710.png"},
-    {"id":"710","formatted_no":"710","name_cn":"南瓜精 (巨顆種)","name_en":"Pumpkaboo (Jumbo Variety)","name_jp":"バケッチャ (ギガだましゅ)","specialty":"食材","interval":"01:33:20","skill_rate":"4.90%","main_skill":"能量填充S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/710.png"},
-    {"id":"711","formatted_no":"711","name_cn":"南瓜怪人 (小顆種)","name_en":"Gourgeist (Small Variety)","name_jp":"パンプジン (こだましゅ)","specialty":"食材","interval":"00:51:40","skill_rate":"4.90%","main_skill":"能量填充S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/711.png"},
-    {"id":"711","formatted_no":"711","name_cn":"南瓜怪人 (中顆種)","name_en":"Gourgeist (Medium Variety)","name_jp":"パンプジン (ちゅうだましゅ)","specialty":"食材","interval":"00:53:20","skill_rate":"4.90%","main_skill":"能量填充S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/711.png"},
-    {"id":"711","formatted_no":"711","name_cn":"南瓜怪人 (大顆種)","name_en":"Gourgeist (Large Variety)","name_jp":"パンプジン (おおだましゅ)","specialty":"食材","interval":"00:55:00","skill_rate":"4.90%","main_skill":"能量填充S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/711.png"},
-    {"id":"711","formatted_no":"711","name_cn":"南瓜怪人 (巨顆種)","name_en":"Gourgeist (Jumbo Variety)","name_jp":"パンプジン (ギガだましゅ)","specialty":"食材","interval":"00:56:40","skill_rate":"4.90%","main_skill":"能量填充S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/711.png"},
+    {"id":"710","formatted_no":"710","name_cn":"南瓜精 (小顆種)","name_en":"Pumpkaboo(Small)","name_jp":"バケッチャ (こだましゅ)","specialty":"食材","interval":"01:28:20","skill_rate":"4.90%","main_skill":"能量填充S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/710.png"},
+    {"id":"710","formatted_no":"710","name_cn":"南瓜精 (中顆種)","name_en":"Pumpkaboo(Medium)","name_jp":"バケッチャ (ちゅうだましゅ)","specialty":"食材","interval":"01:30:00","skill_rate":"4.90%","main_skill":"能量填充S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/710.png"},
+    {"id":"710","formatted_no":"710","name_cn":"南瓜精 (大顆種)","name_en":"Pumpkaboo(Large)","name_jp":"バケッチャ (おおだましゅ)","specialty":"食材","interval":"01:31:40","skill_rate":"4.90%","main_skill":"能量填充S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/710.png"},
+    {"id":"710","formatted_no":"710","name_cn":"南瓜精 (巨顆種)","name_en":"Pumpkaboo(Jumbo)","name_jp":"バケッチャ (ギガだましゅ)","specialty":"食材","interval":"01:33:20","skill_rate":"4.90%","main_skill":"能量填充S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/710.png"},
+    {"id":"711","formatted_no":"711","name_cn":"南瓜怪人 (小顆種)","name_en":"Gourgeist(Small)","name_jp":"パンプジン (こだましゅ)","specialty":"食材","interval":"00:51:40","skill_rate":"4.90%","main_skill":"能量填充S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/711.png"},
+    {"id":"711","formatted_no":"711","name_cn":"南瓜怪人 (中顆種)","name_en":"Gourgeist(Medium)","name_jp":"パンプジン (ちゅうだましゅ)","specialty":"食材","interval":"00:53:20","skill_rate":"4.90%","main_skill":"能量填充S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/711.png"},
+    {"id":"711","formatted_no":"711","name_cn":"南瓜怪人 (大顆種)","name_en":"Gourgeist(Large)","name_jp":"パンプジン (おおだましゅ)","specialty":"食材","interval":"00:55:00","skill_rate":"4.90%","main_skill":"能量填充S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/711.png"},
+    {"id":"711","formatted_no":"711","name_cn":"南瓜怪人 (巨顆種)","name_en":"Gourgeist(Jumbo)","name_jp":"パンプジン (ギガだましゅ)","specialty":"食材","interval":"00:56:40","skill_rate":"4.90%","main_skill":"能量填充S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/711.png"},
     {"id":"714","formatted_no":"714","name_cn":"嗡蝠","name_en":"Noibat","name_jp":"オンバット","specialty":"技能","interval":"01:25:00","skill_rate":"4.80%","main_skill":"能量填充M","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/714.png"},
     {"id":"715","formatted_no":"715","name_cn":"音波龍","name_en":"Noivern","name_jp":"オンバーン","specialty":"技能","interval":"00:45:00","skill_rate":"4.80%","main_skill":"能量填充M","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/715.png"},
     {"id":"736","formatted_no":"736","name_cn":"強顎雞母蟲","name_en":"Grubbin","name_jp":"アゴジムシ","specialty":"食材","interval":"01:16:40","skill_rate":"2.90%","main_skill":"能量填充S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/736.png"},
@@ -235,14 +235,14 @@
     {"id":"760","formatted_no":"760","name_cn":"穿著熊","name_en":"Bewear","name_jp":"キテルグマ","specialty":"食材","interval":"00:46:40","skill_rate":"1.30%","main_skill":"能量填充S（隨機）","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/760.png"},
     {"id":"764","formatted_no":"764","name_cn":"花療環環","name_en":"Comfey","name_jp":"キュワワー","specialty":"食材","interval":"00:41:40","skill_rate":"3.50%","main_skill":"活力療癒S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/764.png"},
     {"id":"777","formatted_no":"777","name_cn":"托戈德瑪爾","name_en":"Togedemaru","name_jp":"トゲデマル","specialty":"技能","interval":"00:45:00","skill_rate":"5.40%","main_skill":"蹭蹭臉頰","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/777.png"},
-    {"id":"778","formatted_no":"778","name_cn":"謎擬Q","name_en":"Mimikyu","name_jp":"ミミッキュ","specialty":"技能","interval":"00:41:40","skill_rate":"3.50%","main_skill":"畫皮","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/778.png"},
+    {"id":"778","formatted_no":"778","name_cn":"謎擬Ｑ","name_en":"Mimikyu","name_jp":"ミミッキュ","specialty":"技能","interval":"00:41:40","skill_rate":"3.50%","main_skill":"畫皮","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/778.png"},
     {"id":"780","formatted_no":"780","name_cn":"老翁龍","name_en":"Drampa","name_jp":"ジジーロン","specialty":"食材","interval":"00:58:20","skill_rate":"4.60%","main_skill":"料理成功S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/780.png"},
     {"id":"845","formatted_no":"845","name_cn":"古月鳥","name_en":"Cramorant","name_jp":"ウッウ","specialty":"食材","interval":"00:45:00","skill_rate":"3.90%","main_skill":"料理成功S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/845.png"},
     {"id":"848","formatted_no":"848","name_cn":"毒電嬰","name_en":"Toxel","name_jp":"エレズン","specialty":"技能","interval":"01:33:20","skill_rate":"4.80%","main_skill":"食材獲取S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/848.png"},
-    {"id":"849","formatted_no":"849","name_cn":"顫弦蠑螈（高調的樣子）","name_en":"Toxtricity (Amped Form)","name_jp":"ストリンダー (ハイなすがた)","specialty":"技能","interval":"00:51:40","skill_rate":"6.40%","main_skill":"正電","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/849.png"},
-    {"id":"8001","formatted_no":"8001","name_cn":"顫弦蠑螈（低調的樣子）","name_en":"Toxtricity (Low Key Form)","name_jp":"ストリンダー (ローなすがた)","specialty":"技能","interval":"00:51:40","skill_rate":"6.40%","main_skill":"負電","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/849-toxtricitylowkeyform.png"},
+    {"id":"849","formatted_no":"849","name_cn":"顫弦蠑螈（高調的樣子）","name_en":"Toxtricity(Amped)","name_jp":"ストリンダー (ハイなすがた)","specialty":"技能","interval":"00:51:40","skill_rate":"6.40%","main_skill":"正電","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/849.png"},
+    {"id":"8001","formatted_no":"8001","name_cn":"顫弦蠑螈（低調的樣子）","name_en":"Toxtricity(Low Key)","name_jp":"ストリンダー (ローなすがた)","specialty":"技能","interval":"00:51:40","skill_rate":"6.40%","main_skill":"負電","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/849-toxtricitylowkeyform.png"},
     {"id":"872","formatted_no":"872","name_cn":"雪吞蟲","name_en":"Snom","name_jp":"ユキハミ","specialty":"技能","interval":"01:36:40","skill_rate":"4.60%","main_skill":"活力全體療癒S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/872.png"},
-    {"id":"873","formatted_no":"873","name_cn":"雪绒蛾","name_en":"Frosmoth","name_jp":"モスノウ","specialty":"技能","interval":"00:51:40","skill_rate":"5.10%","main_skill":"活力全體療癒S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/873.png"},
+    {"id":"873","formatted_no":"873","name_cn":"雪絨蛾","name_en":"Frosmoth","name_jp":"モスノウ","specialty":"技能","interval":"00:51:40","skill_rate":"5.10%","main_skill":"活力全體療癒S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/873.png"},
     {"id":"906","formatted_no":"906","name_cn":"新葉喵","name_en":"Sprigatito","name_jp":"ニャオハ","specialty":"食材","interval":"01:16:40","skill_rate":"2.30%","main_skill":"料理強化S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/906.png"},
     {"id":"907","formatted_no":"907","name_cn":"蒂蕾喵","name_en":"Floragato","name_jp":"ニャローテ","specialty":"食材","interval":"00:58:20","skill_rate":"2.30%","main_skill":"料理強化S","is_final":"","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/907.png"},
     {"id":"908","formatted_no":"908","name_cn":"魔幻假面喵","name_en":"Meowscarada","name_jp":"マスカーニャ","specialty":"食材","interval":"00:43:20","skill_rate":"2.20%","main_skill":"料理強化S","is_final":"〇","icon_url":"https://www.serebii.net/pokemonsleep/pokemon/icon/908.png"},
@@ -266,7 +266,7 @@
   const EXCLUDED_SKILL_NAMES = [
     '揮指', '模仿', '變身', '十項全能', '技能複製',
     '挥指', '变身', '十项全能', '技能复制',
-    'Metronome', 'Mimic', 'Transform', 'All-Rounder', 'Skill Copy', 'Finger Wag'
+    'Metronome', 'Mimic', 'Transform', 'Versatile', 'All-Rounder', 'Skill Copy'
   ];
 
   function isExcludedSkill(skillName) {
@@ -286,7 +286,7 @@
       id: 'charge_energy',
       name: '能量填充',
       name_cn: '能量填充',
-      name_en: 'Charge Strength',
+      name_en: 'Charge Str.',
       desc: '增加卡比獸的能量',
       desc_cn: '增加卡比獸的能量',
       desc_en: 'Increases Snorlax Strength',
@@ -335,8 +335,8 @@
       name: '料理成功',
       name_cn: '料理成功',
       name_en: 'Tasty Chance',
-      desc: '提升下一次料理大成功的機率',
-      desc_cn: '提升下一次料理大成功的機率',
+      desc: '提升下一次料理漂亮成功的機率',
+      desc_cn: '提升下一次料理漂亮成功的機率',
       desc_en: 'Boosts extra tasty chance for next dish',
       color: '#8b5cf6',
       bgColor: 'rgba(139, 92, 246, 0.15)',
@@ -407,7 +407,7 @@
     '波導彈': ['charge_energy', 'dream_shards'],
     'Aura Sphere': ['charge_energy', 'dream_shards'],
     '新月祈禱': ['energy_all', 'berry_burst'],
-    'Lunar Prayer': ['energy_all', 'berry_burst'],
+    'Lunar Blessing': ['energy_all', 'berry_burst'],
     '超幸運': ['ingredient', 'dream_shards'],
     'Super Luck': ['ingredient', 'dream_shards'],
     // 官方專屬單軌主技能映射（僅歸屬實際具備之單一主技能軌道）
@@ -458,7 +458,7 @@
     if (sLower.includes('helper boost') || sLower.includes('extra helpful') || sLower.includes('helper speed') || sLower.includes('skillful help') || s.includes('幫手支援') || s.includes('幫手加速') || s.includes('幫手照應') || s.includes('帮手照应') || s.includes('幫手獎勵') || s.includes('幫手') || s.includes('帮手') || s.includes('傳說降臨') || s.includes('传说降临')) return ['helper_boost'];
     if (sLower.includes('dream shard') || s.includes('夢之碎片') || s.includes('梦之碎片') || s.includes('碎片獲取') || s.includes('碎片获取')) return ['dream_shards'];
     if (sLower.includes('ingredient magnet') || sLower.includes('ingredient draw') || sLower.includes('ingredient selection') || sLower.includes('ingr. selection') || sLower.includes('random ingredients') || s.includes('食材獲取') || s.includes('食材精選') || s.includes('食材精选') || s.includes('食材隨機') || s.includes('食材随机')) return ['ingredient'];
-    if (sLower.includes('berry burst') || s.includes('樹果遽增') || s.includes('树果遽增') || s.includes('樹果擴增') || s.includes('树果扩增')) return ['berry_burst'];
+    if (sLower.includes('berry burst') || s.includes('樹果遽增') || s.includes('树果遽增') || s.includes('樹果遽增') || s.includes('树果扩增')) return ['berry_burst'];
 
     return [];
   }
@@ -516,7 +516,7 @@
         subLabel = _tSkillLadder('能量+夢碎', 'Strength+Shards');
       } else if (s.includes('精神擊破') || s.includes('精神击破') || sLower.includes('psystrike')) {
         subKey = 'strength_field';
-        subLabel = _tSkillLadder('能量+樹果領域', 'Strength+Berry Field');
+        subLabel = _tSkillLadder('能量+樹果領域', 'Strength+Berry Zone');
       } else if (s.includes('夢魘') || s.includes('梦魇') || sLower.includes('bad dreams') || sLower.includes('nightmare')) {
         subKey = 'nightmare';
         subLabel = _tSkillLadder('高倍能量', 'High Strength');
@@ -555,7 +555,7 @@
         subLabel = _tSkillLadder('大成功+食材獲取', 'Tasty+Ingr. Magnet');
       } else {
         subKey = 'tasty_chance';
-        subLabel = _tSkillLadder('大成功機率', 'Tasty Chance');
+        subLabel = _tSkillLadder('漂亮成功機率', 'Tasty Chance');
       }
     } else if (trackId === 'helper_boost') {
       if (s.includes('幫手加速') || s.includes('帮手加速') || sLower.includes('helper speed') || sLower.includes('helper boost')) {

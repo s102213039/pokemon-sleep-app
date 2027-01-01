@@ -731,22 +731,22 @@ if (typeof window !== 'undefined') {
 const _POKEDEX_FALLBACK_BERRY_ORDER = {
   '椰木果': 0, '藍異果': 0, '飛行': 0, '飛': 0, 'pamtre': 0,
   '木子果': 1, '芭亞果': 1, '蟲': 1, 'lum': 1,
-  '異奇果': 2, '電': 2, 'grepa': 2,
-  '檬果': 3, '幽靈': 3, '鬼': 3, 'bluk': 3,
+  '萄葡果': 2, '電': 2, 'grepa': 2,
+  '墨莓果': 3, '幽靈': 3, '鬼': 3, 'bluk': 3,
   '桃桃果': 4, '妖精': 4, '妖': 4, 'pecha': 4,
-  '芒念果': 5, '芒芒果': 5, '超能力': 5, '超能': 5, '超': 5, 'mago': 5,
+  '芒芒果': 5, '芒念果': 5, '超能力': 5, '超能': 5, '超': 5, 'mago': 5,
   '蘋野果': 6, '火': 6, 'leppa': 6,
   '櫻子果': 7, '格鬥': 7, '鬥': 7, 'cheri': 7,
   '柿仔果': 8, '一般': 8, 'persim': 8,
   '勿花果': 9, '地面': 9, '地': 9, 'figy': 9,
   '文柚果': 10, '岩石': 10, '岩': 10, 'sitrus': 10,
-  '榴石果': 11, '墨莓果': 11, '草': 11, 'durin': 11,
+  '金枕果': 11, '榴石果': 11, '草': 11, 'durin': 11,
   '橙橙果': 12, '水': 12, 'oran': 12,
-  '芭拉果': 13, '威嘻果': 13, '惡': 13, 'wiki': 13,
+  '異奇果': 13, '威嘻果': 13, '惡': 13, 'wiki': 13,
   '零餘果': 14, '毒': 14, 'chesto': 14,
-  '生薑果': 15, '羅子果': 15, '冰': 15, 'rawst': 15,
+  '莓莓果': 15, '羅子果': 15, '冰': 15, 'rawst': 15,
   '靛莓果': 16, '刺角果': 16, '鋼': 16, 'belue': 16,
-  '巧可果': 17, '亞雪果': 17, '龍': 17, 'yache': 17
+  '番荔果': 17, '亞雪果': 17, '龍': 17, 'yache': 17
 };
 
 const _POKEDEX_FALLBACK_ING_ORDER = {
@@ -799,23 +799,23 @@ function _sortPokedexIngredientsByEnergyAsc(list) {
 
 const BERRY_DATA = _sortPokedexBerriesByEnergyAsc([
   { name: '椰木果', type: '飛行',   icon: 'https://www.serebii.net/pokemonsleep/berries/pamtreberry.png' },
-  { name: '芭亞果', type: '蟲',     icon: 'https://www.serebii.net/pokemonsleep/berries/lumberry.png' },
-  { name: '異奇果', type: '電',     icon: 'https://www.serebii.net/pokemonsleep/berries/grepaberry.png' },
-  { name: '檬果',   type: '幽靈',   icon: 'https://www.serebii.net/pokemonsleep/berries/blukberry.png' },
+  { name: '木子果', type: '蟲',     icon: 'https://www.serebii.net/pokemonsleep/berries/lumberry.png' },
+  { name: '萄葡果', type: '電',     icon: 'https://www.serebii.net/pokemonsleep/berries/grepaberry.png' },
+  { name: '墨莓果',   type: '幽靈',   icon: 'https://www.serebii.net/pokemonsleep/berries/blukberry.png' },
   { name: '桃桃果', type: '妖精',   icon: 'https://www.serebii.net/pokemonsleep/berries/pechaberry.png' },
-  { name: '芒念果', type: '超能力', icon: 'https://www.serebii.net/pokemonsleep/berries/magoberry.png' },
+  { name: '芒芒果', type: '超能力', icon: 'https://www.serebii.net/pokemonsleep/berries/magoberry.png' },
   { name: '蘋野果', type: '火',     icon: 'https://www.serebii.net/pokemonsleep/berries/leppaberry.png' },
   { name: '櫻子果', type: '格鬥',   icon: 'https://www.serebii.net/pokemonsleep/berries/cheriberry.png' },
   { name: '柿仔果', type: '一般',   icon: 'https://www.serebii.net/pokemonsleep/berries/persimberry.png' },
   { name: '勿花果', type: '地面',   icon: 'https://www.serebii.net/pokemonsleep/berries/figyberry.png' },
   { name: '文柚果', type: '岩石',   icon: 'https://www.serebii.net/pokemonsleep/berries/sitrusberry.png' },
-  { name: '墨莓果', type: '草',     icon: 'https://www.serebii.net/pokemonsleep/berries/durinberry.png' },
+  { name: '金枕果', type: '草',     icon: 'https://www.serebii.net/pokemonsleep/berries/durinberry.png' },
   { name: '橙橙果', type: '水',     icon: 'https://www.serebii.net/pokemonsleep/berries/oranberry.png' },
-  { name: '芭拉果', type: '惡',     icon: 'https://www.serebii.net/pokemonsleep/berries/wikiberry.png' },
+  { name: '異奇果', type: '惡',     icon: 'https://www.serebii.net/pokemonsleep/berries/wikiberry.png' },
   { name: '零餘果', type: '毒',     icon: 'https://www.serebii.net/pokemonsleep/berries/chestoberry.png' },
-  { name: '生薑果', type: '冰',     icon: 'https://www.serebii.net/pokemonsleep/berries/rawstberry.png' },
+  { name: '莓莓果', type: '冰',     icon: 'https://www.serebii.net/pokemonsleep/berries/rawstberry.png' },
   { name: '靛莓果', type: '鋼',     icon: 'https://www.serebii.net/pokemonsleep/berries/belueberry.png' },
-  { name: '巧可果', type: '龍',     icon: 'https://www.serebii.net/pokemonsleep/berries/yacheberry.png' }
+  { name: '番荔果', type: '龍',     icon: 'https://www.serebii.net/pokemonsleep/berries/yacheberry.png' }
 ]);
 
 const TYPE_TO_BERRY = {};
@@ -831,10 +831,10 @@ TYPE_TO_BERRY['地'] = '勿花果';
 TYPE_TO_BERRY['地面'] = '勿花果';
 TYPE_TO_BERRY['岩'] = '文柚果';
 TYPE_TO_BERRY['岩石'] = '文柚果';
-TYPE_TO_BERRY['鬼'] = '檬果';
-TYPE_TO_BERRY['幽靈'] = '檬果';
-TYPE_TO_BERRY['超'] = '芒念果';
-TYPE_TO_BERRY['超能力'] = '芒念果';
+TYPE_TO_BERRY['鬼'] = '墨莓果';
+TYPE_TO_BERRY['幽靈'] = '墨莓果';
+TYPE_TO_BERRY['超'] = '芒芒果';
+TYPE_TO_BERRY['超能力'] = '芒芒果';
 TYPE_TO_BERRY['飛'] = '椰木果';
 TYPE_TO_BERRY['飛行'] = '椰木果';
 

@@ -220,7 +220,7 @@ const _FALLBACK_LAB_NATURE_DICT = {
     pros.push(window.I18N?.t?.('lab.c_pro_legendary') ?? 'lab.c_pro_legendary');
   }
 
-  // 料理大成功 (咚咚鼠)
+  // 料理漂亮成功 (咚咚鼠)
   if (isExtraTasty) {
     pros.push(window.I18N?.t?.('lab.c_pro_extra_tasty') ?? 'lab.c_pro_extra_tasty');
   }

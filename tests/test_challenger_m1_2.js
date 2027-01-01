@@ -262,7 +262,7 @@ assert(allExcludedPass, 'All ' + excludedTestCases.length + ' exclusion test cas
 
 // Negative exclusion tests (real skills must NOT be excluded)
 const nonExcludedTestCases = [
-  '能量填充S', 'Charge Strength S', '食材獲取S', 'Ingredient Magnet S',
+  '能量填充S', 'Charge Str. S', '食材獲取S', 'Ingredient Magnet S',
   '料理強化S', 'Cooking Power-Up S', '活力全體療癒S', 'Energy for Everyone S',
   '正電', 'Plus', '負電', 'Minus', '健美', 'Bulk Up', '波導彈', 'Aura Sphere'
 ];
@@ -287,7 +287,7 @@ const compositeExpected = [
   { name_cn: '治癒波動', name_en: 'Heal Pulse', tracks: ['energy_single', 'helper_boost'] },
   { name_cn: '樹果汁', name_en: 'Berry Juice', tracks: ['energy_all', 'energy_single'] },
   { name_cn: '波導彈', name_en: 'Aura Sphere', tracks: ['charge_energy', 'dream_shards'] },
-  { name_cn: '新月祈禱', name_en: 'Lunar Prayer', tracks: ['energy_all', 'berry_burst'] },
+  { name_cn: '新月祈禱', name_en: 'Lunar Blessing', tracks: ['energy_all', 'berry_burst'] },
   { name_cn: '超幸運', name_en: 'Super Luck', tracks: ['ingredient', 'dream_shards'] }
 ];
 
@@ -367,11 +367,11 @@ console.log('\n[Probe 7] Casing Robustness and Alias Fallbacks on Core Skill Nam
 
 const coreSkillTestMatrix = [
   // charge_energy
-  { input: 'Charge Strength S', expected: ['charge_energy'] },
+  { input: 'Charge Str. S', expected: ['charge_energy'] },
   { input: 'charge strength s', expected: ['charge_energy'] },
   { input: 'CHARGE STRENGTH S', expected: ['charge_energy'] },
-  { input: 'Charge Strength S (Fixed)', expected: ['charge_energy'] },
-  { input: 'Charge Strength M', expected: ['charge_energy'] },
+  { input: 'Charge Str. S (Fixed)', expected: ['charge_energy'] },
+  { input: 'Charge Str. M', expected: ['charge_energy'] },
   { input: '能量填充S', expected: ['charge_energy'] },
   { input: '能量填充S (隨機)', expected: ['charge_energy'] },
   { input: '能量充填M', expected: ['charge_energy'] },
@@ -393,7 +393,7 @@ const coreSkillTestMatrix = [
   { input: 'CHARGE ENERGY S', expected: ['energy_single'] },
   { input: '活力療癒S', expected: ['energy_single'] },
   { input: '活力填充S', expected: ['energy_single'] },
-  { input: '活力充填S', expected: ['energy_single'] },
+  { input: '活力填充S', expected: ['energy_single'] },
   { input: '自體活力回復S', expected: ['energy_single'] },
   { input: '活力充沛S', expected: ['energy_single'] },
 
@@ -442,9 +442,9 @@ const coreSkillTestMatrix = [
   { input: 'Ingredient Magnet S', expected: ['ingredient'] },
   { input: 'ingredient magnet s', expected: ['ingredient'] },
   { input: 'INGREDIENT MAGNET S', expected: ['ingredient'] },
-  { input: 'Ingredient Selection S', expected: ['ingredient'] },
+  { input: 'Ingredient Draw S', expected: ['ingredient'] },
   { input: 'ingredient selection s', expected: ['ingredient'] },
-  { input: 'Ingr. Selection', expected: ['ingredient'] },
+  { input: 'Ingr. Draw', expected: ['ingredient'] },
   { input: 'ingr. selection', expected: ['ingredient'] },
   { input: 'INGR. SELECTION', expected: ['ingredient'] },
   { input: 'Random Ingredients S', expected: ['ingredient'] },
@@ -459,12 +459,12 @@ const coreSkillTestMatrix = [
   { input: 'Berry Burst', expected: ['berry_burst'] },
   { input: 'berry burst', expected: ['berry_burst'] },
   { input: 'BERRY BURST', expected: ['berry_burst'] },
-  { input: 'Berry Field', expected: ['berry_burst'] },
+  { input: 'Berry Zone', expected: ['berry_burst'] },
   { input: 'berry field', expected: ['berry_burst'] },
   { input: 'BERRY FIELD', expected: ['berry_burst'] },
   { input: '樹果遽增', expected: ['berry_burst'] },
   { input: '树果遽增', expected: ['berry_burst'] },
-  { input: '樹果擴增', expected: ['berry_burst'] },
+  { input: '樹果遽增', expected: ['berry_burst'] },
   { input: '树果扩增', expected: ['berry_burst'] },
   { input: '樹果領域', expected: ['berry_burst'] },
   { input: '树果领域', expected: ['berry_burst'] }

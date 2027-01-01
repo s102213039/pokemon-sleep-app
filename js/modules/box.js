@@ -46,10 +46,10 @@
     // 金色技能 (Tier 1 Gold)
     { name: '樹果數量S', name_en: 'Berry Finding S', tier: 'gold', desc: '幫忙時發現的樹果數量增加1個', desc_en: 'Finds 1 additional berry when helping.' },
     { name: '幫手獎勵', name_en: 'Helping Bonus', tier: 'gold', desc: '隊伍全員的幫忙時間縮短5%', desc_en: 'Reduces helping time of all team members by 5%.' },
-    { name: '睡眠EXP獎勵', name_en: 'Sleep EXP Bonus', tier: 'gold', desc: '睡眠研究獲得的EXP提升14%', desc_en: 'Boosts EXP gained from sleep research by 14%.' },
-    { name: '活力回復獎勵', name_en: 'Energy Recovery Bonus', tier: 'gold', desc: '隊伍全員睡眠活力回復量提升14%', desc_en: 'Boosts sleep energy recovery for all team members by 14%.' },
+    { name: '睡眠EXP獎勵', name_en: 'Sleep EXP Bonus', tier: 'gold', desc: '全隊睡眠後獲得的EXP提升14%', desc_en: 'Boosts Sleep EXP gained by the whole team by 14%.' },
+    { name: '活力回復獎勵', name_en: 'Energy Recovery Bonus', tier: 'gold', desc: '隊伍全員睡眠活力回復量為1.14倍（自己上限105）', desc_en: 'Boosts sleep energy recovery for all team members to 1.14x (self cap 105).' },
     { name: '夢之碎片獎勵', name_en: 'Dream Shard Bonus', tier: 'gold', desc: '睡眠研究獲得的夢之碎片增加6%', desc_en: 'Boosts Dream Shards gained from sleep research by 6%.' },
-    { name: '研究EXP獎勵', name_en: 'Research EXP Bonus', tier: 'gold', desc: '睡眠研究獲得的研究EXP增加6%', desc_en: 'Boosts Research EXP gained from sleep research by 6%.' },
+    { name: '研究EXP獎勵', name_en: 'Research EXP Bonus', tier: 'gold', desc: '睡眠研究獲得的研究EXP增加9%', desc_en: 'Boosts Research EXP gained from sleep research by 9%.' },
     { name: '技能等級提升M', name_en: 'Skill Level Up M', tier: 'gold', desc: '主技能等級提升2級', desc_en: 'Increases the level of the main skill by 2.' },
     // 藍色技能 (Tier 2 Silver/Blue)
     { name: '幫忙速度M', name_en: 'Helping Speed M', tier: 'blue', desc: '幫忙時間縮短14%', desc_en: 'Reduces helping time by 14%.' },
@@ -161,7 +161,7 @@
   const BOX_QUICK_FILTERS = [
     { id: 'shiny', label: '異色', label_en: 'Shiny', type: 'shiny' },
     { id: 'ribbon', label: '睡飽飽獎章', label_en: 'Ribbon', type: 'ribbon' },
-    { id: 'hb', label: '幫手獎勵', label_en: 'Help Bonus', type: 'subskill', subskill: '幫手獎勵' },
+    { id: 'hb', label: '幫手獎勵', label_en: 'Helping Bonus', type: 'subskill', subskill: '幫手獎勵' },
     { id: 'bfs', label: '樹果數量S', label_en: 'BFS', type: 'subskill', subskill: '樹果數量S' },
     { id: 'ing_m', label: '食材機率提升M', label_en: 'Ing. Finder M', type: 'subskill', subskill: '食材機率提升M' },
     { id: 'skill_m', label: '技能機率提升M', label_en: 'Skill Trig. M', type: 'subskill', subskill: '技能機率提升M' }
@@ -170,22 +170,22 @@
   const _BOX_FALLBACK_BERRY_ORDER = {
     '椰木果': 0, '藍異果': 0, '飛行': 0, '飛': 0, 'pamtre': 0,
     '木子果': 1, '芭亞果': 1, '蟲': 1, 'lum': 1,
-    '異奇果': 2, '電': 2, 'grepa': 2,
-    '檬果': 3, '幽靈': 3, '鬼': 3, 'bluk': 3,
+    '萄葡果': 2, '電': 2, 'grepa': 2,
+    '墨莓果': 3, '幽靈': 3, '鬼': 3, 'bluk': 3,
     '桃桃果': 4, '妖精': 4, '妖': 4, 'pecha': 4,
-    '芒念果': 5, '芒芒果': 5, '超能力': 5, '超能': 5, '超': 5, 'mago': 5,
+    '芒芒果': 5, '芒念果': 5, '超能力': 5, '超能': 5, '超': 5, 'mago': 5,
     '蘋野果': 6, '火': 6, 'leppa': 6,
     '櫻子果': 7, '格鬥': 7, '鬥': 7, 'cheri': 7,
     '柿仔果': 8, '一般': 8, 'persim': 8,
     '勿花果': 9, '地面': 9, '地': 9, 'figy': 9,
     '文柚果': 10, '岩石': 10, '岩': 10, 'sitrus': 10,
-    '榴石果': 11, '墨莓果': 11, '草': 11, 'durin': 11,
+    '金枕果': 11, '榴石果': 11, '草': 11, 'durin': 11,
     '橙橙果': 12, '水': 12, 'oran': 12,
-    '芭拉果': 13, '威嘻果': 13, '惡': 13, 'wiki': 13,
+    '異奇果': 13, '威嘻果': 13, '惡': 13, 'wiki': 13,
     '零餘果': 14, '毒': 14, 'chesto': 14,
-    '生薑果': 15, '羅子果': 15, '冰': 15, 'rawst': 15,
+    '莓莓果': 15, '羅子果': 15, '冰': 15, 'rawst': 15,
     '靛莓果': 16, '刺角果': 16, '鋼': 16, 'belue': 16,
-    '巧可果': 17, '亞雪果': 17, '龍': 17, 'yache': 17
+    '番荔果': 17, '亞雪果': 17, '龍': 17, 'yache': 17
   };
 
   const _BOX_FALLBACK_ING_ORDER = {
@@ -238,49 +238,49 @@
 
   const DEFAULT_BERRY_DATA = _sortBoxBerriesByEnergyAsc([
     { name: '椰木果', type: '飛行', icon: 'https://www.serebii.net/pokemonsleep/berries/pamtreberry.png' },
-    { name: '芭亞果', type: '蟲', icon: 'https://www.serebii.net/pokemonsleep/berries/lumberry.png' },
-    { name: '異奇果', type: '電', icon: 'https://www.serebii.net/pokemonsleep/berries/grepaberry.png' },
-    { name: '檬果', type: '幽靈', icon: 'https://www.serebii.net/pokemonsleep/berries/blukberry.png' },
+    { name: '木子果', type: '蟲', icon: 'https://www.serebii.net/pokemonsleep/berries/lumberry.png' },
+    { name: '萄葡果', type: '電', icon: 'https://www.serebii.net/pokemonsleep/berries/grepaberry.png' },
+    { name: '墨莓果', type: '幽靈', icon: 'https://www.serebii.net/pokemonsleep/berries/blukberry.png' },
     { name: '桃桃果', type: '妖精', icon: 'https://www.serebii.net/pokemonsleep/berries/pechaberry.png' },
-    { name: '芒念果', type: '超能力', icon: 'https://www.serebii.net/pokemonsleep/berries/magoberry.png' },
+    { name: '芒芒果', type: '超能力', icon: 'https://www.serebii.net/pokemonsleep/berries/magoberry.png' },
     { name: '蘋野果', type: '火', icon: 'https://www.serebii.net/pokemonsleep/berries/leppaberry.png' },
     { name: '櫻子果', type: '格鬥', icon: 'https://www.serebii.net/pokemonsleep/berries/cheriberry.png' },
     { name: '柿仔果', type: '一般', icon: 'https://www.serebii.net/pokemonsleep/berries/persimberry.png' },
     { name: '勿花果', type: '地面', icon: 'https://www.serebii.net/pokemonsleep/berries/figyberry.png' },
     { name: '文柚果', type: '岩石', icon: 'https://www.serebii.net/pokemonsleep/berries/sitrusberry.png' },
-    { name: '墨莓果', type: '草', icon: 'https://www.serebii.net/pokemonsleep/berries/durinberry.png' },
+    { name: '金枕果', type: '草', icon: 'https://www.serebii.net/pokemonsleep/berries/durinberry.png' },
     { name: '橙橙果', type: '水', icon: 'https://www.serebii.net/pokemonsleep/berries/oranberry.png' },
-    { name: '芭拉果', type: '惡', icon: 'https://www.serebii.net/pokemonsleep/berries/wikiberry.png' },
+    { name: '異奇果', type: '惡', icon: 'https://www.serebii.net/pokemonsleep/berries/wikiberry.png' },
     { name: '零餘果', type: '毒', icon: 'https://www.serebii.net/pokemonsleep/berries/chestoberry.png' },
-    { name: '生薑果', type: '冰', icon: 'https://www.serebii.net/pokemonsleep/berries/rawstberry.png' },
+    { name: '莓莓果', type: '冰', icon: 'https://www.serebii.net/pokemonsleep/berries/rawstberry.png' },
     { name: '靛莓果', type: '鋼', icon: 'https://www.serebii.net/pokemonsleep/berries/belueberry.png' },
-    { name: '巧可果', type: '龍', icon: 'https://www.serebii.net/pokemonsleep/berries/yacheberry.png' }
+    { name: '番荔果', type: '龍', icon: 'https://www.serebii.net/pokemonsleep/berries/yacheberry.png' }
   ]);
 
   const DEFAULT_TYPE_TO_BERRY = {
-    '一般': '柿仔果', '火': '蘋野果', '水': '橙橙果', '電': '異奇果', '草': '墨莓果',
-    '冰': '生薑果', '格鬥': '櫻子果', '鬥': '櫻子果', '毒': '零餘果', '地面': '勿花果', '地': '勿花果',
-    '飛行': '椰木果', '飛': '椰木果', '超能力': '芒念果', '超': '芒念果', '蟲': '芭亞果',
-    '岩石': '文柚果', '岩': '文柚果', '幽靈': '檬果', '鬼': '檬果', '龍': '巧可果',
-    '惡': '芭拉果', '鋼': '靛莓果', '妖精': '桃桃果', '妖': '桃桃果'
+    '一般': '柿仔果', '火': '蘋野果', '水': '橙橙果', '電': '萄葡果', '草': '金枕果',
+    '冰': '莓莓果', '格鬥': '櫻子果', '鬥': '櫻子果', '毒': '零餘果', '地面': '勿花果', '地': '勿花果',
+    '飛行': '椰木果', '飛': '椰木果', '超能力': '芒芒果', '超': '芒芒果', '蟲': '木子果',
+    '岩石': '文柚果', '岩': '文柚果', '幽靈': '墨莓果', '鬼': '墨莓果', '龍': '番荔果',
+    '惡': '異奇果', '鋼': '靛莓果', '妖精': '桃桃果', '妖': '桃桃果'
   };
 
   const DEFAULT_BASE_SKILLS = [
-    { key: '能量填充S', label: '能量填充S', label_en: 'Charge Energy S' },
-    { key: '能量填充M', label: '能量填充M', label_en: 'Charge Energy M' },
-    { key: '能量填充S (隨機)', label: '能量填充S(變動)', label_en: 'Charge Energy S (Var)' },
+    { key: '能量填充S', label: '能量填充S', label_en: 'Charge Str. S' },
+    { key: '能量填充M', label: '能量填充M', label_en: 'Charge Str. M' },
+    { key: '能量填充S (隨機)', label: '能量填充S(變動)', label_en: 'Charge Str. S (Var)' },
     { key: '夢之碎片獲取S', label: '夢之碎片S', label_en: 'Dream Shard Magnet S' },
     { key: '夢之碎片獲取S (隨機)', label: '夢之碎片S(變動)', label_en: 'Dream Shard Magnet S (Var)' },
     { key: '活力療癒S', label: '活力療癒S', label_en: 'Energizing Cheer S' },
     { key: '活力全體療癒S', label: '活力全體療癒S', label_en: 'Energy for Everyone S' },
-    { key: '自給活力S', label: '自給活力S', label_en: 'Charge Energy S (Self)' },
+    { key: '活力填充S', label: '活力填充S', label_en: 'Charge Energy S' },
     { key: '幫手支援S', label: '幫手支援S', label_en: 'Extra Helpful S' },
     { key: '食材獲取S', label: '食材獲取S', label_en: 'Ingredient Magnet S' },
-    { key: '料理擴大S', label: '料理擴大S', label_en: 'Cooking Power-Up S' },
+    { key: '料理強化S', label: '料理強化S', label_en: 'Cooking Power-Up S' },
     { key: '揮指', label: '揮指', label_en: 'Metronome' },
-    { key: '美味機率提升S', label: '美味機率S', label_en: 'Tasty Chance S' },
-    { key: '幫手激勵S', label: '幫手激勵S', label_en: 'Helper Boost' },
-    { key: '月光（活力全體療癒S）', label: '月光(全體療癒)', label_en: 'Moonlight' }
+    { key: '料理成功S', label: '料理成功S', label_en: 'Tasty Chance S' },
+    { key: '幫手加速', label: '幫手加速', label_en: 'Helper Boost' },
+    { key: '月光（活力填充S）', label: '月光(活力填充)', label_en: 'Moonlight' }
   ];
 
   function getBerryData() {
@@ -2713,7 +2713,7 @@
 
     // 3. Fallback string check for Lv.7 skills:
     const LV7_SKILLS = [
-      '能量填充S', '能量填充M', '能量填充', 'Charge Strength S', 'Charge Strength M', 'Charge Strength',
+      '能量填充S', '能量填充M', '能量填充', 'Charge Str. S', 'Charge Str. M', 'Charge Str.', 'Charge Strength S', 'Charge Strength M', 'Charge Strength',
       '食材獲取S', '食材獲取', 'Ingredient Magnet S', '食材精選', '怪力鉗', '怪力钳', '超幸運', '正電', '禮物',
       '幫手支援S', '幫手支援', 'Extra Helpful S', 'Helper Support',
       '料理強化S', '料理強化', 'Cooking Power-Up S', 'Cooking Power', '料理輔助', '健美', 'Bulk Up', '負電', '魔法火焰', 'Mystical Fire', '料理躍進',

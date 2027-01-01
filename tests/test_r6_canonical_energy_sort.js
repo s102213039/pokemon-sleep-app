@@ -45,15 +45,15 @@ const EXPECTED_BERRY_IDS = [
 ];
 
 const EXPECTED_BERRY_NAMES_CANONICAL = [
-  '椰木果', '木子果', '異奇果', '檬果', '桃桃果', '芒念果',
-  '蘋野果', '櫻子果', '柿仔果', '勿花果', '文柚果', '榴石果',
-  '橙橙果', '芭拉果', '零餘果', '生薑果', '靛莓果', '巧可果'
+  '椰木果', '木子果', '萄葡果', '墨莓果', '桃桃果', '芒芒果',
+  '蘋野果', '櫻子果', '柿仔果', '勿花果', '文柚果', '金枕果',
+  '橙橙果', '異奇果', '零餘果', '莓莓果', '靛莓果', '番荔果'
 ];
 
 const EXPECTED_BERRY_NAMES_POKEDEX = [
-  '椰木果', '芭亞果', '異奇果', '檬果', '桃桃果', '芒念果',
-  '蘋野果', '櫻子果', '柿仔果', '勿花果', '文柚果', '墨莓果',
-  '橙橙果', '芭拉果', '零餘果', '生薑果', '靛莓果', '巧可果'
+  '椰木果', '木子果', '萄葡果', '墨莓果', '桃桃果', '芒芒果',
+  '蘋野果', '櫻子果', '柿仔果', '勿花果', '文柚果', '金枕果',
+  '橙橙果', '異奇果', '零餘果', '莓莓果', '靛莓果', '番荔果'
 ];
 
 let total = 0;
@@ -201,9 +201,9 @@ check('Test 2: GAME_CONFIG.CANONICAL_BERRIES frozen, 18 items (24..35), tie-brea
   assert.strictEqual(berries[0].energy, 24);
   assert.strictEqual(berries[17].energy, 35);
 
-  assert.strictEqual(GAME_CONFIG.resolveBerryCanonicalId('墨莓果'), 'durin');
   assert.strictEqual(GAME_CONFIG.resolveBerryCanonicalId('榴石果'), 'durin');
-  assert.strictEqual(GAME_CONFIG.getBerryBaseEnergy('墨莓果'), 30);
+  assert.strictEqual(GAME_CONFIG.resolveBerryCanonicalId('金枕果'), 'durin');
+  assert.strictEqual(GAME_CONFIG.getBerryBaseEnergy('金枕果'), 30);
   assert.strictEqual(GAME_CONFIG.resolveBerryCanonicalId('芭亞果'), 'lum');
   assert.strictEqual(GAME_CONFIG.resolveBerryCanonicalId('木子果'), 'lum');
   assert.strictEqual(GAME_CONFIG.getBerryBaseEnergy('芭亞果'), 24);
@@ -215,11 +215,11 @@ check('Test 2: GAME_CONFIG.CANONICAL_BERRIES frozen, 18 items (24..35), tie-brea
 
   // Tie-break order preservation even from reversed inputs
   assert.deepStrictEqual(GAME_CONFIG.sortBerriesByEnergyAsc(['木子果', '椰木果']), ['椰木果', '木子果']);
-  assert.deepStrictEqual(GAME_CONFIG.sortBerriesByEnergyAsc(['桃桃果', '芒念果', '檬果']), ['檬果', '桃桃果', '芒念果']);
+  assert.deepStrictEqual(GAME_CONFIG.sortBerriesByEnergyAsc(['桃桃果', '芒芒果', '墨莓果']), ['墨莓果', '桃桃果', '芒芒果']);
   assert.deepStrictEqual(GAME_CONFIG.sortBerriesByEnergyAsc(['櫻子果', '蘋野果']), ['蘋野果', '櫻子果']);
-  assert.deepStrictEqual(GAME_CONFIG.sortBerriesByEnergyAsc(['墨莓果', '文柚果']), ['文柚果', '墨莓果']);
-  assert.deepStrictEqual(GAME_CONFIG.sortBerriesByEnergyAsc(['芭拉果', '橙橙果']), ['橙橙果', '芭拉果']);
-  assert.deepStrictEqual(GAME_CONFIG.sortBerriesByEnergyAsc(['生薑果', '零餘果']), ['零餘果', '生薑果']);
+  assert.deepStrictEqual(GAME_CONFIG.sortBerriesByEnergyAsc(['金枕果', '文柚果']), ['文柚果', '金枕果']);
+  assert.deepStrictEqual(GAME_CONFIG.sortBerriesByEnergyAsc(['異奇果', '橙橙果']), ['橙橙果', '異奇果']);
+  assert.deepStrictEqual(GAME_CONFIG.sortBerriesByEnergyAsc(['莓莓果', '零餘果']), ['零餘果', '莓莓果']);
 
   const pokedexStyleReversed = EXPECTED_BERRY_NAMES_POKEDEX.slice().reverse();
   assert.deepStrictEqual(GAME_CONFIG.sortBerriesByEnergyAsc(pokedexStyleReversed), EXPECTED_BERRY_NAMES_POKEDEX);
@@ -564,11 +564,11 @@ check('Test 2: GAME_CONFIG.CANONICAL_BERRIES frozen, 18 items (24..35), tie-brea
     delete sandbox.window.animateOverlayClose;
     pickerModalEl.querySelectorAll = () => [];
 
-    // Alias-safe multi-select berry filtering: clicking '榴石果' toggles ON (matches Grass), clicking again toggles OFF (shows all)
+    // Alias-safe multi-select berry filtering: clicking '金枕果' toggles ON (matches Grass), clicking again toggles OFF (shows all)
     const berryChipHandlers = [];
     const mockBerryScroll = {
       querySelectorAll: () => [{
-        getAttribute: (k) => (k === 'data-berry' ? '榴石果' : null),
+        getAttribute: (k) => (k === 'data-berry' ? '金枕果' : null),
         setAttribute() {},
         classList: { toggle() {} },
         addEventListener: (ev, fn) => { if (ev === 'click') berryChipHandlers.push(fn); }
@@ -584,8 +584,8 @@ check('Test 2: GAME_CONFIG.CANONICAL_BERRIES frozen, 18 items (24..35), tie-brea
     assert(berryChipHandlers.length === 1, 'Expected click handler bound to Durin berry chip');
     berryChipHandlers[0]();
     const filteredUids = extractAttrs(mockItemsList.innerHTML, 'data-uid');
-    assert(filteredUids.includes('u_grass'), 'Filtering by 榴石果 must match Grass Pokemon returning 墨莓果');
-    assert(!filteredUids.includes('u_fire'), 'Filtering by 榴石果 must exclude Fire Pokemon');
+    assert(filteredUids.includes('u_grass'), 'Filtering by 金枕果 must match Grass Pokemon returning 金枕果');
+    assert(!filteredUids.includes('u_fire'), 'Filtering by 金枕果 must exclude Fire Pokemon');
     berryChipHandlers[0]();
     const unfilteredUids = extractAttrs(mockItemsList.innerHTML, 'data-uid');
     assert(unfilteredUids.includes('u_grass') && unfilteredUids.includes('u_fire'), 'Toggling off Durin berry chip must restore full list');
@@ -621,7 +621,7 @@ check('Test 2: GAME_CONFIG.CANONICAL_BERRIES frozen, 18 items (24..35), tie-brea
     assert(!savedAfterToggle.includes(extraCandidate), '4th berry click must be ignored when 3 are already selected');
 
     const canonicalSet = new Set(EXPECTED_BERRY_NAMES_CANONICAL);
-    const forbiddenNames = ['藍橘果', '利歐果', '金枕果', '勿忘果', '番荔果', '芭亞果', '墨莓果'];
+    const forbiddenNames = ['藍橘果', '利歐果', '榴石果', '勿忘果', '芭亞果', '巧可果', '生薑果', '檬果'];
     for (let i = 0; i < 20; i++) {
       Lab.rerollGreengrassBerries(false);
       const rolled = JSON.parse(lsStore['pksleep_lab_greengrass_berries'] || '[]');
@@ -634,7 +634,7 @@ check('Test 2: GAME_CONFIG.CANONICAL_BERRIES frozen, 18 items (24..35), tie-brea
   });
 
   // 7. Wiki (wiki.js) Values Board order + i18n BERRY_NAMES alias coverage
-  check('Test 7: Wiki Values Board order & i18n BERRY_NAMES aliases (墨莓果 / 芭亞果)', () => {
+  check('Test 7: Wiki Values Board order & i18n BERRY_NAMES aliases (金枕果 / 木子果)', () => {
     const wikiCode = fs.readFileSync(path.join(ROOT_DIR, 'js', 'modules', 'wiki.js'), 'utf8');
     const i18nCode = fs.readFileSync(path.join(ROOT_DIR, 'js', 'core', 'i18n.js'), 'utf8');
     const wikiPanel = makeMockElement('panel-wiki');
@@ -663,10 +663,10 @@ check('Test 2: GAME_CONFIG.CANONICAL_BERRIES frozen, 18 items (24..35), tie-brea
     vm.runInContext(i18nCode, sandbox);
     vm.runInContext(wikiCode, sandbox);
 
-    // Check i18n EN berry names for 墨莓果 & 芭亞果
+    // Check i18n EN berry names for 金枕果 & 木子果
     sandbox.window.I18N.setLanguage('en-US');
-    assert.strictEqual(sandbox.window.I18N.getBerryName('墨莓果'), 'Durin Berry');
-    assert.strictEqual(sandbox.window.I18N.getBerryName('芭亞果'), 'Lum Berry');
+    assert.strictEqual(sandbox.window.I18N.getBerryName('金枕果'), 'Durin Berry');
+    assert.strictEqual(sandbox.window.I18N.getBerryName('木子果'), 'Lum Berry');
 
     // Check Wiki Values Board berry & ingredient grids
     sandbox.window.I18N.setLanguage('zh-TW');

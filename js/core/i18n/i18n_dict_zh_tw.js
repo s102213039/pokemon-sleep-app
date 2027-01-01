@@ -135,7 +135,7 @@
       'spec.berry': '樹果',
       'spec.ingredient': '食材',
       'spec.skill': '技能',
-      'spec.all': '全能',
+      'spec.all': '全部',
 
       // Recipes Panel
       'recipe.search_placeholder': '搜尋食譜名稱 (中/英) 或食材關鍵字...',
@@ -180,7 +180,7 @@
       'recipe.slider_pot_expansion': '擴鍋預測',
       'recipe.slider_pot_expansion_desc': '0~{potExpCap}個多餘食材，預設每個以100基礎能量計',
       'recipe.slider_pot_expansion_help_title': '擴鍋預測說明',
-      'recipe.slider_pot_expansion_help_body': '預設每個追加食材以 <span class="text-accent font-bold">100 基礎能量</span> 計算（常用溢出填鍋食材如蘋果90、牛奶98、大豆100、蜂蜜101、香腸103之平均基準）。<br>鍋子容量機制說明：常規擴鍋上限最新為 {maxPotCap} 格；好露營券加成×1.5倍（平日 {maxPotCampWeekday} 格，週日 {maxPotCampSunday} 格）；週日料理×2倍（{maxPotCap}×2 = {maxPotSunday} 格）。在「料理週」活動時週日更享有4倍鍋加成，搭配露營券鍋子容量高達 {maxPotCap}×4×1.5 = {maxPotCookingWeek}格！若再加上自爆磁怪等寶可夢的「料理強化S」技能（最高堆疊+200個食材），單次極限鍋子容量可達 {maxPotCookingWeek} + 200 = {maxPotExtreme} 格（一般常用滑桿上限為 {potExpCap} 格）。<br>計算公式：(食譜等級能量 + 追加食材數 × 100) × (1 + 島嶼加成) × 活動加成。<br>追加食材不享有食譜等級加成，但全額享有島嶼加成、活動加成與大成功倍率。',
+      'recipe.slider_pot_expansion_help_body': '預設每個追加食材以 <span class="text-accent font-bold">100 基礎能量</span> 計算（常用溢出填鍋食材如蘋果90、牛奶98、大豆100、蜂蜜101、香腸103之平均基準）。<br>鍋子容量機制說明：常規擴鍋上限最新為 {maxPotCap} 格；好露營券加成×1.5倍（平日 {maxPotCampWeekday} 格，週日 {maxPotCampSunday} 格）；週日料理×2倍（{maxPotCap}×2 = {maxPotSunday} 格）。在「料理週」活動時週日更享有4倍鍋加成，搭配露營券鍋子容量高達 {maxPotCap}×4×1.5 = {maxPotCookingWeek}格！若再加上自爆磁怪等寶可夢的「料理強化S」技能（最高堆疊+200個食材），單次極限鍋子容量可達 {maxPotCookingWeek} + 200 = {maxPotExtreme} 格（一般常用滑桿上限為 {potExpCap} 格）。<br>計算公式：(食譜等級能量 + 追加食材數 × 100) × (1 + 島嶼加成) × 活動加成。<br>追加食材不享有食譜等級加成，但全額享有島嶼加成、活動加成與漂亮成功倍率。',
       'recipe.tasty_toggle': '漂亮成功分數',
       'recipe.filter_included': '包含食材篩選',
       'recipe.filter_excluded': '排除食材篩選',

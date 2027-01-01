@@ -180,19 +180,19 @@
     ],
     'lab.c_pro_charge_no_bfs': [
       '高頻單兵充能直傷：正統純技能流派，全天穩定發動能量填充，無背包過早滿包阻斷技能之顧慮。',
-      'High-Frequency Direct Charge: Pure skill build consistently fires Charge Strength throughout the day without inventory overflow risks.'
+      'High-Frequency Direct Charge: Pure skill build consistently fires Charge Str. throughout the day without inventory overflow risks.'
     ],
     'lab.c_pro_legendary': [
       '傳說/幻之寶可夢專屬機制：素質基礎高，在特定同屬性純色隊或領域戰術中具備無可替代的戰略地位。',
       'Legendary / Mythical Pokemon with signature mechanics, high base helping output and indispensable mono-type or domain tactical value.'
     ],
     'lab.c_pro_extra_tasty': [
-      '料理大成功戰術手：疊加料理美味機率，專為週末大餐爆擊（數十萬能量突破）而生的高階戰術組件。',
+      '料理漂亮成功戰術手：疊加料理美味機率，專為週末大餐爆擊（數十萬能量突破）而生的高階戰術組件。',
       'Extra Tasty Specialist: Stacks dish critical success chance, tailor-made for exploding weekend master recipes.'
     ],
     'lab.c_pro_pot_expander': [
       '料理擴鍋戰術手：突破鍋子容量上限，烹調極限大菜（如彈跳咖哩烏龍麵、採蜜巧克力格子鬆餅等大型食譜）不可或缺的擴容手。',
-      'Cooking Power Up Specialist: Expands pot capacity to cook limit-breaking high-tier recipes.'
+      'Cooking Power-Up Specialist: Expands pot capacity to cook limit-breaking high-tier recipes.'
     ],
     'lab.c_pro_dream_shard': [
       '夢之碎片收割手：高效獲取夢之碎片，為糖果強化週與後期高昂養成成本提供源源不絕的資金。',

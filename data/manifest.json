@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "manifestHash": "759b1984c22f94d3",
-  "updatedAt": "2026-12-31T10:21:37.930Z",
+  "manifestHash": "892a610ba1983596",
+  "updatedAt": "2027-01-01T03:46:45.461Z",
   "files": {
     "data.json": {
-      "hash": "9e4d36c9e71c6622",
-      "size": 204867,
+      "hash": "f32fa6f0bf6ca383",
+      "size": 204749,
       "count": 258
     },
     "recipes.json": {
@@ -14,28 +14,28 @@
       "count": 81
     },
     "news.json": {
-      "hash": "d55755dae456d07c",
-      "size": 223496,
+      "hash": "4c8884652f73d544",
+      "size": 223381,
       "count": 25
     },
     "sleep_styles.json": {
-      "hash": "cb26c442a3e9bd42",
-      "size": 276907,
-      "count": 285
+      "hash": "caa12788eacf8190",
+      "size": 277981,
+      "count": 287
     },
     "items.json": {
-      "hash": "6d7f81661d93ad67",
-      "size": 40155,
+      "hash": "c0a2549243c6b7ee",
+      "size": 40333,
       "count": 34
     },
     "special_icons.json": {
-      "hash": "68047fe90801e4ab",
-      "size": 4132,
-      "count": 47
+      "hash": "43d29902149e553f",
+      "size": 5088,
+      "count": 57
     },
     "ladder_lv60.json": {
-      "hash": "3a0fa7f422026815",
-      "size": 164449,
+      "hash": "4c67d8010e464e89",
+      "size": 164362,
       "count": 20
     }
   }

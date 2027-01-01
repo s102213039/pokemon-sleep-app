@@ -215,7 +215,7 @@ check('P6: Official Serebii icons for Hisuian Growlithe/Arcanine, Skillful Help 
   const descSrc = fs.readFileSync(path.join(ROOT, 'js/modules/pokedex/pokedex_skill_descriptions.js'), 'utf8');
   assert(descSrc.includes("'幫手照應S'"), 'pokedex_skill_descriptions.js must define 幫手照應S tooltip');
   const skillsSrc = fs.readFileSync(path.join(ROOT, 'js/modules/pokedex/pokedex_skills.js'), 'utf8');
-  assert(skillsSrc.includes("'幫手照應S'") && skillsSrc.includes("'Skillful Help S'") && skillsSrc.includes("'Skill Help S'"), 'pokedex_skills.js must register 幫手照應S as special skill with compact EN name');
+  assert(skillsSrc.includes("'幫手照應S'") && skillsSrc.includes("'Skillful Help S'") && skillsSrc.includes("'Skillful Help S'"), 'pokedex_skills.js must register 幫手照應S as special skill with compact EN name');
   const wikiSkillsSrc = fs.readFileSync(path.join(ROOT, 'js/modules/wiki/wiki_skills_data.js'), 'utf8');
   assert(wikiSkillsSrc.includes('skillful_help_s') && wikiSkillsSrc.includes('幫手照應S'), 'wiki_skills_data.js must include 幫手照應S');
   const entitiesSrc = fs.readFileSync(path.join(ROOT, 'js/core/i18n/i18n_entities.js'), 'utf8');

@@ -135,7 +135,7 @@
       'spec.berry': 'Berries',
       'spec.ingredient': 'Ingredients',
       'spec.skill': 'Skills',
-      'spec.all': 'All-Rounder',
+      'spec.all': 'All',
 
       // Recipes Panel
       'recipe.search_placeholder': 'Search dish or ingredient...',

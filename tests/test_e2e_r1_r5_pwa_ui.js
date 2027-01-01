@@ -3,7 +3,7 @@
  * Real Headless Chrome CDP End-to-End Acceptance Suite for R1 - R5:
  * - R1: Zero-flash synchronous theme load on refresh (Desktop & Mobile H5)
  * - R2: Ingredient ladder node bounds, zero header overlap, real click opens ranking modal
- * - R3: Ingredient ladder Dense Top-3 + Ingredient Selection skill badges & special font/effect
+ * - R3: Ingredient ladder Dense Top-3 + Ingredient Draw skill badges & special font/effect
  * - R4: Energy Quick Check H5 6-column grid alignment vs Web Desktop single-row separation
  * - R5: Standalone H5 PWA status bar integration vs zero impact on regular browsers
  */

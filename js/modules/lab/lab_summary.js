@@ -280,7 +280,7 @@
 
     // 3. 技能型專精分析 (全面精細化劃分各大戰略流派)
     if (isSkill) {
-      // 3.1 樹果遽增型 (Berry Burst: 謎擬Q, 蜥蜴王, 烈焰猴, 勇士雄鷹, 拉帝歐斯)
+      // 3.1 樹果遽增型 (Berry Burst: 謎擬Ｑ, 蜥蜴王, 烈焰猴, 勇士雄鷹, 拉帝歐斯)
       if (isBerryBurst) {
         if (hasBFS_active) {
           if (hasSkillM_active || buff === 'skill') {
@@ -320,7 +320,7 @@
         return window.I18N?.t?.('lab.t_sum_helper_base') ?? 'lab.t_sum_helper_base';
       }
 
-      // 3.4 單體充能直傷型 (Charge Strength S/M: 電龍, 太陽伊布, 哥達鴨, 樹才怪, 隨風球, 音波龍, 達克萊伊)
+      // 3.4 單體充能直傷型 (Charge Str. S/M: 電龍, 太陽伊布, 哥達鴨, 樹才怪, 隨風球, 音波龍, 達克萊伊)
       if (isChargeStrength) {
         if (hasBFS_active) {
           if (hasSkillM_active || buff === 'skill') {

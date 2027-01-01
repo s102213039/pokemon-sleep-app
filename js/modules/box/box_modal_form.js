@@ -166,7 +166,7 @@
 
     // 3. Fallback string check for Lv.7 skills:
     const LV7_SKILLS = [
-      '能量填充S', '能量填充M', '能量填充', 'Charge Strength S', 'Charge Strength M', 'Charge Strength',
+      '能量填充S', '能量填充M', '能量填充', 'Charge Str. S', 'Charge Str. M', 'Charge Str.', 'Charge Strength S', 'Charge Strength M', 'Charge Strength',
       '食材獲取S', '食材獲取', 'Ingredient Magnet S', '食材精選', '怪力鉗', '怪力钳', '超幸運', '正電', '禮物',
       '幫手支援S', '幫手支援', 'Extra Helpful S', 'Helper Support',
       '料理強化S', '料理強化', 'Cooking Power-Up S', 'Cooking Power', '料理輔助', '健美', 'Bulk Up', '負電', '魔法火焰', 'Mystical Fire', '料理躍進',

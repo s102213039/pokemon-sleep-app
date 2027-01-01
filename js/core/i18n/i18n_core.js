@@ -444,10 +444,26 @@
       /(\()\s*(Alola|Alolan|Galar|Galarian|Hisui|Hisuian|Paldea|Paldean)(?:\s+Form)?\s*(\))/gi,
       function (_m, open, region, close) {
         const lower = region.toLowerCase();
-        if (lower.startsWith('alola')) return open + 'Alola' + close;
-        if (lower.startsWith('galar')) return open + 'Galar' + close;
-        if (lower.startsWith('hisui')) return open + 'Hisui' + close;
-        if (lower.startsWith('paldea')) return open + 'Paldea' + close;
+        if (lower.startsWith('alola')) return open + 'Alolan' + close;
+        if (lower.startsWith('galar')) return open + 'Galarian' + close;
+        if (lower.startsWith('hisui')) return open + 'Hisuian' + close;
+        if (lower.startsWith('paldea')) return open + 'Paldean' + close;
+        return _m;
+      }
+    );
+    out = out.replace(
+      /\s*\((Halloween|Holiday|Captain|Amped(?:\s+Form)?|Low Key(?:\s+Form)?|(?:Small|Medium|Large|Jumbo)(?:\s+Variety)?)\)/gi,
+      function (_m, inner) {
+        const key = inner.toLowerCase().replace(/\s+/g, ' ').trim();
+        if (key === 'halloween') return '(Halloween)';
+        if (key === 'holiday') return '(Holiday)';
+        if (key === 'captain') return '(Captain)';
+        if (key.indexOf('amped') === 0) return '(Amped)';
+        if (key.indexOf('low key') === 0) return '(Low Key)';
+        if (key.indexOf('small') === 0) return '(Small)';
+        if (key.indexOf('medium') === 0) return '(Medium)';
+        if (key.indexOf('large') === 0) return '(Large)';
+        if (key.indexOf('jumbo') === 0) return '(Jumbo)';
         return _m;
       }
     );

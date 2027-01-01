@@ -154,7 +154,7 @@
       return 8;
     }
     if (
-      clean.includes('能量填充') || clean.includes('能量充填') || clean.includes('Charge Strength') || clean.includes('蓄力') || clean.includes('夢魘') ||
+      clean.includes('能量填充') || clean.includes('能量充填') || clean.includes('Charge Strength') || clean.includes('Charge Str.') || clean.includes('蓄力') || clean.includes('夢魘') ||
       clean.includes('食材獲取') || clean.includes('食材精選') || clean.includes('Ingredient') || clean.includes('怪力鉗') || clean.includes('怪力钳') || clean.includes('超幸運') || clean.includes('正電') || clean.includes('禮物') ||
       clean.includes('料理強化') || clean.includes('料理等級') || clean.includes('Cooking Power') || clean.includes('負電') || clean.includes('魔法火焰') || clean.includes('Mystical Fire') || clean.includes('料理躍進') || clean.includes('料理輔助') || clean.includes('健美') || clean.includes('Bulk Up') ||
       clean.includes('揮指') || clean.includes('技能複製') || clean.includes('十項全能') || clean.includes('All-Rounder') || clean.includes('Metronome') || clean.includes('Skill Copy') || clean.includes('變身') || clean.includes('模仿') ||
@@ -251,7 +251,7 @@
     const skill = pkm.main_skill || (pkm.skill && pkm.skill.name) || '';
     const name = pkm.name_cn || (pkm.name && pkm.name.cn) || pkm.name_en || pkm.name || '';
     if (skill.includes('樹果遽增') || skill.includes('Berry Burst') || skill.includes('畫皮') || skill.includes('流星群')) return true;
-    const burstNames = ['木守宮', '森林蜥蜴', '蜥蜴王', '小火焰猴', '猛火猴', '烈焰猴', '毛頭小鷹', '勇士雄鷹', '謎擬Q', '拉帝歐斯',
+    const burstNames = ['木守宮', '森林蜥蜴', '蜥蜴王', '小火焰猴', '猛火猴', '烈焰猴', '毛頭小鷹', '勇士雄鷹', '謎擬Ｑ', '拉帝歐斯',
                         'Treecko', 'Grovyle', 'Sceptile', 'Chimchar', 'Monferno', 'Infernape', 'Rufflet', 'Braviary', 'Mimikyu', 'Latios'];
     return burstNames.some(b => name.includes(b));
   }
@@ -267,7 +267,7 @@
     const skill = pkm.main_skill || (pkm.skill && pkm.skill.name) || '';
     const name = pkm.name_cn || (pkm.name && pkm.name.cn) || pkm.name_en || pkm.name || '';
     if (skill.includes('活力全體療癒') || skill.includes('Energy for Everyone') || skill.includes('新月祈禱') || skill.includes('樹果汁') || skill.includes('治癒波動') || skill.includes('蹭蹭臉頰') || skill.includes('活力療癒') || skill.includes('活力氣場') || skill.includes('Energizing Cheer')) return true;
-    const healerNames = ['沙奈朵', '仙子伊布', '胖可丁', '巴布土撥', '拉魯拉絲', '奇鲁莉安', '寶寶丁', '胖丁', '布撥', '布土撥', '克雷色利亞', '壺壺', '拉帝亞斯', '托戈德瑪爾', '帕奇利茲',
+    const healerNames = ['沙奈朵', '仙子伊布', '胖可丁', '巴布土撥', '拉魯拉絲', '奇魯莉安', '寶寶丁', '胖丁', '布撥', '布土撥', '克雷色利亞', '壺壺', '拉帝亞斯', '托戈德瑪爾', '帕奇利茲',
                          'Gardevoir', 'Sylveon', 'Wigglytuff', 'Pawmot', 'Ralts', 'Kirlia', 'Igglybuff', 'Jigglypuff', 'Pawmi', 'Pawmo', 'Cresselia', 'Shuckle', 'Latias', 'Togedemaru', 'Pachirisu'];
     return healerNames.some(h => name.includes(h));
   }
@@ -283,18 +283,18 @@
     return beastNames.some(b => name.includes(b));
   }
 
-  // 5. 單體充能直傷型 (Charge Strength Specialists: Ampharos, Espeon, Golduck, etc.)
+  // 5. 單體充能直傷型 (Charge Str. Specialists: Ampharos, Espeon, Golduck, etc.)
   function isChargeStrengthSkillSpecialist(pkm) {
     if (!pkm) return false;
     const skill = pkm.main_skill || (pkm.skill && pkm.skill.name) || '';
     const name = pkm.name_cn || (pkm.name && pkm.name.cn) || pkm.name_en || pkm.name || '';
-    if (skill.includes('能量填充') || skill.includes('Charge Strength') || skill.includes('蓄力') || skill.includes('夢魘')) return true;
+    if (skill.includes('能量填充') || skill.includes('Charge Strength') || skill.includes('Charge Str.') || skill.includes('蓄力') || skill.includes('夢魘')) return true;
     const chargeNames = ['電龍', '咩利羊', '茸茸羊', '太陽伊布', '可達鴨', '哥達鴨', '樹才怪', '盆才怪', '隨風球', '飄飄球', '音波龍', '嗡蝠', '達克萊伊',
                          'Ampharos', 'Mareep', 'Flaaffy', 'Espeon', 'Psyduck', 'Golduck', 'Sudowoodo', 'Bonsly', 'Drifblim', 'Drifloon', 'Noivern', 'Noibat', 'Darkrai'];
     return chargeNames.some(c => name.includes(c));
   }
 
-  // 6. 料理擴鍋型 (Pot Expanders: Cooking Power Up S)
+  // 6. 料理擴鍋型 (Pot Expanders: Cooking Power-Up S)
   function isPotExpanderSkillSpecialist(pkm) {
     if (!pkm) return false;
     const skill = pkm.main_skill || (pkm.skill && pkm.skill.name) || '';
@@ -311,7 +311,7 @@
     const skill = pkm.main_skill || (pkm.skill && pkm.skill.name) || '';
     const name = pkm.name_cn || (pkm.name && pkm.name.cn) || pkm.name_en || pkm.name || '';
     if (skill.includes('料理成功') || skill.includes('美味大成功') || skill.includes('Extra Tasty') || skill.includes('Tasty Chance') || skill.includes('魔法火焰') || skill.includes('Mystical Fire') || skill.includes('健美') || skill.includes('Bulk Up')) return true;
-    const tastyNames = ['咚咚鼠', '海豹球（佳節）', '古月鳥', '夢妖魔', '赫拉克羅斯', 'Dedenne', 'Spheal (Holiday)', 'Cramorant', 'Mismagius', 'Heracross'];
+    const tastyNames = ['咚咚鼠', '海豹球（佳節）', '古月鳥', '夢妖魔', '赫拉克羅斯', 'Dedenne', 'Spheal(Holiday)', 'Spheal (Holiday)', 'Cramorant', 'Mismagius', 'Heracross'];
     return tastyNames.some(t => name.includes(t));
   }
 
@@ -642,7 +642,7 @@ const _FALLBACK_LAB_NATURE_DICT = {
     pros.push(window.I18N?.t?.('lab.c_pro_legendary') ?? 'lab.c_pro_legendary');
   }
 
-  // 料理大成功 (咚咚鼠)
+  // 料理漂亮成功 (咚咚鼠)
   if (isExtraTasty) {
     pros.push(window.I18N?.t?.('lab.c_pro_extra_tasty') ?? 'lab.c_pro_extra_tasty');
   }
@@ -1688,7 +1688,7 @@ const TARGET_TOP_RECIPES = [
 
     // 3. 技能型專精分析 (全面精細化劃分各大戰略流派)
     if (isSkill) {
-      // 3.1 樹果遽增型 (Berry Burst: 謎擬Q, 蜥蜴王, 烈焰猴, 勇士雄鷹, 拉帝歐斯)
+      // 3.1 樹果遽增型 (Berry Burst: 謎擬Ｑ, 蜥蜴王, 烈焰猴, 勇士雄鷹, 拉帝歐斯)
       if (isBerryBurst) {
         if (hasBFS_active) {
           if (hasSkillM_active || buff === 'skill') {
@@ -1728,7 +1728,7 @@ const TARGET_TOP_RECIPES = [
         return window.I18N?.t?.('lab.t_sum_helper_base') ?? 'lab.t_sum_helper_base';
       }
 
-      // 3.4 單體充能直傷型 (Charge Strength S/M: 電龍, 太陽伊布, 哥達鴨, 樹才怪, 隨風球, 音波龍, 達克萊伊)
+      // 3.4 單體充能直傷型 (Charge Str. S/M: 電龍, 太陽伊布, 哥達鴨, 樹才怪, 隨風球, 音波龍, 達克萊伊)
       if (isChargeStrength) {
         if (hasBFS_active) {
           if (hasSkillM_active || buff === 'skill') {
@@ -2060,43 +2060,43 @@ const TARGET_TOP_RECIPES = [
   const _FALLBACK_BERRY_VALUES_DATA = [
     { id: 'pamtre', name: '椰木果', type: '飛行', energy: 24, icon: 'https://www.serebii.net/pokemonsleep/berries/pamtreberry.png' },
     { id: 'lum',    name: '木子果', type: '蟲',   energy: 24, icon: 'https://www.serebii.net/pokemonsleep/berries/lumberry.png' },
-    { id: 'grepa',  name: '異奇果', type: '電',   energy: 25, icon: 'https://www.serebii.net/pokemonsleep/berries/grepaberry.png' },
-    { id: 'bluk',   name: '檬果',   type: '幽靈', energy: 26, icon: 'https://www.serebii.net/pokemonsleep/berries/blukberry.png' },
+    { id: 'grepa',  name: '萄葡果', type: '電',   energy: 25, icon: 'https://www.serebii.net/pokemonsleep/berries/grepaberry.png' },
+    { id: 'bluk',   name: '墨莓果',   type: '幽靈', energy: 26, icon: 'https://www.serebii.net/pokemonsleep/berries/blukberry.png' },
     { id: 'pecha',  name: '桃桃果', type: '妖精', energy: 26, icon: 'https://www.serebii.net/pokemonsleep/berries/pechaberry.png' },
-    { id: 'mago',   name: '芒念果', type: '超能', energy: 26, icon: 'https://www.serebii.net/pokemonsleep/berries/magoberry.png' },
+    { id: 'mago',   name: '芒芒果', type: '超能', energy: 26, icon: 'https://www.serebii.net/pokemonsleep/berries/magoberry.png' },
     { id: 'leppa',  name: '蘋野果', type: '火',   energy: 27, icon: 'https://www.serebii.net/pokemonsleep/berries/leppaberry.png' },
     { id: 'cheri',  name: '櫻子果', type: '格鬥', energy: 27, icon: 'https://www.serebii.net/pokemonsleep/berries/cheriberry.png' },
     { id: 'persim', name: '柿仔果', type: '一般', energy: 28, icon: 'https://www.serebii.net/pokemonsleep/berries/persimberry.png' },
     { id: 'figy',   name: '勿花果', type: '地面', energy: 29, icon: 'https://www.serebii.net/pokemonsleep/berries/figyberry.png' },
     { id: 'sitrus', name: '文柚果', type: '岩石', energy: 30, icon: 'https://www.serebii.net/pokemonsleep/berries/sitrusberry.png' },
-    { id: 'durin',  name: '榴石果', type: '草',   energy: 30, icon: 'https://www.serebii.net/pokemonsleep/berries/durinberry.png' },
+    { id: 'durin',  name: '金枕果', type: '草',   energy: 30, icon: 'https://www.serebii.net/pokemonsleep/berries/durinberry.png' },
     { id: 'oran',   name: '橙橙果', type: '水',   energy: 31, icon: 'https://www.serebii.net/pokemonsleep/berries/oranberry.png' },
-    { id: 'wiki',   name: '芭拉果', type: '惡',   energy: 31, icon: 'https://www.serebii.net/pokemonsleep/berries/wikiberry.png' },
+    { id: 'wiki',   name: '異奇果', type: '惡',   energy: 31, icon: 'https://www.serebii.net/pokemonsleep/berries/wikiberry.png' },
     { id: 'chesto', name: '零餘果', type: '毒',   energy: 32, icon: 'https://www.serebii.net/pokemonsleep/berries/chestoberry.png' },
-    { id: 'rawst',  name: '生薑果', type: '冰',   energy: 32, icon: 'https://www.serebii.net/pokemonsleep/berries/rawstberry.png' },
+    { id: 'rawst',  name: '莓莓果', type: '冰',   energy: 32, icon: 'https://www.serebii.net/pokemonsleep/berries/rawstberry.png' },
     { id: 'belue',  name: '靛莓果', type: '鋼',   energy: 33, icon: 'https://www.serebii.net/pokemonsleep/berries/belueberry.png' },
-    { id: 'yache',  name: '巧可果', type: '龍',   energy: 35, icon: 'https://www.serebii.net/pokemonsleep/berries/yacheberry.png' }
+    { id: 'yache',  name: '番荔果', type: '龍',   energy: 35, icon: 'https://www.serebii.net/pokemonsleep/berries/yacheberry.png' }
   ];
 
   const _LAB_FALLBACK_BERRY_ID_ALIASES = {
     '椰木果': 'pamtre', '藍異果': 'pamtre', 'pamtre': 'pamtre', '飛行': 'pamtre', '飛': 'pamtre',
     '木子果': 'lum', '芭亞果': 'lum', 'lum': 'lum', '蟲': 'lum',
-    '異奇果': 'grepa', 'grepa': 'grepa', '電': 'grepa',
-    '檬果': 'bluk', 'bluk': 'bluk', '幽靈': 'bluk', '鬼': 'bluk',
+    '萄葡果': 'grepa', 'grepa': 'grepa', '電': 'grepa',
+    '墨莓果': 'bluk', '檬果': 'bluk', 'bluk': 'bluk', '幽靈': 'bluk', '鬼': 'bluk',
     '桃桃果': 'pecha', 'pecha': 'pecha', '妖精': 'pecha', '妖': 'pecha',
-    '芒念果': 'mago', '芒芒果': 'mago', 'mago': 'mago', '超能力': 'mago', '超能': 'mago', '超': 'mago',
+    '芒芒果': 'mago', '芒念果': 'mago', 'mago': 'mago', '超能力': 'mago', '超能': 'mago', '超': 'mago',
     '蘋野果': 'leppa', 'leppa': 'leppa', '火': 'leppa',
     '櫻子果': 'cheri', 'cheri': 'cheri', '格鬥': 'cheri', '鬥': 'cheri',
     '柿仔果': 'persim', 'persim': 'persim', '一般': 'persim',
     '勿花果': 'figy', 'figy': 'figy', '地面': 'figy', '地': 'figy',
     '文柚果': 'sitrus', 'sitrus': 'sitrus', '岩石': 'sitrus', '岩': 'sitrus',
-    '榴石果': 'durin', '墨莓果': 'durin', 'durin': 'durin', '草': 'durin',
+    '金枕果': 'durin', '榴石果': 'durin', 'durin': 'durin', '草': 'durin',
     '橙橙果': 'oran', 'oran': 'oran', '水': 'oran',
-    '芭拉果': 'wiki', '威嘻果': 'wiki', 'wiki': 'wiki', '惡': 'wiki',
+    '異奇果': 'wiki', '芭拉果': 'wiki', '威嘻果': 'wiki', 'wiki': 'wiki', '惡': 'wiki',
     '零餘果': 'chesto', 'chesto': 'chesto', '毒': 'chesto',
-    '生薑果': 'rawst', '羅子果': 'rawst', 'rawst': 'rawst', '冰': 'rawst',
+    '莓莓果': 'rawst', '生薑果': 'rawst', '羅子果': 'rawst', 'rawst': 'rawst', '冰': 'rawst',
     '靛莓果': 'belue', '刺角果': 'belue', 'belue': 'belue', '鋼': 'belue',
-    '巧可果': 'yache', '亞雪果': 'yache', 'yache': 'yache', '龍': 'yache'
+    '番荔果': 'yache', '巧可果': 'yache', '亞雪果': 'yache', 'yache': 'yache', '龍': 'yache'
   };
 
   function _resolveLabBerryCanonicalId(nameOrType) {
@@ -2258,7 +2258,7 @@ const TARGET_TOP_RECIPES = [
       color: '#38bdf8',
       image: 'assets/islands/hd/snowdrop.webp',
       thumb: 'assets/islands/original/snowdroptundra-location.webp',
-      berries: ['柿仔果', '生薑果', '芭拉果'],
+      berries: ['柿仔果', '莓莓果', '異奇果'],
       types: ['一般', '冰', '惡'],
       desc: '喜愛樹果：一般、冰、惡 (2x 能量)'
     },
@@ -2269,7 +2269,7 @@ const TARGET_TOP_RECIPES = [
       color: '#a855f7',
       image: 'assets/islands/hd/lapis.webp',
       thumb: 'assets/islands/original/lapislakeside-location.webp',
-      berries: ['榴石果', '櫻子果', '芒念果'],
+      berries: ['金枕果', '櫻子果', '芒芒果'],
       types: ['草', '格鬥', '超能'],
       desc: '喜愛樹果：草、格鬥、超能 (2x 能量)'
     },
@@ -2280,7 +2280,7 @@ const TARGET_TOP_RECIPES = [
       color: '#eab308',
       image: 'assets/islands/hd/oldgold.webp',
       thumb: 'assets/islands/original/oldgoldpowerplant-location.webp',
-      berries: ['異奇果', '檬果', '靛莓果'],
+      berries: ['萄葡果', '墨莓果', '靛莓果'],
       types: ['電', '幽靈', '鋼'],
       desc: '喜愛樹果：電、幽靈、鋼 (2x 能量)'
     },
@@ -2291,7 +2291,7 @@ const TARGET_TOP_RECIPES = [
       color: '#d97706',
       image: 'assets/islands/hd/amber.webp',
       thumb: 'assets/islands/original/ambercanyon-location.webp',
-      berries: ['零餘果', '木子果', '巧可果'],
+      berries: ['零餘果', '木子果', '番荔果'],
       types: ['毒', '蟲', '龍'],
       desc: '喜愛樹果：毒、蟲、龍 (2x 能量)'
     }
@@ -3807,9 +3807,9 @@ const TARGET_TOP_RECIPES = [
       let slotSkillEnergy = 0;
       const rawSkill = (base && (base.main_skill || (base.skill && base.skill.name))) || item.main_skill || '';
       let avgPower = 0;
-      if (rawSkill.includes('能量填充M') || rawSkill.includes('Charge Strength M') || rawSkill.includes('Charge Energy M')) {
+      if (rawSkill.includes('能量填充M') || rawSkill.includes('Charge Str. M') || rawSkill.includes('Charge Energy M')) {
         avgPower = 3800;
-      } else if (rawSkill.includes('能量填充') || rawSkill.includes('Charge Strength') || rawSkill.includes('Charge Energy')) {
+      } else if (rawSkill.includes('能量填充') || rawSkill.includes('Charge Strength') || rawSkill.includes('Charge Str.') || rawSkill.includes('Charge Energy')) {
         avgPower = 2400;
       } else if (rawSkill.includes('幫手激勵') || rawSkill.includes('Helper Boost')) {
         avgPower = 3500;
@@ -5643,8 +5643,8 @@ const TARGET_TOP_RECIPES = [
     }
     if (simulation.researchExpBonusCount > 0) {
       activeAuraChips.push(`
-        <span class="lab-team-aura-chip chip-researchexp" title="${window.I18N?.t?.('lab.t_aura_researchexp_title', { pct: simulation.researchExpBonusCount * 6 }) ?? 'lab.t_aura_researchexp_title'}">
-          <strong>${window.I18N?.t?.('lab.t_aura_researchexp') ?? 'lab.t_aura_researchexp'}</strong> x${simulation.researchExpBonusCount} (+${simulation.researchExpBonusCount * 6}%)
+        <span class="lab-team-aura-chip chip-researchexp" title="${window.I18N?.t?.('lab.t_aura_researchexp_title', { pct: simulation.researchExpBonusCount * 9 }) ?? 'lab.t_aura_researchexp_title'}">
+          <strong>${window.I18N?.t?.('lab.t_aura_researchexp') ?? 'lab.t_aura_researchexp'}</strong> x${simulation.researchExpBonusCount} (+${simulation.researchExpBonusCount * 9}%)
         </span>
       `);
     }
@@ -6153,8 +6153,8 @@ const TARGET_TOP_RECIPES = [
 
     let dailySkillEnergy = 0;
     const lvlIdx = Math.max(0, skillLevel - 1);
-    if (mainSkillName.includes('能量填充M') || mainSkillName.includes('Bad Dreams')) {
-      const tbl = [880, 1251, 1726, 2383, 3290, 4546, 6400];
+    if (mainSkillName.includes('能量填充M') || mainSkillName.includes('Charge Str. M') || mainSkillName.includes('Charge Strength M') || mainSkillName.includes('Bad Dreams')) {
+      const tbl = [880, 1251, 1726, 2383, 3290, 4546, 6858];
       dailySkillEnergy = Math.round(dailySkillProcs * (tbl[Math.min(lvlIdx, tbl.length - 1)] || 880));
     } else if (mainSkillName.includes('能量填充S') || mainSkillName.includes('Charge Str. S') || mainSkillName.includes('Charge Strength S')) {
       if (mainSkillName.includes('隨機') || mainSkillName.includes('Random')) {
@@ -6933,7 +6933,7 @@ const TARGET_TOP_RECIPES = [
     const curSkillLv = parseInt(targetPkm.skillLevel || 1, 10) || 1;
 
     // 主技能上限判定：優先採用主技能等級上限查詢函式，支援 Lv.7 及 Lv.8
-    const isLv7Skill = ['能量填充M', '能量填充S', '活力加油S', 'Charge Strength M', 'Charge Strength S', 'Energizing Cheer S'].some(s => skillName.includes(s));
+    const isLv7Skill = ['能量填充M', '能量填充S', '活力加油S', 'Charge Str. M', 'Charge Str. S', 'Energizing Cheer S'].some(s => skillName.includes(s));
     const maxSkillLv = (typeof getMainSkillMaxLevel === 'function') ? getMainSkillMaxLevel(skillName) : (typeof window !== 'undefined' && typeof window.getMainSkillMaxLevel === 'function') ? window.getMainSkillMaxLevel(skillName) : (isLv7Skill ? 7 : 6);
     const seedsNeeded = Math.max(0, maxSkillLv - curSkillLv);
 
@@ -6948,7 +6948,7 @@ const TARGET_TOP_RECIPES = [
     const hasSkillDebuff = nat && (nat.debuffType === 'skill' || (nat.debuff && (nat.debuff.includes('主技能') || nat.debuff.includes('Skill'))));
 
     const isHealer = ['活力療癒', '活力全體療癒', '能量療癒', 'Energy for Everyone', 'Energizing Cheer', 'Heal', '新月祈禱', '樹果汁', '治癒波動', '蹭蹭臉頰'].some(s => skillName.includes(s));
-    const isHighImpact = ['幫手加速', 'Helper Boost', '樹果遽增', 'Berry Burst', '料理大成功', '料理成功', 'Extra Tasty', '料理擴鍋', '料理強化', 'Cooking Power Up', '精神擊破', '畫皮', '流星群', '魔法火焰', '健美', '負電'].some(s => skillName.includes(s));
+    const isHighImpact = ['幫手加速', 'Helper Boost', '樹果遽增', 'Berry Burst', '料理漂亮成功', '料理成功', 'Extra Tasty', '料理擴鍋', '料理強化', 'Cooking Power Up', '精神擊破', '畫皮', '流星群', '魔法火焰', '健美', '負電'].some(s => skillName.includes(s));
 
     let roiGrade = 'B';
     let recommendation = '';

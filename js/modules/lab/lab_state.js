@@ -7,43 +7,43 @@
   const _FALLBACK_BERRY_VALUES_DATA = [
     { id: 'pamtre', name: '椰木果', type: '飛行', energy: 24, icon: 'https://www.serebii.net/pokemonsleep/berries/pamtreberry.png' },
     { id: 'lum',    name: '木子果', type: '蟲',   energy: 24, icon: 'https://www.serebii.net/pokemonsleep/berries/lumberry.png' },
-    { id: 'grepa',  name: '異奇果', type: '電',   energy: 25, icon: 'https://www.serebii.net/pokemonsleep/berries/grepaberry.png' },
-    { id: 'bluk',   name: '檬果',   type: '幽靈', energy: 26, icon: 'https://www.serebii.net/pokemonsleep/berries/blukberry.png' },
+    { id: 'grepa',  name: '萄葡果', type: '電',   energy: 25, icon: 'https://www.serebii.net/pokemonsleep/berries/grepaberry.png' },
+    { id: 'bluk',   name: '墨莓果',   type: '幽靈', energy: 26, icon: 'https://www.serebii.net/pokemonsleep/berries/blukberry.png' },
     { id: 'pecha',  name: '桃桃果', type: '妖精', energy: 26, icon: 'https://www.serebii.net/pokemonsleep/berries/pechaberry.png' },
-    { id: 'mago',   name: '芒念果', type: '超能', energy: 26, icon: 'https://www.serebii.net/pokemonsleep/berries/magoberry.png' },
+    { id: 'mago',   name: '芒芒果', type: '超能', energy: 26, icon: 'https://www.serebii.net/pokemonsleep/berries/magoberry.png' },
     { id: 'leppa',  name: '蘋野果', type: '火',   energy: 27, icon: 'https://www.serebii.net/pokemonsleep/berries/leppaberry.png' },
     { id: 'cheri',  name: '櫻子果', type: '格鬥', energy: 27, icon: 'https://www.serebii.net/pokemonsleep/berries/cheriberry.png' },
     { id: 'persim', name: '柿仔果', type: '一般', energy: 28, icon: 'https://www.serebii.net/pokemonsleep/berries/persimberry.png' },
     { id: 'figy',   name: '勿花果', type: '地面', energy: 29, icon: 'https://www.serebii.net/pokemonsleep/berries/figyberry.png' },
     { id: 'sitrus', name: '文柚果', type: '岩石', energy: 30, icon: 'https://www.serebii.net/pokemonsleep/berries/sitrusberry.png' },
-    { id: 'durin',  name: '榴石果', type: '草',   energy: 30, icon: 'https://www.serebii.net/pokemonsleep/berries/durinberry.png' },
+    { id: 'durin',  name: '金枕果', type: '草',   energy: 30, icon: 'https://www.serebii.net/pokemonsleep/berries/durinberry.png' },
     { id: 'oran',   name: '橙橙果', type: '水',   energy: 31, icon: 'https://www.serebii.net/pokemonsleep/berries/oranberry.png' },
-    { id: 'wiki',   name: '芭拉果', type: '惡',   energy: 31, icon: 'https://www.serebii.net/pokemonsleep/berries/wikiberry.png' },
+    { id: 'wiki',   name: '異奇果', type: '惡',   energy: 31, icon: 'https://www.serebii.net/pokemonsleep/berries/wikiberry.png' },
     { id: 'chesto', name: '零餘果', type: '毒',   energy: 32, icon: 'https://www.serebii.net/pokemonsleep/berries/chestoberry.png' },
-    { id: 'rawst',  name: '生薑果', type: '冰',   energy: 32, icon: 'https://www.serebii.net/pokemonsleep/berries/rawstberry.png' },
+    { id: 'rawst',  name: '莓莓果', type: '冰',   energy: 32, icon: 'https://www.serebii.net/pokemonsleep/berries/rawstberry.png' },
     { id: 'belue',  name: '靛莓果', type: '鋼',   energy: 33, icon: 'https://www.serebii.net/pokemonsleep/berries/belueberry.png' },
-    { id: 'yache',  name: '巧可果', type: '龍',   energy: 35, icon: 'https://www.serebii.net/pokemonsleep/berries/yacheberry.png' }
+    { id: 'yache',  name: '番荔果', type: '龍',   energy: 35, icon: 'https://www.serebii.net/pokemonsleep/berries/yacheberry.png' }
   ];
 
   const _LAB_FALLBACK_BERRY_ID_ALIASES = {
     '椰木果': 'pamtre', '藍異果': 'pamtre', 'pamtre': 'pamtre', '飛行': 'pamtre', '飛': 'pamtre',
     '木子果': 'lum', '芭亞果': 'lum', 'lum': 'lum', '蟲': 'lum',
-    '異奇果': 'grepa', 'grepa': 'grepa', '電': 'grepa',
-    '檬果': 'bluk', 'bluk': 'bluk', '幽靈': 'bluk', '鬼': 'bluk',
+    '萄葡果': 'grepa', 'grepa': 'grepa', '電': 'grepa',
+    '墨莓果': 'bluk', '檬果': 'bluk', 'bluk': 'bluk', '幽靈': 'bluk', '鬼': 'bluk',
     '桃桃果': 'pecha', 'pecha': 'pecha', '妖精': 'pecha', '妖': 'pecha',
-    '芒念果': 'mago', '芒芒果': 'mago', 'mago': 'mago', '超能力': 'mago', '超能': 'mago', '超': 'mago',
+    '芒芒果': 'mago', '芒念果': 'mago', 'mago': 'mago', '超能力': 'mago', '超能': 'mago', '超': 'mago',
     '蘋野果': 'leppa', 'leppa': 'leppa', '火': 'leppa',
     '櫻子果': 'cheri', 'cheri': 'cheri', '格鬥': 'cheri', '鬥': 'cheri',
     '柿仔果': 'persim', 'persim': 'persim', '一般': 'persim',
     '勿花果': 'figy', 'figy': 'figy', '地面': 'figy', '地': 'figy',
     '文柚果': 'sitrus', 'sitrus': 'sitrus', '岩石': 'sitrus', '岩': 'sitrus',
-    '榴石果': 'durin', '墨莓果': 'durin', 'durin': 'durin', '草': 'durin',
+    '金枕果': 'durin', '榴石果': 'durin', 'durin': 'durin', '草': 'durin',
     '橙橙果': 'oran', 'oran': 'oran', '水': 'oran',
-    '芭拉果': 'wiki', '威嘻果': 'wiki', 'wiki': 'wiki', '惡': 'wiki',
+    '異奇果': 'wiki', '芭拉果': 'wiki', '威嘻果': 'wiki', 'wiki': 'wiki', '惡': 'wiki',
     '零餘果': 'chesto', 'chesto': 'chesto', '毒': 'chesto',
-    '生薑果': 'rawst', '羅子果': 'rawst', 'rawst': 'rawst', '冰': 'rawst',
+    '莓莓果': 'rawst', '生薑果': 'rawst', '羅子果': 'rawst', 'rawst': 'rawst', '冰': 'rawst',
     '靛莓果': 'belue', '刺角果': 'belue', 'belue': 'belue', '鋼': 'belue',
-    '巧可果': 'yache', '亞雪果': 'yache', 'yache': 'yache', '龍': 'yache'
+    '番荔果': 'yache', '巧可果': 'yache', '亞雪果': 'yache', 'yache': 'yache', '龍': 'yache'
   };
 
   function _resolveLabBerryCanonicalId(nameOrType) {
@@ -205,7 +205,7 @@
       color: '#38bdf8',
       image: 'assets/islands/hd/snowdrop.webp',
       thumb: 'assets/islands/original/snowdroptundra-location.webp',
-      berries: ['柿仔果', '生薑果', '芭拉果'],
+      berries: ['柿仔果', '莓莓果', '異奇果'],
       types: ['一般', '冰', '惡'],
       desc: '喜愛樹果：一般、冰、惡 (2x 能量)'
     },
@@ -216,7 +216,7 @@
       color: '#a855f7',
       image: 'assets/islands/hd/lapis.webp',
       thumb: 'assets/islands/original/lapislakeside-location.webp',
-      berries: ['榴石果', '櫻子果', '芒念果'],
+      berries: ['金枕果', '櫻子果', '芒芒果'],
       types: ['草', '格鬥', '超能'],
       desc: '喜愛樹果：草、格鬥、超能 (2x 能量)'
     },
@@ -227,7 +227,7 @@
       color: '#eab308',
       image: 'assets/islands/hd/oldgold.webp',
       thumb: 'assets/islands/original/oldgoldpowerplant-location.webp',
-      berries: ['異奇果', '檬果', '靛莓果'],
+      berries: ['萄葡果', '墨莓果', '靛莓果'],
       types: ['電', '幽靈', '鋼'],
       desc: '喜愛樹果：電、幽靈、鋼 (2x 能量)'
     },
@@ -238,7 +238,7 @@
       color: '#d97706',
       image: 'assets/islands/hd/amber.webp',
       thumb: 'assets/islands/original/ambercanyon-location.webp',
-      berries: ['零餘果', '木子果', '巧可果'],
+      berries: ['零餘果', '木子果', '番荔果'],
       types: ['毒', '蟲', '龍'],
       desc: '喜愛樹果：毒、蟲、龍 (2x 能量)'
     }

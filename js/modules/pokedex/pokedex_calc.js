@@ -98,7 +98,7 @@ function getPokedexMainSkillYield(mainSkillName, skillLevel, dailyTriggers) {
   }
   // 8. 精神擊破
   else if (s.includes('精神擊破') || s.includes('Psystrike')) {
-    const table = [2640, 3753, 5178, 7149, 9870, 13638, 18515];
+    const table = [1408, 2002, 2762, 3813, 5264, 7274];
     singleVal = table[Math.min(lvlIdx, table.length - 1)];
     dailyTotal = dailyTriggers * singleVal;
     label = tr('dex.ui_sy_psystrike_lbl');
@@ -108,7 +108,7 @@ function getPokedexMainSkillYield(mainSkillName, skillLevel, dailyTriggers) {
   // 9. 能量填充M / 夢魘
   else if (s.includes('能量填充M') || s.includes('Charge Str. M') || s.includes('Charge Strength M') || s.includes('夢魘') || s.includes('Bad Dreams')) {
     const isBadDreams = s.includes('夢魘') || s.includes('Bad Dreams');
-    const table = isBadDreams ? [2640, 3753, 5178, 7149, 9870, 13638, 18515] : [880, 1251, 1726, 2383, 3290, 4546, 6409];
+    const table = isBadDreams ? [2640, 3753, 5178, 7149, 9870, 13638, 18515] : [880, 1251, 1726, 2383, 3290, 4546, 6858];
     singleVal = table[Math.min(lvlIdx, table.length - 1)];
     dailyTotal = dailyTriggers * singleVal;
     label = isBadDreams ? tr('dex.ui_sy_bad_dreams_lbl') : tr('dex.ui_sy_charge_m_lbl');
@@ -141,7 +141,7 @@ function getPokedexMainSkillYield(mainSkillName, skillLevel, dailyTriggers) {
     }
   }
   // 11. 新月祈禱
-  else if (s.includes('新月祈禱') || s.includes('Lunar Prayer')) {
+  else if (s.includes('新月祈禱') || s.includes('Lunar Blessing')) {
     const table = [3, 4, 5, 7, 9, 11];
     singleVal = table[Math.min(lvlIdx, table.length - 1)];
     dailyTotal = dailyTriggers * singleVal;
@@ -176,7 +176,7 @@ function getPokedexMainSkillYield(mainSkillName, skillLevel, dailyTriggers) {
     valueText = tr('dex.ui_sy_self_ene_val', { val: dailyTotal.toFixed(1) });
     singleText = tr('dex.ui_sy_moonlight_sgl', { val: singleVal });
   }
-  // 15. 活力充填S
+  // 15. 活力填充S
   else if (s.includes('活力充填') || s.includes('活力填充') || s.includes('Charge Energy')) {
     const table = [12, 16, 21, 26, 33, 43];
     singleVal = table[Math.min(lvlIdx, table.length - 1)];
@@ -674,7 +674,7 @@ const POKEDEX_EVO_ITEM_DEFINITIONS = [
   { id: 'water_stone',   name_tw: '水之石', name_cn: '水之石', name_en: 'Water Stone',   icon: 'https://www.serebii.net/pokemonsleep/items/waterstone.png' },
   { id: 'leaf_stone',    name_tw: '葉之石', name_cn: '叶之石', name_en: 'Leaf Stone',    icon: 'https://www.serebii.net/pokemonsleep/items/leafstone.png' },
   { id: 'moon_stone',    name_tw: '月之石', name_cn: '月之石', name_en: 'Moon Stone',    icon: 'https://www.serebii.net/pokemonsleep/items/moonstone.png' },
-  { id: 'sun_stone',     name_tw: '太陽之石', name_cn: '太阳之石', name_en: 'Sun Stone', icon: 'https://www.serebii.net/itemdex/sprites/sunstone.png' },
+  { id: 'sun_stone',     name_tw: '日之石', name_cn: '日之石', name_en: 'Sun Stone', icon: 'https://www.serebii.net/itemdex/sprites/sunstone.png' },
   { id: 'ice_stone',     name_tw: '冰之石', name_cn: '冰之石', name_en: 'Ice Stone',     icon: 'https://www.serebii.net/pokemonsleep/items/icestone.png' },
   { id: 'shiny_stone',   name_tw: '光之石', name_cn: '光之石', name_en: 'Shiny Stone',   icon: 'https://www.serebii.net/pokemonsleep/items/shinystone.png' },
   { id: 'dusk_stone',    name_tw: '暗之石', name_cn: '暗之石', name_en: 'Dusk Stone',    icon: 'https://www.serebii.net/pokemonsleep/items/duskstone.png' },
@@ -696,6 +696,7 @@ function getPokemonEvolutionItems(pkm) {
     if (
       req.includes(def.name_tw) ||
       req.includes(def.name_cn) ||
+      (def.id === 'sun_stone' && (req.includes('太陽之石') || req.includes('太阳之石'))) ||
       req.toLowerCase().includes(def.name_en.toLowerCase())
     ) {
       const activeLang = (typeof window !== 'undefined' && window.I18N && typeof window.I18N.getLanguage === 'function')

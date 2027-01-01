@@ -5,6 +5,23 @@
 > 所有已完成功能模組、演算法規格與十大重大歷史缺陷之良品標準，已建立於 **[VERIFIED_FEATURES_AND_BASELINES.md](VERIFIED_FEATURES_AND_BASELINES.md)**。
 > 開發與修復時，**嚴禁將已驗證為 `[v] 良品狀態` 的項目改回錯誤版本！**
 
+## 交接：2027-01-01 全站官方遊戲用語與多語系名稱校正
+
+- **範圍**：依已確認的 i18n / 遊戲用語稽核結果，校正主技能、專長、形態名、樹果、料理、道具、島嶼與短標；別名僅保留於內部查詢。
+- **使用者指定**：
+  - 刪除錯誤英文別名 Finger Wag，顯示維持 Metronome。
+  - 能量填充一律顯示 `Charge Str. S` / `Charge Str. M`；活力填充S 維持 `Charge Energy S`。
+  - 倉庫快速篩選英文短標改為 Helping Bonus、BFS、Ing. Finder M、Skill Trig. M。
+  - 百科副技能短標改為 Ing. Finder M/S、Speed M/S、Skill Trig. M/S。
+  - 幫手加速（Helper Boost）與幫手支援S（Extra Helpful S）畫面文案確實區分。
+  - 怪力鉗暴擊文案縮為「大成功2倍」 / Great Success 2x。
+  - 圖鑑主技能短標依建議表：Ingr. Magnet S、Ingr. Draw S、Charge Str. S/M、Mag. S、Draw S 等。
+  - 地區形態、服裝形態、南瓜精體型與顫弦蠑螈樣子一律使用無空白括號，例如 `Wooper(Paldean)`、`Pikachu(Halloween)`、`Pumpkaboo(Small)`、`Toxtricity(Amped)`。
+  - 日之石中文顯示統一為 `日之石`；舊名 `太陽之石` / `太阳之石` 僅保留為查詢別名。官方公告原文不改寫。
+- **其餘已確認項**：Ingredient Draw S、Lunar Blessing、Berry Zone、Versatile、官方樹果名、午睡放鬆券 Relaxing Nap Ticket、幫忙速度、研究EXP 9%、精神擊破 / 能量填充M 數值、HTML 後備文案對齊字典。
+- **維持不變**：甜點 / Dessert、咖哩 / Curry、Greengrass Isle EX / Cyan Beach EX、畫皮每日一次睡眠會話說明、簡中機械轉換、料理形態後綴如 `Toxicroak (ABB)` 仍保留空白。
+- **驗證**：`npm run build` 後 `npm test` 306 / 306 通過。預覽實測圖鑑顯示 `Pikachu(Halloween)`、`Eevee(Halloween)`、`Pumpkaboo(Small)`、`Wooper(Paldean)`、`Toxtricity(Amped)`；倉庫短標 Helping Bonus / BFS / Ing. Finder M / Skill Trig. M；百科道具繁中顯示日之石、英文顯示 Sun Stone；Mawile 提示為大成功2倍。
+
 ## 交接：2026-12-31 修復圖鑑與倉庫列表篩選／排序後奇偶斑馬紋連色問題
 
 - **根因**：圖鑑表格（[pokedex_ui.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/pokedex/pokedex_ui.js)）篩選時以 `display: none` 隱藏不符合列，但 CSS 僅使用 `:nth-child(odd/even)` 導致隱藏列仍被計入奇偶數而連續出現同色列；倉庫表格（[box_render.js](file:///Users/yanli/AndroidStudioProjects/pokemon-sleep-app/js/modules/box/box_render.js)）在差量排序移動 DOM 節點時亦依賴 `:nth-child`，且行動端 `tr:hover` 易殘留高亮色。

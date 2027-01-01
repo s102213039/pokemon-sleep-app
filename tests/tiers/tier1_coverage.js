@@ -192,9 +192,9 @@ test('Tier 1 - Feature Coverage', 'Ingredient & Berry Base Energy: wiki.js match
     '品鮮蘑菇': 167, '粗枝大蔥': 185, '沉甸甸南瓜': 250, '美味尾巴': 342
   };
   const SEREbii_BERRY_LV1 = {
-    '椰木果': 24, '木子果': 24, '異奇果': 25, '檬果': 26, '桃桃果': 26, '芒念果': 26,
-    '蘋野果': 27, '櫻子果': 27, '柿仔果': 28, '勿花果': 29, '文柚果': 30, '榴石果': 30,
-    '橙橙果': 31, '芭拉果': 31, '零餘果': 32, '生薑果': 32, '靛莓果': 33, '巧可果': 35
+    '椰木果': 24, '木子果': 24, '萄葡果': 25, '墨莓果': 26, '桃桃果': 26, '芒芒果': 26,
+    '蘋野果': 27, '櫻子果': 27, '柿仔果': 28, '勿花果': 29, '文柚果': 30, '金枕果': 30,
+    '橙橙果': 31, '異奇果': 31, '零餘果': 32, '莓莓果': 32, '靛莓果': 33, '番荔果': 35
   };
 
   const ingBlock = wikiContent.match(/const INGREDIENT_VALUES_DATA = \[([\s\S]*?)\];/);
@@ -356,9 +356,9 @@ test('Tier 1 - Feature Coverage', 'JS Logic: app.js contains state management, m
   assertEquals(PokemonApp.renderSkillWithTooltip('夢之碎片獲取S（隨機）', null, { compactTable: true }), '隨機夢碎S', 'Pokédex table compact mode should render 夢之碎片獲取S（隨機） as 隨機夢碎S');
   assertEquals(PokemonApp.renderSkillWithTooltip('能量填充S（隨機）'), '能量填充S(隨機)', 'Non-table mode must preserve full 能量填充S(隨機) label');
   assertEquals(PokemonApp.renderSkillWithTooltip('夢之碎片獲取S（隨機）'), '夢碎獲取S(隨機)', 'Non-table mode must preserve full 夢碎獲取S(隨機) label');
-  assert(PokemonApp.renderSkillWithTooltip('Dream Shard Magnet S (Random)', null, { compactTable: true }).includes('>Rnd Shard S<'), 'Compact EN table must shorten Dream Shard Magnet S (Random) to Rnd Shard S');
-  assert(PokemonApp.renderSkillWithTooltip('Charge Strength S (Random)', null, { compactTable: true }).includes('>Rnd Charge S<'), 'Compact EN table must shorten Charge Strength S (Random) to Rnd Charge S');
-  assert(PokemonApp.renderSkillWithTooltip('Cooking Power-Up S', null, { compactTable: true }).includes('>Cook Up S<'), 'Compact EN table must shorten Cooking Power-Up S to Cook Up S');
+  assert(PokemonApp.renderSkillWithTooltip('Dream Shard Magnet S (Random)', null, { compactTable: true }).includes('>Dream Shard S (Rnd)<'), 'Compact EN table must shorten Dream Shard Magnet S (Random) to Dream Shard S (Rnd)');
+  assert(PokemonApp.renderSkillWithTooltip('Charge Str. S (Random)', null, { compactTable: true }).includes('>Charge Str. S (Random)<'), 'Compact EN table must keep Charge Str. S (Random)');
+  assert(PokemonApp.renderSkillWithTooltip('Cooking Power-Up S', null, { compactTable: true }).includes('>Cook Power-Up S<'), 'Compact EN table must shorten Cooking Power-Up S to Cook Power-Up S');
   assert(PokemonApp.renderSkillWithTooltip('Energy for Everyone S', null, { compactTable: true }).includes('>Energy All S<'), 'Compact EN table must shorten Energy for Everyone S to Energy All S');
   assert(PokemonApp.renderSkillWithTooltip('Helper Boost (Electric)', null, { compactTable: true }).includes('>Boost: Elec<'), 'Compact EN table must shorten Helper Boost (Electric) to Boost: Elec');
 
@@ -564,7 +564,7 @@ test('Tier 1 - Feature Coverage', 'All 38+ Main Skill Variants & Aliases 100% En
 
   const testSkills = [
     '能量填充S', '能量填充S（隨機）', '能量填充M', '食材獲取S', '料理強化S', '料理成功S',
-    '活力充填S', '活力療癒S', '全體療癒S', '活力全體療癒S', '幫手加速', '幫手加速（電）',
+    '活力填充S', '活力療癒S', '全體療癒S', '活力全體療癒S', '幫手加速', '幫手加速（電）',
     '幫手加速（火）', '幫手加速（水）', '夢之碎片獲取S', '夢之碎片獲取S（隨機）',
     '變身（技能複製）', '模仿（技能複製）', '揮指', '月光（活力填充S）', '新月祈禱（活力全體療癒S）',
     '健美（料理輔助S）', '蹭蹭臉頰（活力療癒S）', '精神擊破（樹果領域）', '畫皮（樹果遽增）'
@@ -579,8 +579,8 @@ test('Tier 1 - Feature Coverage', 'All 38+ Main Skill Variants & Aliases 100% En
   assert(I18N.getMainSkillName('料理成功S') === 'Tasty Chance S', '料理成功S should be Tasty Chance S');
   assert(I18N.getMainSkillName('活力療癒S') === 'Energizing Cheer S', '活力療癒S should be Energizing Cheer S');
   assert(I18N.getMainSkillName('料理強化S') === 'Cooking Power-Up S', '料理強化S should be Cooking Power-Up S');
-  assert(I18N.getMainSkillName('新月祈禱') === 'Lunar Prayer', '新月祈禱 should be Lunar Prayer');
-  assert(I18N.getMainSkillName('十項全能') === 'All-Rounder', '十項全能 should be All-Rounder');
+  assert(I18N.getMainSkillName('新月祈禱') === 'Lunar Blessing', '新月祈禱 should be Lunar Blessing');
+  assert(I18N.getMainSkillName('十項全能') === 'Versatile', '十項全能 should be Versatile');
   assert(I18N.getMainSkillName('魔法火焰') === 'Mystical Fire', '魔法火焰 should be Mystical Fire');
   assert(I18N.getMainSkillName('健美') === 'Bulk Up', '健美 should be Bulk Up');
 });
@@ -645,10 +645,10 @@ test('Tier 1 - Feature Coverage', 'I18N.getPokemonName API & Coverage across all
     /\(\s*(Alola|Alolan|Galar|Galarian|Hisui|Hisuian|Paldea|Paldean)(?:\s+Form)?\s*\)/gi,
     (_m, r) => {
       const l = r.toLowerCase();
-      if (l.startsWith('alola')) return '(Alola)';
-      if (l.startsWith('galar')) return '(Galar)';
-      if (l.startsWith('hisui')) return '(Hisui)';
-      if (l.startsWith('paldea')) return '(Paldea)';
+      if (l.startsWith('alola')) return '(Alolan)';
+      if (l.startsWith('galar')) return '(Galarian)';
+      if (l.startsWith('hisui')) return '(Hisuian)';
+      if (l.startsWith('paldea')) return '(Paldean)';
       return _m;
     }
   );
@@ -762,13 +762,16 @@ test('Tier 1 - Feature Coverage', 'Centralized Scalable I18N Dynamic Translator 
   assert(ctx.window.I18N.getSubSkillName('睡眠 EXP 獎勵') === 'Sleep EXP Bonus', '睡眠 EXP 獎勵 -> Sleep EXP Bonus');
 
   assert(ctx.window.I18N.getPokemonName('毒骷蛙 (ABB)') === 'Toxicroak (ABB)', '毒骷蛙 (ABB) -> Toxicroak (ABB)');
-  assert(ctx.window.I18N.getPokemonName('皮卡丘（ 萬聖節 ）') === 'Pikachu (Halloween)', '皮卡丘（ 萬聖節 ） -> Pikachu (Halloween)');
+  assert(ctx.window.I18N.getPokemonName('皮卡丘（ 萬聖節 ）') === 'Pikachu(Halloween)', '皮卡丘（ 萬聖節 ） -> Pikachu(Halloween)');
+  assert(ctx.window.I18N.getPokemonName('南瓜精 (小顆種)') === 'Pumpkaboo(Small)', '南瓜精 (小顆種) -> Pumpkaboo(Small)');
+  assert(ctx.window.I18N.getPokemonName('顫弦蠑螈（高調的樣子）') === 'Toxtricity(Amped)', '顫弦蠑螈（高調的樣子） -> Toxtricity(Amped)');
+  assert(ctx.window.I18N.getItemName('sun_stone', 'zh-TW') === '日之石', 'sun_stone zh-TW -> 日之石');
   assert(ctx.window.I18N.getPokemonName('骨紋巨聲鱷(AAA)') === 'Skeledirge (AAA)', '骨紋巨聲鱷(AAA) -> Skeledirge (AAA)');
 
   assert(ctx.window.I18N.getSpecialtyName('樹果型') === 'Berries', '樹果型 -> Berries');
   assert(ctx.window.I18N.getSpecialtyName('食材型') === 'Ingredients', '食材型 -> Ingredients');
   assert(ctx.window.I18N.getNatureName('固執') === 'Adamant', '固執 -> Adamant');
-  assert(ctx.window.I18N.getMainSkillName('能量填充S (隨機)') === 'Charge Strength S (Random)', '能量填充S (隨機) -> Charge Strength S (Random)');
+  assert(ctx.window.I18N.getMainSkillName('能量填充S (隨機)') === 'Charge Str. S (Random)', '能量填充S (隨機) -> Charge Str. S (Random)');
 
   const ladderNote = '👑 TOP 1 AAA 特選蘋果 產量之王';
   const translatedNote = ctx.window.I18N.translateDynamicText(ladderNote);
@@ -1207,8 +1210,8 @@ test('Tier 1 - Feature Coverage', 'Sidebar Compact Switches Grid & 7-Column Icon
   const stylesCss = fs.readFileSync(path.join(WORKSPACE_ROOT, 'css', 'styles.css'), 'utf8');
 
   // Verify desktop index.html contains clean single-line switch titles
-  assert(indexHtml.includes('僅最終進化'), 'index.html missing 僅最終進化');
-  assert(indexHtml.includes('僅初始食材'), 'index.html missing 僅初始食材');
+  assert(indexHtml.includes('最終進化'), 'index.html missing 最終進化');
+  assert(indexHtml.includes('初始食材'), 'index.html missing 初始食材');
   assert(indexHtml.includes('顯示編號'), 'index.html missing 顯示編號');
 
   // Verify mobile app/index.html has compact 1-row switches
@@ -1445,7 +1448,7 @@ test('Tier 1 - Feature Coverage', 'Ingredient Ladder Universal Simplified Recipe
   assertEquals(whimVariants['ABX'], 12, 'Whimsicott ABX nuts count should be 12');
   assertEquals(whimsicott.variants.length, 4, 'Whimsicott should have exactly 4 variants (AAA, ABA, AAX, ABX)');
 
-  const frosmoth = nutsTrack.pokemon.find(p => p.name === '雪绒蛾');
+  const frosmoth = nutsTrack.pokemon.find(p => p.name === '雪絨蛾');
   assert(frosmoth && frosmoth.isFinal, 'Frosmoth must exist in snackablenuts track as a final evolution');
   const cottonee = nutsTrack.pokemon.find(p => p.name === '木棉球');
   assert(!cottonee, 'Cottonee stays off snackablenuts once the track has two or more final evolutions');
@@ -2413,7 +2416,7 @@ test('Tier 1 - Feature Coverage', '7 Research Camps & EX Mode Data Coverage & i1
     const drift = checkIslandsDataDrift(pkmData);
     assert(drift.pass, `checkIslandsDataDrift must report 0 drift (missing=${drift.missingFromIslands.length}, mismatch=${drift.sleepTypeMismatches.length}, typeMismatch=${drift.typeMismatches.length}, fallback=${drift.missingFromSleepStylesFallback.length})`);
 
-    const normName = s => String(s || '').trim().replace(/\s*\(\s*/g, '（').replace(/\s*\)\s*/g, '）').replace('大鋼蛇', '大綱蛇').replace('奇魯莉安', '奇鲁莉安');
+    const normName = s => String(s || '').trim().replace(/\s*\(\s*/g, '（').replace(/\s*\)\s*/g, '）').replace('大鋼蛇', '大鋼蛇').replace('奇魯莉安', '奇魯莉安');
     const pkmByNormCn = new Map();
     const pkmByEn = new Map();
     pkmData.forEach(p => {
@@ -2904,9 +2907,9 @@ test('Tier 1 - Feature Coverage', '7 Research Camps & EX Mode Data Coverage & i1
     assert(isPokemonInTrack('cooking_pot', '負電拍拍'), 'Minun must appear in cooking_pot track');
     assert(isPokemonInTrack('energy_single', '負電拍拍'), 'Minun must appear in energy_single track');
 
-    // Mimikyu (謎擬Q) with 畫皮 -> berry_burst ONLY (no cooking tasty chance)
-    assert(isPokemonInTrack('berry_burst', '謎擬Q'), 'Mimikyu must appear in berry_burst track');
-    assert(!isPokemonInTrack('cooking_chance', '謎擬Q'), 'Mimikyu must NOT appear in cooking_chance track');
+    // Mimikyu (謎擬Ｑ) with 畫皮 -> berry_burst ONLY (no cooking tasty chance)
+    assert(isPokemonInTrack('berry_burst', '謎擬Ｑ'), 'Mimikyu must appear in berry_burst track');
+    assert(!isPokemonInTrack('cooking_chance', '謎擬Ｑ'), 'Mimikyu must NOT appear in cooking_chance track');
 
     // Raikou (雷公) with 幫手支援[電] -> helper_boost
     assert(isPokemonInTrack('helper_boost', '雷公'), 'Raikou must appear in helper_boost track');

@@ -44,7 +44,7 @@
       'settings.theme_invert_desc': '反转当前主题的深浅底色，拓展出 4 款高反差风格。',
       'settings.lang_section': '界面语言',
       'settings.lang_desc': '切换全站界面文字与宝可梦资料显示语系。',
-      'settings.lang_zh': '繁體中文',
+      'settings.lang_zh': '繁体中文',
       'settings.lang_zh_cn': '简体中文',
       'settings.lang_en': 'English',
       'settings.box_backup_section': '仓库备份与还原',
@@ -135,7 +135,7 @@
       'spec.berry': '树果',
       'spec.ingredient': '食材',
       'spec.skill': '技能',
-      'spec.all': '全能',
+      'spec.all': '全部',
 
       // Recipes Panel
       'recipe.search_placeholder': '搜索食谱名称 (中/英) 或食材关键字...',
@@ -180,7 +180,7 @@
       'recipe.slider_pot_expansion': '扩锅预测',
       'recipe.slider_pot_expansion_desc': '0~{potExpCap}个多余食材，默认每个以100基础能量计',
       'recipe.slider_pot_expansion_help_title': '扩锅预测说明',
-      'recipe.slider_pot_expansion_help_body': '默认每个追加食材以 <span class="text-accent font-bold">100 基础能量</span> 计算（常用溢出填锅食材如苹果90、牛奶98、大豆100、蜂蜜101、香肠103之平均基准）。<br>锅子容量机制说明：常规扩锅上限最新为 {maxPotCap} 格；好露营券加成×1.5倍（平日 {maxPotCampWeekday} 格，周日 {maxPotCampSunday} 格）；周日料理×2倍（{maxPotCap}×2 = {maxPotSunday} 格）。在“料理周”活动时周日更享有4倍锅加成，搭配露营券锅子容量高达 {maxPotCap}×4×1.5 = {maxPotCookingWeek}格！若再加上自爆磁怪等宝可梦的“料理强化S”技能（最高堆叠+200个食材），单次极限锅子容量可达 {maxPotCookingWeek} + 200 = {maxPotExtreme} 格（一般常用滑块上限为 {potExpCap} 格）。<br>计算公式：(食谱等级能量 + 追加食材数 × 100) × (1 + 岛屿加成) × 活动加成。<br>追加食材不享有食谱等级加成，但全额享有岛屿加成、活动加成与大成功倍率。',
+      'recipe.slider_pot_expansion_help_body': '默认每个追加食材以 <span class="text-accent font-bold">100 基础能量</span> 计算（常用溢出填锅食材如苹果90、牛奶98、大豆100、蜂蜜101、香肠103之平均基准）。<br>锅子容量机制说明：常规扩锅上限最新为 {maxPotCap} 格；好露营券加成×1.5倍（平日 {maxPotCampWeekday} 格，周日 {maxPotCampSunday} 格）；周日料理×2倍（{maxPotCap}×2 = {maxPotSunday} 格）。在“料理周”活动时周日更享有4倍锅加成，搭配露营券锅子容量高达 {maxPotCap}×4×1.5 = {maxPotCookingWeek}格！若再加上自爆磁怪等宝可梦的“料理强化S”技能（最高堆叠+200个食材），单次极限锅子容量可达 {maxPotCookingWeek} + 200 = {maxPotExtreme} 格（一般常用滑块上限为 {potExpCap} 格）。<br>计算公式：(食谱等级能量 + 追加食材数 × 100) × (1 + 岛屿加成) × 活动加成。<br>追加食材不享有食谱等级加成，但全额享有岛屿加成、活动加成与漂亮成功倍率。',
       'recipe.tasty_toggle': '漂亮成功分数',
       'recipe.filter_included': '包含食材筛选',
       'recipe.filter_excluded': '排除食材筛选',

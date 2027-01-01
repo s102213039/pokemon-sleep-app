@@ -245,7 +245,7 @@ console.log('\n[Suite 4] Final Evolution Toggle & Rare-Track Safety Floor');
   const defaultTracks = WikiDB.getActiveCoordinateLadderData();
   const defaultNuts = defaultTracks.find(t => t.id === 'snackablenuts').pokemon.map(p => p.name);
   const defaultHoney = defaultTracks.find(t => t.id === 'honey').pokemon.map(p => p.name);
-  assert(defaultNuts.includes('風妖精') && defaultNuts.includes('雪绒蛾'), 'Snackablenuts final-only view includes Whimsicott and Frosmoth');
+  assert(defaultNuts.includes('風妖精') && defaultNuts.includes('雪絨蛾'), 'Snackablenuts final-only view includes Whimsicott and Frosmoth');
   assert(!defaultNuts.includes('木棉球'), 'Snackablenuts no longer auto-includes Cottonee after a second final evolution arrived');
   assert(!defaultHoney.includes('妙蛙種子'), 'Normal track excludes pre-evo Bulbasaur when finalOnly=true');
 
@@ -353,8 +353,8 @@ console.log('\n[Suite 6] Zero Emoji & Zero Decorative Glyphs Compliance');
   assert(!emojiRe.test(pySrc) && !glyphRe.test(pySrc), 'build_ingredient_ladder.py complies with Zero Emoji & Zero Glyph rules');
 }
 
-// Suite 7: R2 Bounds/Click Safety & R3 Top-3 + Ingredient Selection Skill Badges
-console.log('\n[Suite 7] R2 Bounds & R3 Top-3 / Ingredient Selection Skill Badges');
+// Suite 7: R2 Bounds/Click Safety & R3 Top-3 + Ingredient Draw Skill Badges
+console.log('\n[Suite 7] R2 Bounds & R3 Top-3 / Ingredient Draw Skill Badges');
 {
   const { sandbox, WikiDB } = createWikiEnv(DATA_JSON, RECIPES_JSON);
 
@@ -434,7 +434,7 @@ console.log('\n[Suite 7] R2 Bounds & R3 Top-3 / Ingredient Selection Skill Badge
   }
   assert(totalCheckedTracks === 20, `Checked all 20 tracks (19 main + tail), got ${totalCheckedTracks}`);
   assert(totalHiddenBadges > 50, `Non-Top-3 non-skill nodes mark .node-count-badge as .node-count-hover-only (${totalHiddenBadges} hover-only)`);
-  assert(totalIngSelectBadges >= 6, `Ingredient Selection skill Pokemon retain badges (${totalIngSelectBadges} shown)`);
+  assert(totalIngSelectBadges >= 6, `Ingredient Draw skill Pokemon retain badges (${totalIngSelectBadges} shown)`);
   assert(totalRibbon2kBadges === 1, `2000h Good-Night Ribbon Ingredient Specialist AAA node retains badge (${totalRibbon2kBadges} shown)`);
 
   // Also test pre-evolution 萌虻 (Cutiefly) rendered on live ladder when finalOnly = false

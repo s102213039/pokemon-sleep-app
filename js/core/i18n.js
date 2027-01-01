@@ -1,6 +1,6 @@
 /**
  * Pokémon Sleep SPA - Bilingual Internationalization (i18n) Engine
- * Supports Traditional Chinese (zh-TW) & English (en-US)
+ * Supports Traditional Chinese (zh-TW), Simplified Chinese (zh-CN) & English (en-US)
  */
 
 (function () {
@@ -147,7 +147,7 @@
       'spec.berry': '樹果',
       'spec.ingredient': '食材',
       'spec.skill': '技能',
-      'spec.all': '全能',
+      'spec.all': '全部',
 
       // Recipes Panel
       'recipe.search_placeholder': '搜尋食譜名稱 (中/英) 或食材關鍵字...',
@@ -192,7 +192,7 @@
       'recipe.slider_pot_expansion': '擴鍋預測',
       'recipe.slider_pot_expansion_desc': '0~{potExpCap}個多餘食材，預設每個以100基礎能量計',
       'recipe.slider_pot_expansion_help_title': '擴鍋預測說明',
-      'recipe.slider_pot_expansion_help_body': '預設每個追加食材以 <span class="text-accent font-bold">100 基礎能量</span> 計算（常用溢出填鍋食材如蘋果90、牛奶98、大豆100、蜂蜜101、香腸103之平均基準）。<br>鍋子容量機制說明：常規擴鍋上限最新為 {maxPotCap} 格；好露營券加成×1.5倍（平日 {maxPotCampWeekday} 格，週日 {maxPotCampSunday} 格）；週日料理×2倍（{maxPotCap}×2 = {maxPotSunday} 格）。在「料理週」活動時週日更享有4倍鍋加成，搭配露營券鍋子容量高達 {maxPotCap}×4×1.5 = {maxPotCookingWeek}格！若再加上自爆磁怪等寶可夢的「料理強化S」技能（最高堆疊+200個食材），單次極限鍋子容量可達 {maxPotCookingWeek} + 200 = {maxPotExtreme} 格（一般常用滑桿上限為 {potExpCap} 格）。<br>計算公式：(食譜等級能量 + 追加食材數 × 100) × (1 + 島嶼加成) × 活動加成。<br>追加食材不享有食譜等級加成，但全額享有島嶼加成、活動加成與大成功倍率。',
+      'recipe.slider_pot_expansion_help_body': '預設每個追加食材以 <span class="text-accent font-bold">100 基礎能量</span> 計算（常用溢出填鍋食材如蘋果90、牛奶98、大豆100、蜂蜜101、香腸103之平均基準）。<br>鍋子容量機制說明：常規擴鍋上限最新為 {maxPotCap} 格；好露營券加成×1.5倍（平日 {maxPotCampWeekday} 格，週日 {maxPotCampSunday} 格）；週日料理×2倍（{maxPotCap}×2 = {maxPotSunday} 格）。在「料理週」活動時週日更享有4倍鍋加成，搭配露營券鍋子容量高達 {maxPotCap}×4×1.5 = {maxPotCookingWeek}格！若再加上自爆磁怪等寶可夢的「料理強化S」技能（最高堆疊+200個食材），單次極限鍋子容量可達 {maxPotCookingWeek} + 200 = {maxPotExtreme} 格（一般常用滑桿上限為 {potExpCap} 格）。<br>計算公式：(食譜等級能量 + 追加食材數 × 100) × (1 + 島嶼加成) × 活動加成。<br>追加食材不享有食譜等級加成，但全額享有島嶼加成、活動加成與漂亮成功倍率。',
       'recipe.tasty_toggle': '漂亮成功分數',
       'recipe.filter_included': '包含食材篩選',
       'recipe.filter_excluded': '排除食材篩選',
@@ -505,7 +505,7 @@
       'settings.theme_invert_desc': '反转当前主题的深浅底色，拓展出 4 款高反差风格。',
       'settings.lang_section': '界面语言',
       'settings.lang_desc': '切换全站界面文字与宝可梦资料显示语系。',
-      'settings.lang_zh': '繁體中文',
+      'settings.lang_zh': '繁体中文',
       'settings.lang_zh_cn': '简体中文',
       'settings.lang_en': 'English',
       'settings.box_backup_section': '仓库备份与还原',
@@ -596,7 +596,7 @@
       'spec.berry': '树果',
       'spec.ingredient': '食材',
       'spec.skill': '技能',
-      'spec.all': '全能',
+      'spec.all': '全部',
 
       // Recipes Panel
       'recipe.search_placeholder': '搜索食谱名称 (中/英) 或食材关键字...',
@@ -641,7 +641,7 @@
       'recipe.slider_pot_expansion': '扩锅预测',
       'recipe.slider_pot_expansion_desc': '0~{potExpCap}个多余食材，默认每个以100基础能量计',
       'recipe.slider_pot_expansion_help_title': '扩锅预测说明',
-      'recipe.slider_pot_expansion_help_body': '默认每个追加食材以 <span class="text-accent font-bold">100 基础能量</span> 计算（常用溢出填锅食材如苹果90、牛奶98、大豆100、蜂蜜101、香肠103之平均基准）。<br>锅子容量机制说明：常规扩锅上限最新为 {maxPotCap} 格；好露营券加成×1.5倍（平日 {maxPotCampWeekday} 格，周日 {maxPotCampSunday} 格）；周日料理×2倍（{maxPotCap}×2 = {maxPotSunday} 格）。在“料理周”活动时周日更享有4倍锅加成，搭配露营券锅子容量高达 {maxPotCap}×4×1.5 = {maxPotCookingWeek}格！若再加上自爆磁怪等宝可梦的“料理强化S”技能（最高堆叠+200个食材），单次极限锅子容量可达 {maxPotCookingWeek} + 200 = {maxPotExtreme} 格（一般常用滑块上限为 {potExpCap} 格）。<br>计算公式：(食谱等级能量 + 追加食材数 × 100) × (1 + 岛屿加成) × 活动加成。<br>追加食材不享有食谱等级加成，但全额享有岛屿加成、活动加成与大成功倍率。',
+      'recipe.slider_pot_expansion_help_body': '默认每个追加食材以 <span class="text-accent font-bold">100 基础能量</span> 计算（常用溢出填锅食材如苹果90、牛奶98、大豆100、蜂蜜101、香肠103之平均基准）。<br>锅子容量机制说明：常规扩锅上限最新为 {maxPotCap} 格；好露营券加成×1.5倍（平日 {maxPotCampWeekday} 格，周日 {maxPotCampSunday} 格）；周日料理×2倍（{maxPotCap}×2 = {maxPotSunday} 格）。在“料理周”活动时周日更享有4倍锅加成，搭配露营券锅子容量高达 {maxPotCap}×4×1.5 = {maxPotCookingWeek}格！若再加上自爆磁怪等宝可梦的“料理强化S”技能（最高堆叠+200个食材），单次极限锅子容量可达 {maxPotCookingWeek} + 200 = {maxPotExtreme} 格（一般常用滑块上限为 {potExpCap} 格）。<br>计算公式：(食谱等级能量 + 追加食材数 × 100) × (1 + 岛屿加成) × 活动加成。<br>追加食材不享有食谱等级加成，但全额享有岛屿加成、活动加成与漂亮成功倍率。',
       'recipe.tasty_toggle': '漂亮成功分数',
       'recipe.filter_included': '包含食材筛选',
       'recipe.filter_excluded': '排除食材筛选',
@@ -1045,7 +1045,7 @@
       'spec.berry': 'Berries',
       'spec.ingredient': 'Ingredients',
       'spec.skill': 'Skills',
-      'spec.all': 'All-Rounder',
+      'spec.all': 'All',
 
       // Recipes Panel
       'recipe.search_placeholder': 'Search dish or ingredient...',
@@ -1362,7 +1362,7 @@
   const ITEM_NAMES = {
     'ingredient_ticket_s': { 'zh-TW': '食材券S', 'zh-CN': '食材券S', 'en-US': 'Ingredient Ticket S' },
     'ingredient_ticket_m': { 'zh-TW': '食材券M', 'zh-CN': '食材券M', 'en-US': 'Ingredient Ticket M' },
-    'e_zzz_travel_ticket': { 'zh-TW': '午睡放鬆券', 'zh-CN': '午睡放松券', 'en-US': 'E-Zzz Travel Ticket' },
+    'e_zzz_travel_ticket': { 'zh-TW': '午睡放鬆券', 'zh-CN': '午睡放松券', 'en-US': 'Relaxing Nap Ticket' },
     'incense_charmander': { 'zh-TW': '小火龍薰香', 'zh-CN': '小火龙熏香', 'en-US': 'Charmander Incense' },
     'incense_jigglypuff': { 'zh-TW': '胖丁薰香', 'zh-CN': '胖丁熏香', 'en-US': 'Jigglypuff Incense' },
     'incense_togedemaru': { 'zh-TW': '托戈德瑪爾薰香', 'zh-CN': '托戈德玛尔熏香', 'en-US': 'Togedemaru Incense' },
@@ -1409,7 +1409,7 @@
     'incense_dedenne': { 'zh-TW': '咚咚鼠薰香', 'zh-CN': '咚咚鼠熏香', 'en-US': 'Dedenne Incense' },
     'incense_grubbin': { 'zh-TW': '強顎雞母蟲薰香', 'zh-CN': '强颚鸡母虫熏香', 'en-US': 'Grubbin Incense' },
     'incense_stufful': { 'zh-TW': '童偶熊薰香', 'zh-CN': '童偶熊熏香', 'en-US': 'Stufful Incense' },
-    'incense_mimikyu': { 'zh-TW': '謎擬Q薰香', 'zh-CN': '谜拟Q熏香', 'en-US': 'Mimikyu Incense' },
+    'incense_mimikyu': { 'zh-TW': '謎擬Ｑ薰香', 'zh-CN': '谜拟Q熏香', 'en-US': 'Mimikyu Incense' },
     'incense_fuecoco': { 'zh-TW': '呆火鱷薰香', 'zh-CN': '呆火鳄熏香', 'en-US': 'Fuecoco Incense' },
     'growth_incense': { 'zh-TW': '成長薰香', 'zh-CN': '成长熏香', 'en-US': 'Growth Incense' },
     'friend_incense': { 'zh-TW': '友好薰香', 'zh-CN': '友好熏香', 'en-US': 'Friend Incense' },
@@ -1474,7 +1474,7 @@
     'metal_coat': { 'zh-TW': '金屬膜', 'zh-CN': '金属膜', 'en-US': 'Metal Coat' },
     'kings_rock': { 'zh-TW': '王者之證', 'zh-CN': '王者之证', 'en-US': 'King\'s Rock' },
     'razor_claw': { 'zh-TW': '銳利之爪', 'zh-CN': '锐利之爪', 'en-US': 'Razor Claw' },
-    'sun_stone': { 'zh-TW': '太陽之石', 'zh-CN': '太阳之石', 'en-US': 'Sun Stone' },
+    'sun_stone': { 'zh-TW': '日之石', 'zh-CN': '日之石', 'en-US': 'Sun Stone' },
     'ice_stone': { 'zh-TW': '冰之石', 'zh-CN': '冰之石', 'en-US': 'Ice Stone' },
     '赫拉克羅斯薰香': { 'zh-TW': '赫拉克羅斯薰香', 'zh-CN': '赫拉克罗斯熏香', 'en-US': 'Heracross Incense' },
     '赫拉克罗斯熏香': { 'zh-TW': '赫拉克羅斯薰香', 'zh-CN': '赫拉克罗斯熏香', 'en-US': 'Heracross Incense' },
@@ -1527,7 +1527,7 @@
     '萬能糖果S': { 'zh-TW': '萬能糖果S', 'zh-CN': '万能糖果S', 'en-US': 'Handy Candy S' },
     '萬能糖果M': { 'zh-TW': '萬能糖果M', 'zh-CN': '万能糖果M', 'en-US': 'Handy Candy M' },
     '萬能糖果L': { 'zh-TW': '萬能糖果L', 'zh-CN': '万能糖果L', 'en-US': 'Handy Candy L' },
-    '午睡放鬆券': { 'zh-TW': '午睡放鬆券', 'zh-CN': '午睡放松券', 'en-US': 'E-Zzz Travel Ticket' },
+    '午睡放鬆券': { 'zh-TW': '午睡放鬆券', 'zh-CN': '午睡放松券', 'en-US': 'Relaxing Nap Ticket' },
     '寶可夢糖果': { 'zh-TW': '寶可夢糖果', 'zh-CN': '宝可梦糖果', 'en-US': 'Pokémon Candy' },
     '万能糖果S': { 'zh-TW': '萬能糖果S', 'zh-CN': '万能糖果S', 'en-US': 'Handy Candy S' },
     '万能糖果M': { 'zh-TW': '萬能糖果M', 'zh-CN': '万能糖果M', 'en-US': 'Handy Candy M' },
@@ -1538,7 +1538,7 @@
     '超级沙布蕾': { 'zh-TW': '超級沙布蕾', 'zh-CN': '超级沙布蕾', 'en-US': 'Great Biscuit' },
     '高级沙布蕾': { 'zh-TW': '高級沙布蕾', 'zh-CN': '高级沙布蕾', 'en-US': 'Ultra Biscuit' },
     '大师沙布蕾': { 'zh-TW': '大師沙布蕾', 'zh-CN': '大师沙布蕾', 'en-US': 'Master Biscuit' },
-    '午睡放松券': { 'zh-TW': '午睡放鬆券', 'zh-CN': '午睡放松券', 'en-US': 'E-Zzz Travel Ticket' },
+    '午睡放松券': { 'zh-TW': '午睡放鬆券', 'zh-CN': '午睡放松券', 'en-US': 'Relaxing Nap Ticket' },
     '小火龍薰香': { 'zh-TW': '小火龍薰香', 'zh-CN': '小火龙熏香', 'en-US': 'Charmander Incense' },
     '小火龙熏香': { 'zh-TW': '小火龍薰香', 'zh-CN': '小火龙熏香', 'en-US': 'Charmander Incense' },
     '傑尼龜薰香': { 'zh-TW': '傑尼龜薰香', 'zh-CN': '杰尼龟熏香', 'en-US': 'Squirtle Incense' },
@@ -1605,8 +1605,9 @@
     '咚咚鼠熏香': { 'zh-TW': '咚咚鼠薰香', 'zh-CN': '咚咚鼠熏香', 'en-US': 'Dedenne Incense' },
     '童偶熊薰香': { 'zh-TW': '童偶熊薰香', 'zh-CN': '童偶熊熏香', 'en-US': 'Stufful Incense' },
     '童偶熊熏香': { 'zh-TW': '童偶熊薰香', 'zh-CN': '童偶熊熏香', 'en-US': 'Stufful Incense' },
-    '謎擬Q薰香': { 'zh-TW': '謎擬Q薰香', 'zh-CN': '谜拟Q熏香', 'en-US': 'Mimikyu Incense' },
-    '谜拟Q熏香': { 'zh-TW': '謎擬Q薰香', 'zh-CN': '谜拟Q熏香', 'en-US': 'Mimikyu Incense' },
+    '謎擬Ｑ薰香': { 'zh-TW': '謎擬Ｑ薰香', 'zh-CN': '谜拟Q熏香', 'en-US': 'Mimikyu Incense' },
+    '謎擬Q薰香': { 'zh-TW': '謎擬Ｑ薰香', 'zh-CN': '谜拟Q熏香', 'en-US': 'Mimikyu Incense' },
+    '谜拟Q熏香': { 'zh-TW': '謎擬Ｑ薰香', 'zh-CN': '谜拟Q熏香', 'en-US': 'Mimikyu Incense' },
     '老翁龍薰香': { 'zh-TW': '老翁龍薰香', 'zh-CN': '老翁龙熏香', 'en-US': 'Drampa Incense' },
     '老翁龙熏香': { 'zh-TW': '老翁龍薰香', 'zh-CN': '老翁龙熏香', 'en-US': 'Drampa Incense' },
     '古月鳥薰香': { 'zh-TW': '古月鳥薰香', 'zh-CN': '古月鸟熏香', 'en-US': 'Cramorant Incense' },
@@ -1641,8 +1642,8 @@
     '食材券S': { 'zh-TW': '食材券S', 'zh-CN': '食材券S', 'en-US': 'Ingredient Ticket S' },
     '食材券M': { 'zh-TW': '食材券M', 'zh-CN': '食材券M', 'en-US': 'Ingredient Ticket M' },
     '淨白薄荷': { 'zh-TW': '淨白薄荷', 'zh-CN': '净白薄荷', 'en-US': 'Cleanse Mint' },
-    '太陽之石': { 'zh-TW': '太陽之石', 'zh-CN': '太阳之石', 'en-US': 'Sun Stone' },
-    '太阳之石': { 'zh-TW': '太陽之石', 'zh-CN': '太阳之石', 'en-US': 'Sun Stone' },
+    '太陽之石': { 'zh-TW': '日之石', 'zh-CN': '日之石', 'en-US': 'Sun Stone' },
+    '太阳之石': { 'zh-TW': '日之石', 'zh-CN': '日之石', 'en-US': 'Sun Stone' },
     '覺醒之石': { 'zh-TW': '覺醒之石', 'zh-CN': '觉醒之石', 'en-US': 'Dawn Stone' },
     '觉醒之石': { 'zh-TW': '覺醒之石', 'zh-CN': '觉醒之石', 'en-US': 'Dawn Stone' },
     '渾圓之石': { 'zh-TW': '渾圓之石', 'zh-CN': '浑圆之石', 'en-US': 'Oval Stone' },
@@ -1746,9 +1747,10 @@
     '食材型': { 'zh-TW': '食材型', 'en-US': 'Ingredients' },
     '技能': { 'zh-TW': '技能', 'en-US': 'Skills' },
     '技能型': { 'zh-TW': '技能型', 'en-US': 'Skills' },
-    '全能': { 'zh-TW': '全能', 'en-US': 'All-Rounder' },
-    '全能型': { 'zh-TW': '全能型', 'en-US': 'All-Rounder' },
-    '全部': { 'zh-TW': '全能', 'en-US': 'All-Rounder' }
+    '全能': { 'zh-TW': '全部', 'en-US': 'All' },
+    '全能型': { 'zh-TW': '全部', 'en-US': 'All' },
+    '全部': { 'zh-TW': '全部', 'en-US': 'All' },
+    'All-Rounder': { 'zh-TW': '全部', 'en-US': 'All' }
   };
 
   // 食材名稱官方英中對照 (19種食材全收錄)
@@ -1778,29 +1780,32 @@
 
   // 樹果名稱官方英中對照 (18種屬性樹果全收錄)
   const BERRY_NAMES = {
-    '藍異果': { 'zh-TW': '藍異果', 'en-US': 'Pamtre Berry' },
+    '藍異果': { 'zh-TW': '椰木果', 'en-US': 'Pamtre Berry' },
     '木子果': { 'zh-TW': '木子果', 'en-US': 'Lum Berry' },
-    '芭亞果': { 'zh-TW': '芭亞果', 'en-US': 'Lum Berry' },
+    '芭亞果': { 'zh-TW': '木子果', 'en-US': 'Lum Berry' },
     '椰木果': { 'zh-TW': '椰木果', 'en-US': 'Pamtre Berry' },
-    '異奇果': { 'zh-TW': '異奇果', 'en-US': 'Grepa Berry' },
-    '檬果': { 'zh-TW': '檬果', 'en-US': 'Bluk Berry' },
+    '萄葡果': { 'zh-TW': '萄葡果', 'en-US': 'Grepa Berry' },
+    '墨莓果': { 'zh-TW': '墨莓果', 'en-US': 'Bluk Berry' },
+    '檬果': { 'zh-TW': '墨莓果', 'en-US': 'Bluk Berry' },
     '桃桃果': { 'zh-TW': '桃桃果', 'en-US': 'Pecha Berry' },
-    '芒念果': { 'zh-TW': '芒念果', 'en-US': 'Mago Berry' },
     '芒芒果': { 'zh-TW': '芒芒果', 'en-US': 'Mago Berry' },
+    '芒念果': { 'zh-TW': '芒芒果', 'en-US': 'Mago Berry' },
     '蘋野果': { 'zh-TW': '蘋野果', 'en-US': 'Leppa Berry' },
     '櫻子果': { 'zh-TW': '櫻子果', 'en-US': 'Cheri Berry' },
     '柿仔果': { 'zh-TW': '柿仔果', 'en-US': 'Persim Berry' },
     '勿花果': { 'zh-TW': '勿花果', 'en-US': 'Figy Berry' },
     '文柚果': { 'zh-TW': '文柚果', 'en-US': 'Sitrus Berry' },
-    '榴石果': { 'zh-TW': '榴石果', 'en-US': 'Durin Berry' },
-    '墨莓果': { 'zh-TW': '墨莓果', 'en-US': 'Durin Berry' },
+    '金枕果': { 'zh-TW': '金枕果', 'en-US': 'Durin Berry' },
+    '榴石果': { 'zh-TW': '金枕果', 'en-US': 'Durin Berry' },
     '橙橙果': { 'zh-TW': '橙橙果', 'en-US': 'Oran Berry' },
-    '芭拉果': { 'zh-TW': '芭拉果', 'en-US': 'Wiki Berry' },
+    '異奇果': { 'zh-TW': '異奇果', 'en-US': 'Wiki Berry' },
+    '芭拉果': { 'zh-TW': '異奇果', 'en-US': 'Wiki Berry' },
     '零餘果': { 'zh-TW': '零餘果', 'en-US': 'Chesto Berry' },
-    '生薑果': { 'zh-TW': '生薑果', 'en-US': 'Rawst Berry' },
+    '莓莓果': { 'zh-TW': '莓莓果', 'en-US': 'Rawst Berry' },
+    '生薑果': { 'zh-TW': '莓莓果', 'en-US': 'Rawst Berry' },
     '靛莓果': { 'zh-TW': '靛莓果', 'en-US': 'Belue Berry' },
-    '巧可果': { 'zh-TW': '巧可果', 'en-US': 'Yache Berry' },
-    '番荔果': { 'zh-TW': '番荔果', 'en-US': 'Magost Berry' }
+    '番荔果': { 'zh-TW': '番荔果', 'en-US': 'Yache Berry' },
+    '巧可果': { 'zh-TW': '番荔果', 'en-US': 'Yache Berry' }
   };
 
   // 性格名稱官方英中對照 (25種全收錄)
@@ -1835,22 +1840,22 @@
   // 主技能官方英中對照 (包含基礎名稱、變體招式與神獸專屬 - 嚴格遵照官方 Sleep 英文命名)
   const MAIN_SKILL_NAMES = {
     // 基礎主技能系列
-    '能量填充S': { 'zh-TW': '能量填充S', 'en-US': 'Charge Strength S' },
-    '能量填充S (固定)': { 'zh-TW': '能量填充S (固定)', 'en-US': 'Charge Strength S (Fixed)' },
-    '能量填充S（固定）': { 'zh-TW': '能量填充S（固定）', 'en-US': 'Charge Strength S (Fixed)' },
-    '能量填充S (固定值)': { 'zh-TW': '能量填充S (固定值)', 'en-US': 'Charge Strength S (Fixed)' },
-    '能量填充S (隨機/變動值)': { 'zh-TW': '能量填充S (隨機/變動值)', 'en-US': 'Charge Strength S (Random)' },
-    '能量填充S (隨機)': { 'zh-TW': '能量填充S (隨機)', 'en-US': 'Charge Strength S (Random)' },
-    '能量填充S（隨機）': { 'zh-TW': '能量填充S（隨機）', 'en-US': 'Charge Strength S (Random)' },
-    '能量填充M': { 'zh-TW': '能量填充M', 'en-US': 'Charge Strength M' },
-    '能量填充M (固定)': { 'zh-TW': '能量填充M (固定)', 'en-US': 'Charge Strength M (Fixed)' },
-    '能量填充M（固定）': { 'zh-TW': '能量填充M（固定）', 'en-US': 'Charge Strength M (Fixed)' },
-    '能量填充M (固定值)': { 'zh-TW': '能量填充M (固定值)', 'en-US': 'Charge Strength M (Fixed)' },
+    '能量填充S': { 'zh-TW': '能量填充S', 'en-US': 'Charge Str. S' },
+    '能量填充S (固定)': { 'zh-TW': '能量填充S (固定)', 'en-US': 'Charge Str. S (Fixed)' },
+    '能量填充S（固定）': { 'zh-TW': '能量填充S（固定）', 'en-US': 'Charge Str. S (Fixed)' },
+    '能量填充S (固定值)': { 'zh-TW': '能量填充S (固定值)', 'en-US': 'Charge Str. S (Fixed)' },
+    '能量填充S (隨機/變動值)': { 'zh-TW': '能量填充S (隨機/變動值)', 'en-US': 'Charge Str. S (Random)' },
+    '能量填充S (隨機)': { 'zh-TW': '能量填充S (隨機)', 'en-US': 'Charge Str. S (Random)' },
+    '能量填充S（隨機）': { 'zh-TW': '能量填充S（隨機）', 'en-US': 'Charge Str. S (Random)' },
+    '能量填充M': { 'zh-TW': '能量填充M', 'en-US': 'Charge Str. M' },
+    '能量填充M (固定)': { 'zh-TW': '能量填充M (固定)', 'en-US': 'Charge Str. M (Fixed)' },
+    '能量填充M（固定）': { 'zh-TW': '能量填充M（固定）', 'en-US': 'Charge Str. M (Fixed)' },
+    '能量填充M (固定值)': { 'zh-TW': '能量填充M (固定值)', 'en-US': 'Charge Str. M (Fixed)' },
     
     '食材獲取S': { 'zh-TW': '食材獲取S', 'en-US': 'Ingredient Magnet S' },
     '食材獲取M': { 'zh-TW': '食材獲取M', 'en-US': 'Ingredient Magnet M' },
-    '食材精選S': { 'zh-TW': '食材精選S', 'en-US': 'Ingredient Selection S' },
-    '食材精選': { 'zh-TW': '食材精選', 'en-US': 'Ingr. Selection' },
+    '食材精選S': { 'zh-TW': '食材精選S', 'en-US': 'Ingredient Draw S' },
+    '食材精選': { 'zh-TW': '食材精選', 'en-US': 'Ingr. Draw' },
     '食材隨機S': { 'zh-TW': '食材隨機S', 'en-US': 'Random Ingredients S' },
     
     '料理強化S': { 'zh-TW': '料理強化S', 'en-US': 'Cooking Power-Up S' },
@@ -1861,7 +1866,7 @@
     '料理成功率提升S': { 'zh-TW': '料理成功率提升S', 'en-US': 'Tasty Chance S' },
     
     '活力填充S': { 'zh-TW': '活力填充S', 'en-US': 'Charge Energy S' },
-    '活力充填S': { 'zh-TW': '活力充填S', 'en-US': 'Charge Energy S' },
+    '活力充填S': { 'zh-TW': '活力填充S', 'en-US': 'Charge Energy S' },
     '自體活力回復S': { 'zh-TW': '自體活力回復S', 'en-US': 'Charge Energy S' },
     '活力療癒S': { 'zh-TW': '活力療癒S', 'en-US': 'Energizing Cheer S' },
     '活力充沛S': { 'zh-TW': '活力充沛S', 'en-US': 'Energizing Cheer S' },
@@ -1880,16 +1885,19 @@
     '幫手加速 (火)': { 'zh-TW': '幫手加速 (火)', 'en-US': 'Helper Boost (Fire)' },
     '幫手加速（水）': { 'zh-TW': '幫手加速（水）', 'en-US': 'Helper Boost (Water)' },
     '幫手加速 (水)': { 'zh-TW': '幫手加速 (水)', 'en-US': 'Helper Boost (Water)' },
-    '雷公幫手支援': { 'zh-TW': '雷公幫手支援', 'en-US': 'Raikou Helper Boost' },
-    '炎帝幫手支援': { 'zh-TW': '炎帝幫手支援', 'en-US': 'Entei Helper Boost' },
-    '水君幫手支援': { 'zh-TW': '水君幫手支援', 'en-US': 'Suicune Helper Boost' },
+    '雷公幫手支援': { 'zh-TW': '雷公幫手加速', 'en-US': 'Raikou Helper Boost' },
+    '炎帝幫手支援': { 'zh-TW': '炎帝幫手加速', 'en-US': 'Entei Helper Boost' },
+    '水君幫手支援': { 'zh-TW': '水君幫手加速', 'en-US': 'Suicune Helper Boost' },
+    '雷公幫手加速': { 'zh-TW': '雷公幫手加速', 'en-US': 'Raikou Helper Boost' },
+    '炎帝幫手加速': { 'zh-TW': '炎帝幫手加速', 'en-US': 'Entei Helper Boost' },
+    '水君幫手加速': { 'zh-TW': '水君幫手加速', 'en-US': 'Suicune Helper Boost' },
     '傳說降臨（雷公）': { 'zh-TW': '傳說降臨（雷公）', 'en-US': 'Raikou Helper Boost' },
     '傳說降臨（炎帝）': { 'zh-TW': '傳說降臨（炎帝）', 'en-US': 'Entei Helper Boost' },
     '傳說降臨（水君）': { 'zh-TW': '傳說降臨（水君）', 'en-US': 'Suicune Helper Boost' },
     
     '樹果遽增': { 'zh-TW': '樹果遽增', 'en-US': 'Berry Burst' },
-    '樹果擴增': { 'zh-TW': '樹果擴增', 'en-US': 'Berry Burst' },
-    '樹果領域': { 'zh-TW': '樹果領域', 'en-US': 'Berry Field' },
+    '樹果擴增': { 'zh-TW': '樹果遽增', 'en-US': 'Berry Burst' },
+    '樹果領域': { 'zh-TW': '樹果領域', 'en-US': 'Berry Zone' },
     '精神擊破': { 'zh-TW': '精神擊破', 'en-US': 'Psystrike' },
     '精神擊破（樹果領域）': { 'zh-TW': '精神擊破', 'en-US': 'Psystrike' },
     '精神擊破 (樹果領域)': { 'zh-TW': '精神擊破', 'en-US': 'Psystrike' },
@@ -1915,9 +1923,11 @@
     '揮指': { 'zh-TW': '揮指', 'en-US': 'Metronome' },
     '揮指（隨機技能）': { 'zh-TW': '揮指（隨機技能）', 'en-US': 'Metronome (Random)' },
     '揮指 (隨機技能)': { 'zh-TW': '揮指 (隨機技能)', 'en-US': 'Metronome (Random)' },
-    '十項全能': { 'zh-TW': '十項全能', 'en-US': 'All-Rounder' },
-    '十項全能（揮指）[可替換]': { 'zh-TW': '十項全能', 'en-US': 'All-Rounder' },
-    '十項全能 (揮指) [可替換]': { 'zh-TW': '十項全能', 'en-US': 'All-Rounder' },
+    '十項全能': { 'zh-TW': '十項全能', 'en-US': 'Versatile' },
+    '十項全能（揮指）[可替換]': { 'zh-TW': '十項全能', 'en-US': 'Versatile' },
+    '十項全能 (揮指) [可替換]': { 'zh-TW': '十項全能', 'en-US': 'Versatile' },
+    'All-Rounder': { 'zh-TW': '十項全能', 'en-US': 'Versatile' },
+    'All-Rounder (Random)': { 'zh-TW': '十項全能', 'en-US': 'Versatile' },
     
     '變身': { 'zh-TW': '變身', 'en-US': 'Transform' },
     '技能複製': { 'zh-TW': '技能複製', 'en-US': 'Skill Copy' },
@@ -1931,9 +1941,9 @@
     '月光（活力填充S）': { 'zh-TW': '月光', 'en-US': 'Moonlight' },
     '月光 (活力填充S)': { 'zh-TW': '月光', 'en-US': 'Moonlight' },
     '月光（活力充填S）': { 'zh-TW': '月光', 'en-US': 'Moonlight' },
-    '新月祈禱': { 'zh-TW': '新月祈禱', 'en-US': 'Lunar Prayer' },
-    '新月祈禱（活力全體療癒S）': { 'zh-TW': '新月祈禱', 'en-US': 'Lunar Prayer' },
-    '新月祈禱 (活力全體療癒S)': { 'zh-TW': '新月祈禱', 'en-US': 'Lunar Prayer' },
+    '新月祈禱': { 'zh-TW': '新月祈禱', 'en-US': 'Lunar Blessing' },
+    '新月祈禱（活力全體療癒S）': { 'zh-TW': '新月祈禱', 'en-US': 'Lunar Blessing' },
+    '新月祈禱 (活力全體療癒S)': { 'zh-TW': '新月祈禱', 'en-US': 'Lunar Blessing' },
     
     '蓄力': { 'zh-TW': '蓄力', 'en-US': 'Stockpile' },
     '蓄力（能量填充S）': { 'zh-TW': '蓄力', 'en-US': 'Stockpile' },
@@ -1993,9 +2003,9 @@
     '研究EXP獎勵': { 'zh-TW': '研究EXP獎勵', 'en-US': 'Research EXP Bonus' },
     '夢之碎片獎勵': { 'zh-TW': '夢之碎片獎勵', 'en-US': 'Dream Shard Bonus' },
     '活力回復獎勵': { 'zh-TW': '活力回復獎勵', 'en-US': 'Energy Recovery Bonus' },
-    '幫手速度M': { 'zh-TW': '幫手速度M', 'en-US': 'Helping Speed M' },
+    '幫手速度M': { 'zh-TW': '幫忙速度M', 'en-US': 'Helping Speed M' },
     '幫忙速度M': { 'zh-TW': '幫忙速度M', 'en-US': 'Helping Speed M' },
-    '幫手速度S': { 'zh-TW': '幫手速度S', 'en-US': 'Helping Speed S' },
+    '幫手速度S': { 'zh-TW': '幫忙速度S', 'en-US': 'Helping Speed S' },
     '幫忙速度S': { 'zh-TW': '幫忙速度S', 'en-US': 'Helping Speed S' },
     '食材機率提升M': { 'zh-TW': '食材機率提升M', 'en-US': 'Ingredient Finder M' },
     '食材機率提升S': { 'zh-TW': '食材機率提升S', 'en-US': 'Ingredient Finder S' },
@@ -2983,9 +2993,9 @@ registerResources({
     '暴击效果: 少数情况下暴击获得大量梦之碎片代替食材 (暴击时最高达 20,000 碎片)!'
   ],
   'dex.ui_hyper_cutter_crit': [
-    '暴擊效果: 大成功 (暴擊) 時食材產出翻倍 (2 倍, 最高達 36 個)!',
-    'Crit effect: Great Success crits to grant 2x ingredients (up to 36 items)!',
-    '暴击效果: 大成功 (暴击) 时食材产出翻倍 (2 倍, 最高达 36 个)!'
+    '大成功2倍',
+    'Great Success 2x',
+    '大成功2倍'
   ],
   'dex.ui_draws_with_crit': ['可精選食材: {ings}. {crit}', 'Draws: {ings}. {crit}', '可精选食材: {ings}. {crit}'],
   'dex.ui_draws_plain': ['可精選食材: {ings}', 'Draws: {ings}', '可精选食材: {ings}'],
@@ -3082,14 +3092,14 @@ registerResources({
   // Main Skill Yield Calculator
   'dex.ui_main_skill_default': ['主技能', 'Main Skill', '主技能'],
   'dex.ui_sy_bulk_up_lbl': ['健美', 'Bulk Up'],
-  'dex.ui_sy_bulk_up_val': ['+{ing} 顆食材 & +{tasty}% 大成功率', '+{ing} ings & +{tasty}% Tasty', '+{ing} 颗食材 & +{tasty}% 大成功率'],
-  'dex.ui_sy_bulk_up_sgl': ['單次: {ing} 顆食材, +{tasty}% 大成功率', 'single: {ing} ings, +{tasty}% Tasty', '单次: {ing} 颗食材, +{tasty}% 大成功率'],
+  'dex.ui_sy_bulk_up_val': ['+{ing} 顆食材 & +{tasty}% 漂亮成功率', '+{ing} ings & +{tasty}% Extra Tasty', '+{ing} 颗食材 & +{tasty}% 漂亮成功率'],
+  'dex.ui_sy_bulk_up_sgl': ['單次: {ing} 顆食材, +{tasty}% 漂亮成功率', 'single: {ing} ings, +{tasty}% Extra Tasty', '单次: {ing} 颗食材, +{tasty}% 漂亮成功率'],
   'dex.ui_sy_mystical_fire_lbl': ['魔法火焰', 'Mystical Fire'],
-  'dex.ui_sy_mystical_fire_val': ['+{pot} 鍋子容量 & +{tasty}% 大成功率', '+{pot} Pot & +{tasty}% Tasty', '+{pot} 锅子容量 & +{tasty}% 大成功率'],
-  'dex.ui_sy_mystical_fire_sgl': ['單次: +{pot} 容量, +{tasty}% 大成功率', 'single: +{pot} Pot, +{tasty}% Tasty', '单次: +{pot} 容量, +{tasty}% 大成功率'],
+  'dex.ui_sy_mystical_fire_val': ['+{pot} 鍋子容量 & +{tasty}% 漂亮成功率', '+{pot} Pot & +{tasty}% Extra Tasty', '+{pot} 锅子容量 & +{tasty}% 漂亮成功率'],
+  'dex.ui_sy_mystical_fire_sgl': ['單次: +{pot} 容量, +{tasty}% 漂亮成功率', 'single: +{pot} Pot, +{tasty}% Extra Tasty', '单次: +{pot} 容量, +{tasty}% 漂亮成功率'],
   'dex.ui_sy_plus_lbl': ['正電', 'Plus', '正电'],
   'dex.ui_sy_present_lbl': ['禮物', 'Present', '礼物'],
-  'dex.ui_sy_magnet_s_lbl': ['食材獲取S', 'Magnet S', '食材获取S'],
+  'dex.ui_sy_magnet_s_lbl': ['食材獲取S', 'Mag. S', '食材获取S'],
   'dex.ui_sy_extra_ings_val': ['+{val} 顆額外食材', '+{val} extra ings', '+{val} 颗额外食材'],
   'dex.ui_sy_plus_sgl': ['單次基準 {val} 顆 (+同伴加成)', 'base {val} ings (+teammate bonus)', '单次基准 {val} 颗 (+同伴加成)'],
   'dex.ui_sy_present_sgl': ['單次基準 {val} 顆 (+機率糖果)', 'base {val} ings (+candy chance)', '单次基准 {val} 颗 (+几率糖果)'],
@@ -3101,7 +3111,7 @@ registerResources({
   'dex.ui_sy_hyper_cutter_sgl': ['單次基準 {val} 顆 (暴擊2倍)', 'base {val} ings (crit 2x)', '单次基准 {val} 颗 (暴击2倍)'],
   'dex.ui_sy_super_luck_sgl': ['單次基準 {val} 顆 (暴擊碎片)', 'base {val} ings (crit Shards)', '单次基准 {val} 颗 (暴击碎片)'],
   'dex.ui_sy_psystrike_lbl': ['精神擊破', 'Psystrike', '精神击破'],
-  'dex.ui_sy_psystrike_val': ['+{val} 點能量 + 樹果領域', '+{val} Strength + Berry Field', '+{val} 点能量 + 树果领域'],
+  'dex.ui_sy_psystrike_val': ['+{val} 點能量 + 樹果領域', '+{val} Strength + Berry Zone', '+{val} 点能量 + 树果领域'],
   'dex.ui_sy_psystrike_sgl': ['單次 {val} 能量 + 領域', 'base {val} Str + Field', '单次 {val} 能量 + 领域'],
   'dex.ui_sy_bad_dreams_lbl': ['夢魘', 'Bad Dreams', '梦魇'],
   'dex.ui_sy_charge_m_lbl': ['能量填充M', 'Charge Str. M'],
@@ -3114,7 +3124,7 @@ registerResources({
   'dex.ui_sy_stockpile_val': ['+{val} 點基準能量', '+{val} Base Strength', '+{val} 点基准能量'],
   'dex.ui_sy_stockpile_sgl': ['單次蓄力 {val} 能量', 'base {val} Str', '单次蓄力 {val} 能量'],
   'dex.ui_sy_charge_s_lbl': ['能量填充S', 'Charge Str. S'],
-  'dex.ui_sy_lunar_prayer_lbl': ['新月祈禱', 'Lunar Prayer', '新月祈祷'],
+  'dex.ui_sy_lunar_prayer_lbl': ['新月祈禱', 'Lunar Blessing', '新月祈祷'],
   'dex.ui_sy_lunar_prayer_val': ['+{val} 點全員活力 + 樹果', '+{val} Team Energy + Berries', '+{val} 点全员活力 + 树果'],
   'dex.ui_sy_lunar_prayer_sgl': ['單次 {val} 點 (+超能力樹果)', 'single {val} pts (+Psychic team berries)', '单次 {val} 点 (+超能力树果)'],
   'dex.ui_sy_berry_juice_lbl': ['樹果汁', 'Berry Juice', '树果汁'],
@@ -3124,15 +3134,15 @@ registerResources({
   'dex.ui_sy_heal_pts_sgl': ['單次 {val} 點', 'heal {val} pts', '单次 {val} 点'],
   'dex.ui_sy_moonlight_lbl': ['月光', 'Moonlight'],
   'dex.ui_sy_self_ene_val': ['+{val} 點自身活力', '+{val} Self Energy', '+{val} 点自身活力'],
-  'dex.ui_sy_moonlight_sgl': ['單次自身 {val} 點 (大成功額外補隊友)', 'single {val} pts (+ally on Tasty)', '单次自身 {val} 点 (大成功额外补队友)'],
-  'dex.ui_sy_charge_ene_s_lbl': ['活力充填S', 'Charge Energy S'],
+  'dex.ui_sy_moonlight_sgl': ['單次自身 {val} 點 (大成功額外補隊友)', 'single {val} pts (+ally on Great Success)', '单次自身 {val} 点 (大成功额外补队友)'],
+  'dex.ui_sy_charge_ene_s_lbl': ['活力填充S', 'Charge Ene. S'],
   'dex.ui_sy_heal_pulse_lbl': ['治癒波動', 'Heal Pulse', '治愈波动'],
   'dex.ui_sy_heal_pulse_val': ['+{val} 點隊友活力 (2隻)', '+{val} Energy (2 Allies)', '+{val} 点队友活力 (2只)'],
   'dex.ui_sy_heal_pulse_sgl': ['單次: 各 {val} 點 (共2隻)', 'single: {val} pts to 2 allies', '单次: 各 {val} 点 (共2只)'],
   'dex.ui_sy_nuzzle_lbl': ['蹭蹭臉頰', 'Nuzzle', '蹭蹭脸颊'],
   'dex.ui_sy_ally_ene_val': ['+{val} 點隊友活力', '+{val} Ally Energy', '+{val} 点队友活力'],
   'dex.ui_sy_nuzzle_sgl': ['單次 {val} 點 (+機率追加發動)', 'single {val} pts (+bonus proc chance)', '单次 {val} 点 (+几率追加发动)'],
-  'dex.ui_sy_cheer_s_lbl': ['活力療癒S', 'Energizing Cheer S', '活力疗愈S'],
+  'dex.ui_sy_cheer_s_lbl': ['活力療癒S', 'Cheer S', '活力疗愈S'],
   'dex.ui_sy_helper_boost_val': ['+{val} 次全員幫忙', '+{val} Team Helps', '+{val} 次全员帮忙'],
   'dex.ui_sy_helper_boost_sgl': ['單次最高 {val} 次', 'max {val} helps', '单次最高 {val} 次'],
   'dex.ui_sy_extra_helpful_lbl': ['幫手支援S', 'Extra Helpful S', '帮手支援S'],
@@ -3155,14 +3165,14 @@ registerResources({
   'dex.ui_sy_minus_lbl': ['負電', 'Minus', '负电'],
   'dex.ui_sy_pot_val': ['+{val} 鍋子容量', '+{val} Pot Space', '+{val} 锅子容量'],
   'dex.ui_sy_minus_sgl': ['單次 +{val} 容量 (+同伴回復)', 'single +{val} cap (+energy heal)', '单次 +{val} 容量 (+同伴回复)'],
-  'dex.ui_sy_cook_power_lbl': ['料理強化S', 'Cooking Power Up S', '料理强化S'],
+  'dex.ui_sy_cook_power_lbl': ['料理強化S', 'Cook Power-Up S', '料理强化S'],
   'dex.ui_sy_pot_sgl': ['單次 +{val} 容量', 'boost +{val} capacity', '单次 +{val} 容量'],
   'dex.ui_sy_tasty_chance_lbl': ['料理成功S', 'Tasty Chance S'],
-  'dex.ui_sy_tasty_chance_val': ['+{val}% 大成功機率', '+{val}% Tasty Chance', '+{val}% 大成功几率'],
+  'dex.ui_sy_tasty_chance_val': ['+{val}% 漂亮成功機率', '+{val}% Extra Tasty', '+{val}% 漂亮成功几率'],
   'dex.ui_sy_tasty_chance_sgl': ['單次 +{val}%', 'boost +{val}%', '单次 +{val}%'],
   'dex.ui_sy_transform_lbl': ['變身', 'Transform', '变身'],
   'dex.ui_sy_mimic_lbl': ['模仿', 'Mimic'],
-  'dex.ui_sy_all_rounder_lbl': ['十項全能', 'All-Rounder', '十项全能'],
+  'dex.ui_sy_all_rounder_lbl': ['十項全能', 'Versatile', '十项全能'],
   'dex.ui_sy_metronome_lbl': ['揮指', 'Metronome', '挥指'],
   'dex.ui_sy_metronome_val': ['隨機/複製發動各類主技能', 'Random / Mimic Skill Effect', '随机/复制发动各类主技能'],
   'dex.ui_sy_metronome_sgl': ['隨機觸發', 'variable', '随机触发'],
@@ -3320,13 +3330,13 @@ registerResources({
     'wiki.ui_unit_cluster': ['塊', 'Cluster', '块'],
     'wiki.ui_lbl_dream_shards': ['夢之碎片', 'Dream Shards', '梦之碎片'],
     'wiki.ui_unit_energy_lbl': ['活力', 'Energy', '活力'],
-    'wiki.ui_lbl_energy_restore': ['活力恢復', 'Energy Restore', '活力恢复'],
+    'wiki.ui_lbl_energy_restore': ['活力回復', 'Energy Restore', '活力恢复'],
     'wiki.ui_lbl_help_yield': ['幫手即時產出', 'Help Yield', '帮手即时产出'],
-    'wiki.ui_lbl_pot_speed': ['鍋容量與幫手速度', 'Pot & Help Speed', '锅容量与帮手速度'],
+    'wiki.ui_lbl_pot_speed': ['鍋容量與幫忙速度', 'Pot & Help Speed', '锅容量与帮忙速度'],
     'wiki.ui_unit_ings': ['個', 'Ings', '个'],
     'wiki.ui_lbl_random_ings': ['隨機食材', 'Random Ings', '随机食材'],
-    'wiki.ui_val_move': ['轉移', 'MOVE', '转移'],
-    'wiki.ui_lbl_relocate': ['重新選點', 'Relocate Camp', '重新选点'],
+    'wiki.ui_val_move': ['+450', '+450', '+450'],
+    'wiki.ui_lbl_relocate': ['放鬆組合', 'Relaxing Set', '放松组合'],
     'wiki.ui_items_search_ph': ['搜尋道具名稱、效果或對應寶可夢...', 'Search items, effects, or Pokemon...', '搜索道具名称、效果或对应宝可梦...'],
     'wiki.ui_items_empty': ['未找到符合條件的道具。', 'No matching items found.', '未找到符合条件的道具。'],
     'wiki.ui_item_monthly_limit': ['每月 {n} 個', '{n}/month', '每月 {n} 个'],
@@ -3392,16 +3402,16 @@ registerResources({
     'wiki.ui_skill_help': ['技能說明', 'Skill Help', '技能说明'],
     'wiki.ui_ing_draw_line1': ['所有專長皆以 1.0 倍發動機率為基準', 'All specialties use a 1.0x trigger baseline', '所有专长皆以 1.0 倍发动几率为基准'],
     'wiki.ui_ing_draw_line2': ['請用技能機率M/S與技能機率▲模擬補正', 'Use Skill Trigger M/S and Skill Chance ▲ to simulate boosts', '请用技能几率M/S与技能几率▲模拟补正'],
-    'wiki.ui_spec_ing': ['食材型', 'Ingredient', '食材型'],
-    'wiki.ui_spec_berry': ['樹果型', 'Berry', '树果型'],
-    'wiki.ui_spec_skill': ['技能型', 'Skill', '技能型'],
+    'wiki.ui_spec_ing': ['食材型', 'Ingredients', '食材型'],
+    'wiki.ui_spec_berry': ['樹果型', 'Berries', '树果型'],
+    'wiki.ui_spec_skill': ['技能型', 'Skills', '技能型'],
     'wiki.ui_subskill_boost': ['副技能補正模擬', 'Sub-Skills', '副技能补正模拟'],
-    'wiki.ui_sub_ing_m': ['食材機率M', 'Ing Finder M', '食材几率M'],
-    'wiki.ui_sub_ing_s': ['食材機率S', 'Ing Finder S', '食材几率S'],
+    'wiki.ui_sub_ing_m': ['食材機率M', 'Ing. Finder M', '食材几率M'],
+    'wiki.ui_sub_ing_s': ['食材機率S', 'Ing. Finder S', '食材几率S'],
     'wiki.ui_sub_spd_m': ['幫忙速度M', 'Speed M', '帮忙速度M'],
     'wiki.ui_sub_spd_s': ['幫忙速度S', 'Speed S', '帮忙速度S'],
-    'wiki.ui_sub_skl_m': ['技能機率M', 'Skill M', '技能几率M'],
-    'wiki.ui_sub_skl_s': ['技能機率S', 'Skill S', '技能几率S'],
+    'wiki.ui_sub_skl_m': ['技能機率M', 'Skill Trig. M', '技能几率M'],
+    'wiki.ui_sub_skl_s': ['技能機率S', 'Skill Trig. S', '技能几率S'],
     'wiki.ui_nature_boost': ['性格補正模擬', 'Nature Boost', '性格补正模拟'],
     'wiki.ui_nat_ing': ['食材機率▲', 'Ing Rate ▲', '食材几率▲'],
     'wiki.ui_nat_spd': ['幫忙速度▲', 'Speed ▲', '帮忙速度▲'],
@@ -3569,10 +3579,10 @@ registerResources({
     'wiki.ldr_dish_assist': ['輔助支援 ({meals} 餐/天)', 'Auxiliary Support ({meals} meals/day)'],
     'wiki.ldr_skill_draw_badge_title': [
       '常規食材掉落: {drop} + 食材精選S Lv.7: {bonus}',
-      'Base Drop: {drop} + Ingr. Selection Lv.7: {bonus}',
+      'Base Drop: {drop} + Ingr. Draw S Lv.7: {bonus}',
       '常规食材掉落: {drop} + 食材精选S Lv.7: {bonus}'
     ],
-    'wiki.ldr_ing_select_pkm_title': ['食材精選類技能寶可夢', 'Ingredient Selection Skill Pokemon'],
+    'wiki.ldr_ing_select_pkm_title': ['食材精選類技能寶可夢', 'Ingredient Draw Skill Pokemon'],
     'wiki.ldr_ribbon_2000h_tooltip': [
       '2000h 睡飽飽獎章 (幫速 -{pct}%)',
       '2000h Good-Night Ribbon (Speed -{pct}%)',
@@ -3591,12 +3601,12 @@ registerResources({
     'wiki.ldr_est_daily_total': ['預估總日產：', 'Est. Daily Output: '],
     'wiki.ldr_est_daily_output': ['預估日產：', 'Est. Daily Output: '],
     'wiki.ldr_ing_drop_label': ['常規食材掉落：', 'Ingredient Drop:'],
-    'wiki.ldr_ing_select_gain_label': ['食材精選S 獲取 (Lv.7)：', 'Ingr. Selection S (Lv.7):'],
+    'wiki.ldr_ing_select_gain_label': ['食材精選S 獲取 (Lv.7)：', 'Ingr. Draw S (Lv.7):'],
     'wiki.ldr_3meals_target': ['三餐及格線: ', '3 Meals Target: '],
     'wiki.ldr_slowpoke_tail': ['美味尾巴', 'Slowpoke Tail'],
 
     // 主技能天梯軌道定義
-    'wiki.ldr_track_charge_energy_name': ['能量填充', 'Charge Strength'],
+    'wiki.ldr_track_charge_energy_name': ['能量填充', 'Charge Str.'],
     'wiki.ldr_track_charge_energy_desc': ['增加卡比獸的能量', 'Increases Snorlax Strength'],
     'wiki.ldr_track_energy_all_name': ['全體療癒', 'Energy for Everyone'],
     'wiki.ldr_track_energy_all_desc': ['讓全體隊友回復活力', 'Restores Energy to all teammates'],
@@ -3605,8 +3615,8 @@ registerResources({
     'wiki.ldr_track_cooking_pot_name': ['料理強化', 'Cooking Power-up'],
     'wiki.ldr_track_cooking_pot_desc': ['擴大下一次料理的鍋子容量', 'Expands pot capacity for next cooking'],
     'wiki.ldr_track_cooking_chance_name': ['料理成功', 'Tasty Chance'],
-    'wiki.ldr_track_cooking_chance_desc': ['提升下一次料理大成功的機率', 'Boosts extra tasty chance for next dish', '提升下一次料理大成功的几率'],
-    'wiki.ldr_track_helper_boost_name': ['幫手支援', 'Helper Boost'],
+    'wiki.ldr_track_cooking_chance_desc': ['提升下一次料理漂亮成功的機率', 'Boosts Extra Tasty chance for next dish', '提升下一次料理漂亮成功的几率'],
+    'wiki.ldr_track_helper_boost_name': ['幫手加速', 'Helper Boost'],
     'wiki.ldr_track_helper_boost_desc': ['全隊或特定屬性立即完成幫忙', 'Instant helps for team or matching types'],
     'wiki.ldr_track_dream_shards_name': ['夢碎獲取', 'Dream Shards'],
     'wiki.ldr_track_dream_shards_desc': ['直接獲得夢之碎片', 'Obtains Dream Shards directly'],
@@ -3625,7 +3635,7 @@ registerResources({
     'wiki.ldr_sub_fixed_m': ['高倍固定', 'Fixed M'],
     'wiki.ldr_sub_stockpile': ['疊加爆發', 'Stockpile'],
     'wiki.ldr_sub_strength_shards': ['能量+夢碎', 'Strength+Shards'],
-    'wiki.ldr_sub_strength_field': ['能量+樹果領域', 'Strength+Berry Field'],
+    'wiki.ldr_sub_strength_field': ['能量+樹果領域', 'Strength+Berry Zone'],
     'wiki.ldr_sub_nightmare': ['高倍能量', 'High Strength'],
     'wiki.ldr_sub_fixed_s': ['固定', 'Fixed S'],
     'wiki.ldr_sub_berry_juice': ['全體+樹果汁', 'Team+Berry Juice'],
@@ -3634,9 +3644,9 @@ registerResources({
     'wiki.ldr_sub_pot_tasty': ['擴鍋+料理成功', 'Pot+Tasty'],
     'wiki.ldr_sub_pot_heal': ['擴鍋+隨機他人', 'Pot+Random Heal'],
     'wiki.ldr_sub_pot_expand': ['擴鍋', 'Pot Expand'],
-    'wiki.ldr_sub_tasty_pot': ['大成功+擴鍋', 'Tasty+Pot'],
-    'wiki.ldr_sub_tasty_magnet': ['大成功+食材獲取', 'Tasty+Ingr. Magnet'],
-    'wiki.ldr_sub_tasty_chance': ['大成功機率', 'Tasty Chance', '大成功几率'],
+    'wiki.ldr_sub_tasty_pot': ['漂亮成功+擴鍋', 'Extra Tasty+Pot'],
+    'wiki.ldr_sub_tasty_magnet': ['漂亮成功+食材獲取', 'Extra Tasty+Ingr. Magnet'],
+    'wiki.ldr_sub_tasty_chance': ['漂亮成功機率', 'Extra Tasty', '漂亮成功几率'],
     'wiki.ldr_sub_team_boost': ['同屬全隊加速', 'Team Type Boost'],
     'wiki.ldr_sub_heal_help': ['隨機他人+立即幫忙', 'Random Heal+Instant Help'],
     'wiki.ldr_sub_single_boost': ['單體支援', 'Single Boost'],
@@ -3702,8 +3712,8 @@ registerResources({
     'wiki.ldr_subskills_sim': ['副技能補正模擬', 'Sub-Skills'],
     'wiki.ldr_speed_m': ['幫忙速度M', 'Speed M'],
     'wiki.ldr_speed_s': ['幫忙速度S', 'Speed S'],
-    'wiki.ldr_skill_m': ['技能機率M', 'Skill M', '技能几率M'],
-    'wiki.ldr_skill_s': ['技能機率S', 'Skill S', '技能几率S'],
+    'wiki.ldr_skill_m': ['技能機率M', 'Skill Trig. M', '技能几率M'],
+    'wiki.ldr_skill_s': ['技能機率S', 'Skill Trig. S', '技能几率S'],
     'wiki.ldr_nature_sim': ['性格補正模擬', 'Nature Boost'],
     'wiki.ldr_nature_speed': ['幫忙速度▲', 'Speed ▲'],
     'wiki.ldr_nature_skill': ['技能機率▲', 'Skill ▲', '技能几率▲']
@@ -3890,19 +3900,19 @@ registerResources({
     ],
     'lab.c_pro_charge_no_bfs': [
       '高頻單兵充能直傷：正統純技能流派，全天穩定發動能量填充，無背包過早滿包阻斷技能之顧慮。',
-      'High-Frequency Direct Charge: Pure skill build consistently fires Charge Strength throughout the day without inventory overflow risks.'
+      'High-Frequency Direct Charge: Pure skill build consistently fires Charge Str. throughout the day without inventory overflow risks.'
     ],
     'lab.c_pro_legendary': [
       '傳說/幻之寶可夢專屬機制：素質基礎高，在特定同屬性純色隊或領域戰術中具備無可替代的戰略地位。',
       'Legendary / Mythical Pokemon with signature mechanics, high base helping output and indispensable mono-type or domain tactical value.'
     ],
     'lab.c_pro_extra_tasty': [
-      '料理大成功戰術手：疊加料理美味機率，專為週末大餐爆擊（數十萬能量突破）而生的高階戰術組件。',
+      '料理漂亮成功戰術手：疊加料理美味機率，專為週末大餐爆擊（數十萬能量突破）而生的高階戰術組件。',
       'Extra Tasty Specialist: Stacks dish critical success chance, tailor-made for exploding weekend master recipes.'
     ],
     'lab.c_pro_pot_expander': [
       '料理擴鍋戰術手：突破鍋子容量上限，烹調極限大菜（如彈跳咖哩烏龍麵、採蜜巧克力格子鬆餅等大型食譜）不可或缺的擴容手。',
-      'Cooking Power Up Specialist: Expands pot capacity to cook limit-breaking high-tier recipes.'
+      'Cooking Power-Up Specialist: Expands pot capacity to cook limit-breaking high-tier recipes.'
     ],
     'lab.c_pro_dream_shard': [
       '夢之碎片收割手：高效獲取夢之碎片，為糖果強化週與後期高昂養成成本提供源源不絕的資金。',
@@ -4087,10 +4097,10 @@ registerResources({
     // ─── 診斷報告彈窗 (lab_modal.js) ───
     'lab.t_nature_mint_neutral': ['沒有性格帶來的特色（使用淨白薄荷消除個性效果）', 'Has no distinctive personality traits (Cleanse Mint used)'],
     'lab.t_nature_neutral': ['沒有性格帶來的特色（無影響）', 'Has no distinctive personality traits'],
-    'lab.t_spec_ing': ['食材型', 'Ingredient'],
+    'lab.t_spec_ing': ['食材型', 'Ingredients'],
     'lab.t_spec_berry': ['樹果型', 'Berries'],
     'lab.t_spec_skill': ['技能型', 'Skills'],
-    'lab.t_spec_all': ['全能型', 'All-Rounder'],
+    'lab.t_spec_all': ['全部', 'All'],
     'lab.t_main_skill': ['主技能', 'Main Skill'],
     'lab.t_ing_locked': [' (未開放)', ' (Locked)'],
     'lab.t_close': ['關閉', 'Close'],
@@ -4155,7 +4165,7 @@ registerResources({
       'Transitional Berry Specialist: Lacks core "Berry Finding S", capping output at 2 berries per help. Suitable as an early island transitional placeholder.'
     ],
     'lab.t_sum_burst_top': [
-      '天花板級樹果爆發砲台！「樹果遽增」主技能與「樹果數量S」完美結合，單次幫忙穩定產出加倍樹果，技能觸發更能引爆全隊巨額樹果能量（謎擬Q大成功翻倍爆發更強）！在喜愛樹果島嶼或樹果週（1.4倍加成）為頂尖衝分主力，勤勞收包可享極限產能。',
+      '天花板級樹果爆發砲台！「樹果遽增」主技能與「樹果數量S」完美結合，單次幫忙穩定產出加倍樹果，技能觸發更能引爆全隊巨額樹果能量（謎擬Ｑ大成功翻倍爆發更強）！在喜愛樹果島嶼或樹果週（1.4倍加成）為頂尖衝分主力，勤勞收包可享極限產能。',
       'Top-Tier Berry Burst Cannon! "Berry Burst" combined with "Berry Finding S" yields double help berries and triggers explosive team berry surges (Mimikyu doubles on Great Success!). An apex island pusher for active collectors; 1.4x boosted during Buncha Berries events.'
     ],
     'lab.t_sum_burst_bfs': [
@@ -4199,43 +4209,43 @@ registerResources({
       'Mono-Type Team Amplifier: "Helper Boost" triggers instant team-wide production cycles, scaling higher with more unique same-type team members! Prioritizes Skill Triggers and Helping Bonus to avoid self-bag overflow, while teammates carry BFS to massively amplify output.'
     ],
     'lab.t_sum_helper_base': [
-      '同屬性純色隊發動機：主技能「幫手加速」能帶動同屬性隊員進行多次額外幫忙。基礎發動率偏低（約2%），極度依賴技能機率副技能與主技能種子投入。',
-      'Mono-Type Helper Specialist: "Helper Boost" triggers instant multi-helps for all same-type members. Skill trigger subskills and Main Skill Seeds are primary priorities.'
+      '同屬性純色隊發動機：主技能「幫手加速」讓全隊立刻完成數次幫忙，同屬性不同種類越多越強。基礎發動率偏低（約2%），極度依賴技能機率副技能與主技能種子投入。',
+      'Mono-Type Helper Specialist: "Helper Boost" triggers instant helps from all team members, scaling with unique same-type species. Skill trigger subskills and Main Skill Seeds are primary priorities.'
     ],
     'lab.t_sum_charge_hybrid_top': [
-      '頂級雙修能量砲台！解鎖「能量填充 + 樹果數量S」雙修形態。在對應喜好樹果島嶼上（如電龍在發電廠、太陽伊布在湖畔、哥達鴨在海灘），為勤勞收包玩家提供極限級總能量期望（單次直傷數千 + 每次雙倍島嶼樹果）！放置時需注意及時清包以防滿包阻斷技能判定。',
-      'Top-Tier Hybrid Charge Cannon! Unlocks the "Charge Strength + Berry Finding S" dual-track form. On favorite berry islands (e.g. Ampharos at Power Plant, Espeon at Lakeside, Golduck at Beach), active collectors achieve the ultimate theoretical energy ceiling (thousands in direct skill strength + double island berries)! Collect regularly to prevent bag overflow.'
+      '頂級雙修能量砲台！解鎖「能量填充 + 樹果數量S」雙修形態。在對應喜好樹果島嶼上（如電龍在黃金舊發電廠、太陽伊布在寶藍湖畔、哥達鴨在天青沙灘），為勤勞收包玩家提供極限級總能量期望（單次直傷數千 + 每次雙倍島嶼樹果）！放置時需注意及時清包以防滿包阻斷技能判定。',
+      'Top-Tier Hybrid Charge Cannon! Unlocks the "Charge Str. + Berry Finding S" dual-track form. On favorite berry islands (e.g. Ampharos at Old Gold Power Plant, Espeon at Lapis Lakeside, Golduck at Cyan Beach), active collectors achieve the ultimate theoretical energy ceiling (thousands in direct skill strength + double island berries)! Collect regularly to prevent bag overflow.'
     ],
     'lab.t_sum_charge_hybrid': [
       '雙修型單兵直傷手：持有「樹果數量S」提供可觀樹果副產能，配合主技能能量填充提供穩定分數進帳，建議高頻收包以防滿包偷吃阻斷技能。',
-      'Hybrid Charge Producer: "Berry Finding S" provides high-value island berry yield alongside steady Charge Strength direct energy. High-frequency collection is recommended to prevent Sneaky Snacking from halting skill checks.'
+      'Hybrid Charge Producer: "Berry Finding S" provides high-value island berry yield alongside steady Charge Str. direct energy. High-frequency collection is recommended to prevent Sneaky Snacking from halting skill checks.'
     ],
     'lab.t_sum_charge_freq': [
       '強力單兵能量砲台：倚賴「能量填充」提供高額直傷分數，發動機率加成顯著，具備極佳的單兵獨立產分戰鬥力。',
-      'High-Yield Energy Cannon: Leverages frequent "Charge Strength" activations for heavy single-target Snorlax point generation.'
+      'High-Yield Energy Cannon: Leverages frequent "Charge Str." activations for heavy single-target Snorlax point generation.'
     ],
     'lab.t_sum_charge_base': [
       '單兵能量手：主技能為直接提升卡比獸能量，依賴主技能等級與發動頻率支撐產能。',
-      'Charge Strength Specialist: Provides steady direct Snorlax energy, depending primarily on skill trigger rate and main skill level.'
+      'Charge Str. Specialist: Provides steady direct Snorlax energy, depending primarily on skill trigger rate and main skill level.'
     ],
     'lab.t_sum_leg_psystrike': [
       '傳說樹果領域核心！專屬主技能「精神擊破」能展開樹果領域，全面提升特定屬性樹果能量，為全隊帶來跨維度的戰略爆發！',
-      'Legendary Berry Field Engine! Signature move "Psystrike" deploys a Berry Field, massively multiplying specific berry yields for team-wide strategic breakthroughs.'
+      'Legendary Berry Zone Engine! Signature move "Psystrike" deploys a Berry Zone, massively multiplying specific berry yields for team-wide strategic breakthroughs.'
     ],
     'lab.t_sum_leg_decathlon': [
       '幻之十項全能戰術手！專屬主技能「十項全能」技能池深不可測，為全隊提供極具彈性的戰術補強與意外上限。',
-      'Mythical All-Rounder! Signature move "Decathlon" draws from an unpredictable repertoire of master skills, serving as an adaptable wildcard.'
+      'Mythical Versatile! Signature move "Versatile" draws from an unpredictable repertoire of master skills, serving as an adaptable wildcard.'
     ],
     'lab.t_sum_leg_dark': [
       '幻之惡系直傷爆發手！專屬主技能「夢魘」單次提供巨額卡比獸直傷能量，基礎速度快，為頂級獨立產分戰力。',
       'Mythical Dark Charge Burst! Signature move "Bad Dreams" unleashes massive direct energy points with outstanding base speed.'
     ],
     'lab.t_sum_tasty_top': [
-      '料理大成功爆擊手：主技能「料理成功S」能不斷疊加下次料理的大成功機率，專為每週衝擊大師高階時引爆週末大餐（數十萬能量爆擊）的終極戰術組件！首重技能機率與持有上限，嚴禁樹果S阻斷判定。',
+      '料理漂亮成功爆擊手：主技能「料理成功S」能不斷疊加下次料理的漂亮成功機率，專為每週衝擊大師高階時引爆週末大餐（數十萬能量爆擊）的終極戰術組件！首重技能機率與持有上限，嚴禁樹果S阻斷判定。',
       'Premier Extra Tasty Specialist: High trigger rate stacks dish crit probability rapidly, tailor-made for exploding weekend master dishes with multi-hundred-thousand point bursts! Strictly avoid BFS to protect skill procs.'
     ],
     'lab.t_sum_tasty_base': [
-      '料理大成功戰術手：疊加料理美味機率，專為週末大餐爆擊儲備機率，建議提高技能機率與持有上限。',
+      '料理漂亮成功戰術手：疊加料理美味機率，專為週末大餐爆擊儲備機率，建議提高技能機率與持有上限。',
       'Tactical Extra Tasty Specialist: Stacks dish critical success chance to prepare for explosive cooking scores during event weeks.'
     ],
     'lab.t_sum_pot_top': [
@@ -4244,7 +4254,7 @@ registerResources({
     ],
     'lab.t_sum_pot_base': [
       '戰術擴鍋專門：主技能「料理強化S」能擴充鍋容量，適合週末囤積鍋空間以衝擊極限大型食譜。',
-      'Tactical Pot Specialist: Main skill "Cooking Power Up S" expands pot capacity for preparing high-tier recipes during event weeks.'
+      'Tactical Pot Specialist: Main skill "Cooking Power-Up S" expands pot capacity for preparing high-tier recipes during event weeks.'
     ],
     'lab.t_sum_shard_top': [
       '夢之碎片頂級收割手：高頻發動夢之碎片主技能，在好眠日活動與糖果強化週是不可或缺的頂尖資金農夫！',
@@ -4260,7 +4270,7 @@ registerResources({
     ],
     'lab.t_sum_ingskill_base': [
       '應急食材補給手：主技能為獲取額外隨機食材，能輔助日常烹飪食材供給。',
-      'Ingredient Draw Specialist: Main skill fetches bonus random ingredients to support daily kitchen consumption.'
+      'Ingredient Magnet Specialist: Main skill fetches bonus random ingredients to support daily kitchen consumption.'
     ],
     'lab.t_sum_metronome': [
       '隨機揮指戰術手：能隨機發動全遊戲主技能，具備極高趣味性與意外上限，在日常探索中常有驚喜表現。',
@@ -4410,7 +4420,7 @@ registerResources({
     'lab.t_pill_skills': ['技能隊', 'Skills'],
     'lab.t_change': ['更換', 'Change'],
     'lab.t_cooking_goal_label': ['料理種類:', 'Cooking Goal:'],
-    'lab.t_aura_helping_title': ['全體幫手速度 +{pct}%', 'Team Helping Speed +{pct}%'],
+    'lab.t_aura_helping_title': ['全體幫忙速度 +{pct}%', 'Team Helping Speed +{pct}%'],
     'lab.t_aura_helping': ['幫手獎勵', 'Helping Bonus'],
     'lab.t_aura_energy_title': ['全體睡眠活力回復 +{pct}%', 'Team Energy Recovery +{pct}%'],
     'lab.t_aura_energy': ['活力回復獎勵', 'Energy Recovery'],
@@ -4600,27 +4610,26 @@ registerResources({
     "綠毛蟲": "Caterpie", "鐵甲蛹": "Metapod", "巴大蝶": "Butterfree",
     "小拉達": "Rattata", "拉達": "Raticate", "阿柏蛇": "Ekans",
     "阿柏怪": "Arbok", "皮丘": "Pichu", "皮卡丘": "Pikachu",
-    "皮卡丘（萬聖節）": "Pikachu (Halloween)", "皮卡丘（佳節）": "Pikachu (Holiday)", "皮卡丘（船長）": "Pikachu (Captain)",
+    "皮卡丘（萬聖節）": "Pikachu(Halloween)", "皮卡丘（佳節）": "Pikachu(Holiday)", "皮卡丘（船長）": "Pikachu(Captain)",
     "雷丘": "Raichu", "穿山鼠": "Sandshrew", "穿山王": "Sandslash",
     "皮寶寶": "Cleffa", "皮皮": "Clefairy", "皮可西": "Clefable",
-    "六尾": "Vulpix", "六尾（阿羅拉的樣子）": "Vulpix (Alolan Form)", "九尾": "Ninetales",
-    "九尾（阿羅拉的樣子）": "Ninetales (Alolan Form)", "寶寶丁": "Igglybuff", "胖丁": "Jigglypuff",
+    "六尾": "Vulpix", "六尾（阿羅拉的樣子）": "Vulpix(Alolan)", "Alolan Vulpix": "Vulpix(Alolan)", "九尾": "Ninetales",
+    "九尾（阿羅拉的樣子）": "Ninetales(Alolan)", "Alolan Ninetales": "Ninetales(Alolan)", "寶寶丁": "Igglybuff", "胖丁": "Jigglypuff",
     "胖可丁": "Wigglytuff", "地鼠": "Diglett", "三地鼠": "Dugtrio",
     "喵喵": "Meowth", "貓老大": "Persian", "可達鴨": "Psyduck",
     "哥達鴨": "Golduck", "猴怪": "Mankey", "火爆猴": "Primeape",
-    "卡蒂狗": "Growlithe", "卡蒂狗（洗翠的樣子）": "Growlithe (Hisuian Form)", "風速狗": "Arcanine",
-    "風速狗（洗翠的樣子）": "Arcanine (Hisuian Form)", "喇叭芽": "Bellsprout", "口呆花": "Weepinbell",
+    "卡蒂狗": "Growlithe", "卡蒂狗（洗翠的樣子）": "Growlithe(Hisuian)", "Hisuian Growlithe": "Growlithe(Hisuian)", "風速狗": "Arcanine",
+    "風速狗（洗翠的樣子）": "Arcanine(Hisuian)", "Hisuian Arcanine": "Arcanine(Hisuian)", "喇叭芽": "Bellsprout", "口呆花": "Weepinbell",
     "大食花": "Victreebel", "小拳石": "Geodude", "隆隆石": "Graveler",
     "隆隆岩": "Golem", "呆呆獸": "Slowpoke", "呆殼獸": "Slowbro",
     "呆呆王": "Slowking", "小磁怪": "Magnemite", "三合一磁怪": "Magneton",
     "自爆磁怪": "Magnezone", "大蔥鴨": "Farfetch'd", "嘟嘟": "Doduo",
     "嘟嘟利": "Dodrio", "鬼斯": "Gastly", "鬼斯通": "Haunter",
-    "耿鬼": "Gengar", "大岩蛇": "Onix", "大鋼蛇": "Steelix",
-    "大綱蛇": "Steelix", "卡拉卡拉": "Cubone", "嘎啦嘎啦": "Marowak",
+    "耿鬼": "Gengar", "大岩蛇": "Onix", "大鋼蛇": "Steelix", "大綱蛇": "Steelix", "卡拉卡拉": "Cubone", "嘎啦嘎啦": "Marowak",
     "小福蛋": "Happiny", "吉利蛋": "Chansey", "幸福蛋": "Blissey",
     "袋獸": "Kangaskhan", "魔尼尼": "Mime Jr.", "魔牆人偶": "Mr. Mime",
     "凱羅斯": "Pinsir", "百變怪": "Ditto", "伊布": "Eevee",
-    "伊布（佳節）": "Eevee (Holiday)", "伊布（萬聖節）": "Eevee (Halloween)", "伊布家族（8種進化）": "Eevee Evolutions (8 Forms)",
+    "伊布（佳節）": "Eevee(Holiday)", "伊布（萬聖節）": "Eevee(Halloween)", "伊布家族（8種進化）": "Eevee Evolutions (8 Forms)",
     "伊布家族": "Eevee Evolutions", "水伊布": "Vaporeon", "雷伊布": "Jolteon",
     "火伊布": "Flareon", "太陽伊布": "Espeon", "月亮伊布": "Umbreon",
     "葉伊布": "Leafeon", "冰伊布": "Glaceon", "仙子伊布": "Sylveon",
@@ -4632,7 +4641,7 @@ registerResources({
     "波克基古": "Togetic", "波克基斯": "Togekiss", "天然雀": "Natu",
     "天然鳥": "Xatu", "咩利羊": "Mareep", "茸茸羊": "Flaaffy",
     "電龍": "Ampharos", "盆才怪": "Bonsly", "樹才怪": "Sudowoodo",
-    "烏波": "Wooper", "烏波（阿羅拉的樣子）": "Wooper (Paldea Form)", "烏波（帕底亞的樣子）": "Wooper (Paldea Form)",
+    "烏波": "Wooper", "烏波（帕底亞的樣子）": "Wooper(Paldean)", "烏波（帕底亞）": "Wooper(Paldean)", "Wooper (Paldea Form)": "Wooper(Paldean)", "Wooper (Paldean Form)": "Wooper(Paldean)", "Paldean Wooper": "Wooper(Paldean)",
     "沼王": "Quagsire", "土王": "Clodsire", "黑暗鴉": "Murkrow",
     "烏鴉頭頭": "Honchkrow", "夢妖": "Misdreavus", "夢妖魔": "Mismagius",
     "小果然": "Wynaut", "果然翁": "Wobbuffet", "壺壺": "Shuckle",
@@ -4643,7 +4652,7 @@ registerResources({
     "木守宮": "Treecko", "森林蜥蜴": "Grovyle", "蜥蜴王": "Sceptile",
     "火稚雞": "Torchic", "力壯雞": "Combusken", "火焰雞": "Blaziken",
     "水躍魚": "Mudkip", "沼躍魚": "Marshtomp", "巨沼怪": "Swampert",
-    "拉魯拉絲": "Ralts", "奇鲁莉安": "Kirlia", "沙奈朵": "Gardevoir",
+    "拉魯拉絲": "Ralts", "奇魯莉安": "Kirlia", "奇鲁莉安": "Kirlia", "沙奈朵": "Gardevoir",
     "艾路雷朵": "Gallade", "懶人獺": "Slakoth", "過動猿": "Vigoroth",
     "請假王": "Slaking", "勾魂眼": "Sableye", "大嘴娃": "Mawile",
     "可可多拉": "Aron", "可多拉": "Lairon", "波士可多拉": "Aggron",
@@ -4651,7 +4660,7 @@ registerResources({
     "吞食獸": "Swalot", "大顎蟻": "Trapinch", "超音波幼蟲": "Vibrava",
     "沙漠蜻蜓": "Flygon", "青綿鳥": "Swablu", "七夕青鳥": "Altaria",
     "怨影娃娃": "Shuppet", "詛咒娃娃": "Banette", "阿勃梭魯": "Absol",
-    "海豹球": "Spheal", "海豹球（佳節）": "Spheal (Holiday)", "海魔獅": "Sealeo",
+    "海豹球": "Spheal", "海豹球（佳節）": "Spheal(Holiday)", "海魔獅": "Sealeo",
     "帝牙海獅": "Walrein", "寶貝龍": "Bagon", "甲殼龍": "Shelgon",
     "暴飛龍": "Salamence", "拉帝亞斯": "Latias", "拉帝歐斯": "Latios",
     "草苗龜": "Turtwig", "樹林龜": "Grotle", "土台龜": "Torterra",
@@ -4659,29 +4668,46 @@ registerResources({
     "波加曼": "Piplup", "波皇子": "Prinplup", "帝王拿波": "Empoleon",
     "小貓怪": "Shinx", "勒克貓": "Luxio", "倫琴貓": "Luxray",
     "飄飄球": "Drifloon", "隨風球": "Drifblim", "花岩怪": "Spiritomb",
-    "利歐路（佳節）": "Riolu (Holiday)", "利歐路": "Riolu", "路卡利歐": "Lucario", "不良蛙": "Croagunk",
+    "利歐路（佳節）": "Riolu(Holiday)", "利歐路": "Riolu", "路卡利歐": "Lucario", "不良蛙": "Croagunk",
     "毒骷蛙": "Toxicroak", "雪笠怪": "Snover", "暴雪王": "Abomasnow",
     "克雷色利亞": "Cresselia", "達克萊伊": "Darkrai", "食夢夢": "Munna",
     "夢夢蝕": "Musharna", "石居蟹": "Dwebble", "岩殿居蟹": "Crustle",
     "毛頭小鷹": "Rufflet", "勇士雄鷹": "Braviary", "寶寶暴龍": "Tyrunt",
     "怪顎龍": "Tyrantrum", "摔角鷹人": "Hawlucha", "咚咚鼠": "Dedenne",
-    "南瓜精": "Pumpkaboo", "南瓜怪人": "Gourgeist", "南瓜精 (小顆種)": "Pumpkaboo (Small Variety)",
-    "南瓜精 (中顆種)": "Pumpkaboo (Medium Variety)", "南瓜精 (大顆種)": "Pumpkaboo (Large Variety)", "南瓜精 (巨顆種)": "Pumpkaboo (Jumbo Variety)",
-    "南瓜怪人 (小顆種)": "Gourgeist (Small Variety)", "南瓜怪人 (中顆種)": "Gourgeist (Medium Variety)", "南瓜怪人 (大顆種)": "Gourgeist (Large Variety)",
-    "南瓜怪人 (巨顆種)": "Gourgeist (Jumbo Variety)", "嗡蝠": "Noibat", "音波龍": "Noivern",
+    "南瓜精": "Pumpkaboo", "南瓜怪人": "Gourgeist", "南瓜精 (小顆種)": "Pumpkaboo(Small)",
+    "南瓜精 (中顆種)": "Pumpkaboo(Medium)", "南瓜精 (大顆種)": "Pumpkaboo(Large)", "南瓜精 (巨顆種)": "Pumpkaboo(Jumbo)",
+    "南瓜怪人 (小顆種)": "Gourgeist(Small)", "南瓜怪人 (中顆種)": "Gourgeist(Medium)", "南瓜怪人 (大顆種)": "Gourgeist(Large)",
+    "南瓜怪人 (巨顆種)": "Gourgeist(Jumbo)", "嗡蝠": "Noibat", "音波龍": "Noivern",
     "強顎雞母蟲": "Grubbin", "蟲電寶": "Charjabug", "鍬農炮蟲": "Vikavolt",
     "萌虻": "Cutiefly", "蝶結萌虻": "Ribombee", "童偶熊": "Stufful",
     "穿著熊": "Bewear", "花療環環": "Comfey", "托戈德瑪爾": "Togedemaru",
-    "謎擬Q": "Mimikyu", "謎擬Ｑ": "Mimikyu", "谜拟Q": "Mimikyu",
+    "謎擬Ｑ": "Mimikyu", "謎擬Q": "Mimikyu", "谜拟Q": "Mimikyu",
     "谜拟Ｑ": "Mimikyu", "老翁龍": "Drampa", "古月鳥": "Cramorant",
-    "毒電嬰": "Toxel", "顫弦蠑螈（高調的樣子）": "Toxtricity (Amped Form)", "顫弦蠑螈（低調的樣子）": "Toxtricity (Low Key Form)",
+    "毒電嬰": "Toxel", "顫弦蠑螈（高調的樣子）": "Toxtricity(Amped)", "顫弦蠑螈（低調的樣子）": "Toxtricity(Low Key)",
     "新葉喵": "Sprigatito", "蒂蕾喵": "Floragato", "魔幻假面喵": "Meowscarada",
     "呆火鱷": "Fuecoco", "炙燙鱷": "Crocalor", "骨紋巨聲鱷": "Skeledirge",
     "潤水鴨": "Quaxly", "湧躍鴨": "Quaxwell", "狂歡浪舞鴨": "Quaquaval",
     "布撥": "Pawmi", "布土撥": "Pawmo", "巴布土撥": "Pawmot",
     "小鍛匠": "Tinkatink", "巧鍛匠": "Tinkatuff", "巨鍛匠": "Tinkaton",
     "哎呀球菇":"Foongus", "敗露球菇":"Amoonguss", "走鯨": "Cetoddle",
-    "浩大鯨": "Cetitan", "雪吞蟲": "Snom", "雪絨蛾": "Frosmoth", "雪绒蛾": "Frosmoth", "木棉球":"Cottonee", "風妖精":"Whimsicott"
+    "浩大鯨": "Cetitan", "雪吞蟲": "Snom", "雪絨蛾": "Frosmoth", "雪绒蛾": "Frosmoth", "木棉球":"Cottonee", "風妖精":"Whimsicott",
+    "Pikachu (Halloween)": "Pikachu(Halloween)", "Pikachu(Halloween)": "Pikachu(Halloween)",
+    "Pikachu (Holiday)": "Pikachu(Holiday)", "Pikachu(Holiday)": "Pikachu(Holiday)",
+    "Pikachu (Captain)": "Pikachu(Captain)", "Pikachu(Captain)": "Pikachu(Captain)",
+    "Eevee (Holiday)": "Eevee(Holiday)", "Eevee(Holiday)": "Eevee(Holiday)",
+    "Eevee (Halloween)": "Eevee(Halloween)", "Eevee(Halloween)": "Eevee(Halloween)",
+    "Spheal (Holiday)": "Spheal(Holiday)", "Spheal(Holiday)": "Spheal(Holiday)",
+    "Riolu (Holiday)": "Riolu(Holiday)", "Riolu(Holiday)": "Riolu(Holiday)",
+    "Pumpkaboo (Small Variety)": "Pumpkaboo(Small)", "Pumpkaboo(Small)": "Pumpkaboo(Small)",
+    "Pumpkaboo (Medium Variety)": "Pumpkaboo(Medium)", "Pumpkaboo(Medium)": "Pumpkaboo(Medium)",
+    "Pumpkaboo (Large Variety)": "Pumpkaboo(Large)", "Pumpkaboo(Large)": "Pumpkaboo(Large)",
+    "Pumpkaboo (Jumbo Variety)": "Pumpkaboo(Jumbo)", "Pumpkaboo(Jumbo)": "Pumpkaboo(Jumbo)",
+    "Gourgeist (Small Variety)": "Gourgeist(Small)", "Gourgeist(Small)": "Gourgeist(Small)",
+    "Gourgeist (Medium Variety)": "Gourgeist(Medium)", "Gourgeist(Medium)": "Gourgeist(Medium)",
+    "Gourgeist (Large Variety)": "Gourgeist(Large)", "Gourgeist(Large)": "Gourgeist(Large)",
+    "Gourgeist (Jumbo Variety)": "Gourgeist(Jumbo)", "Gourgeist(Jumbo)": "Gourgeist(Jumbo)",
+    "Toxtricity (Amped Form)": "Toxtricity(Amped)", "Toxtricity(Amped)": "Toxtricity(Amped)",
+    "Toxtricity (Low Key Form)": "Toxtricity(Low Key)", "Toxtricity(Low Key)": "Toxtricity(Low Key)"
   };
 
   // 預排序與預建立英文對照快取，避免於每次呼叫時重複排序與建構陣列
@@ -4720,9 +4746,9 @@ registerResources({
       .replace(/本企畫為期一週[，,]\s*在這特別的期間[，,]\s*給卡比獸吃的料理必定會是[「"]?([^」"]+)[」"]?[,，]\s*且(?:料理的最終能量[為會變成]*|Final Cooking Energy:\s*)(\d+(\.\d+)?)倍?\s*[！:]?/g, 'During this 1-week event, Snorlax requested dishes are guaranteed to be $1, and final Cooking Energy will be boosted to $2x!')
       .replace(/給卡比獸吃的料理必定會是[「"]?([^」"]+)[」"]?[,，]\s*且料理的最終能量[為會變成]*\s*(\d+(\.\d+)?)倍\s*[！:]?/g, 'Snorlax requested dishes are guaranteed to be $1, with Cooking Energy boosted to $2x!')
       .replace(/(?:在活動期間|在Event Period:)\s*[,，]?\s*不只是\s*(.+?)\s*會有特別亮眼的表現[,，]\s*幻之寶可夢\s*(.+?)\s*似乎也對\s*(.+?)\s*很感興趣[！:]?/g, 'During the event period, $1 will shine, and Mythical Pokémon $2 seems interested in $3!')
-      .replace(/藉由精神擊破（樹果領域）展開「樹果領域」的期間，透過芒芒果（超能力屬性）獲得的能量會提升。/g, 'While Berry Field is active via Psystrike (Berry Field), energy gained from Mago Berries (Psychic Type) will increase.')
-      .replace(/※「樹果領域」一旦展開，就會在移動營地前持續發揮效果。即使將超夢從幫手隊伍移除，「樹果領域」的效果也不會消失。/g, '※Once active, Berry Field remains effective until moving to a new camp, even if Mewtwo is removed from the team.')
-      .replace(/※每次主技能發動時，「樹果領域」的效果都會疊加，直到達到上限為止。/g, '※Each time the Main Skill triggers, Berry Field effect stacks until reaching the maximum cap.')
+      .replace(/藉由精神擊破（樹果領域）展開「樹果領域」的期間，透過芒芒果（超能力屬性）獲得的能量會提升。/g, 'While Berry Zone is active via Psystrike (Berry Zone), energy gained from Mago Berries (Psychic Type) will increase.')
+      .replace(/※「樹果領域」一旦展開，就會在移動營地前持續發揮效果。即使將超夢從幫手隊伍移除，「樹果領域」的效果也不會消失。/g, '※Once active, Berry Zone remains effective until moving to a new camp, even if Mewtwo is removed from the team.')
+      .replace(/※每次主技能發動時，「樹果領域」的效果都會疊加，直到達到上限為止。/g, '※Each time the Main Skill triggers, Berry Zone effect stacks until reaching the maximum cap.')
       .replace(/變更部分幫手寶可夢的主技能\s*。?；\s*([^；]+)；（變更前）([^；]+)；（變更後）\s*([^；]+)/g, 'Adjusted Main Skill for $1: (Before) $2 -> (After) $3')
       .replace(/變更部分(?:幫手寶可夢|Helper Pokémon)的主技能\s*。?/g, 'Adjusted Main Skills for select Helper Pokémon.')
       .replace(/（變更前）/g, '(Before) ')
@@ -4775,9 +4801,9 @@ registerResources({
       .replace(/登場寶可夢\s*[:：]?\s*/g, 'Debut Pokémon: ')
       .replace(/能新遇見的寶可夢\s*[:：]?\s*/g, 'New Debut Pokémon: ')
       .replace(/睡眠類型\s*[:：]?\s*/g, 'Sleep Type: ')
-      .replace(/安然入睡/g, 'Dozing')
-      .replace(/淺[淺灰]入睡/g, 'Snoozing')
-      .replace(/深[深灰]入睡/g, 'Slumbering')
+      .replace(/安然入睡/g, 'Snoozing')
+      .replace(/淺淺入夢/g, 'Dozing')
+      .replace(/深深入眠/g, 'Slumbering')
       .replace(/半夢半醒/g, 'Balanced');
 
     // 5. 好眠日、料理倍率、貪吃與活動機制
@@ -6344,10 +6370,26 @@ aria-label="搜尋料理">
       /(\()\s*(Alola|Alolan|Galar|Galarian|Hisui|Hisuian|Paldea|Paldean)(?:\s+Form)?\s*(\))/gi,
       function (_m, open, region, close) {
         const lower = region.toLowerCase();
-        if (lower.startsWith('alola')) return open + 'Alola' + close;
-        if (lower.startsWith('galar')) return open + 'Galar' + close;
-        if (lower.startsWith('hisui')) return open + 'Hisui' + close;
-        if (lower.startsWith('paldea')) return open + 'Paldea' + close;
+        if (lower.startsWith('alola')) return open + 'Alolan' + close;
+        if (lower.startsWith('galar')) return open + 'Galarian' + close;
+        if (lower.startsWith('hisui')) return open + 'Hisuian' + close;
+        if (lower.startsWith('paldea')) return open + 'Paldean' + close;
+        return _m;
+      }
+    );
+    out = out.replace(
+      /\s*\((Halloween|Holiday|Captain|Amped(?:\s+Form)?|Low Key(?:\s+Form)?|(?:Small|Medium|Large|Jumbo)(?:\s+Variety)?)\)/gi,
+      function (_m, inner) {
+        const key = inner.toLowerCase().replace(/\s+/g, ' ').trim();
+        if (key === 'halloween') return '(Halloween)';
+        if (key === 'holiday') return '(Holiday)';
+        if (key === 'captain') return '(Captain)';
+        if (key.indexOf('amped') === 0) return '(Amped)';
+        if (key.indexOf('low key') === 0) return '(Low Key)';
+        if (key.indexOf('small') === 0) return '(Small)';
+        if (key.indexOf('medium') === 0) return '(Medium)';
+        if (key.indexOf('large') === 0) return '(Large)';
+        if (key.indexOf('jumbo') === 0) return '(Jumbo)';
         return _m;
       }
     );

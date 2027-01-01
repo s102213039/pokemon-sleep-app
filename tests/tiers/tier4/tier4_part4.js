@@ -184,7 +184,7 @@ function registerTier4Part4() {
   });
 
 
-  test('Tier 4 - Real-World Application Scenarios', 'Ingredient Selection & Target Recipe Synergy in Intelligent Summary & Pokemon Box', () => {
+  test('Tier 4 - Real-World Application Scenarios', 'Ingredient Draw & Target Recipe Synergy in Intelligent Summary & Pokemon Box', () => {
     const appraisalCode = fs.readFileSync(path.join(WORKSPACE_ROOT, 'js', 'modules', 'appraisal.js'), 'utf8');
     const boxCode = fs.readFileSync(path.join(WORKSPACE_ROOT, 'js', 'modules', 'box.js'), 'utf8');
 
@@ -2022,7 +2022,7 @@ function registerTier4Part4() {
     const expectedBerryBase = {
       '櫻子果': 27, '零餘果': 32, '桃桃果': 26, '橙橙果': 31,
       '柿仔果': 28, '蘋野果': 27, '文柚果': 30, '椰木果': 24,
-      '芒念果': 26, '巧可果': 35, '異奇果': 25, '榴石果': 30
+      '芒芒果': 26, '番荔果': 35, '萄葡果': 25, '金枕果': 30
     };
     const wikiSkillsJs = fs.readFileSync(path.resolve(WORKSPACE_ROOT, 'js/modules/wiki/wiki_skills_matrix.js'), 'utf8');
     Object.entries(expectedBerryBase).forEach(([berry, energy]) => {
@@ -2719,7 +2719,7 @@ function registerTier4Part4() {
       return { ctx, subpanelEl, getPopoverHtml: () => (popoverEl ? popoverEl.innerHTML : '') };
     }
 
-    const fullWidthPunctRegex = /[\uFF01-\uFF5E\u3001\u3002\u300C\u300D\u300E\u300F\u3010\u3011\uFF08\uFF09\uFF1A\uFF1B\uFF0C]/;
+    const fullWidthPunctRegex = /[\uFF01-\uFF0F\uFF1A-\uFF20\uFF3B-\uFF40\uFF5B-\uFF5E\u3001\u3002\u300C\u300D\u300E\u300F\u3010\u3011\uFF08\uFF09\uFF1A\uFF1B\uFF0C]/;
     const cjkRegex = /[\u4E00-\u9FFF]/;
     const stripInternalPkmAttrs = (html) => String(html || '')
       .replace(/data-pkm="[^"]*"/g, '')

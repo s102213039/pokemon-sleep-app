@@ -96,8 +96,8 @@ test('Tier 2 - Boundary & Corner Cases', 'Pokédex Typo-Tolerant & Loose Search 
     { q: '皮卡求', expect: ['皮卡丘'] },
     { q: '梗鬼', expect: ['耿鬼'] },
     { q: '班吉拉', expect: ['班基拉斯'] },
-    { q: '大鋼蛇', expect: ['大綱蛇'] },
-    { q: '大綱蛇', expect: ['大綱蛇'] },
+    { q: '大鋼蛇', expect: ['大鋼蛇'] },
+    { q: '大鋼蛇', expect: ['大鋼蛇'] },
     { q: '沙奈舵', expect: ['沙奈朵'] },
     { q: '帝亞海獅', expect: ['帝牙海獅'] },
     { q: '爆雪王', expect: ['暴雪王'] },
@@ -205,11 +205,11 @@ test('Tier 2 - Boundary & Corner Cases', 'Dynamic Sub-Filters: Berry, Ingredient
   PokemonApp.selectedTypes.clear();
   PokemonApp.selectedSpecialties.clear();
 
-  PokemonApp.selectedBerries = new Set(['墨莓果', '蘋野果']);
+  PokemonApp.selectedBerries = new Set(['金枕果', '蘋野果']);
   const berryFiltered = PokemonApp.filterData();
   assert(berryFiltered.length > 0, 'Berry filter should return results');
   berryFiltered.forEach(p => {
-    assert(p.type === '草' || p.type === '火', `Item ${p.id} type '${p.type}' should match 墨莓果/蘋野果`);
+    assert(p.type === '草' || p.type === '火', `Item ${p.id} type '${p.type}' should match 金枕果/蘋野果`);
   });
 
   PokemonApp.selectedBerries.clear();
@@ -259,10 +259,10 @@ test('Tier 2 - Boundary & Corner Cases', 'Dynamic Sub-Filters: Berry, Ingredient
 
   PokemonApp.selectedSkills = new Set(['樹果遽增']);
   const berrySkillFiltered = PokemonApp.filterData();
-  const mimikyu = berrySkillFiltered.find(p => p.name_cn === '謎擬Q');
-  assert(mimikyu !== undefined, '謎擬Q (畫皮) should match 樹果遽增');
+  const mimikyu = berrySkillFiltered.find(p => p.name_cn === '謎擬Ｑ');
+  assert(mimikyu !== undefined, '謎擬Ｑ (畫皮) should match 樹果遽增');
   const mewtwoBerry = berrySkillFiltered.find(p => p.name_cn === '超夢');
-  assert(mewtwoBerry === undefined, '超夢 (精神擊破) should NOT match 樹果遽增 (Berry Field boosts Mago Berry strength, not Berry Burst)');
+  assert(mewtwoBerry === undefined, '超夢 (精神擊破) should NOT match 樹果遽增 (Berry Zone boosts Mago Berry strength, not Berry Burst)');
 
   PokemonApp.selectedSkills = new Set(['能量填充M']);
   const chargeMSkillFiltered = PokemonApp.filterData();

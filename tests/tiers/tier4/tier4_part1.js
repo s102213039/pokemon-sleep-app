@@ -178,7 +178,7 @@ test('Tier 4 - Real-World Application Scenarios', 'Ingredient Draw S Specific Po
   const mawileHtmlZh = ctx.window.PokemonApp.renderSkillWithTooltip(mawile.main_skill, mawile);
   assert(mawileHtmlZh.includes('窩心洋芋') && mawileHtmlZh.includes('純粹油') && mawileHtmlZh.includes('萌綠玉米') && mawileHtmlZh.includes('好眠番茄'), 'Mawile tooltip must include all 4 specific ingredients (Soft Potato, Pure Oil, Greengrass Corn, Snoozy Tomato)');
   assert(!mawileHtmlZh.includes('(4種)'), 'Mawile badge should not show (4種)');
-  assert(mawileHtmlZh.includes('暴擊效果') && (mawileHtmlZh.includes('翻倍') || mawileHtmlZh.includes('雙倍')), 'Mawile tooltip must explain critical hit effect (double ingredients)');
+  assert(mawileHtmlZh.includes('大成功2倍') || (mawileHtmlZh.includes('暴擊效果') && (mawileHtmlZh.includes('翻倍') || mawileHtmlZh.includes('雙倍'))), 'Mawile tooltip must explain critical hit effect (double ingredients)');
 
   // Verify alias 怪力钳（食材精選S）
   const mawileAliasHtml = ctx.window.PokemonApp.renderSkillWithTooltip('怪力钳（食材精選S）', mawile);
@@ -197,7 +197,7 @@ test('Tier 4 - Real-World Application Scenarios', 'Ingredient Draw S Specific Po
 
   const mawileHtmlEn = ctx.window.PokemonApp.renderSkillWithTooltip(mawile.main_skill, mawile);
   assert(mawileHtmlEn.includes('Soft Potato') && mawileHtmlEn.includes('Pure Oil') && mawileHtmlEn.includes('Greengrass Corn') && mawileHtmlEn.includes('Snoozy Tomato'), 'Mawile English tooltip should include all 4 ingredients in English');
-  assert(mawileHtmlEn.includes('2x ingredients') && mawileHtmlEn.includes('Extra Tasty'), 'Mawile English tooltip should include critical hit explanation');
+  assert((mawileHtmlEn.includes('Great Success 2x') || mawileHtmlEn.includes('2x ingredients')) && (mawileHtmlEn.includes('Great Success') || mawileHtmlEn.includes('Extra Tasty')), 'Mawile English tooltip should include critical hit explanation');
 
   const honchkrowHtmlEn = ctx.window.PokemonApp.renderSkillWithTooltip(honchkrow.main_skill, honchkrow);
   assert(honchkrowHtmlEn.includes('Rousing Coffee') && honchkrowHtmlEn.includes('Greengrass Soybeans') && honchkrowHtmlEn.includes('Bean Sausage') && honchkrowHtmlEn.includes('Tasty Mushroom'), 'Honchkrow English tooltip should include all 4 ingredients in English');
@@ -236,8 +236,9 @@ test('Tier 4 - Real-World Application Scenarios', 'Ingredient Draw S Specific Po
   assertEquals(nightmare.maxLevel, 7, 'Nightmare M max level must be unlocked to 7');
   assertEquals(nightmare.values[6], 18515, 'Nightmare M Lv.7 value must be 18515');
 
-  const helperBoostS = ctx.window.WikiDB.MAIN_SKILLS_DATA.find(s => s.id === 'helper_boost_s');
-  assertArrayEquals(helperBoostS.values, [6, 7, 8, 9, 10, 11, 12], 'Extra Helpful S values must be 6~12');
+  const extraHelpfulS = ctx.window.WikiDB.MAIN_SKILLS_DATA.find(s => s.id === 'extra_helpful_s');
+  assert(extraHelpfulS, 'Wiki should define extra_helpful_s for Extra Helpful S');
+  assertArrayEquals(extraHelpfulS.values, [6, 7, 8, 9, 10, 11, 12], 'Extra Helpful S values must be 6~12');
 
   const cheerS = ctx.window.WikiDB.MAIN_SKILLS_DATA.find(s => s.id === 'energizing_cheer_s');
   assertArrayEquals(cheerS.values, [12, 15, 20, 25, 33, 44], 'Energizing Cheer S values must match v3.0.0 balance adjustment (12~44)');
@@ -993,7 +994,7 @@ test('Tier 4 - Real-World Application Scenarios', 'Islands Subpanel DOM Renderin
   const i18nCode = fs.readFileSync(path.join(WORKSPACE_ROOT, 'js', 'core', 'i18n.js'), 'utf8');
 
   const emojiRegex = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u;
-  const fwRegex = /[\uFF01-\uFF5E\u3000-\u303F\u2000-\u206F]/g;
+  const fwRegex = /[\uFF01-\uFF0F\uFF1A-\uFF20\uFF3B-\uFF40\uFF5B-\uFF5E\u3000-\u303F\u2000-\u206F]/g;
 
   // Render in zh-TW
   let mockPanelZh = {

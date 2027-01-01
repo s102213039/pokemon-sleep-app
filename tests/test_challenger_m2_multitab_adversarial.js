@@ -225,7 +225,7 @@ const bellossom = allPokemon.find(p => p.id === '182' || p.formatted_no === '182
   formatted_no: '182',
   name_cn: '美麗花',
   name_en: 'Bellossom',
-  evo_req: '太陽之石 + 80 糖',
+  evo_req: '日之石 + 80 糖',
   is_final: '〇'
 };
 
@@ -292,7 +292,7 @@ check('Pokedex', 'pokedex_calc.js getPokemonEvolutionItems accurately extracts s
   const sandbox = {
     window: {
       I18N: {
-        getItemName: (id) => id === 'sun_stone' ? '太陽之石' : id,
+        getItemName: (id) => id === 'sun_stone' ? '日之石' : id,
         getLanguage: () => 'zh-TW',
         t: (k, d) => d
       },

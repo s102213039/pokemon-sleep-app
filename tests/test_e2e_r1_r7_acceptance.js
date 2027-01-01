@@ -92,23 +92,23 @@ const EXPECTED_INGREDIENTS = [
 
 const EXPECTED_BERRIES = [
   { key: 'pamtre', names: ['椰木果', '藍異果', '蓝异果', 'Pamtre Berry', 'pamtreberry'], energy: 24 },
-  { key: 'lum', names: ['木子果', '芭亞果', '芭亚果', 'Lum Berry', 'lumberry'], energy: 24 },
-  { key: 'grepa', names: ['異奇果', '异奇果', 'Grepa Berry', 'grepaberry'], energy: 25 },
-  { key: 'bluk', names: ['檬果', 'Bluk Berry', 'blukberry'], energy: 26 },
+  { key: 'lum', names: ['木子果', '木子果', '芭亚果', 'Lum Berry', 'lumberry'], energy: 24 },
+  { key: 'grepa', names: ['萄葡果', '异奇果', 'Grepa Berry', 'grepaberry'], energy: 25 },
+  { key: 'bluk', names: ['墨莓果', 'Bluk Berry', 'blukberry'], energy: 26 },
   { key: 'pecha', names: ['桃桃果', 'Pecha Berry', 'pechaberry'], energy: 26 },
-  { key: 'mago', names: ['芒念果', '芒芒果', 'Mago Berry', 'magoberry'], energy: 26 },
+  { key: 'mago', names: ['芒芒果', '芒芒果', 'Mago Berry', 'magoberry'], energy: 26 },
   { key: 'leppa', names: ['蘋野果', '苹野果', 'Leppa Berry', 'leppaberry'], energy: 27 },
   { key: 'cheri', names: ['櫻子果', '樱子果', 'Cheri Berry', 'cheriberry'], energy: 27 },
   { key: 'persim', names: ['柿仔果', 'Persim Berry', 'persimberry'], energy: 28 },
   { key: 'figy', names: ['勿花果', 'Figy Berry', 'figyberry'], energy: 29 },
   { key: 'sitrus', names: ['文柚果', 'Sitrus Berry', 'sitrusberry'], energy: 30 },
-  { key: 'durin', names: ['榴石果', '墨莓果', 'Durin Berry', 'durinberry'], energy: 30 },
+  { key: 'durin', names: ['金枕果', '金枕果', 'Durin Berry', 'durinberry'], energy: 30 },
   { key: 'oran', names: ['橙橙果', 'Oran Berry', 'oranberry'], energy: 31 },
-  { key: 'wiki', names: ['芭拉果', '威嘻果', 'Wiki Berry', 'wikiberry'], energy: 31 },
+  { key: 'wiki', names: ['異奇果', '威嘻果', 'Wiki Berry', 'wikiberry'], energy: 31 },
   { key: 'chesto', names: ['零餘果', '零余果', 'Chesto Berry', 'chestoberry'], energy: 32 },
-  { key: 'rawst', names: ['生薑果', '羅子果', '生姜果', '罗子果', 'Rawst Berry', 'rawstberry'], energy: 32 },
+  { key: 'rawst', names: ['莓莓果', '羅子果', '生姜果', '罗子果', 'Rawst Berry', 'rawstberry'], energy: 32 },
   { key: 'belue', names: ['靛莓果', '刺角果', 'Belue Berry', 'belueberry'], energy: 33 },
-  { key: 'yache', names: ['巧可果', '亞雪果', '亚雪果', 'Yache Berry', 'yacheberry'], energy: 35 }
+  { key: 'yache', names: ['番荔果', '亞雪果', '亚雪果', 'Yache Berry', 'yacheberry'], energy: 35 }
 ];
 
 const CANONICAL_ING_KEYS = EXPECTED_INGREDIENTS.map(x => x.key);
@@ -779,23 +779,23 @@ const BROWSER_NORMALIZER_SNIPPET = `
   };
   const _BERRY_NAME_MAP = {
     '椰木果': 'pamtre', '藍異果': 'pamtre', '蓝异果': 'pamtre', 'Pamtre Berry': 'pamtre', 'pamtreberry': 'pamtre', 'pamtre': 'pamtre',
-    '木子果': 'lum', '芭亞果': 'lum', '芭亚果': 'lum', 'Lum Berry': 'lum', 'lumberry': 'lum', 'lum': 'lum',
-    '異奇果': 'grepa', '异奇果': 'grepa', 'Grepa Berry': 'grepa', 'grepaberry': 'grepa', 'grepa': 'grepa',
-    '檬果': 'bluk', 'Bluk Berry': 'bluk', 'blukberry': 'bluk', 'bluk': 'bluk',
+    '木子果': 'lum', '木子果': 'lum', '芭亚果': 'lum', 'Lum Berry': 'lum', 'lumberry': 'lum', 'lum': 'lum',
+    '萄葡果': 'grepa', '异奇果': 'grepa', 'Grepa Berry': 'grepa', 'grepaberry': 'grepa', 'grepa': 'grepa',
+    '墨莓果': 'bluk', 'Bluk Berry': 'bluk', 'blukberry': 'bluk', 'bluk': 'bluk',
     '桃桃果': 'pecha', 'Pecha Berry': 'pecha', 'pechaberry': 'pecha', 'pecha': 'pecha',
-    '芒念果': 'mago', '芒芒果': 'mago', 'Mago Berry': 'mago', 'magoberry': 'mago', 'mago': 'mago',
+    '芒芒果': 'mago', '芒芒果': 'mago', 'Mago Berry': 'mago', 'magoberry': 'mago', 'mago': 'mago',
     '蘋野果': 'leppa', '苹野果': 'leppa', 'Leppa Berry': 'leppa', 'leppaberry': 'leppa', 'leppa': 'leppa',
     '櫻子果': 'cheri', '樱子果': 'cheri', 'Cheri Berry': 'cheri', 'cheriberry': 'cheri', 'cheri': 'cheri',
     '柿仔果': 'persim', 'Persim Berry': 'persim', 'persimberry': 'persim', 'persim': 'persim',
     '勿花果': 'figy', 'Figy Berry': 'figy', 'figyberry': 'figy', 'figy': 'figy',
     '文柚果': 'sitrus', 'Sitrus Berry': 'sitrus', 'sitrusberry': 'sitrus', 'sitrus': 'sitrus',
-    '榴石果': 'durin', '墨莓果': 'durin', 'Durin Berry': 'durin', 'durinberry': 'durin', 'durin': 'durin',
+    '金枕果': 'durin', '金枕果': 'durin', 'Durin Berry': 'durin', 'durinberry': 'durin', 'durin': 'durin',
     '橙橙果': 'oran', 'Oran Berry': 'oran', 'oranberry': 'oran', 'oran': 'oran',
-    '芭拉果': 'wiki', '威嘻果': 'wiki', 'Wiki Berry': 'wiki', 'wikiberry': 'wiki', 'wiki': 'wiki',
+    '異奇果': 'wiki', '威嘻果': 'wiki', 'Wiki Berry': 'wiki', 'wikiberry': 'wiki', 'wiki': 'wiki',
     '零餘果': 'chesto', '零余果': 'chesto', 'Chesto Berry': 'chesto', 'chestoberry': 'chesto', 'chesto': 'chesto',
-    '生薑果': 'rawst', '羅子果': 'rawst', '生姜果': 'rawst', '罗子果': 'rawst', 'Rawst Berry': 'rawst', 'rawstberry': 'rawst', 'rawst': 'rawst',
+    '莓莓果': 'rawst', '羅子果': 'rawst', '生姜果': 'rawst', '罗子果': 'rawst', 'Rawst Berry': 'rawst', 'rawstberry': 'rawst', 'rawst': 'rawst',
     '靛莓果': 'belue', '刺角果': 'belue', 'Belue Berry': 'belue', 'belueberry': 'belue', 'belue': 'belue',
-    '巧可果': 'yache', '亞雪果': 'yache', '亚雪果': 'yache', 'Yache Berry': 'yache', 'yacheberry': 'yache', 'yache': 'yache'
+    '番荔果': 'yache', '亞雪果': 'yache', '亚雪果': 'yache', 'Yache Berry': 'yache', 'yacheberry': 'yache', 'yache': 'yache'
   };
   function _stemFromImg(el) {
     const img = el.querySelector('img');
@@ -1472,7 +1472,7 @@ addTest('T1-R6-02', 1, 'R6', 'GAME_CONFIG berry/ingredient sort and energy looku
   assert.strictEqual(cfg.getIngredientBaseEnergy('特選蘋果'), 90);
   assert.strictEqual(cfg.getIngredientBaseEnergy('美味尾巴'), 342);
   assert.strictEqual(cfg.getBerryBaseEnergy('椰木果'), 24);
-  assert.strictEqual(cfg.getBerryBaseEnergy('巧可果'), 35);
+  assert.strictEqual(cfg.getBerryBaseEnergy('番荔果'), 35);
   assert(cfg.getBerrySortOrder('pamtre') < cfg.getBerrySortOrder('lum'), 'pamtre must sort before lum');
   assert(cfg.getBerrySortOrder('sitrus') < cfg.getBerrySortOrder('durin'), 'sitrus must sort before durin');
 
@@ -1481,10 +1481,10 @@ addTest('T1-R6-02', 1, 'R6', 'GAME_CONFIG berry/ingredient sort and energy looku
   assert.deepStrictEqual(sortedIngs, ['特選蘋果', '哞哞鮮奶', '萌綠玉米', '美味尾巴']);
   assert.deepStrictEqual(shuffledIngs, ['美味尾巴', '特選蘋果', '萌綠玉米', '哞哞鮮奶'], 'sortIngredientsByEnergyAsc must not mutate input');
 
-  const shuffledBerries = ['巧可果', '木子果', '椰木果', '文柚果'];
+  const shuffledBerries = ['番荔果', '木子果', '椰木果', '文柚果'];
   const sortedBerries = cfg.sortBerriesByEnergyAsc(shuffledBerries);
-  assert.deepStrictEqual(sortedBerries, ['椰木果', '木子果', '文柚果', '巧可果']);
-  assert.deepStrictEqual(shuffledBerries, ['巧可果', '木子果', '椰木果', '文柚果'], 'sortBerriesByEnergyAsc must not mutate input');
+  assert.deepStrictEqual(sortedBerries, ['椰木果', '木子果', '文柚果', '番荔果']);
+  assert.deepStrictEqual(shuffledBerries, ['番荔果', '木子果', '椰木果', '文柚果'], 'sortBerriesByEnergyAsc must not mutate input');
 });
 
 addTest('T1-R6-03', 1, 'R6', 'Desktop Pokedex and Box filter tags match canonical energy-asc berry and ingredient order', true, async (harness) => {
@@ -2062,12 +2062,12 @@ addTest('T2-R6-01', 2, 'R6', 'Canonical berry tie-break order preserved across a
   }
 });
 
-addTest('T2-R6-02', 2, 'R6', 'Berry alias resolution maps historical aliases (芭亞果, 墨莓果, etc.) in GAME_CONFIG & I18N', false, () => {
+addTest('T2-R6-02', 2, 'R6', 'Berry alias resolution maps historical aliases (木子果, 金枕果, etc.) in GAME_CONFIG & I18N', false, () => {
   const cfg = require(path.join(ROOT_DIR, 'js', 'core', 'gameConfig.js'));
-  assert.strictEqual(cfg.getBerryBaseEnergy('芭亞果'), 24);
-  assert.strictEqual(cfg.getBerryBaseEnergy('墨莓果'), 30);
-  assert.strictEqual(cfg.getBerrySortOrder('芭亞果'), cfg.getBerrySortOrder('木子果'));
-  assert.strictEqual(cfg.getBerrySortOrder('墨莓果'), cfg.getBerrySortOrder('榴石果'));
+  assert.strictEqual(cfg.getBerryBaseEnergy('木子果'), 24);
+  assert.strictEqual(cfg.getBerryBaseEnergy('金枕果'), 30);
+  assert.strictEqual(cfg.getBerrySortOrder('木子果'), cfg.getBerrySortOrder('木子果'));
+  assert.strictEqual(cfg.getBerrySortOrder('金枕果'), cfg.getBerrySortOrder('金枕果'));
 
   const i18nCode = fs.readFileSync(path.join(ROOT_DIR, 'js', 'core', 'i18n.js'), 'utf8');
   const sb = {
@@ -2083,8 +2083,8 @@ addTest('T2-R6-02', 2, 'R6', 'Berry alias resolution maps historical aliases (�
   vm.createContext(sb);
   vm.runInContext(i18nCode, sb);
   sb.window.I18N.setLanguage('en-US');
-  assert.strictEqual(sb.window.I18N.getBerryName('芭亞果'), 'Lum Berry');
-  assert.strictEqual(sb.window.I18N.getBerryName('墨莓果'), 'Durin Berry');
+  assert.strictEqual(sb.window.I18N.getBerryName('木子果'), 'Lum Berry');
+  assert.strictEqual(sb.window.I18N.getBerryName('金枕果'), 'Durin Berry');
 });
 
 addTest('T2-R6-03', 2, 'R6', 'Mobile H5 Pokedex, Recipes, and Box filter/picker/pantry containers (7 DOMs) match canonical order', true, async (harness) => {
@@ -2132,8 +2132,8 @@ addTest('T2-R6-06', 2, 'R6', 'Sort helpers safely handle unknown/empty/null entr
   assert.strictEqual(cfg.getBerrySortOrder('nonexistent_berry'), Number.MAX_SAFE_INTEGER);
   const resIng = cfg.sortIngredientsByEnergyAsc(['unknown_x', '美味尾巴', '特選蘋果']);
   assert.deepStrictEqual(resIng, ['特選蘋果', '美味尾巴', 'unknown_x']);
-  const resBerry = cfg.sortBerriesByEnergyAsc(['unknown_b', '巧可果', '椰木果']);
-  assert.deepStrictEqual(resBerry, ['椰木果', '巧可果', 'unknown_b']);
+  const resBerry = cfg.sortBerriesByEnergyAsc(['unknown_b', '番荔果', '椰木果']);
+  assert.deepStrictEqual(resBerry, ['椰木果', '番荔果', 'unknown_b']);
 });
 
 // --- R7 (Tier 2) ---

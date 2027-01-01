@@ -16,10 +16,10 @@
     // ─── 診斷報告彈窗 (lab_modal.js) ───
     'lab.t_nature_mint_neutral': ['沒有性格帶來的特色（使用淨白薄荷消除個性效果）', 'Has no distinctive personality traits (Cleanse Mint used)'],
     'lab.t_nature_neutral': ['沒有性格帶來的特色（無影響）', 'Has no distinctive personality traits'],
-    'lab.t_spec_ing': ['食材型', 'Ingredient'],
+    'lab.t_spec_ing': ['食材型', 'Ingredients'],
     'lab.t_spec_berry': ['樹果型', 'Berries'],
     'lab.t_spec_skill': ['技能型', 'Skills'],
-    'lab.t_spec_all': ['全能型', 'All-Rounder'],
+    'lab.t_spec_all': ['全部', 'All'],
     'lab.t_main_skill': ['主技能', 'Main Skill'],
     'lab.t_ing_locked': [' (未開放)', ' (Locked)'],
     'lab.t_close': ['關閉', 'Close'],
@@ -84,7 +84,7 @@
       'Transitional Berry Specialist: Lacks core "Berry Finding S", capping output at 2 berries per help. Suitable as an early island transitional placeholder.'
     ],
     'lab.t_sum_burst_top': [
-      '天花板級樹果爆發砲台！「樹果遽增」主技能與「樹果數量S」完美結合，單次幫忙穩定產出加倍樹果，技能觸發更能引爆全隊巨額樹果能量（謎擬Q大成功翻倍爆發更強）！在喜愛樹果島嶼或樹果週（1.4倍加成）為頂尖衝分主力，勤勞收包可享極限產能。',
+      '天花板級樹果爆發砲台！「樹果遽增」主技能與「樹果數量S」完美結合，單次幫忙穩定產出加倍樹果，技能觸發更能引爆全隊巨額樹果能量（謎擬Ｑ大成功翻倍爆發更強）！在喜愛樹果島嶼或樹果週（1.4倍加成）為頂尖衝分主力，勤勞收包可享極限產能。',
       'Top-Tier Berry Burst Cannon! "Berry Burst" combined with "Berry Finding S" yields double help berries and triggers explosive team berry surges (Mimikyu doubles on Great Success!). An apex island pusher for active collectors; 1.4x boosted during Buncha Berries events.'
     ],
     'lab.t_sum_burst_bfs': [
@@ -128,43 +128,43 @@
       'Mono-Type Team Amplifier: "Helper Boost" triggers instant team-wide production cycles, scaling higher with more unique same-type team members! Prioritizes Skill Triggers and Helping Bonus to avoid self-bag overflow, while teammates carry BFS to massively amplify output.'
     ],
     'lab.t_sum_helper_base': [
-      '同屬性純色隊發動機：主技能「幫手加速」能帶動同屬性隊員進行多次額外幫忙。基礎發動率偏低（約2%），極度依賴技能機率副技能與主技能種子投入。',
-      'Mono-Type Helper Specialist: "Helper Boost" triggers instant multi-helps for all same-type members. Skill trigger subskills and Main Skill Seeds are primary priorities.'
+      '同屬性純色隊發動機：主技能「幫手加速」讓全隊立刻完成數次幫忙，同屬性不同種類越多越強。基礎發動率偏低（約2%），極度依賴技能機率副技能與主技能種子投入。',
+      'Mono-Type Helper Specialist: "Helper Boost" triggers instant helps from all team members, scaling with unique same-type species. Skill trigger subskills and Main Skill Seeds are primary priorities.'
     ],
     'lab.t_sum_charge_hybrid_top': [
-      '頂級雙修能量砲台！解鎖「能量填充 + 樹果數量S」雙修形態。在對應喜好樹果島嶼上（如電龍在發電廠、太陽伊布在湖畔、哥達鴨在海灘），為勤勞收包玩家提供極限級總能量期望（單次直傷數千 + 每次雙倍島嶼樹果）！放置時需注意及時清包以防滿包阻斷技能判定。',
-      'Top-Tier Hybrid Charge Cannon! Unlocks the "Charge Strength + Berry Finding S" dual-track form. On favorite berry islands (e.g. Ampharos at Power Plant, Espeon at Lakeside, Golduck at Beach), active collectors achieve the ultimate theoretical energy ceiling (thousands in direct skill strength + double island berries)! Collect regularly to prevent bag overflow.'
+      '頂級雙修能量砲台！解鎖「能量填充 + 樹果數量S」雙修形態。在對應喜好樹果島嶼上（如電龍在黃金舊發電廠、太陽伊布在寶藍湖畔、哥達鴨在天青沙灘），為勤勞收包玩家提供極限級總能量期望（單次直傷數千 + 每次雙倍島嶼樹果）！放置時需注意及時清包以防滿包阻斷技能判定。',
+      'Top-Tier Hybrid Charge Cannon! Unlocks the "Charge Str. + Berry Finding S" dual-track form. On favorite berry islands (e.g. Ampharos at Old Gold Power Plant, Espeon at Lapis Lakeside, Golduck at Cyan Beach), active collectors achieve the ultimate theoretical energy ceiling (thousands in direct skill strength + double island berries)! Collect regularly to prevent bag overflow.'
     ],
     'lab.t_sum_charge_hybrid': [
       '雙修型單兵直傷手：持有「樹果數量S」提供可觀樹果副產能，配合主技能能量填充提供穩定分數進帳，建議高頻收包以防滿包偷吃阻斷技能。',
-      'Hybrid Charge Producer: "Berry Finding S" provides high-value island berry yield alongside steady Charge Strength direct energy. High-frequency collection is recommended to prevent Sneaky Snacking from halting skill checks.'
+      'Hybrid Charge Producer: "Berry Finding S" provides high-value island berry yield alongside steady Charge Str. direct energy. High-frequency collection is recommended to prevent Sneaky Snacking from halting skill checks.'
     ],
     'lab.t_sum_charge_freq': [
       '強力單兵能量砲台：倚賴「能量填充」提供高額直傷分數，發動機率加成顯著，具備極佳的單兵獨立產分戰鬥力。',
-      'High-Yield Energy Cannon: Leverages frequent "Charge Strength" activations for heavy single-target Snorlax point generation.'
+      'High-Yield Energy Cannon: Leverages frequent "Charge Str." activations for heavy single-target Snorlax point generation.'
     ],
     'lab.t_sum_charge_base': [
       '單兵能量手：主技能為直接提升卡比獸能量，依賴主技能等級與發動頻率支撐產能。',
-      'Charge Strength Specialist: Provides steady direct Snorlax energy, depending primarily on skill trigger rate and main skill level.'
+      'Charge Str. Specialist: Provides steady direct Snorlax energy, depending primarily on skill trigger rate and main skill level.'
     ],
     'lab.t_sum_leg_psystrike': [
       '傳說樹果領域核心！專屬主技能「精神擊破」能展開樹果領域，全面提升特定屬性樹果能量，為全隊帶來跨維度的戰略爆發！',
-      'Legendary Berry Field Engine! Signature move "Psystrike" deploys a Berry Field, massively multiplying specific berry yields for team-wide strategic breakthroughs.'
+      'Legendary Berry Zone Engine! Signature move "Psystrike" deploys a Berry Zone, massively multiplying specific berry yields for team-wide strategic breakthroughs.'
     ],
     'lab.t_sum_leg_decathlon': [
       '幻之十項全能戰術手！專屬主技能「十項全能」技能池深不可測，為全隊提供極具彈性的戰術補強與意外上限。',
-      'Mythical All-Rounder! Signature move "Decathlon" draws from an unpredictable repertoire of master skills, serving as an adaptable wildcard.'
+      'Mythical Versatile! Signature move "Versatile" draws from an unpredictable repertoire of master skills, serving as an adaptable wildcard.'
     ],
     'lab.t_sum_leg_dark': [
       '幻之惡系直傷爆發手！專屬主技能「夢魘」單次提供巨額卡比獸直傷能量，基礎速度快，為頂級獨立產分戰力。',
       'Mythical Dark Charge Burst! Signature move "Bad Dreams" unleashes massive direct energy points with outstanding base speed.'
     ],
     'lab.t_sum_tasty_top': [
-      '料理大成功爆擊手：主技能「料理成功S」能不斷疊加下次料理的大成功機率，專為每週衝擊大師高階時引爆週末大餐（數十萬能量爆擊）的終極戰術組件！首重技能機率與持有上限，嚴禁樹果S阻斷判定。',
+      '料理漂亮成功爆擊手：主技能「料理成功S」能不斷疊加下次料理的漂亮成功機率，專為每週衝擊大師高階時引爆週末大餐（數十萬能量爆擊）的終極戰術組件！首重技能機率與持有上限，嚴禁樹果S阻斷判定。',
       'Premier Extra Tasty Specialist: High trigger rate stacks dish crit probability rapidly, tailor-made for exploding weekend master dishes with multi-hundred-thousand point bursts! Strictly avoid BFS to protect skill procs.'
     ],
     'lab.t_sum_tasty_base': [
-      '料理大成功戰術手：疊加料理美味機率，專為週末大餐爆擊儲備機率，建議提高技能機率與持有上限。',
+      '料理漂亮成功戰術手：疊加料理美味機率，專為週末大餐爆擊儲備機率，建議提高技能機率與持有上限。',
       'Tactical Extra Tasty Specialist: Stacks dish critical success chance to prepare for explosive cooking scores during event weeks.'
     ],
     'lab.t_sum_pot_top': [
@@ -173,7 +173,7 @@
     ],
     'lab.t_sum_pot_base': [
       '戰術擴鍋專門：主技能「料理強化S」能擴充鍋容量，適合週末囤積鍋空間以衝擊極限大型食譜。',
-      'Tactical Pot Specialist: Main skill "Cooking Power Up S" expands pot capacity for preparing high-tier recipes during event weeks.'
+      'Tactical Pot Specialist: Main skill "Cooking Power-Up S" expands pot capacity for preparing high-tier recipes during event weeks.'
     ],
     'lab.t_sum_shard_top': [
       '夢之碎片頂級收割手：高頻發動夢之碎片主技能，在好眠日活動與糖果強化週是不可或缺的頂尖資金農夫！',
@@ -189,7 +189,7 @@
     ],
     'lab.t_sum_ingskill_base': [
       '應急食材補給手：主技能為獲取額外隨機食材，能輔助日常烹飪食材供給。',
-      'Ingredient Draw Specialist: Main skill fetches bonus random ingredients to support daily kitchen consumption.'
+      'Ingredient Magnet Specialist: Main skill fetches bonus random ingredients to support daily kitchen consumption.'
     ],
     'lab.t_sum_metronome': [
       '隨機揮指戰術手：能隨機發動全遊戲主技能，具備極高趣味性與意外上限，在日常探索中常有驚喜表現。',
@@ -339,7 +339,7 @@
     'lab.t_pill_skills': ['技能隊', 'Skills'],
     'lab.t_change': ['更換', 'Change'],
     'lab.t_cooking_goal_label': ['料理種類:', 'Cooking Goal:'],
-    'lab.t_aura_helping_title': ['全體幫手速度 +{pct}%', 'Team Helping Speed +{pct}%'],
+    'lab.t_aura_helping_title': ['全體幫忙速度 +{pct}%', 'Team Helping Speed +{pct}%'],
     'lab.t_aura_helping': ['幫手獎勵', 'Helping Bonus'],
     'lab.t_aura_energy_title': ['全體睡眠活力回復 +{pct}%', 'Team Energy Recovery +{pct}%'],
     'lab.t_aura_energy': ['活力回復獎勵', 'Energy Recovery'],

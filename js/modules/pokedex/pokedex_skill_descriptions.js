@@ -2,42 +2,34 @@
 const SPECIAL_SKILL_DETAILS = {
   // === 真正複合主技能 (True Composite Skills) ===
   '健美': {
-    'zh-TW': '同時發動「食材獲取S」與「料理成功S」兩種效果：隨機獲得多個食材（6~24個），並提升下次料理漂亮成功（大成功）的機率（+1%~+5%）。',
+    'zh-TW': '同時發動「食材獲取S」與「料理成功S」兩種效果：隨機獲得多個食材（6~24個），並提升下次料理漂亮成功的機率（+1%~+5%）。',
     'en-US': 'Combines Ingredient Magnet S and Tasty Chance S: gets 6~24 random ingredients and raises Extra Tasty rate of the next dish (+1%~+5%).'
   },
   '健美（料理輔助S）': {
-    'zh-TW': '同時發動「食材獲取S」與「料理成功S」兩種效果：隨機獲得多個食材（6~24個），並提升下次料理漂亮成功（大成功）的機率（+1%~+5%）。',
+    'zh-TW': '同時發動「食材獲取S」與「料理成功S」兩種效果：隨機獲得多個食材（6~24個），並提升下次料理漂亮成功的機率（+1%~+5%）。',
     'en-US': 'Combines Ingredient Magnet S and Tasty Chance S: gets 6~24 random ingredients and raises Extra Tasty rate of the next dish (+1%~+5%).'
   },
   '健美 (料理輔助S)': {
-    'zh-TW': '同時發動「食材獲取S」與「料理成功S」兩種效果：隨機獲得多個食材（6~24個），並提升下次料理漂亮成功（大成功）的機率（+1%~+5%）。',
+    'zh-TW': '同時發動「食材獲取S」與「料理成功S」兩種效果：隨機獲得多個食材（6~24個），並提升下次料理漂亮成功的機率（+1%~+5%）。',
     'en-US': 'Combines Ingredient Magnet S and Tasty Chance S: gets 6~24 random ingredients and raises Extra Tasty rate of the next dish (+1%~+5%).'
   },
   '魔法火焰': {
-    'zh-TW': '同時發動「料理強化S」與「料理成功S」兩種效果：擴大下次料理時鍋子的容量上限（7~31個），並提升下次料理漂亮成功（大成功）的機率（+1%~+5%）。已提升的機率在料理漂亮成功或移動營地後重置。',
+    'zh-TW': '同時發動「料理強化S」與「料理成功S」兩種效果：擴大下次料理時鍋子的容量上限（7~31個），並提升下次料理漂亮成功的機率（+1%~+5%）。已提升的機率在料理漂亮成功或移動營地後重置。',
     'en-US': 'Combines Cooking Power-Up S and Tasty Chance S: expands cooking pot size (+7~31) and raises Extra Tasty rate of the next dish (+1%~+5%). Rate resets upon Extra Tasty or changing campsites.'
   },
   '魔法火焰（料理躍進S）': {
-    'zh-TW': '同時發動「料理強化S」與「料理成功S」兩種效果：擴大下次料理時鍋子的容量上限（7~31個），並提升下次料理漂亮成功（大成功）的機率（+1%~+5%）。已提升的機率在料理漂亮成功或移動營地後重置。',
+    'zh-TW': '同時發動「料理強化S」與「料理成功S」兩種效果：擴大下次料理時鍋子的容量上限（7~31個），並提升下次料理漂亮成功的機率（+1%~+5%）。已提升的機率在料理漂亮成功或移動營地後重置。',
     'en-US': 'Combines Cooking Power-Up S and Tasty Chance S: expands cooking pot size (+7~31) and raises Extra Tasty rate of the next dish (+1%~+5%). Rate resets upon Extra Tasty or changing campsites.'
   },
   '魔法火焰 (料理躍進S)': {
-    'zh-TW': '同時發動「料理強化S」與「料理成功S」兩種效果：擴大下次料理時鍋子的容量上限（7~31個），並提升下次料理漂亮成功（大成功）的機率（+1%~+5%）。已提升的機率在料理漂亮成功或移動營地後重置。',
+    'zh-TW': '同時發動「料理強化S」與「料理成功S」兩種效果：擴大下次料理時鍋子的容量上限（7~31個），並提升下次料理漂亮成功的機率（+1%~+5%）。已提升的機率在料理漂亮成功或移動營地後重置。',
     'en-US': 'Combines Cooking Power-Up S and Tasty Chance S: expands cooking pot size (+7~31) and raises Extra Tasty rate of the next dish (+1%~+5%). Rate resets upon Extra Tasty or changing campsites.'
   },
   '幫手照應S': {
     'zh-TW': '洗翠卡蒂狗／風速狗與利歐路（佳節）等持有之特殊技能：立即讓隊伍中隨機 1 隻幫手寶可夢完成 3~7 次平常幫忙（Lv.1~7：3/3/4/4/5/6/7次），同時依該隊友自身主技能機率進行 1~6 次抽選（Lv.1~7：1/2/2/3/4/5/6次），命中時賦予「主技能發動加成」，可額外獨立再發動 1 次自身主技能（不可重複疊加，於下次睡眠研究或移動營地後重置）。',
-    'en-US': 'Special skill (Hisuian Growlithe/Arcanine, Riolu (Holiday), etc.): instantly gets 3~7 usual helps from 1 random teammate (Lv.1~7: 3/3/4/4/5/6/7) and rolls 1~6 times (Lv.1~7: 1/2/2/3/4/5/6) using that teammate\'s own skill trigger rate to grant a Main Skill activation bonus (1 extra independent trigger; does not stack; resets on next sleep research or campsite change).'
+    'en-US': 'Special skill (Hisuian Growlithe/Arcanine, Riolu(Holiday), etc.): instantly gets 3~7 usual helps from 1 random teammate (Lv.1~7: 3/3/4/4/5/6/7) and rolls 1~6 times (Lv.1~7: 1/2/2/3/4/5/6) using that teammate\'s own skill trigger rate to grant a Main Skill activation bonus (1 extra independent trigger; does not stack; resets on next sleep research or campsite change).'
   },
   '月光': {
-    'zh-TW': '讓自己回復活力（12~43點）；若發生「大成功」時，額外隨機讓隊伍中的 1 隻寶可夢回復活力（6~22點）。',
-    'en-US': 'Restores energy to self (12~43 pts). On Great Success, also restores energy to a random teammate (6~22 pts).'
-  },
-  '月光（活力充填S）': {
-    'zh-TW': '讓自己回復活力（12~43點）；若發生「大成功」時，額外隨機讓隊伍中的 1 隻寶可夢回復活力（6~22點）。',
-    'en-US': 'Restores energy to self (12~43 pts). On Great Success, also restores energy to a random teammate (6~22 pts).'
-  },
-  '月光 (活力充填S)': {
     'zh-TW': '讓自己回復活力（12~43點）；若發生「大成功」時，額外隨機讓隊伍中的 1 隻寶可夢回復活力（6~22點）。',
     'en-US': 'Restores energy to self (12~43 pts). On Great Success, also restores energy to a random teammate (6~22 pts).'
   },
@@ -46,6 +38,14 @@ const SPECIAL_SKILL_DETAILS = {
     'en-US': 'Restores energy to self (12~43 pts). On Great Success, also restores energy to a random teammate (6~22 pts).'
   },
   '月光 (活力填充S)': {
+    'zh-TW': '讓自己回復活力（12~43點）；若發生「大成功」時，額外隨機讓隊伍中的 1 隻寶可夢回復活力（6~22點）。',
+    'en-US': 'Restores energy to self (12~43 pts). On Great Success, also restores energy to a random teammate (6~22 pts).'
+  },
+  '月光（活力充填S）': {
+    'zh-TW': '讓自己回復活力（12~43點）；若發生「大成功」時，額外隨機讓隊伍中的 1 隻寶可夢回復活力（6~22點）。',
+    'en-US': 'Restores energy to self (12~43 pts). On Great Success, also restores energy to a random teammate (6~22 pts).'
+  },
+  '月光 (活力充填S)': {
     'zh-TW': '讓自己回復活力（12~43點）；若發生「大成功」時，額外隨機讓隊伍中的 1 隻寶可夢回復活力（6~22點）。',
     'en-US': 'Restores energy to self (12~43 pts). On Great Success, also restores energy to a random teammate (6~22 pts).'
   },
@@ -116,28 +116,28 @@ const SPECIAL_SKILL_DETAILS = {
     'en-US': 'Gets 1 ingredient type from specific ingredients (Coffee, Soybean, Sausage, Mushroom; 5~18 items); rarely crits for massive Dream Shards instead (up to 20,000).'
   },
   '怪力鉗': {
-    'zh-TW': '從特定食材 (洋芋、純油、玉米、番茄) 中隨機獲得 1 種食材 (5~18個); 若發生「大成功 (暴擊)」時獲得 2 倍食材 (最高達 36 個)。',
-    'en-US': 'Gets 1 ingredient type from specific ingredients (Potato, Oil, Corn, Tomato; 5~18 items); crits on Great Success to award 2x ingredients (up to 36).'
+    'zh-TW': '從特定食材 (洋芋、純油、玉米、番茄) 中隨機獲得 1 種食材 (5~18個); 大成功2倍。',
+    'en-US': 'Gets 1 ingredient type from specific ingredients (Potato, Oil, Corn, Tomato; 5~18 items); Great Success 2x.'
   },
   '怪力钳': {
-    'zh-TW': '從特定食材 (洋芋、純油、玉米、番茄) 中隨機獲得 1 種食材 (5~18個); 若發生「大成功 (暴擊)」時獲得 2 倍食材 (最高達 36 個)。',
-    'en-US': 'Gets 1 ingredient type from specific ingredients (Potato, Oil, Corn, Tomato; 5~18 items); crits on Great Success to award 2x ingredients (up to 36).'
+    'zh-TW': '從特定食材 (洋芋、純油、玉米、番茄) 中隨機獲得 1 種食材 (5~18個); 大成功2倍。',
+    'en-US': 'Gets 1 ingredient type from specific ingredients (Potato, Oil, Corn, Tomato; 5~18 items); Great Success 2x.'
   },
   '怪力鉗（食材精選S）': {
-    'zh-TW': '從特定食材 (洋芋、純油、玉米、番茄) 中隨機獲得 1 種食材 (5~18個); 若發生「大成功 (暴擊)」時獲得 2 倍食材 (最高達 36 個)。',
-    'en-US': 'Gets 1 ingredient type from specific ingredients (Potato, Oil, Corn, Tomato; 5~18 items); crits on Great Success to award 2x ingredients (up to 36).'
+    'zh-TW': '從特定食材 (洋芋、純油、玉米、番茄) 中隨機獲得 1 種食材 (5~18個); 大成功2倍。',
+    'en-US': 'Gets 1 ingredient type from specific ingredients (Potato, Oil, Corn, Tomato; 5~18 items); Great Success 2x.'
   },
   '怪力鉗 (食材精選S)': {
-    'zh-TW': '從特定食材 (洋芋、純油、玉米、番茄) 中隨機獲得 1 種食材 (5~18個); 若發生「大成功 (暴擊)」時獲得 2 倍食材 (最高達 36 個)。',
-    'en-US': 'Gets 1 ingredient type from specific ingredients (Potato, Oil, Corn, Tomato; 5~18 items); crits on Great Success to award 2x ingredients (up to 36).'
+    'zh-TW': '從特定食材 (洋芋、純油、玉米、番茄) 中隨機獲得 1 種食材 (5~18個); 大成功2倍。',
+    'en-US': 'Gets 1 ingredient type from specific ingredients (Potato, Oil, Corn, Tomato; 5~18 items); Great Success 2x.'
   },
   '怪力钳（食材精選S）': {
-    'zh-TW': '從特定食材 (洋芋、純油、玉米、番茄) 中隨機獲得 1 種食材 (5~18個); 若發生「大成功 (暴擊)」時獲得 2 倍食材 (最高達 36 個)。',
-    'en-US': 'Gets 1 ingredient type from specific ingredients (Potato, Oil, Corn, Tomato; 5~18 items); crits on Great Success to award 2x ingredients (up to 36).'
+    'zh-TW': '從特定食材 (洋芋、純油、玉米、番茄) 中隨機獲得 1 種食材 (5~18個); 大成功2倍。',
+    'en-US': 'Gets 1 ingredient type from specific ingredients (Potato, Oil, Corn, Tomato; 5~18 items); Great Success 2x.'
   },
   '怪力钳 (食材精選S)': {
-    'zh-TW': '從特定食材 (洋芋、純油、玉米、番茄) 中隨機獲得 1 種食材 (5~18個); 若發生「大成功 (暴擊)」時獲得 2 倍食材 (最高達 36 個)。',
-    'en-US': 'Gets 1 ingredient type from specific ingredients (Potato, Oil, Corn, Tomato; 5~18 items); crits on Great Success to award 2x ingredients (up to 36).'
+    'zh-TW': '從特定食材 (洋芋、純油、玉米、番茄) 中隨機獲得 1 種食材 (5~18個); 大成功2倍。',
+    'en-US': 'Gets 1 ingredient type from specific ingredients (Potato, Oil, Corn, Tomato; 5~18 items); Great Success 2x.'
   },
   '新月祈禱': {
     'zh-TW': '讓幫手隊伍的所有寶可夢回復活力（3~11點），並額外獲得隊伍中所有寶可夢撿來的樹果（超能力屬性隊員越多，樹果數量越多）。',
@@ -200,16 +200,16 @@ const SPECIAL_SKILL_DETAILS = {
     'en-US': 'Significantly increases Snorlax Strength (2,640~18,515), but reduces energy of non-Dark type teammates by 12.'
   },
   '精神擊破': {
-    'zh-TW': '增加卡比獸能量（2,640~13,638點），並在營地展開「樹果領域」，期間透過芒芒果（超能力屬性）獲得的能量提升。',
-    'en-US': 'Increases Strength (2,640~13,638) and deploys a Berry Field, boosting energy gained from Mago Berries.'
+    'zh-TW': '增加卡比獸能量（1,408~7,274點），並在營地展開「樹果領域」，期間透過芒芒果（超能力屬性）獲得的能量提升。',
+    'en-US': 'Increases Strength (1,408~7,274) and deploys a Berry Zone, boosting energy gained from Mago Berries.'
   },
   '精神擊破（樹果領域）': {
-    'zh-TW': '增加卡比獸能量（2,640~13,638點），並在營地展開「樹果領域」，期間透過芒芒果（超能力屬性）獲得的能量提升。',
-    'en-US': 'Increases Strength (2,640~13,638) and deploys a Berry Field, boosting energy gained from Mago Berries.'
+    'zh-TW': '增加卡比獸能量（1,408~7,274點），並在營地展開「樹果領域」，期間透過芒芒果（超能力屬性）獲得的能量提升。',
+    'en-US': 'Increases Strength (1,408~7,274) and deploys a Berry Zone, boosting energy gained from Mago Berries.'
   },
   '精神擊破 (樹果領域)': {
-    'zh-TW': '增加卡比獸能量（2,640~13,638點），並在營地展開「樹果領域」，期間透過芒芒果（超能力屬性）獲得的能量提升。',
-    'en-US': 'Increases Strength (2,640~13,638) and deploys a Berry Field, boosting energy gained from Mago Berries.'
+    'zh-TW': '增加卡比獸能量（1,408~7,274點），並在營地展開「樹果領域」，期間透過芒芒果（超能力屬性）獲得的能量提升。',
+    'en-US': 'Increases Strength (1,408~7,274) and deploys a Berry Zone, boosting energy gained from Mago Berries.'
   },
   '流星群': {
     'zh-TW': '獲得自己以及隊伍中寶可夢撿來的樹果（12~48顆，龍屬性隊員越多數量越多；若隊伍中有拉帝亞斯數量進一步增加）。',
@@ -252,28 +252,28 @@ const SPECIAL_SKILL_DETAILS = {
     'en-US': 'Gathers 240~2,500 Dream Shards while simultaneously increasing Snorlax Strength by 200~2,042.'
   },
   '幫手加速（電）': {
-    'zh-TW': '立即獲得隊伍中所有電屬性幫手寶可夢數次幫忙產出（隊伍中電屬性寶可夢種類越多，幫忙次數越多）。',
-    'en-US': 'Instantly gathers helps from all Electric helpers on the team (scales with number of distinct Electric species).'
+    'zh-TW': '全隊幫手立刻幫忙；隊伍中電屬性種類越多，幫忙次數越多。',
+    'en-US': 'Instantly gets extra helps from all team members; scales with unique Electric species.'
   },
   '幫手加速 (電)': {
-    'zh-TW': '立即獲得隊伍中所有電屬性幫手寶可夢數次幫忙產出（隊伍中電屬性寶可夢種類越多，幫忙次數越多）。',
-    'en-US': 'Instantly gathers helps from all Electric helpers on the team (scales with number of distinct Electric species).'
+    'zh-TW': '全隊幫手立刻幫忙；隊伍中電屬性種類越多，幫忙次數越多。',
+    'en-US': 'Instantly gets extra helps from all team members; scales with unique Electric species.'
   },
   '幫手加速（火）': {
-    'zh-TW': '立即獲得隊伍中所有火屬性幫手寶可夢數次幫忙產出（隊伍中火屬性寶可夢種類越多，幫忙次數越多）。',
-    'en-US': 'Instantly gathers helps from all Fire helpers on the team (scales with number of distinct Fire species).'
+    'zh-TW': '全隊幫手立刻幫忙；隊伍中火屬性種類越多，幫忙次數越多。',
+    'en-US': 'Instantly gets extra helps from all team members; scales with unique Fire species.'
   },
   '幫手加速 (火)': {
-    'zh-TW': '立即獲得隊伍中所有火屬性幫手寶可夢數次幫忙產出（隊伍中火屬性寶可夢種類越多，幫忙次數越多）。',
-    'en-US': 'Instantly gathers helps from all Fire helpers on the team (scales with number of distinct Fire species).'
+    'zh-TW': '全隊幫手立刻幫忙；隊伍中火屬性種類越多，幫忙次數越多。',
+    'en-US': 'Instantly gets extra helps from all team members; scales with unique Fire species.'
   },
   '幫手加速（水）': {
-    'zh-TW': '立即獲得隊伍中所有水屬性幫手寶可夢數次幫忙產出（隊伍中水屬性寶可夢種類越多，幫忙次數越多）。',
-    'en-US': 'Instantly gathers helps from all Water helpers on the team (scales with number of distinct Water species).'
+    'zh-TW': '全隊幫手立刻幫忙；隊伍中水屬性種類越多，幫忙次數越多。',
+    'en-US': 'Instantly gets extra helps from all team members; scales with unique Water species.'
   },
   '幫手加速 (水)': {
-    'zh-TW': '立即獲得隊伍中所有水屬性幫手寶可夢數次幫忙產出（隊伍中水屬性寶可夢種類越多，幫忙次數越多）。',
-    'en-US': 'Instantly gathers helps from all Water helpers on the team (scales with number of distinct Water species).'
+    'zh-TW': '全隊幫手立刻幫忙；隊伍中水屬性種類越多，幫忙次數越多。',
+    'en-US': 'Instantly gets extra helps from all team members; scales with unique Water species.'
   },
   '十項全能': {
     'zh-TW': '發動設置的主技能效果，並額外獲得隊伍中 1 隻寶可夢的糖果；可使用「靈感種子」自由切換學習到的主技能。',
@@ -300,16 +300,16 @@ const SPECIAL_SKILL_DETAILS = {
     'en-US': 'Copies and triggers the main skill used by a random teammate.'
   },
   '變身': {
-    'zh-TW': '變身為隊友並隨機複製其技能產出與幫忙效果。',
-    'en-US': 'Transforms into a teammate, copying its skill and helping effects.'
+    'zh-TW': '隨機發動隊伍中 1 隻隊友的主技能。',
+    'en-US': 'Randomly triggers the main skill of a teammate.'
   },
   '變身（技能複製）': {
-    'zh-TW': '變身為隊友並隨機複製其技能產出與幫忙效果。',
-    'en-US': 'Transforms into a teammate, copying its skill and helping effects.'
+    'zh-TW': '隨機發動隊伍中 1 隻隊友的主技能。',
+    'en-US': 'Randomly triggers the main skill of a teammate.'
   },
   '變身 (技能複製)': {
-    'zh-TW': '變身為隊友並隨機複製其技能產出與幫忙效果。',
-    'en-US': 'Transforms into a teammate, copying its skill and helping effects.'
+    'zh-TW': '隨機發動隊伍中 1 隻隊友的主技能。',
+    'en-US': 'Randomly triggers the main skill of a teammate.'
   }
 };
 
@@ -328,8 +328,8 @@ const BASE_SKILL_DETAILS = {
     'en-US': 'Adds random Snorlax Strength within a range (200~6,424 pts).'
   },
   '能量填充M': {
-    'zh-TW': '大量增加卡比獸的能量（固定數值 880~6,409 點）。',
-    'en-US': 'Adds a large fixed amount of Snorlax Strength (880~6,409 pts).'
+    'zh-TW': '大量增加卡比獸的能量（固定數值 880~6,858 點）。',
+    'en-US': 'Adds a large fixed amount of Snorlax Strength (880~6,858 pts).'
   },
   '食材獲取S': {
     'zh-TW': '隨機獲得已解鎖的食材（全圖鑑已解鎖食材隨機抽選 6~24 個）。',
@@ -340,14 +340,14 @@ const BASE_SKILL_DETAILS = {
     'en-US': 'Expands pot capacity for next meal (+7~31, stacks up to 200 max).'
   },
   '料理成功S': {
-    'zh-TW': '提升下次料理漂亮成功（大成功）機率（+4%~10%，最高累計至 70%，大成功後重設）。',
+    'zh-TW': '提升下次料理漂亮成功機率（+4%~10%，最高累計至 70%，漂亮成功後重設）。',
     'en-US': 'Raises Extra Tasty rate (+4%~10%, stacks up to 70% until Extra Tasty triggers).'
   },
-  '活力充填S': {
+  '活力填充S': {
     'zh-TW': '讓自身回復活力（12~43點）。',
     'en-US': 'Restores energy to self (12~43 pts).'
   },
-  '活力填充S': {
+  '活力充填S': {
     'zh-TW': '讓自身回復活力（12~43點）。',
     'en-US': 'Restores energy to self (12~43 pts).'
   },
@@ -364,8 +364,8 @@ const BASE_SKILL_DETAILS = {
     'en-US': 'Instantly gets 6~12 helps from a random teammate.'
   },
   '幫手加速': {
-    'zh-TW': '隊伍中同屬性寶可夢立刻完成數次幫忙（同屬性不同種類越多越強，最高 11 次）。',
-    'en-US': 'All same-type allies instantly perform helps (scales with unique species, up to 11 helps).'
+    'zh-TW': '全隊幫手立刻完成數次幫忙（同屬性不同種類越多越強，最高 11 次）。',
+    'en-US': 'All team members instantly perform helps (scales with unique same-type species, up to 11 helps).'
   },
   '樹果遽增': {
     'zh-TW': '獲得自身產出的樹果（11~30顆），並額外獲得隊友撿來的樹果（1~5顆）。',

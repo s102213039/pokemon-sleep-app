@@ -1,6 +1,6 @@
 /**
  * Pokémon Sleep SPA - Bilingual Internationalization (i18n) Engine
- * Supports Traditional Chinese (zh-TW) & English (en-US)
+ * Supports Traditional Chinese (zh-TW), Simplified Chinese (zh-CN) & English (en-US)
  */
 
 (function () {

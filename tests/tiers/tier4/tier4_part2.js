@@ -388,8 +388,8 @@ Lv. 52 赫拉克羅斯
   assertEquals(boxModule.getMainSkillMaxLevel('幫手加速（水）'), 6, 'Helper Boost must be max Lv. 6');
   assertEquals(boxModule.getMainSkillMaxLevel('樹果遽增'), 6, 'Berry Burst must be max Lv. 6');
   assertEquals(boxModule.getMainSkillMaxLevel('健美（料理輔助S）'), 7, 'Bulk Up must be max Lv. 7');
-  assertEquals(boxModule.getMainSkillMaxLevel('能量填充M'), 7, 'Charge Strength M must be max Lv. 7');
-  assertEquals(boxModule.getMainSkillMaxLevel('料理強化S'), 7, 'Cooking Power Up S must be max Lv. 7');
+  assertEquals(boxModule.getMainSkillMaxLevel('能量填充M'), 7, 'Charge Str. M must be max Lv. 7');
+  assertEquals(boxModule.getMainSkillMaxLevel('料理強化S'), 7, 'Cooking Power-Up S must be max Lv. 7');
   assertEquals(boxModule.getMainSkillMaxLevel('夢之碎片獲取S'), 8, 'Dream Shard Magnet S must be max Lv. 8');
   assertEquals(boxModule.getMainSkillMaxLevel('波導彈（夢之碎片獲取S）'), 8, 'Aura Sphere must be max Lv. 8');
 
@@ -1842,9 +1842,9 @@ test('Tier 4 - Real-World Application Scenarios', 'Fast Floating Tooltips, Pull-
     // 1. Verify BERRY_BASE_ENERGY_MAP is defined with correct energies
     assert(appJs.includes('BERRY_BASE_ENERGY_MAP'), 'app.js must define BERRY_BASE_ENERGY_MAP');
     assert(appJs.includes("'椰木果': 24"), 'BERRY_BASE_ENERGY_MAP must have 椰木果=24');
-    assert(appJs.includes("'芒念果': 26"), 'BERRY_BASE_ENERGY_MAP must have 芒念果=26');
+    assert(appJs.includes("'芒芒果': 26"), 'BERRY_BASE_ENERGY_MAP must have 芒芒果=26');
     assert(appJs.includes("'橙橙果': 31"), 'BERRY_BASE_ENERGY_MAP must have 橙橙果=31');
-    assert(appJs.includes("'巧可果': 35"), 'BERRY_BASE_ENERGY_MAP must have 巧可果=35');
+    assert(appJs.includes("'番荔果': 35"), 'BERRY_BASE_ENERGY_MAP must have 番荔果=35');
 
     // 2. Verify getBerryBaseEnergy and calculateSingleBerryEnergy functions are exported
     assert(appJs.includes('function getBerryBaseEnergy'), 'app.js must define getBerryBaseEnergy');
@@ -1951,12 +1951,12 @@ test('Tier 4 - Real-World Application Scenarios', 'Fast Floating Tooltips, Pull-
     assert(PokemonApp.isHealerSkillSpecialist(gardevoir) === true, 'Gardevoir must be classified as Healer specialist');
     assert(appCtx.AppraisalLab.isHealerSkillSpecialist(gardevoir) === true, 'AppraisalLab must classify Gardevoir as Healer');
 
-    // Charge Strength: Ampharos, Golduck - direct power, pure skill god preset with hybrid option
+    // Charge Str.: Ampharos, Golduck - direct power, pure skill god preset with hybrid option
     const ampharos = { name_cn: '電龍', specialty: '技能', main_skill: '能量填充M' };
     const golduck = { name_cn: '哥達鴨', specialty: '技能', main_skill: '能量填充S' };
     assert(PokemonApp.isBfsSkillSpecialist(ampharos) === false, 'Ampharos must NOT be classified as default BFS-only specialist');
-    assert(PokemonApp.isChargeStrengthSkillSpecialist(ampharos) === true, 'Ampharos must be classified as Charge Strength specialist');
-    assert(PokemonApp.isChargeStrengthSkillSpecialist(golduck) === true, 'Golduck must be classified as Charge Strength specialist');
+    assert(PokemonApp.isChargeStrengthSkillSpecialist(ampharos) === true, 'Ampharos must be classified as Charge Str. specialist');
+    assert(PokemonApp.isChargeStrengthSkillSpecialist(golduck) === true, 'Golduck must be classified as Charge Str. specialist');
 
     // Pure / Anti-BFS Tactical Skill Pokemon: Dedenne, Magnezone, Meowth
     const dedenne = { name_cn: '咚咚鼠', specialty: '技能', main_skill: '美味大成功' };
@@ -2006,9 +2006,9 @@ test('Tier 4 - Real-World Application Scenarios', 'Fast Floating Tooltips, Pull-
     const gardevoirEval = appCtx.AppraisalLab.evaluatePokemon(gardevoir, 60, '慎重', ['技能機率提升M', '樹果數量S', '幫手獎勵'], ['特選蘋果', '特選蘋果', '特選蘋果'], 4, 6);
     assert(gardevoirEval.cons.some(c => c.includes('活力療癒補師') && c.includes('阻斷主技能判定')), 'Appraisal cons must warn that BFS on Healer blocks healing procs');
 
-    // Charge Strength specialist with BFS (hybrid acknowledgement)
+    // Charge Str. specialist with BFS (hybrid acknowledgement)
     const ampharosEval = appCtx.AppraisalLab.evaluatePokemon(ampharos, 60, '慎重', ['技能機率提升M', '樹果數量S', '幫忙速度M'], ['特選蘋果', '特選蘋果', '特選蘋果'], 4, 6);
-    assert(ampharosEval.pros.some(p => p.includes('樹果數量S') && p.includes('高額樹果副輸出')), 'Appraisal pros must highlight BFS on Charge Strength as hybrid power');
+    assert(ampharosEval.pros.some(p => p.includes('樹果數量S') && p.includes('高額樹果副輸出')), 'Appraisal pros must highlight BFS on Charge Str. as hybrid power');
 
     // Dedenne with BFS warning
     const dedenneEval = appCtx.AppraisalLab.evaluatePokemon(dedenne, 60, '自大', ['技能機率提升M', '樹果數量S'], ['特選蘋果', '特選蘋果', '特選蘋果'], 0, 1);
@@ -2063,21 +2063,21 @@ test('Tier 4 - Real-World Application Scenarios', 'Fast Floating Tooltips, Pull-
 
     I18N.setLanguage('en-US');
     const ingMagnetEn = PokemonApp.getPokedexMainSkillYield('食材獲取S', 6, 4.5);
-    assertEquals(ingMagnetEn.mainSkillLabel, 'Magnet S (Lv.6)', 'Magnet English label');
+    assertEquals(ingMagnetEn.mainSkillLabel, 'Mag. S (Lv.6)', 'Magnet English label');
     assertEquals(ingMagnetEn.mainSkillValueText, '+94.5 extra ings', 'Magnet English daily text');
     assertEquals(ingMagnetEn.mainSkillSingleText, 'yield 21 ings', 'Magnet English single text');
     I18N.setLanguage('zh-TW');
 
-    // 3. Test Charge Strength M (Ampharos / Espeon)
+    // 3. Test Charge Str. M (Ampharos / Espeon)
     const chargeMCn = PokemonApp.getPokedexMainSkillYield('能量填充M', 7, 5.0, false);
-    assert(chargeMCn !== null, 'Charge Strength M yield must not be null');
+    assert(chargeMCn !== null, 'Charge Str. M yield must not be null');
     assertEquals(chargeMCn.mainSkillLabel, '能量填充M (Lv.7)', 'Charge M label');
-    assertEquals(chargeMCn.mainSkillValueText, '+32,045 點能量', 'Charge M daily text');
-    assertEquals(chargeMCn.mainSkillSingleText, '單次 6,409 能量', 'Charge M single text');
+    assertEquals(chargeMCn.mainSkillValueText, '+34,290 點能量', 'Charge M daily text');
+    assertEquals(chargeMCn.mainSkillSingleText, '單次 6,858 能量', 'Charge M single text');
 
-    // 4. Test Charge Strength S (Pikachu / Raichu)
+    // 4. Test Charge Str. S (Pikachu / Raichu)
     const chargeSCn = PokemonApp.getPokedexMainSkillYield('能量填充S', 5, 2.0, false);
-    assert(chargeSCn !== null, 'Charge Strength S yield must not be null');
+    assert(chargeSCn !== null, 'Charge Str. S yield must not be null');
     assertEquals(chargeSCn.mainSkillLabel, '能量填充S (Lv.5)', 'Charge S label');
     assertEquals(chargeSCn.mainSkillValueText, '+2,992 點能量', 'Charge S daily text');
     assertEquals(chargeSCn.mainSkillSingleText, '單次 1,496 能量', 'Charge S single text');
@@ -2096,7 +2096,7 @@ test('Tier 4 - Real-World Application Scenarios', 'Fast Floating Tooltips, Pull-
     assertEquals(helperBoostCn.mainSkillValueText, '+22.0 次全員幫忙', 'Helper Boost daily text');
     assertEquals(helperBoostCn.mainSkillSingleText, '單次最高 11 次', 'Helper Boost single text');
 
-    // 7. Test Cooking Power Up S (Magnezone)
+    // 7. Test Cooking Power-Up S (Magnezone)
     const cookingPowerCn = PokemonApp.getPokedexMainSkillYield('料理強化S', 6, 3.0, false);
     assert(cookingPowerCn !== null, 'Cooking Power Up yield must not be null');
     assertEquals(cookingPowerCn.mainSkillLabel, '料理強化S (Lv.6)', 'Cooking Power Up label');
@@ -2107,11 +2107,11 @@ test('Tier 4 - Real-World Application Scenarios', 'Fast Floating Tooltips, Pull-
     const tastyChanceCn = PokemonApp.getPokedexMainSkillYield('料理成功S', 6, 3.5, false);
     assert(tastyChanceCn !== null, 'Tasty Chance yield must not be null');
     assertEquals(tastyChanceCn.mainSkillLabel, '料理成功S (Lv.6)', 'Tasty Chance label');
-    assertEquals(tastyChanceCn.mainSkillValueText, '+35.0% 大成功機率', 'Tasty Chance daily text');
+    assertEquals(tastyChanceCn.mainSkillValueText, '+35.0% 漂亮成功機率', 'Tasty Chance daily text');
     assertEquals(tastyChanceCn.mainSkillSingleText, '單次 +10%', 'Tasty Chance single text');
 
     // 9. Verify calculatePokedexIngredientFormulas integration for various specialists
-    // 9a. Test Ampharos (Skill specialist with Charge Strength M)
+    // 9a. Test Ampharos (Skill specialist with Charge Str. M)
     PokemonApp.openPokemonDetailModal('181');
     const ampharosFm = PokemonApp.calculatePokedexIngredientFormulas();
     assert(ampharosFm.mainSkillLabel.includes('能量填充M'), 'Ampharos mainSkillLabel must include 能量填充M');
@@ -2154,7 +2154,7 @@ test('Tier 4 - Real-World Application Scenarios', 'Fast Floating Tooltips, Pull-
     assertEquals(wooperMinLvl, 15, 'Paldean Wooper listed evolution requirement is Lv.15');
 
     // 2. Verify legitimate stone/item/sleep evolution pokemon have minLevel = 1
-    const stoneAndSleepNames = ['雷丘', '風速狗', '九尾', '水伊布', '仙子伊布', '路卡利歐', '大綱蛇', '波克基斯'];
+    const stoneAndSleepNames = ['雷丘', '風速狗', '九尾', '水伊布', '仙子伊布', '路卡利歐', '大鋼蛇', '波克基斯'];
     stoneAndSleepNames.forEach(name => {
       const p = dataset.find(x => x.name_cn === name);
       if (p) {
@@ -2787,9 +2787,9 @@ test('Tier 4 - Real-World Application Scenarios', 'Fast Floating Tooltips, Pull-
 
     // 3. Verify getPokedexMainSkillYield for 健美
     const bulkUpYield = PokemonApp.getPokedexMainSkillYield('健美', 1, 2.0, false);
-    assert(bulkUpYield.mainSkillValueText.includes('顆食材') && bulkUpYield.mainSkillValueText.includes('大成功率'), '健美 yield must include both ingredients and tasty chance');
-    assertEquals(bulkUpYield.mainSkillValueText, '+12.0 顆食材 & +2.0% 大成功率', 'Lv1 健美 with 2 triggers should be 12.0 ings and 2.0% tasty');
-    assert(bulkUpYield.mainSkillSingleText.includes('6 顆食材') && bulkUpYield.mainSkillSingleText.includes('+1% 大成功率'), '健美 Lv1 single should be 6 ings, +1% tasty');
+    assert(bulkUpYield.mainSkillValueText.includes('顆食材') && bulkUpYield.mainSkillValueText.includes('漂亮成功率'), '健美 yield must include both ingredients and tasty chance');
+    assertEquals(bulkUpYield.mainSkillValueText, '+12.0 顆食材 & +2.0% 漂亮成功率', 'Lv1 健美 with 2 triggers should be 12.0 ings and 2.0% tasty');
+    assert(bulkUpYield.mainSkillSingleText.includes('6 顆食材') && bulkUpYield.mainSkillSingleText.includes('+1% 漂亮成功率'), '健美 Lv1 single should be 6 ings, +1% tasty');
     assert(bulkUpYield.mainSkillDesc.length > 0, '健美 mainSkillDesc must not be empty');
 
     // 4. Verify getPokedexMainSkillYield for 波導彈（夢之碎片獲取S）
@@ -2868,9 +2868,9 @@ test('Tier 4 - Real-World Application Scenarios', 'Fast Floating Tooltips, Pull-
     assert(healerNoSkill.compositeScore <= 68, 'Healer without any skill boost must be locked to C/D grade (<= 68)');
     assert(healerNoSkill.cons.some(c => c.includes('缺乏任何主技能發動率副技能')), 'Cons must warn healer lacks skill boosts');
 
-    // 3c. Hybrid BFS compensation for Charge Strength
+    // 3c. Hybrid BFS compensation for Charge Str.
     const ampharosHybrid = appCtx.AppraisalLab.evaluatePokemon(ampharos, 60, '坦率', ['樹果數量S', '幫忙速度M'], ['特選蘋果', '特選蘋果', '特選蘋果'], 0, 1);
-    assert(ampharosHybrid.pros.some(p => p.includes('樹果數量S') && p.includes('高額樹果副輸出')), 'Charge Strength hybrid with BFS must highlight berry output in pros');
+    assert(ampharosHybrid.pros.some(p => p.includes('樹果數量S') && p.includes('高額樹果副輸出')), 'Charge Str. hybrid with BFS must highlight berry output in pros');
 
     // 4. Special Cases: Slowpoke Family
     // 4a. Lv.30 unlocks Slowpoke Tail (+14 strategic unlock bonus)

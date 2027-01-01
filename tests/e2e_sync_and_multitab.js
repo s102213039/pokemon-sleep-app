@@ -665,7 +665,7 @@ function registerTier1Tests() {
   });
 
   test(T, 'F7-3: Pokemon sleep type is Snoozing (安然入睡 / snoozing)', () => {
-    const sleepTypes = ['深灰入睡', '安然入睡', '淺淺入睡', 'dozing', 'snoozing', 'slumbering'];
+    const sleepTypes = ['深深入眠', '安然入睡', '淺淺入夢', 'dozing', 'snoozing', 'slumbering'];
     assert(sleepTypes.includes('安然入睡') && sleepTypes.includes('snoozing'));
   });
 

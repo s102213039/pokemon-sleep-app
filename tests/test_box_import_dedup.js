@@ -158,7 +158,7 @@ runTest('Unified I18N engine properly outputs zh-TW, zh-CN, and en-US strings', 
 runTest('getMainSkillMaxLevel returns correct max skill levels', () => {
   assert.strictEqual(getMainSkillMaxLevel(''), 6, 'Empty string must return 6');
   assert.strictEqual(getMainSkillMaxLevel(null), 6, 'Null must return 6');
-  assert.strictEqual(getMainSkillMaxLevel('能量填充M'), 7, 'Charge Strength M must return 7');
+  assert.strictEqual(getMainSkillMaxLevel('能量填充M'), 7, 'Charge Str. M must return 7');
   assert.strictEqual(getMainSkillMaxLevel('夢之碎片獲取S'), 8, 'Dream Shard Magnet S must return 8');
   assert.strictEqual(getMainSkillMaxLevel('料理強化S'), 7, 'Cooking Power-Up S must return 7');
   assert.strictEqual(getMainSkillMaxLevel('幫手加速（水）'), 6, 'Helper Boost must return 6');

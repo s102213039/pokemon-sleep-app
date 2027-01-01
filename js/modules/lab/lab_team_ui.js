@@ -288,8 +288,8 @@
     }
     if (simulation.researchExpBonusCount > 0) {
       activeAuraChips.push(`
-        <span class="lab-team-aura-chip chip-researchexp" title="${window.I18N?.t?.('lab.t_aura_researchexp_title', { pct: simulation.researchExpBonusCount * 6 }) ?? 'lab.t_aura_researchexp_title'}">
-          <strong>${window.I18N?.t?.('lab.t_aura_researchexp') ?? 'lab.t_aura_researchexp'}</strong> x${simulation.researchExpBonusCount} (+${simulation.researchExpBonusCount * 6}%)
+        <span class="lab-team-aura-chip chip-researchexp" title="${window.I18N?.t?.('lab.t_aura_researchexp_title', { pct: simulation.researchExpBonusCount * 9 }) ?? 'lab.t_aura_researchexp_title'}">
+          <strong>${window.I18N?.t?.('lab.t_aura_researchexp') ?? 'lab.t_aura_researchexp'}</strong> x${simulation.researchExpBonusCount} (+${simulation.researchExpBonusCount * 9}%)
         </span>
       `);
     }

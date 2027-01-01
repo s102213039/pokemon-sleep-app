@@ -490,7 +490,7 @@ function registerTier4Part3() {
     // Verify main skill name and level
     assert(appModalHtml.includes('appraisal-mainskill-row'), 'Appraisal modal must contain appraisal-mainskill-row');
     assert(appModalHtml.includes('appraisal-mainskill-name'), 'Appraisal modal must contain appraisal-mainskill-name');
-    assert(appModalHtml.includes('能量填充M') || appModalHtml.includes('Charge Strength M'), 'Appraisal modal must display correct main skill name');
+    assert(appModalHtml.includes('能量填充M') || appModalHtml.includes('Charge Str. M'), 'Appraisal modal must display correct main skill name');
     assert(appModalHtml.includes('Lv.5'), 'Appraisal modal must display correct skill level Lv.5');
 
     // Verify ingredients and transparency at Lv.25
@@ -528,7 +528,7 @@ function registerTier4Part3() {
     assert(typeof PokemonApp.isLegendaryPokemon === 'function', 'PokemonApp.isLegendaryPokemon must be a function');
 
     // 2. Berry Burst Skill Specialists: Mimikyu, Sceptile, Infernape, Latios, Braviary
-    const mimikyu = { name_cn: '謎擬Q', specialty: '技能', main_skill: '畫皮（樹果遽增）' };
+    const mimikyu = { name_cn: '謎擬Ｑ', specialty: '技能', main_skill: '畫皮（樹果遽增）' };
     const sceptile = { name_cn: '蜥蜴王', specialty: '技能', main_skill: '樹果遽增' };
     const infernape = { name_cn: '烈焰猴', specialty: '技能', main_skill: '樹果遽增' };
     const latios = { name_cn: '拉帝歐斯', specialty: '技能', main_skill: '流星群（樹果遽增）' };
@@ -557,7 +557,7 @@ function registerTier4Part3() {
     assert(mimikyuEval.summaryNote.includes('樹果爆發') || mimikyuEval.summaryNote.includes('樹果遽增'), 'Mimikyu summary must highlight Berry Burst surge');
     assert(mimikyuEval.compositeScore >= 90, 'Mimikyu God preset with BFS must score in top tier');
 
-    // 5. Charge Strength BFS Hybrid: Ampharos & Espeon
+    // 5. Charge Str. BFS Hybrid: Ampharos & Espeon
     const ampharos = { name_cn: '電龍', specialty: '技能', main_skill: '能量填充M' };
     const ampharosHybridEval = appCtx.AppraisalLab.evaluatePokemon(
       ampharos, 60, '慎重',
@@ -716,8 +716,8 @@ function registerTier4Part3() {
     boxModule.resetBoxFilters();
     assertEquals(boxModule.getFilteredBox().length, 6, 'Reset filters should restore all 6 Pokemon');
 
-    // Berry filter: 異奇果 (Grepa Berry - Electric)
-    boxModule.setBoxFilterState({ selectedBerries: ['異奇果'] });
+    // Berry filter: 萄葡果 (Grepa Berry - Electric)
+    boxModule.setBoxFilterState({ selectedBerries: ['萄葡果'] });
     const grepaList = boxModule.getFilteredBox().map(p => p.name);
     assertEquals(grepaList.length, 3, 'Grepa berry should match Electric Pokemon (Raichu, Pikachu, Ampharos)');
     assert(grepaList.includes('雷丘') && grepaList.includes('皮卡丘') && grepaList.includes('電龍'), 'Grepa berry should match Raichu, Pikachu, Ampharos');

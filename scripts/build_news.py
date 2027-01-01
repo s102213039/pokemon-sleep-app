@@ -557,7 +557,7 @@ ITEM_DICT_EN = {
     "浩大鯨": "Cetitan",
     "雪吞蟲": "Snom",
     "雪絨蛾": "Frosmoth",
-    "利歐路（佳節）": "Riolu (Holiday)",
+    "利歐路（佳節）": "Riolu(Holiday)",
     "利歐路": "Riolu",
     "佳節2026：夢之碎片倍增研究": "Holiday 2026: Double Dream Shard Research",
     "皮皮": "Clefairy",

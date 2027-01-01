@@ -41,7 +41,7 @@ ${cleanPokemonData.map(p => '    ' + JSON.stringify(p)).join(',\n')}
   const EXCLUDED_SKILL_NAMES = [
     '揮指', '模仿', '變身', '十項全能', '技能複製',
     '挥指', '变身', '十项全能', '技能复制',
-    'Metronome', 'Mimic', 'Transform', 'All-Rounder', 'Skill Copy', 'Finger Wag'
+    'Metronome', 'Mimic', 'Transform', 'Versatile', 'All-Rounder', 'Skill Copy'
   ];
 
   function isExcludedSkill(skillName) {
@@ -61,7 +61,7 @@ ${cleanPokemonData.map(p => '    ' + JSON.stringify(p)).join(',\n')}
       id: 'charge_energy',
       name: '能量填充',
       name_cn: '能量填充',
-      name_en: 'Charge Strength',
+      name_en: 'Charge Str.',
       desc: '增加卡比獸的能量',
       desc_cn: '增加卡比獸的能量',
       desc_en: 'Increases Snorlax Strength',
@@ -110,8 +110,8 @@ ${cleanPokemonData.map(p => '    ' + JSON.stringify(p)).join(',\n')}
       name: '料理成功',
       name_cn: '料理成功',
       name_en: 'Tasty Chance',
-      desc: '提升下一次料理大成功的機率',
-      desc_cn: '提升下一次料理大成功的機率',
+      desc: '提升下一次料理漂亮成功的機率',
+      desc_cn: '提升下一次料理漂亮成功的機率',
       desc_en: 'Boosts extra tasty chance for next dish',
       color: '#8b5cf6',
       bgColor: 'rgba(139, 92, 246, 0.15)',
@@ -182,7 +182,7 @@ ${cleanPokemonData.map(p => '    ' + JSON.stringify(p)).join(',\n')}
     '波導彈': ['charge_energy', 'dream_shards'],
     'Aura Sphere': ['charge_energy', 'dream_shards'],
     '新月祈禱': ['energy_all', 'berry_burst'],
-    'Lunar Prayer': ['energy_all', 'berry_burst'],
+    'Lunar Blessing': ['energy_all', 'berry_burst'],
     '超幸運': ['ingredient', 'dream_shards'],
     'Super Luck': ['ingredient', 'dream_shards'],
     // 官方專屬單軌主技能映射（僅歸屬實際具備之單一主技能軌道）
@@ -233,7 +233,7 @@ ${cleanPokemonData.map(p => '    ' + JSON.stringify(p)).join(',\n')}
     if (sLower.includes('helper boost') || sLower.includes('extra helpful') || sLower.includes('helper speed') || sLower.includes('skillful help') || s.includes('幫手支援') || s.includes('幫手加速') || s.includes('幫手照應') || s.includes('帮手照应') || s.includes('幫手獎勵') || s.includes('幫手') || s.includes('帮手') || s.includes('傳說降臨') || s.includes('传说降临')) return ['helper_boost'];
     if (sLower.includes('dream shard') || s.includes('夢之碎片') || s.includes('梦之碎片') || s.includes('碎片獲取') || s.includes('碎片获取')) return ['dream_shards'];
     if (sLower.includes('ingredient magnet') || sLower.includes('ingredient draw') || sLower.includes('ingredient selection') || sLower.includes('ingr. selection') || sLower.includes('random ingredients') || s.includes('食材獲取') || s.includes('食材精選') || s.includes('食材精选') || s.includes('食材隨機') || s.includes('食材随机')) return ['ingredient'];
-    if (sLower.includes('berry burst') || s.includes('樹果遽增') || s.includes('树果遽增') || s.includes('樹果擴增') || s.includes('树果扩增')) return ['berry_burst'];
+    if (sLower.includes('berry burst') || s.includes('樹果遽增') || s.includes('树果遽增') || s.includes('樹果遽增') || s.includes('树果扩增')) return ['berry_burst'];
 
     return [];
   }
@@ -291,7 +291,7 @@ ${cleanPokemonData.map(p => '    ' + JSON.stringify(p)).join(',\n')}
         subLabel = _tSkillLadder('能量+夢碎', 'Strength+Shards');
       } else if (s.includes('精神擊破') || s.includes('精神击破') || sLower.includes('psystrike')) {
         subKey = 'strength_field';
-        subLabel = _tSkillLadder('能量+樹果領域', 'Strength+Berry Field');
+        subLabel = _tSkillLadder('能量+樹果領域', 'Strength+Berry Zone');
       } else if (s.includes('夢魘') || s.includes('梦魇') || sLower.includes('bad dreams') || sLower.includes('nightmare')) {
         subKey = 'nightmare';
         subLabel = _tSkillLadder('高倍能量', 'High Strength');
@@ -330,7 +330,7 @@ ${cleanPokemonData.map(p => '    ' + JSON.stringify(p)).join(',\n')}
         subLabel = _tSkillLadder('大成功+食材獲取', 'Tasty+Ingr. Magnet');
       } else {
         subKey = 'tasty_chance';
-        subLabel = _tSkillLadder('大成功機率', 'Tasty Chance');
+        subLabel = _tSkillLadder('漂亮成功機率', 'Tasty Chance');
       }
     } else if (trackId === 'helper_boost') {
       if (s.includes('幫手加速') || s.includes('帮手加速') || sLower.includes('helper speed') || sLower.includes('helper boost')) {

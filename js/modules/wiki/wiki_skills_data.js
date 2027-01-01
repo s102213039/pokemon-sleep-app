@@ -27,7 +27,7 @@
       family: '穿山鼠 / 穿山王',
       family_en: 'Sandshrew / Sandslash',
       skill: '食材精選S',
-      skill_en: 'Ingr. Select S',
+      skill_en: 'Ingr. Draw S',
       icon: 'https://www.serebii.net/pokemonsleep/pokemon/icon/028.png',
       ingredients: [
         { name: '沉甸甸南瓜', name_en: 'Plump Pumpkin', icon: 'https://www.serebii.net/pokemonsleep/ingredients/plumppumpkin.png' },
@@ -50,7 +50,7 @@
         { name: '醒腦咖啡豆', name_en: 'Rousing Coffee', icon: 'https://www.serebii.net/pokemonsleep/ingredients/rousingcoffee.png' },
         { name: '萌綠大豆', name_en: 'Greengrass Soybeans', icon: 'https://www.serebii.net/pokemonsleep/ingredients/greengrasssoybeans.png' },
         { name: '豆製肉', name_en: 'Bean Sausage', icon: 'https://www.serebii.net/pokemonsleep/ingredients/beansausage.png' },
-        { name: '美味蘑菇', name_en: 'Tasty Mushroom', icon: 'https://www.serebii.net/pokemonsleep/ingredients/tastymushroom.png' }
+        { name: '品鮮蘑菇', name_en: 'Tasty Mushroom', icon: 'https://www.serebii.net/pokemonsleep/ingredients/tastymushroom.png' }
       ],
       extraEffect: '少數情況暴擊獲得大量夢之碎片 (暴擊時最高 20,000)',
       extraEffect_en: 'Rarely crits for massive Dream Shards (up to 20,000)'
@@ -70,8 +70,8 @@
         { name: '萌綠玉米', name_en: 'Greengrass Corn', icon: 'https://www.serebii.net/pokemonsleep/ingredients/greengrasscorn.png' },
         { name: '好眠番茄', name_en: 'Snoozy Tomato', icon: 'https://www.serebii.net/pokemonsleep/ingredients/snoozytomato.png' }
       ],
-      extraEffect: '大成功 (暴擊) 獲取 2 倍食材 (最高 36 個)',
-      extraEffect_en: 'Great Success (crit) yields 2x ingredients (up to 36)'
+      extraEffect: '大成功2倍',
+      extraEffect_en: 'Great Success 2x'
     },
     {
       id: 558,
@@ -80,7 +80,7 @@
       family: '石居蟹 / 岩殿居蟹',
       family_en: 'Dwebble / Crustle',
       skill: '食材精選S',
-      skill_en: 'Ingr. Select S',
+      skill_en: 'Ingr. Draw S',
       icon: 'https://www.serebii.net/pokemonsleep/pokemon/icon/558.png',
       ingredients: [
         { name: '嫩亮酪梨', name_en: 'Glossy Avocado', icon: 'https://www.serebii.net/pokemonsleep/ingredients/glossyavocado.png' },
@@ -97,7 +97,7 @@
       family: '摔角鷹人',
       family_en: 'Hawlucha',
       skill: '食材精選S',
-      skill_en: 'Ingr. Select S',
+      skill_en: 'Ingr. Draw S',
       icon: 'https://www.serebii.net/pokemonsleep/pokemon/icon/701.png',
       ingredients: [
         { name: '火辣香草', name_en: 'Fiery Herb', icon: 'https://www.serebii.net/pokemonsleep/ingredients/fieryherb.png' },
@@ -114,7 +114,7 @@
       family: '萌虻 / 蝶結萌虻',
       family_en: 'Cutiefly / Ribombee',
       skill: '食材精選S',
-      skill_en: 'Ingr. Select S',
+      skill_en: 'Ingr. Draw S',
       icon: 'https://www.serebii.net/pokemonsleep/pokemon/icon/743.png',
       ingredients: [
         { name: '甜甜蜜', name_en: 'Honey', icon: 'https://www.serebii.net/pokemonsleep/ingredients/honey.png' },
@@ -170,10 +170,10 @@
       icon: "",
       category: "energy",
       catName: "能量系",
-      desc: "大量增加卡比獸的能量（固定數值 880 ~ 6,409）。",
-      desc_en: "Adds a large fixed amount of Snorlax Strength (880 ~ 6,409).",
+      desc: "大量增加卡比獸的能量（固定數值 880 ~ 6,858）。",
+      desc_en: "Adds a large fixed amount of Snorlax Strength (880 ~ 6,858).",
       maxLevel: 7,
-      values: [880, 1251, 1726, 2383, 3290, 4546, 6409],
+      values: [880, 1251, 1726, 2383, 3290, 4546, 6858],
       unit: " 能量",
       unit_en: " Strength"
     },
@@ -243,8 +243,8 @@
       desc_en: "Obtains 1 ingredient type exclusively from this Pokémon's candidate pool (5~18 of a single ingredient).",
       maxLevel: 7,
       values: [5, 6, 8, 11, 13, 16, 18],
-      specialNote: "機制: 鎖定抽取發動寶可夢專屬食材池中 1 種食材 (Lv.1 為 5 個, Lv.7 上限最高獲取 18 個). 特殊型態: 超幸運有機率暴擊獲得大量夢之碎片 (暴擊時最高達 20,000 碎片); 怪力鉗大成功 (暴擊) 時獲取 2 倍食材 (最高達 36 個).",
-      specialNote_en: "Rule: Draws 1 ingredient type only from this Pokémon's candidate pool (Lv.1 yields 5, up to 18 at Lv.7). Variants: Super Luck may crit for massive Dream Shards (up to 20,000); Hyper Cutter yields 2x ingredients on Great Success (up to 36).",
+      specialNote: "機制: 鎖定抽取發動寶可夢專屬食材池中 1 種食材 (Lv.1 為 5 個, Lv.7 上限最高獲取 18 個). 特殊型態: 超幸運有機率暴擊獲得大量夢之碎片 (暴擊時最高達 20,000 碎片); 怪力鉗大成功2倍.",
+      specialNote_en: "Rule: Draws 1 ingredient type only from this Pokémon's candidate pool (Lv.1 yields 5, up to 18 at Lv.7). Variants: Super Luck may crit for massive Dream Shards (up to 20,000); Hyper Cutter Great Success 2x.",
       hasIngredientDrawMatrix: true,
       unit: " 個食材",
       unit_en: " Ingredients"
@@ -270,18 +270,19 @@
       icon: "",
       category: "ingredient",
       catName: "食材與料理",
-      desc: "料理漂亮成功（大成功）機率提升（4%~10%），可持續疊加直到大成功為止。",
+      desc: "料理漂亮成功機率提升（4%~10%），可持續疊加直到漂亮成功為止。",
       desc_en: "Boosts Extra Tasty chance (+4%~10%); stacks until an Extra Tasty dish is cooked.",
       maxLevel: 6,
       values: [4, 5, 6, 7, 8, 10],
-      specialNote: "機率累加：大成功機率最高累計至 70% 上限。大成功時發動雙倍/三倍能量，成功後機率重設",
+      specialNote: "機率累加：漂亮成功機率最高累計至 70% 上限。漂亮成功時發動雙倍/三倍能量，成功後機率重設",
       specialNote_en: "Stacks up to 70% max. 2x~3x power on Extra Tasty; resets after trigger",
       unit: "%",
       unit_en: "%"
     },
     {
-      id: "helper_boost_s",
+      id: "extra_helpful_s",
       name: "幫手支援S",
+      name_en: "Extra Helpful S",
       icon: "",
       category: "special",
       catName: "神獸與特殊",
@@ -304,7 +305,7 @@
       maxLevel: 7,
       values: [3, 3, 4, 4, 5, 6, 7],
       specialNote: "洗翠卡蒂狗／風速狗與利歐路（佳節）等持有：Lv.1~7 幫忙次數為 3/3/4/4/5/6/7 次；主技能發動加成抽選次數為 1/2/2/3/4/5/6 次（不可疊加，下次睡眠研究或移動營地後重置）。",
-      specialNote_en: "Held by Hisuian Growlithe/Arcanine, Riolu (Holiday), etc.: Lv.1~7 Helps 3/3/4/4/5/6/7; Main Skill Bonus Rolls 1/2/2/3/4/5/6 (non-stacking; resets on sleep research or campsite change).",
+      specialNote_en: "Held by Hisuian Growlithe/Arcanine, Riolu(Holiday), etc.: Lv.1~7 Helps 3/3/4/4/5/6/7; Main Skill Bonus Rolls 1/2/2/3/4/5/6 (non-stacking; resets on sleep research or campsite change).",
       unit: " 次幫忙",
       unit_en: " Helps"
     },
@@ -314,8 +315,8 @@
       icon: "",
       category: "special",
       catName: "神獸與特殊",
-      desc: "隊伍同屬寶可夢立刻幫忙，同屬不同種類越多越強！",
-      desc_en: "All same-type allies help; scales with unique species!",
+      desc: "全隊幫手立刻幫忙，同屬種類越多越強！",
+      desc_en: "All team members help; scales with unique same-type species!",
       maxLevel: 6,
       hasTypeKindsMatrix: true,
       matrix: [
@@ -405,7 +406,7 @@
     },
     {
       id: "charge_energy_self_s",
-      name: "活力充填S",
+      name: "活力填充S",
       icon: "",
       category: "energy_heal",
       catName: "活力系",
@@ -465,7 +466,7 @@
     {
       id: "lunar_prayer",
       name: "新月祈禱",
-      name_en: "Lunar Prayer",
+      name_en: "Lunar Blessing",
       icon: "",
       category: "energy_heal",
       catName: "活力系",
@@ -494,8 +495,8 @@
       icon: "",
       category: "special",
       catName: "神獸與特殊",
-      desc: "隨機複製隊伍中 1 隻隊友的主技能發動。",
-      desc_en: "Copies and executes a random teammate's main skill.",
+      desc: "隨機發動隊伍中 1 隻隊友的主技能。",
+      desc_en: "Randomly triggers a teammate's main skill.",
       maxLevel: 7,
       unit: "比照複製招式等級",
       unit_en: "Matches Target Lv."
@@ -507,8 +508,8 @@
       icon: "",
       category: "special",
       catName: "神獸與特殊",
-      desc: "隨機複製隊伍中 1 隻隊友的主技能發動。",
-      desc_en: "Copies and executes a random teammate's main skill.",
+      desc: "隨機發動隊伍中 1 隻隊友的主技能。",
+      desc_en: "Randomly triggers a teammate's main skill.",
       maxLevel: 7,
       unit: "比照複製招式等級",
       unit_en: "Matches Target Lv."
@@ -520,8 +521,8 @@
       icon: "",
       category: "special",
       catName: "神獸與特殊",
-      desc: "從主技能庫中隨機抽選 1 種發動（部分未來特殊專屬招式除外）。",
-      desc_en: "Randomly triggers a main skill from a large selection in the game.",
+      desc: "從多種主技能中隨機發動 1 種。",
+      desc_en: "Randomly triggers 1 of several main skills.",
       maxLevel: 7,
       unit: "Lv.1~7 隨機發動",
       unit_en: "Random Lv.1~7 Trigger"
@@ -581,11 +582,11 @@
       icon: "",
       category: "ingredient",
       catName: "食材與料理",
-      desc: "同時發動「食材獲取S」與「料理成功S」兩種效果：隨機獲得食材（6~24個），並提升下次料理漂亮成功（大成功）機率（+1%~+5%）。",
+      desc: "同時發動「食材獲取S」與「料理成功S」兩種效果：隨機獲得食材（6~24個），並提升下次料理漂亮成功機率（+1%~+5%）。",
       desc_en: "Combines Ingredient Magnet S and Tasty Chance S: gets 6~24 random ingredients and raises Extra Tasty rate (+1%~+5%).",
       maxLevel: 7,
       values: [6, 8, 11, 14, 17, 21, 24],
-      specialNote: "赫拉克羅斯專屬複合效果：同時提供食材獲取S（6~24個）與料理成功S大成功機率疊加（+1%, +2%, +2%, +3%, +3%, +4%, +5%），直到大成功為止。",
+      specialNote: "赫拉克羅斯專屬複合效果：同時提供食材獲取S（6~24個）與料理成功S漂亮成功機率疊加（+1%, +2%, +2%, +3%, +3%, +4%, +5%），直到漂亮成功為止。",
       specialNote_en: "Heracross signature dual effect: Grants 6~24 ingredients and stacks Extra Tasty rate (+1%~+5%) until Extra Tasty triggers.",
       unit: " 個食材",
       unit_en: " Ingredients"
@@ -597,11 +598,11 @@
       icon: "",
       category: "ingredient",
       catName: "食材與料理",
-      desc: "同時發動「料理強化S」與「料理成功S」兩種效果：擴大下次料理時鍋子的容量上限（7~31個），並稍微提升下次料理漂亮成功（大成功）的機率（+1%~+5%）。",
+      desc: "同時發動「料理強化S」與「料理成功S」兩種效果：擴大下次料理時鍋子的容量上限（7~31個），並稍微提升下次料理漂亮成功的機率（+1%~+5%）。",
       desc_en: "Combines Cooking Power-Up S and Tasty Chance S: expands cooking pot size (+7~31) and slightly raises Extra Tasty rate of next dish (+1%~+5%).",
       maxLevel: 7,
       values: [7, 10, 12, 17, 22, 27, 31],
-      specialNote: "夢妖魔專屬複合技能：同時發動料理強化S擴鍋（+7, +10, +12, +17, +22, +27, +31）與料理成功S大成功率提升（+1%, +2%, +2%, +3%, +3%, +4%, +5%），已提升的機率在料理漂亮成功或移動營地後重置。",
+      specialNote: "夢妖魔專屬複合技能：同時發動料理強化S擴鍋（+7, +10, +12, +17, +22, +27, +31）與料理成功S漂亮成功率提升（+1%, +2%, +2%, +3%, +3%, +4%, +5%），已提升的機率在料理漂亮成功或移動營地後重置。",
       specialNote_en: "Mismagius signature: Expands pot capacity (+7~31) and stacks Extra Tasty rate (+1%~+5%) until Extra Tasty or camp move.",
       unit: " 個容量",
       unit_en: " Pot Space"
@@ -694,11 +695,11 @@
       category: "special",
       catName: "神獸與特殊",
       desc: "增加卡比獸能量，並在營地展開「樹果領域」，期間透過芒芒果（超能力屬性）獲得的能量提升。",
-      desc_en: "Increases Snorlax Strength and deploys a Berry Field, boosting energy gained from Mago Berries.",
+      desc_en: "Increases Snorlax Strength and deploys a Berry Zone, boosting energy gained from Mago Berries.",
       maxLevel: 6,
-      values: [2640, 3753, 5178, 7149, 9870, 13638],
+      values: [1408, 2002, 2762, 3813, 5264, 7274],
       specialNote: "超夢專屬：能量增益 + 營地樹果領域（超能力屬性芒芒果能量倍率提升）。",
-      specialNote_en: "Mewtwo signature: Strength gain + deploys Berry Field (boosts Mago Berry power).",
+      specialNote_en: "Mewtwo signature: Strength gain + deploys Berry Zone (boosts Mago Berry power).",
       unit: " 能量",
       unit_en: " Strength"
     }
@@ -779,16 +780,16 @@
       category: "全隊活力",
       category_en: "Team Recovery",
       skills: [
-        { name: "活力恢復獎勵", color: "gold", val: "全隊 1.12x", val_en: "Team 1.12x" }
+        { name: "活力回復獎勵", color: "gold", val: "全隊 1.14x", val_en: "Team 1.14x" }
       ],
-      desc: "全隊睡眠活力恢復1.12x",
-      desc_en: "Team sleep energy 1.12x"
+      desc: "全隊睡眠活力回復1.14x,自己上限105",
+      desc_en: "Team sleep energy 1.14x, self cap 105"
     },
     {
       category: "全隊經驗",
       category_en: "Team EXP",
       skills: [
-        { name: "睡眠 EXP 獎勵", color: "gold", val: "全隊 +14%", val_en: "Team +14%" }
+        { name: "睡眠EXP獎勵", color: "gold", val: "全隊 +14%", val_en: "Team +14%" }
       ],
       desc: "全隊睡眠EXP+14%",
       desc_en: "Team sleep EXP +14%"
@@ -797,10 +798,10 @@
       category: "研究經驗",
       category_en: "Research EXP",
       skills: [
-        { name: "研究 EXP 獎勵", color: "gold", val: "個人 +6%", val_en: "Self +6%" }
+        { name: "研究EXP獎勵", color: "gold", val: "個人 +9%", val_en: "Self +9%" }
       ],
-      desc: "研究EXP+6%",
-      desc_en: "Research EXP +6%"
+      desc: "研究EXP+9%",
+      desc_en: "Research EXP +9%"
     },
     {
       category: "夢之碎片",
