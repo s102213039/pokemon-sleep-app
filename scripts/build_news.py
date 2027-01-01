@@ -19,10 +19,13 @@ import os
 import sys
 from datetime import datetime
 import compact_display_names
+import news_en_helper
 
+ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE_URL = "https://www.pokemonsleep.net"
 NEWS_LIST_URL = f"{BASE_URL}/zh/news/page/"
-OUTPUT_FILE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "news.json")
+OUTPUT_FILE = os.path.join(ROOT_DIR, "data", "news.json")
+MAX_STORED_NEWS = 30
 
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
@@ -77,7 +80,7 @@ def extract_news_links(max_pages=5):
     print(f"  Found {len(news_urls)} unique news articles.")
     return news_urls
 
-def deep_ai_extract_sections(category, title, clean_text):
+def deep_ai_extract_sections(category, title, clean_text, clean_text_en=None):
     """
     深度 AI 結構化萃取引擎：
     從官方文章解析各個專業維度
@@ -262,6 +265,27 @@ def deep_ai_extract_sections(category, title, clean_text):
             "items": update_items
         })
 
+    # 6.5 異常問題修復通知萃取
+    if not sections and (category == '異常問題' or '問題內容' in clean_text or '修復進度' in clean_text):
+        bug_items = []
+        m_issue = re.search(r'問題內容\s*(.*?)(?=(?:修復進度|造成各位玩家|今後也請|$))', clean_text, re.DOTALL)
+        if m_issue:
+            issue_lines = [re.sub(r'^[・\-\*]\s*', '', l).strip() for l in m_issue.group(1).split('\n') if l.strip()]
+            if issue_lines:
+                bug_items.append(f"問題內容：{' '.join(issue_lines)}")
+        m_status = re.search(r'修復進度\s*(.*?)(?=(?:造成各位玩家|今後也請|$))', clean_text, re.DOTALL)
+        if m_status:
+            status_lines = [re.sub(r'^[・\-\*]\s*', '', l).strip() for l in m_status.group(1).split('\n') if l.strip()]
+            if status_lines:
+                bug_items.append(f"修復進度：{' '.join(status_lines)}")
+        if bug_items:
+            sections.append({
+                "key": "general",
+                "title": "核心重點摘要",
+                "icon": "[Info]",
+                "items": bug_items
+            })
+
     # 7. 如果沒有萃取到任何特定區塊，生成通用亮點
     if not sections:
         general_highlights = []
@@ -336,7 +360,15 @@ def deep_ai_extract_sections(category, title, clean_text):
 
     for s in sections:
         s["title_en"] = SECTION_TITLE_EN.get(s["key"], "Event Details")
-        s["items_en"] = [translate_item_to_en(it) for it in s.get("items", [])]
+        s["items_en"] = [
+            translate_item_to_en(
+                it,
+                section_key=s["key"],
+                clean_text_en=clean_text_en,
+                item_index=idx
+            )
+            for idx, it in enumerate(s.get("items", []))
+        ]
 
     return {
         "overview": overview,
@@ -441,6 +473,8 @@ TITLE_TRANSLATIONS = [
     (r"【通知】", r"[Notice] "),
     (r"【新登場】", r"[New Debut] "),
     (r"【特別禮物！】", r"[Special Gift] "),
+    (r"【特別禮物】", r"[Special Gift] "),
+    (r"橙夢博士的新年賀禮", r"Professor Neroli's New Year's Gift"),
     (r"【來獲得午睡放鬆券吧！】", r"[Special Pack] Get Nap Relaxation Ticket! "),
     (r"【來獲得寶可夢的薰香[＆&]沙布蕾吧！】", r"[Special Pack] Get Pokemon Incense & Biscuits! "),
     (r"【來獲得寶可夢的薰香[＆&]食材券吧！】", r"[Special Pack] Get Pokemon Incense & Ingredient Tickets! "),
@@ -482,11 +516,14 @@ ITEM_DICT_EN = {
     "成長薰香": "Growth Incense",
     "幸運薰香": "Luck Incense",
     "專注薰香": "Focus Incense",
+    "友好薰香": "Friend Incense",
     "通透薰香": "Pure Incense",
     "恢復薰香": "Recovery Incense",
+    "夢之塊L": "Dream Cluster L",
     "夢之塊S": "Dream Cluster S",
     "夢之塊M": "Dream Cluster M",
     "夢之塊": "Dream Cluster",
+    "美夢幣": "Dream Coin",
     "萬能糖果S": "Handy Candy S",
     "萬能糖果M": "Handy Candy M",
     "萬能糖果L": "Handy Candy L",
@@ -529,11 +566,17 @@ ITEM_DICT_EN = {
     "【機率中幅提升】": "[Medium Rate Up] ",
     "【機率大幅提升】": "[Major Rate Up] ",
     "所有營地": "All Areas",
+    "萌綠之島EX": "Greengrass Isle EX",
+    "天青沙灘EX": "Cyan Beach EX",
     "萌綠之島": "Greengrass Isle",
     "天青沙灘": "Cyan Beach",
+    "灰褐洞窟": "Taupe Hollow",
     "灰褐峽谷": "Taupe Hollow",
+    "琥褐溪谷": "Amber Canyon",
     "白花雪原": "Snowdrop Tundra",
     "雪原": "Snowdrop Tundra",
+    "寶藍湖畔": "Lapis Lakeside",
+    "拉碧絲湖畔": "Lapis Lakeside",
     "拉碧斯拉祖利湖畔": "Lapis Lakeside",
     "湖畔": "Lapis Lakeside",
     "黃金舊發電廠": "Old Gold Power Plant",
@@ -590,8 +633,11 @@ def translate_title_en(title_zh, title_en_from_web):
         res = "Pokemon Sleep Official Update"
     return res
 
-def translate_overview_en(title_zh, overview_zh, preview_en):
-    if preview_en and not re.search(r'[\u4e00-\u9fa5]', preview_en) and len(preview_en) > 20:
+def translate_overview_en(title_zh, overview_zh, preview_en, clean_text_en=None, title_en=""):
+    extracted = news_en_helper.extract_en_overview(clean_text_en, title_en)
+    if extracted and not news_en_helper.contains_cjk(extracted):
+        return extracted
+    if preview_en and not news_en_helper.contains_cjk(preview_en) and len(preview_en) > 20:
         first_sentence = preview_en.split('\n')[0].strip()
         if len(first_sentence) > 15:
             return first_sentence[:250]
@@ -600,22 +646,15 @@ def translate_overview_en(title_zh, overview_zh, preview_en):
             return en_text
     return "Official announcement and news update for Pokemon Sleep."
 
-def translate_item_to_en(item_zh):
-    clean = re.sub(r'[\U00010000-\U0010ffff]', '', item_zh).strip()
-    for zh, en in ITEM_DICT_EN.items():
-        clean = clean.replace(zh, en)
-    clean = re.sub(r'[（\(](\d[\d,，\s]*)\s*(?:鑽石|Diamonds)[）\)]', lambda m: f" ({m.group(1).replace('，', ',').replace(' ', '')} Diamonds)", clean)
-    clean = re.sub(r'（限購\s*(\d+)次）', r'(Limit: \1)', clean)
-    clean = re.sub(r'\(週一\)', '(Mon)', clean)
-    clean = re.sub(r'\(週二\)', '(Tue)', clean)
-    clean = re.sub(r'\(週三\)', '(Wed)', clean)
-    clean = re.sub(r'\(週四\)', '(Thu)', clean)
-    clean = re.sub(r'\(週五\)', '(Fri)', clean)
-    clean = re.sub(r'\(週六\)', '(Sat)', clean)
-    clean = re.sub(r'\(週日\)', '(Sun)', clean)
-    clean = clean.replace("「", '"').replace("」", '"').replace("、", ", ").replace("・", "- ")
-    clean = re.sub(r'\s+', ' ', clean).strip()
-    return clean
+def translate_item_to_en(item_zh, section_key=None, clean_text_en=None, item_index=0):
+    return news_en_helper.translate_item_en_full(
+        item_zh,
+        ITEM_DICT_EN,
+        ROOT_DIR,
+        section_key=section_key,
+        clean_text_en=clean_text_en,
+        item_index=item_index,
+    )
 
 def determine_badge_type(category, title):
     cat_str = f"{category} {title}".lower()
@@ -732,7 +771,7 @@ def extract_pokemon_highlights(title, clean_text):
 
     return debut_clean, featured_clean, mid_rateup_pokes
 
-def parse_article(url):
+def parse_article(url, en_url=None, en_index=None, used_en_urls=None):
     html = fetch_url(url)
     if not html:
         return None
@@ -768,18 +807,29 @@ def parse_article(url):
     if title and clean_text.startswith(title):
         clean_text = clean_text[len(title):].strip()
 
+    # 同步爬取對應之官方英文公告 (/en/news/)
+    target_en_url = en_url
+    if not target_en_url and en_index is not None:
+        target_en_url = news_en_helper.resolve_en_news_url(url, formatted_date, category, en_index, used_en_urls)
+    en_data = fetch_english_counterpart(url, en_url=target_en_url) if (en_index is None or target_en_url) else None
+    clean_text_en = en_data.get('clean_text_en', '') if en_data else ""
+
     # 深度 AI 結構化總結
-    ai_result = deep_ai_extract_sections(category, title, clean_text)
+    ai_result = deep_ai_extract_sections(category, title, clean_text, clean_text_en=clean_text_en)
     badge_key, badge_label, badge_color = determine_badge_type(category, title)
     debut_pokes, featured_pokes, mid_rateup_pokes = extract_pokemon_highlights(title, clean_text)
 
     # 擷取文章預覽（前 360 字）
     preview = clean_text[:360].strip() + ("..." if len(clean_text) > 360 else "")
 
-    # 同步爬取對應之官方英文公告 (/en/news/)
-    en_data = fetch_english_counterpart(url)
     title_en = translate_title_en(title, en_data.get('title_en') if en_data else None)
-    overview_en = translate_overview_en(title, ai_result["overview"], en_data.get('preview_en') if en_data else None)
+    overview_en = translate_overview_en(
+        title,
+        ai_result["overview"],
+        en_data.get('preview_en') if en_data else None,
+        clean_text_en=clean_text_en,
+        title_en=title_en,
+    )
 
     return {
         "id": re.sub(r'[^a-zA-Z0-9]', '', url.split('/')[-2] or 'news'),
@@ -800,13 +850,13 @@ def parse_article(url):
         "sections": ai_result["sections"],
         "content_preview": preview,
         "full_content": clean_text,
-        "full_content_en": en_data.get('clean_text_en') if en_data else ""
+        "full_content_en": clean_text_en
     }
 
-def fetch_english_counterpart(zh_url):
+def fetch_english_counterpart(zh_url, en_url=None):
     try:
-        en_url = zh_url.replace('/zh/news/', '/en/news/')
-        html = fetch_url(en_url, timeout=8)
+        target_url = en_url or zh_url.replace('/zh/news/', '/en/news/')
+        html = fetch_url(target_url, timeout=8)
         if not html:
             return None
         title_match = re.search(r'<h1[^>]*class=\"[^\"]*header_4__h1[^\"]*\"[^>]*>(.*?)</h1>', html, re.DOTALL) or \
@@ -818,6 +868,9 @@ def fetch_english_counterpart(zh_url):
                         re.search(r'<main[^>]*>(.*?)</main>', html, re.DOTALL)
         raw_html = article_match.group(1) if article_match else html
         clean_text_en = clean_html_text(raw_html)
+        if news_en_helper.contains_cjk(clean_text_en) or news_en_helper.contains_cjk(title_en):
+            return None
+        clean_text_en = news_en_helper.clean_en_article_text(clean_text_en, title_en)
         preview_en = clean_text_en[:360].strip() + ("..." if len(clean_text_en) > 360 else "")
         return {
             "title_en": title_en,
@@ -848,11 +901,28 @@ def main():
         print("  [!] No news URLs found.")
         return
 
+    if os.path.exists(OUTPUT_FILE):
+        try:
+            with open(OUTPUT_FILE, 'r', encoding='utf-8') as f:
+                existing_news = json.load(f)
+            if isinstance(existing_news, list):
+                for item in existing_news:
+                    existing_url = item.get('url') if isinstance(item, dict) else None
+                    if existing_url and existing_url not in urls and len(urls) < MAX_STORED_NEWS:
+                        urls.append(existing_url)
+        except Exception as e:
+            print(f"  [WARN] Failed to load existing news URLs: {e}", file=sys.stderr)
+
+    print("Fetching English news index (up to 6 pages)...")
+    en_index = news_en_helper.extract_en_news_index(fetch_url, max_pages=6)
+    print(f"  Found {len(en_index)} unique English news articles.")
+    used_en_urls = set()
+
     articles = []
     failed_count = 0
     for idx, u in enumerate(urls, 1):
         print(f"  [{idx}/{len(urls)}] Parsing & AI Deep Extraction: {u}")
-        data = parse_article(u)
+        data = parse_article(u, en_index=en_index, used_en_urls=used_en_urls)
         if data and data.get('title'):
             articles.append(data)
         else:

@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'scripts'))
 
 import build_news as bn  # noqa: E402
+import news_en_helper  # noqa: E402
 
 from net_guard import NoNetworkMixin  # noqa: E402
 
@@ -121,6 +122,72 @@ class NewsParserTests(NoNetworkMixin, unittest.TestCase):
             bn.translate_title_en('【活動】「佳節2026：夢之碎片倍增研究」', None),
             '[Event] "Holiday 2026: Double Dream Shard Research"',
         )
+        new_year_gift_en = bn.translate_title_en('【特別禮物】橙夢博士的新年賀禮', None)
+        self.assertNotRegex(new_year_gift_en, r'[\u4e00-\u9fff]')
+        self.assertIn('Special Gift', new_year_gift_en)
+        self.assertEqual(bn.translate_title_en('異常問題修復通知', None), 'Bug Fixes Notification')
+
+    def test_fetch_english_counterpart_rejects_cjk_redirect(self):
+        zh = (FIXTURES / 'news_article_zh.html').read_text(encoding='utf-8')
+        original = bn.fetch_url
+        bn.fetch_url = lambda url, timeout=12: zh
+        try:
+            self.assertIsNone(bn.fetch_english_counterpart('https://www.pokemonsleep.net/zh/news/abc123/'))
+        finally:
+            bn.fetch_url = original
+
+    def test_resolve_en_news_url_matches_date_category_and_snowflake(self):
+        zh_bug_id = '343833353030303535383139343532343233'
+        zh_gift_id = '343830343836303737313635393933393930'
+        en_index = [
+            {
+                'url': 'https://www.pokemonsleep.net/en/news/343833353030303535363138313235383236/',
+                'dec_id': news_en_helper.decode_news_id('343833353030303535363138313235383236'),
+                'date': '2027-01-01',
+                'category': 'Performance Issues',
+                'title': 'Bug Fix Notice',
+            },
+            {
+                'url': 'https://www.pokemonsleep.net/en/news/343830343836303737313139383536363435/',
+                'dec_id': news_en_helper.decode_news_id('343830343836303737313139383536363435'),
+                'date': '2027-01-01',
+                'category': 'Information',
+                'title': "New Year's Gift from Professor Neroli",
+            },
+        ]
+        used = set()
+        bug_url = news_en_helper.resolve_en_news_url(
+            f'https://www.pokemonsleep.net/zh/news/{zh_bug_id}/',
+            '2027-01-01',
+            '異常問題',
+            en_index,
+            used,
+        )
+        gift_url = news_en_helper.resolve_en_news_url(
+            f'https://www.pokemonsleep.net/zh/news/{zh_gift_id}/',
+            '2027-01-01',
+            '通知',
+            en_index,
+            used,
+        )
+        self.assertEqual(bug_url, en_index[0]['url'])
+        self.assertEqual(gift_url, en_index[1]['url'])
+
+    def test_translate_item_to_en_removes_cjk_for_common_patterns(self):
+        samples = [
+            '問題內容：發放報酬時有異常問題。 美夢幣 （於特定條件下發生）',
+            '修復進度：已於更新伺服器時修復完畢。 我們日後將發放道具給受到本異常問題影響的玩家。屆時請至禮物盒確認。',
+            '發放期間登入遊戲的玩家。',
+            '「新月日限定包vol.21」（1,200鑽石） ：高級沙布蕾×1、友好薰香×3',
+            '【適用營地】萌綠之島、 灰褐洞窟、 寶藍湖畔、 萌綠之島EX、 天青沙灘EX',
+            '料理的最終能量為 1.25倍 （ 漂亮成功時為2.5倍，在週日漂亮成功時為3.75倍 ）。',
+            '「新年2027歡慶包L vol.1」（5,000鑽石） ：夢之塊L×1、穿山鼠的薰香×1',
+            '登場寶可夢：雪吞蟲（冰屬性）、雪絨蛾（冰屬性）',
+        ]
+        for sample in samples:
+            translated = bn.translate_item_to_en(sample)
+            self.assertTrue(translated, sample)
+            self.assertNotRegex(translated, r'[\u4e00-\u9fff]', f'{sample} -> {translated}')
 
     def test_news_payload_guard_rejects_partial_or_short_catalog(self):
         articles = [{'title': '公告'} for _ in range(bn.MIN_NEWS_COUNT)]

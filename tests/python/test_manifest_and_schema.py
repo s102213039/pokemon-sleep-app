@@ -101,11 +101,16 @@ class SchemaTests(NoNetworkMixin, unittest.TestCase):
             self.assertRegex(item['date'], r'^\d{4}-\d{2}-\d{2}$')
             self.assertTrue(item['url'].startswith('https://www.pokemonsleep.net/'))
             self.assertNotRegex(item['title_en'], r'[\u4e00-\u9fff]')
+            self.assertNotRegex(item.get('overview_en', ''), r'[\u4e00-\u9fff]', item['id'])
+            self.assertNotRegex(item.get('full_content_en', ''), r'[\u4e00-\u9fff]', item['id'])
             self.assertIn(item['badge_key'], {'event', 'update', 'maintenance', 'notice'})
             self.assertIsInstance(item['debut_pokemon'], list)
             for section in item['sections']:
                 self.assertIn('key', section)
                 self.assertIsInstance(section['items'], list)
+                self.assertNotRegex(section.get('title_en', ''), r'[\u4e00-\u9fff]', item['id'])
+                for item_en in section.get('items_en', []):
+                    self.assertNotRegex(item_en, r'[\u4e00-\u9fff]', f"{item['id']} {section['key']}")
         self.assertEqual(len(ids), len(set(ids)))
 
     def test_recipes_schema_and_bonus_table(self):
